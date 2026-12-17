@@ -63,6 +63,20 @@ const SCHEMA_STATEMENTS = [
     is_healthy INTEGER DEFAULT 1,
     updated_at INTEGER DEFAULT 0
   )`,
+  `CREATE TABLE IF NOT EXISTS telegram_proxy (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    name TEXT DEFAULT '',
+    secret TEXT DEFAULT '',
+    status TEXT DEFAULT 'not_created',
+    enabled INTEGER DEFAULT 0,
+    last_seen INTEGER DEFAULT 0,
+    traffic_total INTEGER DEFAULT 0,
+    req_total INTEGER DEFAULT 0,
+    req_today INTEGER DEFAULT 0,
+    req_date TEXT DEFAULT '',
+    created_at INTEGER DEFAULT 0,
+    updated_at INTEGER DEFAULT 0
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_users_uuid ON users(uuid)`,
   `CREATE INDEX IF NOT EXISTS idx_proxy_country ON proxy_pool(country, is_healthy)`
 ];
@@ -409,4 +423,52 @@ export async function pickProxyIp(env: Env, preferredCountry: string, customProx
   }
   const fallback = DEFAULT_PROXY_POOL.DE || DEFAULT_PROXY_POOL.NL || ['89.117.1.150:443'];
   return fallback[Math.floor(Math.random() * fallback.length)];
+}
+
+
+export async function upsertUser(
+  env: Env,
+  input: Omit<UserRecord, 'id' | 'created_at' | 'last_seen'>
+): Promise<'created' | 'updated'> {
+  await ensureSchema(env);
+  const existingByUuid = await getUserByUuid(env, input.uuid);
+  if (existingByUuid) {
+    await updateUser(env, existingByUuid.id, {
+      username: input.username,
+      protocol: input.protocol,
+      limit_gb: input.limit_gb,
+      used_bytes: input.used_bytes,
+      expiry_ts: input.expiry_ts,
+      is_active: input.is_active,
+      proxy_country: input.proxy_country,
+      custom_proxy_ip: input.custom_proxy_ip,
+      clean_ips: input.clean_ips,
+      ports: input.ports,
+      fragment_enabled: input.fragment_enabled,
+      ech_enabled: input.ech_enabled,
+      note: input.note
+    });
+    return 'updated';
+  }
+  const all = await listUsers(env);
+  const existingByName = all.find((u) => u.username.toLowerCase() === input.username.toLowerCase());
+  if (existingByName) {
+    await updateUser(env, existingByName.id, {
+      protocol: input.protocol,
+      limit_gb: input.limit_gb,
+      used_bytes: input.used_bytes,
+      expiry_ts: input.expiry_ts,
+      is_active: input.is_active,
+      proxy_country: input.proxy_country,
+      custom_proxy_ip: input.custom_proxy_ip,
+      clean_ips: input.clean_ips,
+      ports: input.ports,
+      fragment_enabled: input.fragment_enabled,
+      ech_enabled: input.ech_enabled,
+      note: input.note
+    });
+    return 'updated';
+  }
+  await createUser(env, { ...input, created_at: Date.now(), last_seen: 0 });
+  return 'created';
 }

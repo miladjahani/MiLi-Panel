@@ -202,6 +202,7 @@ export async function handleWebSocketUpgrade(
 
   const url = new URL(request.url);
   const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
+  const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
   const earlyDataHeader = request.headers.get('sec-websocket-protocol') || '';
 
   let remoteSocket: any = null;
@@ -317,7 +318,12 @@ export async function handleWebSocketUpgrade(
     }
 
     // Resolve ProxyIP failover target from user preference or MiLi country pool
-    const fallbackProxyIp = queryProxyIp || (await pickProxyIp(env, user.proxy_country, user.custom_proxy_ip));
+    const effectiveCountry = queryCc || (
+      user.proxy_country.toUpperCase().startsWith('MULTI:')
+        ? (user.proxy_country.slice(6).split(',')[0] || 'AUTO').trim().toUpperCase()
+        : user.proxy_country
+    );
+    const fallbackProxyIp = queryProxyIp || (await pickProxyIp(env, effectiveCountry, queryCc ? '' : user.custom_proxy_ip));
 
     try {
       const sock = connect({ hostname: parsed.address, port: parsed.port });

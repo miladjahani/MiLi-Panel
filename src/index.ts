@@ -6,6 +6,11 @@ import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
 import { buildSubResponse } from './subscription';
 import { MILI_LOGO_PNG_B64 } from './logo';
 import {
+  handleTelegramProxyGenericRequest,
+  handleTelegramProxySessionRequest,
+  handleTelegramProxyWs
+} from './telegram-proxy';
+import {
   renderAuthPage,
   renderClientStatusPage,
   renderDashboardPage,
@@ -36,26 +41,41 @@ async function resolveUserByIdentifier(env: Env, identifier: string) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      // 1. WebSocket Edge Relay Upgrade
+      const url = new URL(request.url);
+      const pathname = url.pathname;
+
+      // 1. WebSocket Upgrade: Telegram WebProxy (/api/v1/ws) vs Edge Relay
       const upgradeHeader = request.headers.get('Upgrade');
       if (upgradeHeader && upgradeHeader.toLowerCase() === 'websocket') {
+        if (pathname === '/api/v1/ws') {
+          return await handleTelegramProxyWs(request, env, ctx, url);
+        }
         return await handleWebSocketUpgrade(request, env, ctx);
       }
 
-      const url = new URL(request.url);
-      const pathname = url.pathname;
+      // 2. Official Telegram WebProxy Session Endpoint (/api/v1/session)
+      if (pathname === '/api/v1/session') {
+        return await handleTelegramProxySessionRequest(request, env, ctx, url);
+      }
+
+      // 3. Official Telegram WebProxy Bridge / Public Share Page / Healthz
+      if (pathname === '/' || pathname === '/healthz') {
+        const tgRes = await handleTelegramProxyGenericRequest(request, env, url);
+        if (tgRes) return tgRes;
+      }
+
       const settings = await getAllSettings(env);
       const panelPath = normalizePath(settings.panel_path, '/mili');
       const subPath = normalizePath(settings.sub_path, '/sub');
 
-      // 2. Anti-crawler robots.txt
+      // 4. Anti-crawler robots.txt
       if (pathname === '/robots.txt') {
         return new Response('User-agent: *\nDisallow: /\n', {
           headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
         });
       }
 
-      // 3. Real Installable PWA Assets (Manifest + PNG Icons + Service Worker)
+      // 5. Real Installable PWA Assets (Manifest + PNG Icons + Service Worker)
       if (pathname === '/manifest.webmanifest' || pathname === '/manifest.json') {
         return new Response(renderManifestJson(panelPath), {
           headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' }
@@ -76,38 +96,12 @@ export default {
         });
       }
 
-      // 4. Live Telegram WebProxy / Bot API Relay: /tg-relay/:secret/*
-      if (pathname.startsWith('/tg-relay/')) {
-        const rest = pathname.slice('/tg-relay/'.length);
-        const slashIdx = rest.indexOf('/');
-        const providedSecret = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
-        const targetPath = slashIdx >= 0 ? rest.slice(slashIdx) : '/';
-        if (!settings.tg_proxy_secret || providedSecret !== settings.tg_proxy_secret) {
-          return new Response('Unauthorized Relay', { status: 403 });
-        }
-        const upstream = `https://api.telegram.org${targetPath}${url.search}`;
-        const fwdHeaders = new Headers(request.headers);
-        fwdHeaders.delete('host');
-        const proxyRes = await fetch(upstream, {
-          method: request.method,
-          headers: fwdHeaders,
-          body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined
-        });
-        return new Response(proxyRes.body, {
-          status: proxyRes.status,
-          headers: {
-            'Content-Type': proxyRes.headers.get('Content-Type') || 'application/json',
-            'Access-Control-Allow-Origin': '*'
-          }
-        });
-      }
-
-      // 5. REST API
+      // 6. REST API
       if (pathname.startsWith('/api/')) {
         return await handleApiRequest(request, env, url);
       }
 
-      // 6. Subscription Endpoint: /sub/:uuid OR /sub/:username
+      // 7. Subscription Endpoint: /sub/:uuid OR /sub/:username
       if (pathname.startsWith(subPath + '/')) {
         const ident = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
@@ -119,7 +113,7 @@ export default {
         return buildSubResponse(user, url.host, settings, fmt, ua);
       }
 
-      // 7. Client Status Page: /status/:uuid OR /status/:username
+      // 8. Client Status Page: /status/:uuid OR /status/:username
       if (pathname.startsWith('/status/')) {
         const ident = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
@@ -131,7 +125,7 @@ export default {
         });
       }
 
-      // 8. MiLiOS Panel UI (Secret Panel Path)
+      // 9. MiLiOS Panel UI (Secret Panel Path)
       if (pathname === panelPath || pathname === panelPath + '/') {
         const configured = await isPasswordConfigured(env);
         const secHeaders = {
@@ -149,7 +143,7 @@ export default {
         return new Response(renderDashboardPage(settings, url.origin, panelPath, subPath), { headers: secHeaders });
       }
 
-      // 9. Default Anti-Abuse Camouflage Layer
+      // 10. Default Anti-Abuse Camouflage Layer
       return await serveCamouflage(request, settings);
     } catch {
       return new Response(

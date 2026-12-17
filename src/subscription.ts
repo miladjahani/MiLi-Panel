@@ -6,13 +6,6 @@ const P_TR = () => atob('dHJvamFu');
 
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
 
-const FLAGS: Record<string, string> = {
-  DE: '🇩🇪', NL: '🇳🇱', FI: '🇫🇮', GB: '🇬🇧', US: '🇺🇸', FR: '🇫🇷',
-  SG: '🇸🇬', JP: '🇯🇵', TR: '🇹🇷', SE: '🇸🇪', CH: '🇨🇭', PL: '🇵🇱',
-  CA: '🇨🇦', AU: '🇦🇺', HK: '🇭🇰', KR: '🇰🇷', AE: '🇦🇪', IT: '🇮🇹',
-  ES: '🇪🇸', AT: '🇦🇹', BR: '🇧🇷', AUTO: '🌐'
-};
-
 function utf8ToBase64(input: string): string {
   const bytes = new TextEncoder().encode(input);
   let bin = '';
@@ -24,6 +17,15 @@ interface ParsedEndpoint {
   host: string;
   port?: number;
   label?: string;
+}
+
+interface NodeSlot {
+  ep: ParsedEndpoint;
+  cc: string;
+  port: number;
+  isTls: boolean;
+  wsPathRaw: string;
+  labelBase: string;
 }
 
 function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
@@ -70,56 +72,85 @@ function parsePorts(raw: string): number[] {
   return arr.length > 0 ? arr : [443];
 }
 
-function resolveUserCountries(rawCountry: string): string[] {
+export function resolveUserCountries(rawCountry: string): string[] {
   const s = (rawCountry || 'AUTO').trim().toUpperCase();
   if (s === 'MULTI') return ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR'];
   if (s.startsWith('MULTI:')) {
-    const list = s.slice(6).split(',').map((c) => c.trim()).filter(Boolean);
+    const list = Array.from(new Set(s.slice(6).split(',').map((c) => c.trim()).filter(Boolean)));
     return list.length > 0 ? list : ['DE', 'NL', 'FI', 'US'];
   }
   if (s.includes(',')) {
-    const list = s.split(',').map((c) => c.trim()).filter(Boolean);
+    const list = Array.from(new Set(s.split(',').map((c) => c.trim()).filter(Boolean)));
     return list.length > 0 ? list : ['AUTO'];
   }
   return [s || 'AUTO'];
 }
 
-export function buildUserLinks(user: UserRecord, host: string, settings: PanelSettings): string[] {
-  const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 20);
+function buildNodePlan(user: UserRecord, host: string, settings: PanelSettings, singleMax = 16): NodeSlot[] {
+  const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host);
   const ports = parsePorts(user.ports || settings.default_ports || '443');
   const countries = resolveUserCountries(user.proxy_country);
+  const slots: NodeSlot[] = [];
+
+  if (countries.length > 1) {
+    // Exact Multi-Location: guarantee EVERY selected country enters the subscription
+    const perCountry = countries.length <= 5 ? 2 : 1;
+    let idx = 0;
+    for (let ci = 0; ci < countries.length; ci++) {
+      const cc = countries[ci];
+      for (let k = 0; k < perCountry; k++) {
+        const ep = endpoints[idx % endpoints.length];
+        const port = ep.port || ports[idx % ports.length] || 443;
+        const isTls = TLS_PORTS.has(port);
+        const wsPathRaw = `/?ed=2048&cc=${cc}`;
+        const labelBase = `[${cc}] MiLi-${user.username}-${cc}-${k + 1}`;
+        slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
+        idx++;
+      }
+    }
+    return slots;
+  }
+
+  // Single country / AUTO mode
+  const cc = countries[0] || 'AUTO';
+  const list = endpoints.slice(0, singleMax);
+  for (let i = 0; i < list.length; i++) {
+    const ep = list[i];
+    const port = ep.port || ports[i % ports.length] || 443;
+    const isTls = TLS_PORTS.has(port);
+    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+    const labelBase = ep.label || `[${cc}] MiLi-${user.username}-${i + 1}`;
+    slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
+  }
+  return slots;
+}
+
+export function buildUserLinks(user: UserRecord, host: string, settings: PanelSettings): string[] {
+  const slots = buildNodePlan(user, host, settings, 18);
   const vl = P_VL();
   const tr = P_TR();
   const links: string[] = [];
 
-  const totalNodes = Math.max(endpoints.length, countries.length);
-  for (let i = 0; i < totalNodes; i++) {
-    const ep = endpoints[i % endpoints.length];
-    const cc = countries[i % countries.length];
-    const port = ep.port || ports[i % ports.length] || 443;
-    const isTls = TLS_PORTS.has(port);
-    const flag = FLAGS[cc] || '🌐';
-    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
-    const wsPath = encodeURIComponent(wsPathRaw);
-    const labelBase = ep.label || `${flag} MiLi-${user.username}-${cc}-${i + 1}`;
-    const tag = encodeURIComponent(labelBase);
+  for (const slot of slots) {
+    const wsPath = encodeURIComponent(slot.wsPathRaw);
+    const tag = encodeURIComponent(slot.labelBase);
 
     if (user.protocol === vl || user.protocol === 'both') {
-      if (isTls) {
+      if (slot.isTls) {
         const echParam = user.ech_enabled && settings.ech_domain ? `&ech=${encodeURIComponent(settings.ech_domain)}` : '';
         links.push(
-          `${vl}://${user.uuid}@${ep.host}:${port}?encryption=none&security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}${echParam}#${tag}`
+          `${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?encryption=none&security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}${echParam}#${tag}`
         );
       } else {
         links.push(
-          `${vl}://${user.uuid}@${ep.host}:${port}?encryption=none&security=none&type=ws&host=${host}&path=${wsPath}#${tag}`
+          `${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?encryption=none&security=none&type=ws&host=${host}&path=${wsPath}#${tag}`
         );
       }
     }
 
-    if ((user.protocol === tr || user.protocol === 'both') && isTls) {
+    if ((user.protocol === tr || user.protocol === 'both') && slot.isTls) {
       links.push(
-        `${tr}://${encodeURIComponent(user.uuid)}@${ep.host}:${port}?security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}#${encodeURIComponent(labelBase + '-TR')}`
+        `${tr}://${encodeURIComponent(user.uuid)}@${slot.ep.host}:${slot.port}?security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}#${encodeURIComponent(slot.labelBase + '-TR')}`
       );
     }
   }
@@ -127,35 +158,28 @@ export function buildUserLinks(user: UserRecord, host: string, settings: PanelSe
 }
 
 export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings): string {
-  const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 14);
-  const ports = parsePorts(user.ports || settings.default_ports || '443');
-  const countries = resolveUserCountries(user.proxy_country);
+  const slots = buildNodePlan(user, host, settings, 14);
   const vl = P_VL();
   const names: string[] = [];
   const nodes: string[] = [];
 
-  const totalNodes = Math.max(endpoints.length, countries.length);
-  for (let idx = 0; idx < totalNodes; idx++) {
-    const ep = endpoints[idx % endpoints.length];
-    const cc = countries[idx % countries.length];
-    const port = ep.port || ports[idx % ports.length] || 443;
-    const isTls = TLS_PORTS.has(port);
-    const serverHost = ep.host.replace(/^\[|\]$/g, '');
-    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
-    const name = `${FLAGS[cc] || '🌐'} MiLi-${cc}-${idx + 1}`;
+  for (let idx = 0; idx < slots.length; idx++) {
+    const slot = slots[idx];
+    const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
+    const name = `${slot.labelBase}`;
     names.push(name);
     nodes.push(
 `  - name: "${name}"
     type: ${vl}
     server: ${serverHost}
-    port: ${port}
+    port: ${slot.port}
     uuid: ${user.uuid}
-    tls: ${isTls ? 'true' : 'false'}
+    tls: ${slot.isTls ? 'true' : 'false'}
     udp: true
-    ${isTls ? `servername: ${host}\n    client-fingerprint: chrome` : `skip-cert-verify: true`}
+    ${slot.isTls ? `servername: ${host}\n    client-fingerprint: chrome` : `skip-cert-verify: true`}
     network: ws
     ws-opts:
-      path: "${wsPathRaw}"
+      path: "${slot.wsPathRaw}"
       headers:
         Host: ${host}`
     );
@@ -193,30 +217,22 @@ rules:
 }
 
 export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings): string {
-  const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 12);
-  const ports = parsePorts(user.ports || settings.default_ports || '443');
-  const countries = resolveUserCountries(user.proxy_country);
+  const slots = buildNodePlan(user, host, settings, 12);
   const vl = P_VL();
   const outbounds: Record<string, unknown>[] = [];
   const tags: string[] = [];
 
-  const totalNodes = Math.max(endpoints.length, countries.length);
-  for (let idx = 0; idx < totalNodes; idx++) {
-    const ep = endpoints[idx % endpoints.length];
-    const cc = countries[idx % countries.length];
-    const port = ep.port || ports[idx % ports.length] || 443;
-    const isTls = TLS_PORTS.has(port);
-    const serverHost = ep.host.replace(/^\[|\]$/g, '');
-    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
-    const tag = `${FLAGS[cc] || '🌐'} MiLi-${cc}-${idx + 1}`;
+  for (const slot of slots) {
+    const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
+    const tag = slot.labelBase;
     tags.push(tag);
     outbounds.push({
       type: vl,
       tag,
       server: serverHost,
-      server_port: port,
+      server_port: slot.port,
       uuid: user.uuid,
-      ...(isTls
+      ...(slot.isTls
         ? {
             tls: {
               enabled: true,
@@ -227,7 +243,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         : {}),
       transport: {
         type: 'ws',
-        path: wsPathRaw,
+        path: slot.wsPathRaw,
         headers: { Host: host },
         max_early_data: 2048,
         early_data_header_name: 'Sec-WebSocket-Protocol'
@@ -257,43 +273,49 @@ export function buildSubResponse(
   format: string,
   userAgent = ''
 ): Response {
-  const totalBytes = Math.round((user.limit_gb || 0) * 1024 * 1024 * 1024);
+  const totalBytes = user.limit_gb > 0 ? Math.floor(user.limit_gb * 1024 * 1024 * 1024) : 0;
   const expireSec = user.expiry_ts > 0 ? Math.floor(user.expiry_ts / 1000) : 0;
-  const headers: Record<string, string> = {
-    'Subscription-Userinfo': `upload=0; download=${user.used_bytes || 0}; total=${totalBytes}; expire=${expireSec}`,
-    'Profile-Title': 'base64:' + utf8ToBase64(`MiLi - ${user.username}`),
-    'Profile-Update-Interval': '6',
+  const userInfoHeader = `upload=0; download=${user.used_bytes}; total=${totalBytes}; expire=${expireSec}`;
+  const ua = (userAgent || '').toLowerCase();
+  const fmt = (format || '').toLowerCase();
+
+  const baseHeaders: Record<string, string> = {
+    'Subscription-Userinfo': userInfoHeader,
+    'Profile-Update-Interval': '12',
+    'Profile-Title': `base64:${utf8ToBase64('MiLi-' + user.username)}`,
     'Cache-Control': 'no-store',
-    'X-Robots-Tag': 'noindex, nofollow',
     'Access-Control-Allow-Origin': '*'
   };
 
-  let fmt = (format || '').toLowerCase().trim();
-  const ua = (userAgent || '').toLowerCase();
-  if (!fmt) {
-    if (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash')) fmt = 'clash';
-    else if (ua.includes('sing-box') || ua.includes('sfa') || ua.includes('sfi')) fmt = 'singbox';
-    else fmt = 'base64';
-  }
-
-  if (fmt === 'clash' || fmt === 'yaml') {
+  if (fmt === 'clash' || (!fmt && (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash')))) {
     return new Response(buildClashYaml(user, host, settings), {
-      headers: { ...headers, 'Content-Type': 'text/yaml; charset=utf-8' }
-    });
-  }
-  if (fmt === 'singbox' || fmt === 'sing-box' || fmt === 'json') {
-    return new Response(buildSingBoxJson(user, host, settings), {
-      headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' }
+      headers: {
+        ...baseHeaders,
+        'Content-Type': 'text/yaml; charset=utf-8',
+        'Content-Disposition': `attachment; filename="MiLi-${user.username}.yaml"`
+      }
     });
   }
 
-  const links = buildUserLinks(user, host, settings).join('\n');
-  if (fmt === 'raw' || fmt === 'txt') {
-    return new Response(links, {
-      headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }
+  if (fmt === 'singbox' || fmt === 'sing-box' || (!fmt && (ua.includes('sing-box') || ua.includes('sfa') || ua.includes('sfi')))) {
+    return new Response(buildSingBoxJson(user, host, settings), {
+      headers: {
+        ...baseHeaders,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="MiLi-${user.username}.json"`
+      }
     });
   }
-  return new Response(utf8ToBase64(links), {
-    headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' }
+
+  const links = buildUserLinks(user, host, settings);
+  const raw = links.join('\n');
+  if (fmt === 'raw' || fmt === 'txt') {
+    return new Response(raw, {
+      headers: { ...baseHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+
+  return new Response(utf8ToBase64(raw), {
+    headers: { ...baseHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
   });
 }

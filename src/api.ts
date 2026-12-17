@@ -1,3 +1,4 @@
+import { handleTelegramProxyAdminApi, tgpLoadRow, tgpSaveRow, tgpIsValidSecret } from './telegram-proxy';
 import { Env } from './types';
 import {
   atomicSeedProxyPool,
@@ -12,7 +13,8 @@ import {
   listUsers,
   setSetting,
   setSettingsBulk,
-  updateUser
+  updateUser,
+  upsertUser
 } from './db';
 import {
   generateUUID,
@@ -462,6 +464,12 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true, count: PREFERRED_EDGE_DOMAINS.length });
   }
 
+  // Authentic Telegram WebProxy (MTProto over WebSocket) Admin API
+  if (path.startsWith('/api/telegram-proxy/')) {
+    const action = path.slice('/api/telegram-proxy/'.length).replace(/\/+$/, '');
+    return await handleTelegramProxyAdminApi(request, env, url, action);
+  }
+
   // Telegram WebProxy settings
   if (path === '/api/telegram-proxy' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { enabled?: boolean; secret?: string };
@@ -474,57 +482,85 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true, ...updates });
   }
 
-  // Backup & Restore JSON
+  // Backup & Restore JSON (Full Export + Upsert Import including Telegram Proxy)
   if ((path === '/api/backup' || path === '/api/backup/export') && method === 'GET') {
-    const [users, settings] = await Promise.all([listUsers(env), getAllSettings(env)]);
+    const [users, settings, tgRow] = await Promise.all([listUsers(env), getAllSettings(env), tgpLoadRow(env, true)]);
     return jsonResponse({
       ok: true,
       exported_at: new Date().toISOString(),
-      version: '2.0.0',
+      version: '4.0.0',
       users,
-      settings: { ...settings, cf_api_token: '' }
+      settings: { ...settings, cf_api_token: '' },
+      telegram_proxy: tgRow.secret ? { name: tgRow.name, secret: tgRow.secret, enabled: tgRow.enabled, status: tgRow.status } : null
     });
   }
 
   if ((path === '/api/restore' || path === '/api/backup/import') && method === 'POST') {
-    const body = (await request.json().catch(() => ({}))) as {
+    const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== 'object') {
+      return jsonResponse({ ok: false, error: 'Invalid JSON backup payload' }, 400);
+    }
+    const payload = (raw.data && typeof raw.data === 'object' ? raw.data : raw) as {
       users?: Array<Record<string, unknown>>;
-      settings?: Record<string, string>;
+      settings?: Record<string, unknown>;
+      telegram_proxy?: { name?: string; secret?: string; enabled?: number | boolean; status?: string } | null;
+      telegramProxy?: { name?: string; secret?: string; enabled?: number | boolean; status?: string } | null;
     };
-    let restoredUsers = 0;
-    if (Array.isArray(body.users)) {
-      for (const u of body.users) {
+    let createdUsers = 0;
+    let updatedUsers = 0;
+    if (Array.isArray(payload.users)) {
+      for (const u of payload.users) {
         try {
-          await createUser(env, {
+          const res = await upsertUser(env, {
             username: String(u.username || `restored-${randomHex(2)}`),
             uuid: String(u.uuid || generateUUID()),
             protocol: (['vless', 'trojan', 'both'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'both',
             limit_gb: Number(u.limit_gb ?? 50),
             used_bytes: Number(u.used_bytes ?? 0),
             expiry_ts: Number(u.expiry_ts ?? 0),
-            is_active: Number(u.is_active ?? 1),
+            is_active: Number(u.is_active ?? 1) ? 1 : 0,
             proxy_country: String(u.proxy_country || 'AUTO'),
             custom_proxy_ip: String(u.custom_proxy_ip || ''),
             clean_ips: String(u.clean_ips || ''),
             ports: String(u.ports || '443,8443,2053,2083'),
-            fragment_enabled: Number(u.fragment_enabled ?? 1),
-            ech_enabled: Number(u.ech_enabled ?? 0),
-            note: String(u.note || ''),
-            created_at: Number(u.created_at || Date.now()),
-            last_seen: Number(u.last_seen || 0)
+            fragment_enabled: Number(u.fragment_enabled ?? 1) ? 1 : 0,
+            ech_enabled: Number(u.ech_enabled ?? 0) ? 1 : 0,
+            note: String(u.note || '')
           });
-          restoredUsers++;
+          if (res === 'created') createdUsers++;
+          else updatedUsers++;
         } catch {}
       }
     }
-    if (body.settings && typeof body.settings === 'object') {
-      const clean: Record<string, string> = {};
-      for (const [k, v] of Object.entries(body.settings)) {
-        if (typeof v === 'string' && k !== 'cf_api_token') clean[k] = v;
+    let restoredSettings = 0;
+    if (payload.settings && typeof payload.settings === 'object') {
+      const safe: Record<string, string> = {};
+      for (const [k, v] of Object.entries(payload.settings)) {
+        if (!k.startsWith('__') && k !== 'cf_api_token' && v !== undefined && v !== null) {
+          safe[k] = String(v);
+          restoredSettings++;
+        }
       }
-      await setSettingsBulk(env, clean);
+      if (Object.keys(safe).length > 0) await setSettingsBulk(env, safe);
     }
-    return jsonResponse({ ok: true, restored_users: restoredUsers });
+    let restoredTgProxy = false;
+    const tp = payload.telegram_proxy || payload.telegramProxy;
+    if (tp && tp.secret && tgpIsValidSecret(String(tp.secret))) {
+      restoredTgProxy = await tgpSaveRow(env, {
+        name: String(tp.name || 'MiLi-Telegram-Proxy'),
+        secret: String(tp.secret).trim().toLowerCase(),
+        enabled: tp.enabled ? 1 : 0,
+        status: tp.enabled ? 'active' : 'stopped'
+      });
+    }
+    return jsonResponse({
+      ok: true,
+      restored_users: createdUsers + updatedUsers,
+      created_users: createdUsers,
+      updated_users: updatedUsers,
+      restored_settings: restoredSettings,
+      restored_tg_proxy: restoredTgProxy
+    });
   }
 
   // ProxyIP pool endpoints
@@ -664,7 +700,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if (path === '/api/check-update' && method === 'GET') {
-    const current = '3.2.0';
+    const current = '4.0.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=');

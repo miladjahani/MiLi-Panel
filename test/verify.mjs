@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('تنظیم رمز عبور پنل MiLiOS'));
+assert.ok((await setupPage.text()).includes('MiLiOS v4.0'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS — مرکز کنترل'));
+assert.ok((await dashRes.text()).includes('MiLiOS v4.0'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
