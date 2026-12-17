@@ -1,1 +1,5 @@
-{"version": "4.0.0", "release": "MiLiOS v4.0 OLED Neon & Telegram WebProxy"}
+{
+  "version": "5.0.0",
+  "release_date": "2026-12-17",
+  "changelog": "MiLiOS v5.0: 2026 Material 3 Expressive 6-Theme & Font Studio, zero-lag mobile engine, fixed normal sub ping (alpn=http/1.1), 42+ nodes, @miliconfig profile title, full community IP repos."
+}

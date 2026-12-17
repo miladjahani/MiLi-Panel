@@ -1,10 +1,13 @@
 import { PanelSettings, UserRecord } from './types';
+import { BUILTIN_CLEAN_ENDPOINTS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
 const P_TR = () => atob('dHJvamFu');
 
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
+const SUB_PROFILE_NAME = '@miliconfig';
+const DEFAULT_DOH_URL = 'https://223.5.5.5/dns-query';
 
 function utf8ToBase64(input: string): string {
   const bytes = new TextEncoder().encode(input);
@@ -34,6 +37,15 @@ function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
     .map((s) => s.trim())
     .filter(Boolean);
   const out: ParsedEndpoint[] = [];
+  const seen = new Set<string>();
+
+  const pushUnique = (host: string, port?: number, label?: string) => {
+    const key = `${host}:${port || ''}`;
+    if (!host || seen.has(key)) return;
+    seen.add(key);
+    out.push({ host, port, label });
+  };
+
   for (const item of items) {
     const [addrPart, labelPart] = item.split('#');
     const clean = (addrPart || '').trim();
@@ -58,23 +70,29 @@ function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
     } else if (clean.includes(':')) {
       host = `[${clean}]`;
     }
-    if (host) out.push({ host, port, label: labelPart ? labelPart.trim() : undefined });
+    pushUnique(host, port, labelPart ? labelPart.trim() : undefined);
   }
-  if (out.length === 0) out.push({ host: fallbackHost });
+
+  // Always include the worker's own direct host first if not present, then supplement from built-in clean pool
+  pushUnique(fallbackHost, 443, 'Direct');
+  for (const ep of BUILTIN_CLEAN_ENDPOINTS) {
+    pushUnique(ep.host, ep.port, ep.label);
+  }
+
   return out;
 }
 
 function parsePorts(raw: string): number[] {
-  const arr = (raw || '443')
+  const arr = (raw || '443,2053,2083,2087,2096,8443')
     .split(/[\n,\s]+/)
     .map((p) => Number(p.trim()))
     .filter((p) => Number.isInteger(p) && p > 0 && p <= 65535);
-  return arr.length > 0 ? arr : [443];
+  return arr.length > 0 ? arr : [443, 2053, 2083, 2087, 2096, 8443];
 }
 
 export function resolveUserCountries(rawCountry: string): string[] {
   const s = (rawCountry || 'AUTO').trim().toUpperCase();
-  if (s === 'MULTI') return ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR'];
+  if (s === 'MULTI') return ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR', 'SE', 'JP'];
   if (s.startsWith('MULTI:')) {
     const list = Array.from(new Set(s.slice(6).split(',').map((c) => c.trim()).filter(Boolean)));
     return list.length > 0 ? list : ['DE', 'NL', 'FI', 'US'];
@@ -86,15 +104,16 @@ export function resolveUserCountries(rawCountry: string): string[] {
   return [s || 'AUTO'];
 }
 
-function buildNodePlan(user: UserRecord, host: string, settings: PanelSettings, singleMax = 16): NodeSlot[] {
-  const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host);
-  const ports = parsePorts(user.ports || settings.default_ports || '443');
+function buildNodePlan(user: UserRecord, host: string, settings: PanelSettings, targetCount = 42): NodeSlot[] {
+  const mergedRaw = [user.clean_ips || '', settings.default_clean_ips || ''].filter(Boolean).join('\n');
+  const endpoints = parseEndpoints(mergedRaw, host);
+  const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
   const countries = resolveUserCountries(user.proxy_country);
   const slots: NodeSlot[] = [];
 
   if (countries.length > 1) {
-    // Exact Multi-Location: guarantee EVERY selected country enters the subscription
-    const perCountry = countries.length <= 5 ? 2 : 1;
+    // Exact Multi-Location: guarantee EVERY selected country gets rich dedicated nodes (up to 72 total)
+    const perCountry = countries.length <= 6 ? 6 : countries.length <= 12 ? 4 : 3;
     let idx = 0;
     for (let ci = 0; ci < countries.length; ci++) {
       const cc = countries[ci];
@@ -103,7 +122,7 @@ function buildNodePlan(user: UserRecord, host: string, settings: PanelSettings, 
         const port = ep.port || ports[idx % ports.length] || 443;
         const isTls = TLS_PORTS.has(port);
         const wsPathRaw = `/?ed=2048&cc=${cc}`;
-        const labelBase = `[${cc}] MiLi-${user.username}-${cc}-${k + 1}`;
+        const labelBase = `${SUB_PROFILE_NAME} | ${cc}-${k + 1}`;
         slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
         idx++;
       }
@@ -111,54 +130,84 @@ function buildNodePlan(user: UserRecord, host: string, settings: PanelSettings, 
     return slots;
   }
 
-  // Single country / AUTO mode
+  // Single country / AUTO mode: abundant nodes across clean endpoints & TLS/HTTP ports
   const cc = countries[0] || 'AUTO';
-  const list = endpoints.slice(0, singleMax);
-  for (let i = 0; i < list.length; i++) {
-    const ep = list[i];
-    const port = ep.port || ports[i % ports.length] || 443;
+  const count = Math.min(Math.max(targetCount, 36), Math.max(endpoints.length, 42));
+  for (let i = 0; i < count; i++) {
+    const ep = endpoints[i % endpoints.length];
+    const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
-    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
-    const labelBase = ep.label || `[${cc}] MiLi-${user.username}-${i + 1}`;
+    const wsPathRaw = cc !== 'AUTO' ? `/?ed=2048&cc=${cc}` : '/?ed=2048';
+    const suffix = ep.label ? `${ep.label}` : `N${i + 1}`;
+    const labelBase = `${SUB_PROFILE_NAME} | ${cc} ${suffix}`;
     slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
   }
   return slots;
 }
 
 export function buildUserLinks(user: UserRecord, host: string, settings: PanelSettings): string[] {
-  const slots = buildNodePlan(user, host, settings, 18);
+  const slots = buildNodePlan(user, host, settings, 42);
   const vl = P_VL();
   const tr = P_TR();
   const links: string[] = [];
 
+  // CRITICAL: Cloudflare WebSocket MUST use alpn=http/1.1 (never h2,http/1.1) so Xray/v2rayNG/Hiddify ping cleanly!
+  // ECH parameter uses the exact format "echDomain+dohUrl" and is attached ONLY when explicitly enabled.
+  const echValue =
+    user.ech_enabled === 1 && settings.ech_domain
+      ? `${settings.ech_domain}+${DEFAULT_DOH_URL}`
+      : '';
+
   for (const slot of slots) {
-    const wsPath = encodeURIComponent(slot.wsPathRaw);
     const tag = encodeURIComponent(slot.labelBase);
 
     if (user.protocol === vl || user.protocol === 'both') {
       if (slot.isTls) {
-        const echParam = user.ech_enabled && settings.ech_domain ? `&ech=${encodeURIComponent(settings.ech_domain)}` : '';
-        links.push(
-          `${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?encryption=none&security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}${echParam}#${tag}`
-        );
+        const params = new URLSearchParams({
+          encryption: 'none',
+          security: 'tls',
+          sni: host,
+          fp: 'chrome',
+          alpn: 'http/1.1',
+          type: 'ws',
+          host,
+          path: slot.wsPathRaw
+        });
+        if (echValue) params.set('ech', echValue);
+        if (user.fragment_enabled === 1) {
+          params.set('fragment', '10-20,10-20,tlshello');
+        }
+        links.push(`${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?${params.toString()}#${tag}`);
       } else {
-        links.push(
-          `${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?encryption=none&security=none&type=ws&host=${host}&path=${wsPath}#${tag}`
-        );
+        const params = new URLSearchParams({
+          encryption: 'none',
+          security: 'none',
+          type: 'ws',
+          host,
+          path: slot.wsPathRaw
+        });
+        links.push(`${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?${params.toString()}#${tag}`);
       }
     }
 
     if ((user.protocol === tr || user.protocol === 'both') && slot.isTls) {
-      links.push(
-        `${tr}://${encodeURIComponent(user.uuid)}@${slot.ep.host}:${slot.port}?security=tls&sni=${host}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=ws&host=${host}&path=${wsPath}#${encodeURIComponent(slot.labelBase + '-TR')}`
-      );
+      const params = new URLSearchParams({
+        security: 'tls',
+        sni: host,
+        fp: 'chrome',
+        alpn: 'http/1.1',
+        type: 'ws',
+        host,
+        path: slot.wsPathRaw
+      });
+      links.push(`${tr}://${encodeURIComponent(user.uuid)}@${slot.ep.host}:${slot.port}?${params.toString()}#${encodeURIComponent(slot.labelBase + ' TR')}`);
     }
   }
   return links;
 }
 
 export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings): string {
-  const slots = buildNodePlan(user, host, settings, 14);
+  const slots = buildNodePlan(user, host, settings, 40);
   const vl = P_VL();
   const names: string[] = [];
   const nodes: string[] = [];
@@ -166,7 +215,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   for (let idx = 0; idx < slots.length; idx++) {
     const slot = slots[idx];
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
-    const name = `${slot.labelBase}`;
+    const name = `${slot.labelBase} #${idx + 1}`;
     names.push(name);
     nodes.push(
 `  - name: "${name}"
@@ -176,7 +225,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     uuid: ${user.uuid}
     tls: ${slot.isTls ? 'true' : 'false'}
     udp: true
-    ${slot.isTls ? `servername: ${host}\n    client-fingerprint: chrome` : `skip-cert-verify: true`}
+    ${slot.isTls ? `servername: ${host}\n    client-fingerprint: chrome\n    alpn:\n      - http/1.1` : `skip-cert-verify: true`}
     network: ws
     ws-opts:
       path: "${slot.wsPathRaw}"
@@ -200,31 +249,32 @@ dns:
 proxies:
 ${nodes.join('\n')}
 proxy-groups:
-  - name: "MiLi-Auto"
+  - name: "${SUB_PROFILE_NAME} Auto"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
     interval: 300
     proxies:
 ${nameList}
-  - name: "MiLi-Select"
+  - name: "${SUB_PROFILE_NAME}"
     type: select
     proxies:
-      - "MiLi-Auto"
+      - "${SUB_PROFILE_NAME} Auto"
 ${nameList}
 rules:
-  - MATCH,MiLi-Select
+  - MATCH,${SUB_PROFILE_NAME}
 `;
 }
 
 export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings): string {
-  const slots = buildNodePlan(user, host, settings, 12);
+  const slots = buildNodePlan(user, host, settings, 40);
   const vl = P_VL();
   const outbounds: Record<string, unknown>[] = [];
   const tags: string[] = [];
 
-  for (const slot of slots) {
+  for (let idx = 0; idx < slots.length; idx++) {
+    const slot = slots[idx];
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
-    const tag = slot.labelBase;
+    const tag = `${slot.labelBase} #${idx + 1}`;
     tags.push(tag);
     outbounds.push({
       type: vl,
@@ -237,6 +287,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
             tls: {
               enabled: true,
               server_name: host,
+              alpn: ['http/1.1'],
               utls: { enabled: true, fingerprint: 'chrome' }
             }
           }
@@ -255,8 +306,8 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
     {
       log: { level: 'warn' },
       outbounds: [
-        { type: 'selector', tag: 'MiLi-Select', outbounds: ['MiLi-Auto', ...tags], default: 'MiLi-Auto' },
-        { type: 'urltest', tag: 'MiLi-Auto', outbounds: tags, url: 'https://www.gstatic.com/generate_204', interval: '5m' },
+        { type: 'selector', tag: SUB_PROFILE_NAME, outbounds: [`${SUB_PROFILE_NAME} Auto`, ...tags], default: `${SUB_PROFILE_NAME} Auto` },
+        { type: 'urltest', tag: `${SUB_PROFILE_NAME} Auto`, outbounds: tags, url: 'https://www.gstatic.com/generate_204', interval: '5m' },
         ...outbounds,
         { type: 'direct', tag: 'direct' }
       ]
@@ -279,10 +330,13 @@ export function buildSubResponse(
   const ua = (userAgent || '').toLowerCase();
   const fmt = (format || '').toLowerCase();
 
+  // Subscription profile name is ALWAYS @miliconfig
   const baseHeaders: Record<string, string> = {
     'Subscription-Userinfo': userInfoHeader,
     'Profile-Update-Interval': '12',
-    'Profile-Title': `base64:${utf8ToBase64('MiLi-' + user.username)}`,
+    'Profile-Title': `base64:${utf8ToBase64(SUB_PROFILE_NAME)}`,
+    'Support-Url': 'https://t.me/miliconfig',
+    'Profile-Web-Page-Url': 'https://t.me/miliconfig',
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*'
   };
@@ -292,7 +346,7 @@ export function buildSubResponse(
       headers: {
         ...baseHeaders,
         'Content-Type': 'text/yaml; charset=utf-8',
-        'Content-Disposition': `attachment; filename="MiLi-${user.username}.yaml"`
+        'Content-Disposition': `attachment; filename="${SUB_PROFILE_NAME}.yaml"`
       }
     });
   }
@@ -302,7 +356,7 @@ export function buildSubResponse(
       headers: {
         ...baseHeaders,
         'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="MiLi-${user.username}.json"`
+        'Content-Disposition': `attachment; filename="${SUB_PROFILE_NAME}.json"`
       }
     });
   }

@@ -1,5 +1,6 @@
 import { PanelSettings, UserRecord } from '../types';
 import { PANEL_STYLES } from './styles';
+import { CLIENT_APP_RELEASES } from '../ip-sources';
 
 function esc(s: string): string {
   return String(s || '')
@@ -31,6 +32,7 @@ const SVG = {
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>`,
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>',
   layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>',
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',
@@ -40,58 +42,19 @@ const SVG = {
 
 const BG_AND_FX_SCRIPT = `
 (function(){
-  const cv = document.getElementById('bgCanvas');
-  if (cv) {
-    const ctx = cv.getContext('2d');
-    let w = 0, h = 0, t = 0;
-    function resize(){ w = cv.width = innerWidth; h = cv.height = innerHeight; }
-    resize(); addEventListener('resize', resize);
-    function draw(){
-      if (!document.documentElement.classList.contains('gfx-off')) {
-        ctx.clearRect(0, 0, w, h);
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        ctx.strokeStyle = isLight ? 'rgba(5,150,105,0.14)' : 'rgba(0,255,102,0.13)';
-        ctx.lineWidth = 1;
-        const rows = 9;
-        for (let r = 0; r < rows; r++) {
-          ctx.beginPath();
-          const baseY = h * 0.25 + (r / rows) * h * 0.72;
-          for (let x = 0; x <= w; x += 28) {
-            const y = baseY + Math.sin(x * 0.008 + t + r * 0.65) * 18 + Math.cos(x * 0.004 - t * 0.7 + r) * 10;
-            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
-        t += 0.014;
-      }
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
-  }
-  const dot = document.getElementById('cursorDot');
-  const ring = document.getElementById('cursorRing');
-  if (dot && ring && matchMedia('(pointer:fine)').matches) {
-    let mx = -99, my = -99, rx = -99, ry = -99;
-    addEventListener('pointermove', (e) => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.opacity = '1'; ring.style.opacity = '1';
-      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-    });
-    (function loop(){
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-      requestAnimationFrame(loop);
-    })();
-  }
-  addEventListener('pointerdown', (e) => {
-    if (document.documentElement.classList.contains('gfx-off')) return;
-    window.__lastPt = { x: e.clientX, y: e.clientY };
-    const r = document.createElement('span');
-    r.className = 'touch-ripple';
-    r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
-    document.body.appendChild(r);
-    setTimeout(() => r.remove(), 540);
-  });
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('mili_theme') || 'obsidian';
+  const savedUi = localStorage.getItem('mili_ui') || 'expressive';
+  const savedFont = localStorage.getItem('mili_font') || 'vazirmatn';
+  const savedFs = localStorage.getItem('mili_fs') || '13.5px';
+  const themeColors = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
+  root.setAttribute('data-theme', themeColors[savedTheme] ? savedTheme : 'obsidian');
+  root.setAttribute('data-ui', savedUi);
+  root.setAttribute('data-font', savedFont);
+  root.style.setProperty('--fs', savedFs);
+  const meta = document.getElementById('themeMeta');
+  if (meta) meta.content = themeColors[savedTheme] || '#0b0d12';
+  window.addEventListener('pointerdown', e => { window.__lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
 })();
 `;
 
@@ -140,9 +103,6 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
-<canvas id="bgCanvas"></canvas>
-<div class="cursor-dot cursor-fx" id="cursorDot"></div>
-<div class="cursor-ring cursor-fx" id="cursorRing"></div>
 <div class="center-wrap">
   <div class="auth-card">
     <div style="display:flex;align-items:center;justify-content:space-between">
@@ -221,7 +181,6 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
-<canvas id="bgCanvas"></canvas>
 <div class="center-wrap">
   <div class="auth-card" style="width:min(520px,100%)">
     <div style="display:flex;align-items:center;justify-content:space-between">
@@ -255,6 +214,60 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
     </div>
   </div>
 </div>
+<!-- MODAL 7: APPEARANCE, THEMES, UI LAYOUT & FONT STUDIO -->
+<div class="modal-bg" id="themeModal" onclick="bgClose(event,'themeModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${SVG.palette}<span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('themeModal')">${SVG.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label data-i18n="th_palette">انتخاب تم مدرن</label>
+        <div class="swatch-grid" id="themeSwatches">
+          <button class="swatch" type="button" data-th="obsidian" onclick="setTheme('obsidian')"><span class="swatch-dot" style="background:#10b981"></span>M3E Obsidian</button>
+          <button class="swatch" type="button" data-th="oled" onclick="setTheme('oled')"><span class="swatch-dot" style="background:#000000;box-shadow:inset 0 0 0 2px #2dd4bf"></span>Pure OLED</button>
+          <button class="swatch" type="button" data-th="slate" onclick="setTheme('slate')"><span class="swatch-dot" style="background:#38bdf8"></span>Liquid Slate</button>
+          <button class="swatch" type="button" data-th="dusk" onclick="setTheme('dusk')"><span class="swatch-dot" style="background:#ff9e7d"></span>Expressive Dusk</button>
+          <button class="swatch" type="button" data-th="frost" onclick="setTheme('frost')"><span class="swatch-dot" style="background:#f4f6f9;box-shadow:inset 0 0 0 2px #059669"></span>Nordic Light</button>
+          <button class="swatch" type="button" data-th="sand" onclick="setTheme('sand')"><span class="swatch-dot" style="background:#fbf6ee;box-shadow:inset 0 0 0 2px #a8330f"></span>Warm Paper</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="th_layout">سبک رابط کاربری</label>
+        <div class="u-acts4" style="grid-template-columns:repeat(3,1fr)" id="uiModes">
+          <button class="btn sm" type="button" data-ui="expressive" onclick="setUiMode('expressive')">M3E Pill</button>
+          <button class="btn sm" type="button" data-ui="minimal" onclick="setUiMode('minimal')">Minimal Flat</button>
+          <button class="btn sm" type="button" data-ui="compact" onclick="setUiMode('compact')">Compact</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="th_font">فونت رابط کاربری</label>
+          <select id="fontSelect" onchange="setFontFamily(this.value)">
+            <option value="vazirmatn">Vazirmatn (Default)</option>
+            <option value="system">System UI (Fastest)</option>
+            <option value="mono">Mono Technical</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="th_fs">اندازه فونت</label>
+          <select id="fsSelect" onchange="setFontSize(this.value)">
+            <option value="12px">12px (Small)</option>
+            <option value="13px">13px (Compact)</option>
+            <option value="13.5px">13.5px (Default)</option>
+            <option value="14.5px">14.5px (Comfortable)</option>
+            <option value="15.5px">15.5px (Large)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-prim" type="button" onclick="closeModal('themeModal')" data-i18n="save">ذخیره و بستن</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 ${BG_AND_FX_SCRIPT}
@@ -281,13 +294,10 @@ export function renderDashboardPage(
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v4.0 | Edge Panel</title>
+<title>MiLiOS v5.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
-<canvas id="bgCanvas"></canvas>
-<div class="cursor-dot cursor-fx" id="cursorDot"></div>
-<div class="cursor-ring cursor-fx" id="cursorRing"></div>
 
 <div class="shell">
   <!-- Header: ZERO borders around icon buttons -->
@@ -296,17 +306,18 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v4.0.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v5.0.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
-      <button class="hdr-ico lang-pill" type="button" onclick="toggleLang()" id="langBtn" title="FA / EN">EN</button>
-      <a class="hdr-ico tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${SVG.send}</a>
-      <button class="hdr-ico" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${SVG.db}</button>
-      <button class="hdr-ico" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${SVG.download}<span class="dot"></span></button>
-      <button class="hdr-ico" type="button" onclick="loadAll()" title="Refresh">${SVG.refresh}</button>
-      <button class="hdr-ico" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${SVG.menu}</button>
-      <button class="hdr-ico danger" type="button" onclick="doLogout()" title="Logout">${SVG.logout}</button>
+      <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn" title="FA / EN">EN</button>
+      <button class="hdr-ico ic-tg" type="button" onclick="openTgProxyModal(event)" title="Telegram WebProxy">${SVG.send}</button>
+      <button class="hdr-ico ic-backup" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${SVG.db}</button>
+      <button class="hdr-ico ic-theme" type="button" onclick="openModal('themeModal', event)" title="Themes & Fonts">${SVG.palette}</button>
+      <button class="hdr-ico ic-update" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${SVG.download}<span class="dot"></span></button>
+      <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event)" title="Security">${SVG.lock}</button>
+      <button class="hdr-ico ic-menu" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${SVG.menu}</button>
+      <button class="hdr-ico ic-danger" type="button" onclick="doLogout()" title="Logout">${SVG.logout}</button>
     </div>
   </header>
 
@@ -321,7 +332,7 @@ export function renderDashboardPage(
   <!-- WINDOW 1: DASHBOARD -->
   <section class="win active" id="win-dash">
     <div class="win-head">
-      <div class="win-title"><span class="win-dots"><i></i><i></i><i></i></span>${SVG.grid}<span data-i18n="tab_dash">داشبورد</span></div>
+      <div class="win-title">${SVG.grid}<span data-i18n="tab_dash">داشبورد</span></div>
       <div class="win-tools">
         <button class="btn sm" type="button" onclick="loadAll()">${SVG.refresh}<span data-i18n="refresh">بروزرسانی</span></button>
       </div>
@@ -345,7 +356,7 @@ export function renderDashboardPage(
         </div>
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_core">هسته و نسخه</span>${SVG.layers}</div>
-          <div class="kpi-val">v4.0</div>
+          <div class="kpi-val">v5.0</div>
           <div class="kpi-sub"><span class="pill" id="kpiAutoUpd">OTA</span><span id="kpiProto">Dual-Core</span></div>
         </div>
       </div>
@@ -354,7 +365,14 @@ export function renderDashboardPage(
         <div class="kv-row"><span class="kv-k" data-i18n="core_storage">ذخیره‌سازی</span><span class="kv-v" id="stStorage">D1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_panel">مسیر مدیریت</span><span class="kv-v">${esc(panelPath)}</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_sub">مسیر اشتراک</span><span class="kv-v">${esc(subPath)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" style="color:var(--cyan);text-decoration:none">@miliconfig</a></span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
+      </div>
+
+      <div class="kv-card">
+        <div class="kv-row" style="padding-top:0;border:none"><span class="kv-k" data-i18n="clients_title">دانلود کلاینت‌های پیشنهادی</span><span class="pill">@miliconfig</span></div>
+        <div class="app-grid">
+          ${CLIENT_APP_RELEASES.map((a) => `<a class="app-link" href="${esc(a.url)}" target="_blank" rel="noopener"><b>${esc(a.name)}</b><span>${esc(a.platform)}</span></a>`).join('')}
+        </div>
       </div>
     </div>
   </section>
@@ -362,20 +380,15 @@ export function renderDashboardPage(
   <!-- WINDOW 2: USERS -->
   <section class="win" id="win-users">
     <div class="win-head">
-      <div class="win-title"><span class="win-dots"><i></i><i></i><i></i></span>${SVG.users}<span data-i18n="tab_users">کاربران</span></div>
+      <div class="win-title">${SVG.users}<span data-i18n="tab_users">کاربران</span></div>
       <div class="win-tools">
         <button class="btn sm btn-prim" type="button" onclick="openUserModal(null, event)">${SVG.plus}<span data-i18n="create_user">ایجاد کاربر</span></button>
       </div>
     </div>
     <div class="win-body">
-      <!-- Quick Action Orbs -->
-      <div class="orbs">
-        <button class="orb" type="button" onclick="quickAutoUser()" title="Quick Auto User">${SVG.bolt}</button>
-        <button class="orb orb-tg" type="button" onclick="openTgProxyModal(event)" title="Telegram WebProxy (MTProto)">${SVG.send}</button>
-        <button class="orb orb-amber" type="button" onclick="switchTab('multi')" title="Multi-Location">${SVG.globe}</button>
-        <button class="orb orb-violet" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${SVG.db}</button>
-        <button class="orb orb-rose" type="button" onclick="openModal('passModal', event)" title="Change Password">${SVG.lock}</button>
-      </div>
+      <button class="quick-cta" type="button" onclick="quickAutoUser()">
+        ${SVG.bolt}<span data-i18n="quick_user_btn">ساخت خودکار کاربر آماده (۵۰ گیگ · ۳۰ روز)</span>
+      </button>
       <div class="user-grid" id="userGrid"></div>
     </div>
   </section>
@@ -383,9 +396,16 @@ export function renderDashboardPage(
   <!-- WINDOW 3: LIVE SCANNER -->
   <section class="win" id="win-scan">
     <div class="win-head">
-      <div class="win-title"><span class="win-dots"><i></i><i></i><i></i></span>${SVG.radar}<span data-i18n="tab_scan">اسکنر زنده</span></div>
+      <div class="win-title">${SVG.radar}<span data-i18n="tab_scan">اسکنر زنده</span></div>
       <div class="win-tools">
-        <button class="btn sm btn-prim" type="button" onclick="runLiveScanner()">${SVG.radar}<span data-i18n="scan_start">اسکن مخازن زنده</span></button>
+        <select id="scanKind" style="width:auto;height:31px;padding:0 10px;font-size:11.5px;border-radius:99px">
+          <option value="ipv4">IPv4 Clean</option>
+          <option value="ipv6">IPv6 Clean</option>
+          <option value="domain">Edge Domains</option>
+          <option value="proxyip">ProxyIP</option>
+          <option value="socks5">SOCKS5</option>
+        </select>
+        <button class="btn sm btn-prim" type="button" onclick="runLiveScanner()">${SVG.radar}<span data-i18n="scan_start">اسکن زنده</span></button>
       </div>
     </div>
     <div class="win-body">
@@ -400,7 +420,7 @@ export function renderDashboardPage(
   <!-- WINDOW 4: MULTI-LOCATION -->
   <section class="win" id="win-multi">
     <div class="win-head">
-      <div class="win-title"><span class="win-dots"><i></i><i></i><i></i></span>${SVG.globe}<span data-i18n="tab_multi">چندلوکیشن</span></div>
+      <div class="win-title">${SVG.globe}<span data-i18n="tab_multi">چندلوکیشن</span></div>
       <span class="pill" id="multiCountBadge">0</span>
     </div>
     <div class="win-body">
@@ -428,12 +448,12 @@ export function renderDashboardPage(
     <div class="modal-body">
       <div class="ui-list" style="max-height:none">
         <div class="ui-row">
-          <span data-i18n="opt_theme">پوسته روشن / تاریک</span>
-          <button class="btn sm" type="button" onclick="toggleTheme()">${SVG.sun}<span id="themeTxt">AMOLED</span></button>
+          <span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span>
+          <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openModal('themeModal',event)">${SVG.palette}<span data-i18n="open">باز کردن</span></button>
         </div>
         <div class="ui-row">
-          <span data-i18n="opt_gfx">پس‌زمینه متحرک و افکت لمسی</span>
-          <button class="btn sm" type="button" onclick="toggleGfx()">${SVG.spark}<span id="gfxTxt">ON</span></button>
+          <span data-i18n="core_tg">کانال تلگرام @miliconfig</span>
+          <a class="btn sm" style="color:var(--c-chan)" href="https://t.me/miliconfig" target="_blank" rel="noopener">${SVG.send}<span>@miliconfig</span></a>
         </div>
         <div class="ui-row">
           <span data-i18n="opt_lang">زبان رابط کاربری (FA / EN)</span>
@@ -646,7 +666,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v4.0.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v5.0.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -672,7 +692,7 @@ const I18N = {
   fa: {
     tab_dash:'داشبورد', tab_users:'کاربران', tab_scan:'اسکنر', tab_multi:'چندلوکیشن',
     refresh:'بروزرسانی', kpi_users:'کاربران فعال', kpi_traffic:'حجم مصرفی', kpi_pool:'استخر پروکسی', kpi_core:'هسته و نسخه',
-    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', core_tg:'کانال پشتیبانی',
+    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', core_tg:'کانال پشتیبانی', clients_title:'دانلود کلاینت‌های پیشنهادی', quick_user_btn:'ساخت خودکار کاربر آماده (۵۰ گیگ · ۳۰ روز)', opt_studio:'ظاهر، تم‌ها و تنظیمات فونت', th_palette:'انتخاب تم مدرن', th_layout:'سبک رابط کاربری', th_font:'فونت رابط کاربری', th_fs:'اندازه فونت',
     create_user:'ایجاد کاربر', scan_start:'اسکن مخازن زنده', scan_hint:'آی‌پی‌های تمیز زنده از مخازن رسمی دریافت و به صورت لیست تعاملی نمایش داده می‌شوند.',
     multi_desc:'کشورهای دلخواه را انتخاب کنید؛ تمامی کشورهای انتخابی به‌صورت دقیق و بدون حذف وارد اشتراک می‌شوند.',
     multi_create:'ساخت کاربر چندلوکیشن', multi_save:'ذخیره پیش‌فرض پنل', multi_nodes:'نودهای زنده کشورهای انتخابی',
@@ -697,7 +717,7 @@ const I18N = {
   en: {
     tab_dash:'Dashboard', tab_users:'Users', tab_scan:'Scanner', tab_multi:'Multi-Location',
     refresh:'Refresh', kpi_users:'Active Users', kpi_traffic:'Total Traffic', kpi_pool:'Proxy Pool', kpi_core:'Core & Version',
-    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel',
+    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel', clients_title:'Recommended Client Apps', quick_user_btn:'Quick Auto-Create Ready User (50GB · 30d)', opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
     create_user:'New User', scan_start:'Scan Live Sources', scan_hint:'Live clean Cloudflare endpoints fetched from upstream sources as an interactive list.',
     multi_desc:'Select desired countries; every selected country is guaranteed dedicated nodes in subscriptions.',
     multi_create:'Create Multi-Location User', multi_save:'Save Panel Default', multi_nodes:'Live Nodes for Selected Countries',
@@ -808,6 +828,42 @@ function switchTab(tab){
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.win').forEach(w => w.classList.toggle('active', w.id === 'win-' + tab));
   if (tab === 'multi') updateMultiPreview();
+}
+
+
+const THEME_BG = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
+function syncAppearanceUI(){
+  const th = document.documentElement.getAttribute('data-theme') || 'obsidian';
+  const ui = document.documentElement.getAttribute('data-ui') || 'expressive';
+  const fn = document.documentElement.getAttribute('data-font') || 'vazirmatn';
+  const fs = localStorage.getItem('mili_fs') || '13.5px';
+  document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('on', b.dataset.th === th));
+  document.querySelectorAll('#uiModes button').forEach(b => b.classList.toggle('btn-prim', b.dataset.ui === ui));
+  const fsel = document.getElementById('fontSelect'); if (fsel) fsel.value = fn;
+  const ssel = document.getElementById('fsSelect'); if (ssel) ssel.value = fs;
+}
+function setTheme(name){
+  if (!THEME_BG[name]) name = 'obsidian';
+  document.documentElement.setAttribute('data-theme', name);
+  localStorage.setItem('mili_theme', name);
+  const meta = document.getElementById('themeMeta');
+  if (meta) meta.content = THEME_BG[name];
+  syncAppearanceUI();
+}
+function setUiMode(mode){
+  document.documentElement.setAttribute('data-ui', mode);
+  localStorage.setItem('mili_ui', mode);
+  syncAppearanceUI();
+}
+function setFontFamily(f){
+  document.documentElement.setAttribute('data-font', f);
+  localStorage.setItem('mili_font', f);
+  syncAppearanceUI();
+}
+function setFontSize(sz){
+  document.documentElement.style.setProperty('--fs', sz);
+  localStorage.setItem('mili_fs', sz);
+  syncAppearanceUI();
 }
 
 function toggleTheme(){

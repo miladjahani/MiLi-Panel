@@ -362,7 +362,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   // Live GitHub Scanner (ProxyIP / Clean IPv4 / Clean IPv6 / Edge Domains)
   if (path === '/api/scanner/fetch' && method === 'GET') {
     const rawKind = (url.searchParams.get('kind') || 'proxy').toLowerCase();
-    const kind = (['proxy', 'ipv4', 'ipv6', 'domain'].includes(rawKind) ? rawKind : 'proxy') as 'proxy' | 'ipv4' | 'ipv6' | 'domain';
+    const kind = (['proxy', 'ipv4', 'ipv6', 'domain', 'socks5'].includes(rawKind) ? rawKind : 'proxy') as 'proxy' | 'ipv4' | 'ipv6' | 'domain' | 'socks5';
     const country = (url.searchParams.get('country') || 'DE').toUpperCase();
     const limit = Math.min(80, Math.max(5, Number(url.searchParams.get('limit') || 30)));
     const result = await fetchLiveFromRepos(kind, country, limit);
@@ -387,8 +387,10 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       } else if (k === 'domain') {
         tasks.push(fetchLiveFromRepos('domain', cc, 20).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
         PREFERRED_EDGE_DOMAINS.slice(0, 8).forEach((d) => gathered.push(d));
-      } else if (k === 'proxyip' || k === 'socks5') {
+      } else if (k === 'proxyip') {
         tasks.push(fetchLiveFromRepos('proxy', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(`${x.address}#${x.country}`)); }).catch(() => {}));
+      } else if (k === 'socks5') {
+        tasks.push(fetchLiveFromRepos('socks5', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
       }
     }
     await Promise.all(tasks);
