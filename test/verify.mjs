@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('MiLiOS v6.0'));
+assert.ok((await setupPage.text()).includes('MiLiOS v6.1'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS v6.0'));
+assert.ok((await dashRes.text()).includes('MiLiOS v6.1'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -224,5 +224,21 @@ assert.ok(dashHtml.includes('عبور هوشمند (MiLi Stealth)'), 'MiLi Steal
 assert.ok(dashHtml.includes('تست پینگ همه'), 'Scanner Ping All button missing');
 assert.ok(dashHtml.includes('uProxyList'), 'Multi-location ProxyIP list missing');
 console.log('[PASS] v6.1.0 Dashboard JS syntax, zero emojis, MiLi Stealth, Scanner Actions & Multi-ProxyIP verified');
+
+
+// 4b. Verify PUT /api/users/:uuid, GET /api/overview, and GET /api/update/check
+const editUuidRes = await worker.fetch(
+  new Request(`https://mili.example.com/api/users/${quickJson.user.uuid}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ custom_proxy_ip: '199.68.196.28:443#CH\n23.27.139.111:443#US\n216.57.104.59:443#DE' })
+  }), env, ctx
+);
+assert.equal(editUuidRes.status, 200);
+const ovRes = await worker.fetch(new Request('https://mili.example.com/api/overview', { headers: { Cookie: cookieHeader } }), env, ctx);
+assert.equal(ovRes.status, 200);
+const ucRes = await worker.fetch(new Request('https://mili.example.com/api/update/check', { headers: { Cookie: cookieHeader } }), env, ctx);
+assert.equal(ucRes.status, 200);
+console.log('[PASS] v6.1.3 PUT /api/users/:uuid, /api/overview & /api/update/check verified');
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');

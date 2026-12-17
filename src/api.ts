@@ -11,6 +11,7 @@ import {
   getSessionSecret,
   getSetting,
   getUserById,
+  getUserByUuid,
   listUsers,
   setSetting,
   setSettingsBulk,
@@ -211,7 +212,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
   // Session overview
-  if (path === '/api/session' && method === 'GET') {
+  if ((path === '/api/session' || path === '/api/overview') && method === 'GET') {
     const [users, settings, dbInfo, pool] = await Promise.all([
       listUsers(env),
       getAllSettings(env),
@@ -248,9 +249,9 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
   // Change password
-  if (path === '/api/change-password' && method === 'POST') {
-    const body = (await request.json().catch(() => ({}))) as { current?: string; next?: string };
-    const nextPass = (body.next || '').trim();
+  if ((path === '/api/change-password' || path === '/api/password') && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { current?: string; next?: string; password?: string };
+    const nextPass = (body.next || body.password || '').trim();
     if (nextPass.length < 6) {
       return jsonResponse({ error: 'رمز جدید باید حداقل ۶ کاراکتر باشد' }, 400);
     }
@@ -387,13 +388,16 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
   }
 
-  // Single user routes: /api/users/:id
-  const userMatch = path.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle|renew))?$/);
-  if (userMatch) {
-    const id = Number(userMatch[1]);
+  // Single user routes: /api/users/:id_or_uuid
+  const userMatch = path.match(/^\/api\/users\/([^/]+)(?:\/(reset-traffic|toggle|renew))?$/);
+  if (userMatch && !['quick', 'bulk'].includes(userMatch[1])) {
+    const rawIdent = decodeURIComponent(userMatch[1]);
     const action = userMatch[2];
-    const existing = await getUserById(env, id);
+    const existing = /^\d+$/.test(rawIdent)
+      ? await getUserById(env, Number(rawIdent))
+      : await getUserByUuid(env, rawIdent);
     if (!existing) return jsonResponse({ error: 'کاربر یافت نشد' }, 404);
+    const id = existing.id;
 
     if (action === 'reset-traffic' && method === 'POST') {
       const updated = await updateUser(env, id, { used_bytes: 0 });
@@ -428,6 +432,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       if (body.ech_enabled !== undefined) patch.ech_enabled = body.ech_enabled ? 1 : 0;
       if (body.note !== undefined) patch.note = String(body.note).trim();
       if (body.extra_cfg !== undefined) patch.extra_cfg = typeof body.extra_cfg === 'string' ? body.extra_cfg : JSON.stringify(body.extra_cfg || {});
+      if (body.used_bytes !== undefined) patch.used_bytes = Math.max(0, Number(body.used_bytes) || 0);
       if (body.is_active !== undefined) patch.is_active = body.is_active ? 1 : 0;
       const updated = await updateUser(env, id, patch);
       return jsonResponse({ ok: true, user: updated });
@@ -865,7 +870,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '6.1.2';
+    const current = '6.1.3';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -953,7 +958,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '6.1.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '6.1.3', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

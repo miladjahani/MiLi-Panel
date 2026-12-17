@@ -1,5 +1,5 @@
 {
-  "version": "6.1.2",
+  "version": "6.1.3",
   "released_at": "2026-12-17",
   "notes": "MiLiOS v6.0: Fixed Theme Studio modal, restored circular quick-create orbs, 4-tab User Studio with dialMode (auto on Pages), crisp inline SVG flags, zero native select menus, and GitHub Actions IP Auto-Updater."
 }
