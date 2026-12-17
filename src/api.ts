@@ -367,6 +367,68 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true, kind, country, count: result.items.length, ...result });
   }
 
+  // Unified Live Multi-Source Scanner (POST /api/sources/fetch-live)
+  if (path === '/api/sources/fetch-live' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { sources?: string[]; country?: string; limit?: number };
+    const sources = Array.isArray(body.sources) && body.sources.length ? body.sources : ['ipv4', 'domain', 'proxyip'];
+    const cc = String(body.country || 'DE').toUpperCase();
+    const limit = Math.min(80, Math.max(10, Number(body.limit || 40)));
+    const gathered: string[] = [];
+    const tasks: Promise<void>[] = [];
+
+    for (const s of sources) {
+      const k = s.toLowerCase();
+      if (k === 'ipv4') {
+        tasks.push(fetchLiveFromRepos('ipv4', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+      } else if (k === 'ipv6') {
+        tasks.push(fetchLiveFromRepos('ipv6', cc, 20).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+      } else if (k === 'domain') {
+        tasks.push(fetchLiveFromRepos('domain', cc, 20).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+        PREFERRED_EDGE_DOMAINS.slice(0, 8).forEach((d) => gathered.push(d));
+      } else if (k === 'proxyip' || k === 'socks5') {
+        tasks.push(fetchLiveFromRepos('proxy', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(`${x.address}#${x.country}`)); }).catch(() => {}));
+      }
+    }
+    await Promise.all(tasks);
+    if (gathered.length === 0) {
+      const pool = await getProxyPool(env, cc === 'AUTO' ? 'ALL' : cc);
+      pool.slice(0, 25).forEach((p) => gathered.push(`${p.address}#${p.country}`));
+      PREFERRED_EDGE_DOMAINS.slice(0, 10).forEach((d) => gathered.push(d));
+    }
+    const unique = Array.from(new Set(gathered)).slice(0, limit);
+    return jsonResponse({ ok: true, count: unique.length, ips: unique });
+  }
+
+  // Random Clean IP or Country-Matched ProxyIP picker for User Editor
+  if (path === '/api/random-ips' && method === 'GET') {
+    const kind = (url.searchParams.get('kind') || 'clean').toLowerCase();
+    const rawCc = (url.searchParams.get('country') || 'DE').toUpperCase();
+    const cc = rawCc.startsWith('MULTI:') ? rawCc.slice(6).split(',')[0] || 'DE' : (rawCc === 'AUTO' || rawCc === 'MULTI' ? 'ALL' : rawCc);
+    const count = Math.min(20, Math.max(1, Number(url.searchParams.get('count') || 6)));
+    let candidates: string[] = [];
+    if (kind === 'proxy') {
+      const pool = await getProxyPool(env, cc);
+      candidates = pool.map((p) => p.address);
+      if (candidates.length < count) {
+        const live = await fetchLiveFromRepos('proxy', cc === 'ALL' ? 'DE' : cc, 25).catch(() => ({ items: [] }));
+        candidates.push(...live.items.map((x) => x.address));
+      }
+      if (candidates.length === 0) {
+        candidates = (DEFAULT_PROXY_POOL[cc] || DEFAULT_PROXY_POOL.DE || []).slice();
+      }
+    } else {
+      const live = await fetchLiveFromRepos('ipv4', 'DE', 30).catch(() => ({ items: [] }));
+      candidates = [...live.items.map((x) => x.address), ...PREFERRED_EDGE_DOMAINS];
+    }
+    // Fisher-Yates shuffle
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const picked = Array.from(new Set(candidates)).slice(0, count);
+    return jsonResponse({ ok: true, kind, country: cc, ips: picked });
+  }
+
   // Apply scanned IPs/domains directly to Panel Clean IPs or D1 Proxy Pool
   if (path === '/api/scanner/apply' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as {
@@ -413,7 +475,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
   // Backup & Restore JSON
-  if (path === '/api/backup' && method === 'GET') {
+  if ((path === '/api/backup' || path === '/api/backup/export') && method === 'GET') {
     const [users, settings] = await Promise.all([listUsers(env), getAllSettings(env)]);
     return jsonResponse({
       ok: true,
@@ -424,7 +486,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     });
   }
 
-  if (path === '/api/restore' && method === 'POST') {
+  if ((path === '/api/restore' || path === '/api/backup/import') && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as {
       users?: Array<Record<string, unknown>>;
       settings?: Record<string, string>;
@@ -470,7 +532,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const country = url.searchParams.get('country') || 'ALL';
     const items = await getProxyPool(env, country);
     const regions = Object.keys(DEFAULT_PROXY_POOL).sort();
-    return jsonResponse({ ok: true, regions, count: items.length, items });
+    return jsonResponse({ ok: true, regions, count: items.length, items, entries: items });
   }
 
   if (path === '/api/proxy-pool/seed' && method === 'POST') {
@@ -602,7 +664,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if (path === '/api/check-update' && method === 'GET') {
-    const current = '3.1.0';
+    const current = '3.2.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=');

@@ -6,6 +6,13 @@ const P_TR = () => atob('dHJvamFu');
 
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
 
+const FLAGS: Record<string, string> = {
+  DE: '🇩🇪', NL: '🇳🇱', FI: '🇫🇮', GB: '🇬🇧', US: '🇺🇸', FR: '🇫🇷',
+  SG: '🇸🇬', JP: '🇯🇵', TR: '🇹🇷', SE: '🇸🇪', CH: '🇨🇭', PL: '🇵🇱',
+  CA: '🇨🇦', AU: '🇦🇺', HK: '🇭🇰', KR: '🇰🇷', AE: '🇦🇪', IT: '🇮🇹',
+  ES: '🇪🇸', AT: '🇦🇹', BR: '🇧🇷', AUTO: '🌐'
+};
+
 function utf8ToBase64(input: string): string {
   const bytes = new TextEncoder().encode(input);
   let bin = '';
@@ -47,12 +54,9 @@ function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
       const p = Number(pStr);
       if (p > 0 && p <= 65535) port = p;
     } else if (clean.includes(':')) {
-      // Bare IPv6 without brackets
       host = `[${clean}]`;
     }
-    if (host) {
-      out.push({ host, port, label: labelPart ? labelPart.trim() : undefined });
-    }
+    if (host) out.push({ host, port, label: labelPart ? labelPart.trim() : undefined });
   }
   if (out.length === 0) out.push({ host: fallbackHost });
   return out;
@@ -66,21 +70,38 @@ function parsePorts(raw: string): number[] {
   return arr.length > 0 ? arr : [443];
 }
 
+function resolveUserCountries(rawCountry: string): string[] {
+  const s = (rawCountry || 'AUTO').trim().toUpperCase();
+  if (s === 'MULTI') return ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR'];
+  if (s.startsWith('MULTI:')) {
+    const list = s.slice(6).split(',').map((c) => c.trim()).filter(Boolean);
+    return list.length > 0 ? list : ['DE', 'NL', 'FI', 'US'];
+  }
+  if (s.includes(',')) {
+    const list = s.split(',').map((c) => c.trim()).filter(Boolean);
+    return list.length > 0 ? list : ['AUTO'];
+  }
+  return [s || 'AUTO'];
+}
+
 export function buildUserLinks(user: UserRecord, host: string, settings: PanelSettings): string[] {
   const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 20);
   const ports = parsePorts(user.ports || settings.default_ports || '443');
-  const cc = (user.proxy_country || 'AUTO').toUpperCase();
-  const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
-  const wsPath = encodeURIComponent(wsPathRaw);
+  const countries = resolveUserCountries(user.proxy_country);
   const vl = P_VL();
   const tr = P_TR();
   const links: string[] = [];
 
-  for (let i = 0; i < endpoints.length; i++) {
-    const ep = endpoints[i];
+  const totalNodes = Math.max(endpoints.length, countries.length);
+  for (let i = 0; i < totalNodes; i++) {
+    const ep = endpoints[i % endpoints.length];
+    const cc = countries[i % countries.length];
     const port = ep.port || ports[i % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
-    const labelBase = ep.label || `MiLi-${user.username}-${cc}-${i + 1}`;
+    const flag = FLAGS[cc] || '🌐';
+    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+    const wsPath = encodeURIComponent(wsPathRaw);
+    const labelBase = ep.label || `${flag} MiLi-${user.username}-${cc}-${i + 1}`;
     const tag = encodeURIComponent(labelBase);
 
     if (user.protocol === vl || user.protocol === 'both') {
@@ -108,17 +129,20 @@ export function buildUserLinks(user: UserRecord, host: string, settings: PanelSe
 export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings): string {
   const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 14);
   const ports = parsePorts(user.ports || settings.default_ports || '443');
-  const cc = (user.proxy_country || 'AUTO').toUpperCase();
-  const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+  const countries = resolveUserCountries(user.proxy_country);
   const vl = P_VL();
   const names: string[] = [];
   const nodes: string[] = [];
 
-  endpoints.forEach((ep, idx) => {
+  const totalNodes = Math.max(endpoints.length, countries.length);
+  for (let idx = 0; idx < totalNodes; idx++) {
+    const ep = endpoints[idx % endpoints.length];
+    const cc = countries[idx % countries.length];
     const port = ep.port || ports[idx % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
     const serverHost = ep.host.replace(/^\[|\]$/g, '');
-    const name = `MiLi-${cc}-${idx + 1}`;
+    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+    const name = `${FLAGS[cc] || '🌐'} MiLi-${cc}-${idx + 1}`;
     names.push(name);
     nodes.push(
 `  - name: "${name}"
@@ -135,7 +159,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
       headers:
         Host: ${host}`
     );
-  });
+  }
 
   const nameList = names.map((n) => `      - "${n}"`).join('\n');
   return `port: 7890
@@ -171,17 +195,20 @@ rules:
 export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings): string {
   const endpoints = parseEndpoints(user.clean_ips || settings.default_clean_ips || host, host).slice(0, 12);
   const ports = parsePorts(user.ports || settings.default_ports || '443');
-  const cc = (user.proxy_country || 'AUTO').toUpperCase();
-  const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+  const countries = resolveUserCountries(user.proxy_country);
   const vl = P_VL();
   const outbounds: Record<string, unknown>[] = [];
   const tags: string[] = [];
 
-  endpoints.forEach((ep, idx) => {
+  const totalNodes = Math.max(endpoints.length, countries.length);
+  for (let idx = 0; idx < totalNodes; idx++) {
+    const ep = endpoints[idx % endpoints.length];
+    const cc = countries[idx % countries.length];
     const port = ep.port || ports[idx % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
     const serverHost = ep.host.replace(/^\[|\]$/g, '');
-    const tag = `MiLi-${cc}-${idx + 1}`;
+    const wsPathRaw = `/?ed=2048${cc !== 'AUTO' ? `&cc=${cc}` : ''}`;
+    const tag = `${FLAGS[cc] || '🌐'} MiLi-${cc}-${idx + 1}`;
     tags.push(tag);
     outbounds.push({
       type: vl,
@@ -206,7 +233,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         early_data_header_name: 'Sec-WebSocket-Protocol'
       }
     });
-  });
+  }
 
   return JSON.stringify(
     {

@@ -2,7 +2,6 @@ import { MILI_LOGO_DATA_URI } from '../logo';
 import { PanelSettings, UserRecord } from '../types';
 import { MILI_OS_CSS } from './styles';
 
-// Minimal least-privilege Cloudflare API token link (only Workers, Pages, D1, Account Read)
 const CF_MINIMAL_TOKEN_URL =
   'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22page%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22page%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=';
 
@@ -29,7 +28,7 @@ export function renderManifestJson(panelPath = '/mili'): string {
 }
 
 export function renderServiceWorkerJs(): string {
-  return `const CACHE='milios-v3-1';
+  return `const CACHE='milios-v3-2';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',e=>{
@@ -54,28 +53,23 @@ export function renderAuthPage(mode: 'setup' | 'login', _theme: string, panelPat
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>MiLiOS — ${isSetup ? 'راه‌اندازی اولیه' : 'ورود'}</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
-<style>${MILI_OS_CSS}
-body{display:grid;place-items:center;padding:18px}
-.auth-win{width:100%;max-width:400px}
-</style>
+<style>${MILI_OS_CSS}body{display:grid;place-items:center;padding:14px}.auth-win{width:100%;max-width:360px}</style>
 </head>
 <body>
 <canvas id="bgCanvas"></canvas>
 <div class="win active auth-win">
   <div class="win-head">
-    <div class="win-title"><img src="${MILI_LOGO_DATA_URI}" alt="MiLi" style="width:26px;height:26px;border-radius:8px"> MiLiOS v3.1</div>
+    <div class="win-title"><img src="${MILI_LOGO_DATA_URI}" alt="MiLi" style="width:22px;height:22px;border-radius:7px"> MiLiOS v3.2</div>
     <div class="dots"><i></i><i></i><i></i></div>
   </div>
   <form class="win-body" id="authForm">
-    <div style="text-align:center;padding:6px 0">
-      <img src="${MILI_LOGO_DATA_URI}" alt="MiLi" style="width:68px;height:68px;border-radius:20px;border:1.5px solid var(--border-hi);box-shadow:var(--glow)">
-      <h2 style="margin-top:10px;font-size:17px">${isSetup ? 'تنظیم رمز عبور پنل MiLiOS' : 'ورود به MiLiOS'}</h2>
-      <p style="font-size:11.5px;color:var(--muted);margin-top:3px">${isSetup ? 'حداقل ۶ کاراکتر برای محافظت از پنل وارد کنید' : 'رمز مدیریت خود را وارد کنید'}</p>
+    <div style="text-align:center;padding:4px 0">
+      <img src="${MILI_LOGO_DATA_URI}" alt="MiLi" style="width:56px;height:56px;border-radius:16px;border:1px solid var(--border-hi);box-shadow:var(--glow)">
+      <h2 style="margin-top:8px;font-size:14.5px">${isSetup ? 'تنظیم رمز عبور پنل MiLiOS' : 'ورود به MiLiOS'}</h2>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:2px">${isSetup ? 'حداقل ۶ کاراکتر وارد کنید' : 'رمز مدیریت خود را وارد کنید'}</p>
     </div>
-    <div class="fld">
-      <input id="pass" type="password" dir="ltr" placeholder="Password..." required minlength="6" autocomplete="current-password">
-    </div>
-    <div id="err" style="color:var(--danger);font-size:12px;text-align:center;min-height:18px"></div>
+    <div class="fld"><input id="pass" type="password" dir="ltr" placeholder="Password..." required minlength="6" autocomplete="current-password"></div>
+    <div id="err" style="color:var(--danger);font-size:11px;text-align:center;min-height:15px"></div>
     <button class="btn btn-prim btn-block tap" type="submit">${isSetup ? 'راه‌اندازی و ورود' : 'ورود به پنل'}</button>
   </form>
 </div>
@@ -105,13 +99,18 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MiLiOS — ${esc(user.username)}</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
-<style>${MILI_OS_CSS}body{display:grid;place-items:center;padding:16px}</style>
+<style>${MILI_OS_CSS}body{display:grid;place-items:center;padding:12px}</style>
 </head>
 <body>
-<div class="win active" style="width:100%;max-width:440px">
+<div class="win active" style="width:100%;max-width:400px">
   <div class="win-head">
-    <div class="win-title">${esc(user.username)}</div>
-    <span class="u-status ${user.is_active ? '' : 'off'}">${user.is_active ? 'فعال' : 'غیرفعال'}</span>
+    <div class="win-title"><img src="${MILI_LOGO_DATA_URI}" alt="MiLi" style="width:20px;height:20px;border-radius:6px">${esc(user.username)}</div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <a class="ico-btn c-sky tap" style="width:28px;height:28px" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">
+        <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </a>
+      <span class="u-status ${user.is_active ? '' : 'off'}">${user.is_active ? 'فعال' : 'غیرفعال'}</span>
+    </div>
   </div>
   <div class="win-body">
     <div class="kv-box">
@@ -124,8 +123,10 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
       <input type="text" dir="ltr" readonly value="${esc(subUrl)}" id="subUrl">
     </div>
     <div class="u-acts2">
-      <button class="btn btn-prim tap" onclick="navigator.clipboard.writeText(document.getElementById('subUrl').value);this.textContent='کپی شد ✓'">کپی لینک ساب</button>
-      <a class="btn tap" style="text-decoration:none" href="${esc(subUrl)}?format=raw" target="_blank">مشاهده لینک‌ها</a>
+      <button class="btn btn-prim tap" onclick="navigator.clipboard.writeText(document.getElementById('subUrl').value);this.textContent='کپی شد ✓'">کپی ساب</button>
+      <button class="btn tap" onclick="navigator.clipboard.writeText(document.getElementById('subUrl').value+'?format=clash');this.textContent='Clash کپی شد ✓'">Clash</button>
+      <button class="btn tap" onclick="navigator.clipboard.writeText(document.getElementById('subUrl').value+'?format=singbox');this.textContent='Singbox کپی شد ✓'">Singbox</button>
+      <a class="btn tap" href="https://t.me/miliconfig" target="_blank" rel="noopener">@miliconfig ↗</a>
     </div>
   </div>
 </div>
@@ -166,14 +167,14 @@ export function renderDashboardPage(
 <div class="toast" id="toast"></div>
 
 <div class="os-shell">
-  <!-- Top OS Taskbar -->
+  <!-- Compact Top OS Taskbar -->
   <header class="taskbar">
     <div class="tb-top">
       <div class="brand-box">
         <div class="brand-logo"><img src="${MILI_LOGO_DATA_URI}" alt="MiLiOS"></div>
         <div class="brand-meta">
           <b>MiLiOS</b>
-          <span id="tbSub">v3.1.0 • EDGE</span>
+          <span id="tbSub">v3.2.0 • EDGE</span>
         </div>
       </div>
       <div class="tb-right">
@@ -187,20 +188,20 @@ export function renderDashboardPage(
       <button class="ico-btn tap" id="btnPwa" title="نصب اپلیکیشن PWA">
         <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 10v6m-2.5-2.5L12 16l2.5-2.5"/></svg>
       </button>
-      <button class="ico-btn c-sky tap" id="btnTgTop" title="وب‌پروکسی تلگرام">
+      <a class="ico-btn c-sky tap" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="کانال تلگرام @miliconfig">
         <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-      <button class="ico-btn c-teal tap" id="btnBackupTop" title="بکاپ و بازیابی D1">
+      </a>
+      <button class="ico-btn c-teal tap" id="btnBackupTop" title="بکاپ D1">
         <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
       </button>
-      <button class="ico-btn c-emerald tap" id="btnUpdateTop" title="بررسی و آپدیت پنل">
+      <button class="ico-btn c-emerald tap" id="btnUpdateTop" title="آپدیت پنل">
         <span class="upd-dot" id="updDot"></span>
         <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       </button>
-      <button class="ico-btn c-indigo tap" id="btnSecTop" title="تغییر رمز عبور">
+      <button class="ico-btn c-indigo tap" id="btnSecTop" title="تغییر رمز">
         <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
       </button>
-      <button class="ico-btn c-amber tap" id="btnRefreshTop" title="بروزرسانی داده‌ها">
+      <button class="ico-btn c-amber tap" id="btnRefreshTop" title="بروزرسانی">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
       </button>
       <button class="ico-btn c-rose tap" id="btnLogoutTop" title="خروج">
@@ -209,13 +210,12 @@ export function renderDashboardPage(
     </div>
   </header>
 
-  <!-- Update Banner (auto-shown when newer version exists) -->
   <div class="upd-banner" id="updBanner">
     <div>
       <b id="updBannerTitle">نسخه جدید آماده است</b>
-      <div style="font-size:11px;color:var(--muted)" id="updBannerSub"></div>
+      <div style="font-size:10px;color:var(--muted)" id="updBannerSub"></div>
     </div>
-    <button class="btn btn-prim btn-sm tap" onclick="openUpdateModal()">مشاهده و آپدیت</button>
+    <button class="btn btn-prim btn-xs tap" onclick="openUpdateModal()">آپدیت</button>
   </div>
 
   <!-- 4-Tab Pill Bar -->
@@ -226,7 +226,7 @@ export function renderDashboardPage(
         داشبورد
       </button>
       <button class="tab-btn tap" data-tab="users">
-        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
         کاربران
       </button>
       <button class="tab-btn tap" data-tab="scanner">
@@ -240,7 +240,7 @@ export function renderDashboardPage(
     </div>
   </nav>
 
-  <!-- WINDOW 1: DASHBOARD -->
+  <!-- WINDOW 1: DASHBOARD (Dynamic KPIs — Flags, D1, Latency, Requests) -->
   <section class="win active" id="win-dash">
     <div class="win-head">
       <div class="win-title">
@@ -248,42 +248,38 @@ export function renderDashboardPage(
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         داشبورد
       </div>
-      <button class="btn btn-sm tap" onclick="loadAll()">بروزرسانی</button>
+      <button class="btn btn-xs tap" onclick="loadAll()">بروزرسانی</button>
     </div>
     <div class="win-body">
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-top"><span>کاربران فعال</span><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
           <div class="kpi-val" id="kUsers">0 / 0</div>
-          <div class="kpi-sub">مدیریت D1</div>
-          <span class="kpi-num">01</span>
+          <div class="kpi-dyn"><span id="kUserNote">D1 آنلاین</span><span class="kpi-pill" id="kDbBadge">D1</span></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span>حجم مصرف‌شده</span><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="kpi-top"><span>مصرف و پینگ</span><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
           <div class="kpi-val" id="kUsage">0.00 GB</div>
-          <div class="kpi-sub">گزارش کل نودها</div>
-          <span class="kpi-num">02</span>
+          <div class="kpi-dyn"><span id="kReqNote">پاسخ لبه</span><span class="kpi-pill" id="kPing">0ms</span></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span>نودهای سالم</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></div>
+          <div class="kpi-top"><span>نودها و کشورها</span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></div>
           <div class="kpi-val" id="kPool">0</div>
-          <div class="kpi-sub">IPv4 / IPv6 / Domain</div>
-          <span class="kpi-num">03</span>
+          <div class="kpi-dyn"><span class="kpi-flags" id="kFlags">🇩🇪 🇳🇱 🇺🇸 🇫🇮 🇬🇧</span><span class="kpi-pill" id="kRegCount">21</span></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span>دیتاسنتر لبه</span><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg></div>
-          <div class="kpi-val" id="kColo">EDGE</div>
-          <div class="kpi-sub" id="kStorage">D1</div>
-          <span class="kpi-num">04</span>
+          <div class="kpi-val" id="kColo">🌐 EDGE</div>
+          <div class="kpi-dyn"><span id="kDefRegion">منطقه: AUTO</span><span class="kpi-pill" id="kTokPill">OK</span></div>
         </div>
       </div>
 
       <div class="kv-box">
         <div class="kv-head">
-          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-          وضعیت هسته MiLiOS
+          <span style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>وضعیت هسته MiLiOS</span>
+          <a class="btn btn-xs tap" href="https://t.me/miliconfig" target="_blank" rel="noopener">@miliconfig</a>
         </div>
-        <div class="kv-row"><span>لایه ذخیره‌سازی</span><code id="kvDb">D1</code></div>
+        <div class="kv-row"><span>دیتابیس</span><code id="kvDb">D1</code></div>
         <div class="kv-row"><span>مسیر مدیریت</span><code id="kvPanel">${esc(panelPath)}</code></div>
         <div class="kv-row"><span>مسیر اشتراک</span><code id="kvSub">${esc(subPath)}</code></div>
         <div class="kv-row"><span>توکن آپدیت خودکار</span><code id="kvTok">بررسی...</code></div>
@@ -300,36 +296,21 @@ export function renderDashboardPage(
         کاربران
       </div>
       <div class="win-acts">
-        <button class="btn btn-sm tap" onclick="loadUsers()">بروزرسانی</button>
-        <button class="btn btn-prim btn-sm tap" onclick="openUserModal(null)">+ ایجاد کاربر</button>
+        <button class="btn btn-xs tap" onclick="loadUsers()">بروزرسانی</button>
+        <button class="btn btn-prim btn-xs tap" onclick="openUserModal(null)">+ کاربر جدید</button>
       </div>
     </div>
     <div class="win-body">
-      <!-- 6 Glowing Preset Orbs + Telegram WebProxy Orb -->
       <div class="orbs-wrap">
         <div class="orbs-row">
-          <button class="orb orb-lime tap" onclick="quickUser('test')" title="تست ۲۴ ساعته (1GB)">
-            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </button>
-          <button class="orb orb-sky tap" onclick="quickUser('10gb')" title="استاندارد ۱۰ گیگ">
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </button>
-          <button class="orb orb-violet tap" onclick="quickUser('50gb')" title="پرفروش ۵۰ گیگ">
-            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </button>
-          <button class="orb orb-amber tap" onclick="quickUser('100gb')" title="ویژه ۱۰۰ گیگ">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/></svg>
-          </button>
-          <button class="orb orb-rose tap" onclick="quickUser('200gb')" title="پرو ۲۰۰ گیگ">
-            <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-          </button>
-          <button class="orb orb-cyan tap" onclick="quickUser('unlimited')" title="نامحدود VIP">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
-          </button>
+          <button class="orb orb-lime tap" onclick="quickUser('test')" title="تست ۲۴ ساعته (1GB)"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+          <button class="orb orb-sky tap" onclick="quickUser('10gb')" title="استاندارد ۱۰ گیگ"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>
+          <button class="orb orb-violet tap" onclick="quickUser('50gb')" title="پرفروش ۵۰ گیگ"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+          <button class="orb orb-amber tap" onclick="quickUser('100gb')" title="ویژه ۱۰۰ گیگ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/></svg></button>
+          <button class="orb orb-rose tap" onclick="quickUser('200gb')" title="پرو ۲۰۰ گیگ"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></button>
+          <button class="orb orb-cyan tap" onclick="quickUser('unlimited')" title="نامحدود VIP"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></button>
+          <button class="orb orb-sky tap" onclick="openTgModal()" title="ساخت وب‌پروکسی تلگرام"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
         </div>
-        <button class="orb orb-sky tap" onclick="openTgModal()" title="ساخت وب‌پروکسی تلگرام">
-          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
       </div>
 
       <div class="users-grid" id="usersList"></div>
@@ -344,7 +325,7 @@ export function renderDashboardPage(
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>
         اسکنر زنده
       </div>
-      <button class="btn btn-prim btn-sm tap" onclick="runLiveScan()">اسکن مخازن</button>
+      <button class="btn btn-prim btn-xs tap" onclick="runLiveScan()">اسکن مخازن</button>
     </div>
     <div class="win-body">
       <div class="scan-grid" id="scanGrid">
@@ -357,31 +338,36 @@ export function renderDashboardPage(
       </div>
 
       <div class="fld">
-        <label>نتیجه اسکن / آی‌پی‌های تمیز (قابل ویرایش)</label>
-        <textarea id="scanOut" placeholder="روی «اسکن مخازن» بزنید یا آی‌پی‌های خود را وارد کنید..."></textarea>
+        <label>نتیجه اسکن زنده (آی‌پی و دامنه‌های سالم)</label>
+        <textarea id="scanOut" placeholder="روی «اسکن مخازن» بزنید تا لیست زنده از مخازن گیت‌هاب دریافت شود..."></textarea>
       </div>
       <div class="u-acts2">
         <button class="btn btn-prim tap" onclick="applyCleanIps()">اعمال روی پنل</button>
-        <button class="btn tap" onclick="seedPoolFromScan()">ذخیره اتمیک در D1</button>
+        <button class="btn tap" onclick="seedPoolFromScan()">ذخیره اتمیک D1</button>
       </div>
     </div>
   </section>
 
-  <!-- WINDOW 4: MULTI-LOCATION -->
+  <!-- WINDOW 4: MULTI-LOCATION (Real Multi-Country Selector + 1-Click Multi-Location User) -->
   <section class="win" id="win-multi">
     <div class="win-head">
       <div class="win-title">
         <div class="dots"><i></i><i></i><i></i></div>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>
-        چندلوکیشن
+        چندلوکیشن (Multi-Location)
       </div>
-      <button class="btn btn-sm tap" onclick="saveRegionDefault()">ذخیره منطقه پیش‌فرض</button>
+      <span class="kpi-pill" id="multiCountBadge">0 کشور</span>
     </div>
     <div class="win-body">
+      <div style="font-size:10.5px;color:var(--muted)">چند کشور دلخواه را انتخاب کنید تا نودهای هر کشور با پرچم اختصاصی در اشتراک ساخته شود:</div>
       <div class="reg-grid" id="regGrid"></div>
+      <div class="u-acts2">
+        <button class="btn btn-prim tap" onclick="createMultiUser()">+ ساخت کاربر چندلوکیشن</button>
+        <button class="btn tap" onclick="saveMultiDefault()">ذخیره پیش‌فرض پنل</button>
+      </div>
       <div class="kv-box">
-        <div class="kv-head">مخزن نودهای منطقه انتخابی</div>
-        <textarea id="regNodes" readonly style="min-height:110px"></textarea>
+        <div class="kv-head"><span>نودهای زنده کشورهای انتخابی</span><span class="kpi-pill" id="regNodesCnt">0</span></div>
+        <textarea id="regNodes" readonly style="min-height:90px"></textarea>
       </div>
     </div>
   </section>
@@ -392,7 +378,7 @@ export function renderDashboardPage(
   <div class="sheet">
     <div class="sheet-head">
       <div class="brand-box">
-        <div class="brand-logo" style="width:32px;height:32px"><img src="${MILI_LOGO_DATA_URI}" alt="MiLi"></div>
+        <div class="brand-logo" style="width:26px;height:26px"><img src="${MILI_LOGO_DATA_URI}" alt="MiLi"></div>
         <div class="brand-meta"><b>MiLiOS</b><span>CONTROL CENTER</span></div>
       </div>
       <button class="ico-btn tap" onclick="closeModal('ccModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -420,10 +406,10 @@ export function renderDashboardPage(
     </div>
     <div class="sheet-body">
       <div class="mtabs">
-        <button class="mtab active tap" data-mt="info">اطلاعات کاربر</button>
+        <button class="mtab active tap" data-mt="info">اطلاعات</button>
         <button class="mtab tap" data-mt="proto">پروتکل‌ها</button>
-        <button class="mtab tap" data-mt="sec">امنیت و انتقال</button>
-        <button class="mtab tap" data-mt="addr">آدرس و منطقه</button>
+        <button class="mtab tap" data-mt="sec">امنیت و پورت</button>
+        <button class="mtab tap" data-mt="addr">آدرس و کشور</button>
         <button class="mtab tap" data-mt="adv">پیشرفته</button>
         <button class="mtab tap" data-mt="ext">افزونه‌ها</button>
       </div>
@@ -444,18 +430,18 @@ export function renderDashboardPage(
 
       <!-- Tab 2: Protocols -->
       <div class="mpane" id="mp-proto">
-        <label class="sw-row"><div><b>هسته اصلی (پیشنهادی)</b><small>پایدارترین پروتکل روی لبه کلودفلر</small></div><input type="checkbox" id="pMain" checked><span class="sw"></span></label>
-        <label class="sw-row"><div><b>هسته ثانویه (TLS)</b><small>سازگار با تمام کلاینت‌های مدرن</small></div><input type="checkbox" id="pAlt"><span class="sw"></span></label>
-        <label class="sw-row"><div><b>وضعیت فعال کاربر</b><small>غیرفعال‌سازی فوری اشتراک بدون حذف</small></div><input type="checkbox" id="uActive" checked><span class="sw"></span></label>
+        <label class="sw-row"><div><b>هسته اصلی (پیشنهادی)</b><small>پایدارترین اتصال روی لبه کلودفلر</small></div><input type="checkbox" id="pMain" checked><span class="sw"></span></label>
+        <label class="sw-row"><div><b>هسته ثانویه (TLS)</b><small>سازگار با تمام کلاینت‌ها</small></div><input type="checkbox" id="pAlt"><span class="sw"></span></label>
+        <label class="sw-row"><div><b>وضعیت فعال کاربر</b><small>فعال یا غیرفعال‌سازی فوری اشتراک</small></div><input type="checkbox" id="uActive" checked><span class="sw"></span></label>
       </div>
 
       <!-- Tab 3: Security & Ports -->
       <div class="mpane" id="mp-sec">
         <label class="sw-row"><div><b>رمزنگاری ECH</b><small>مخفی‌سازی SNI در لایه TLS</small></div><input type="checkbox" id="uEch"><span class="sw"></span></label>
-        <label class="sw-row"><div><b>فرگمنت TLS</b><small>تکه‌تکه‌سازی هدر اتصال برای شبکه‌های محدود</small></div><input type="checkbox" id="uFrag" checked><span class="sw"></span></label>
+        <label class="sw-row"><div><b>فرگمنت TLS</b><small>بهبود پایداری روی شبکه‌های محدود</small></div><input type="checkbox" id="uFrag" checked><span class="sw"></span></label>
         <div class="fld">
           <label>پورت‌های امن (TLS)</label>
-          <div class="ports-grid" id="tlsPorts">
+          <div class="ports-grid">
             <button type="button" class="port-pill on tap" data-p="443">TLS 443</button>
             <button type="button" class="port-pill on tap" data-p="2053">TLS 2053</button>
             <button type="button" class="port-pill on tap" data-p="2083">TLS 2083</button>
@@ -466,7 +452,7 @@ export function renderDashboardPage(
         </div>
         <div class="fld">
           <label>پورت‌های HTTP (اختیاری)</label>
-          <div class="ports-grid" id="httpPorts">
+          <div class="ports-grid">
             <button type="button" class="port-pill tap" data-p="80">HTTP 80</button>
             <button type="button" class="port-pill tap" data-p="8080">HTTP 8080</button>
             <button type="button" class="port-pill tap" data-p="8880">HTTP 8880</button>
@@ -478,33 +464,42 @@ export function renderDashboardPage(
         </div>
       </div>
 
-      <!-- Tab 4: Address & Region -->
+      <!-- Tab 4: Address, Region & Random IP / ProxyIP Pickers -->
       <div class="mpane" id="mp-addr">
         <div class="fld">
-          <label>منطقه خروجی (Country)</label>
+          <label>منطقه / چندلوکیشن (Country)</label>
           <select id="uCountry">
-            <option value="AUTO">AUTO (خودکار هوشمند)</option>
-            <option value="DE">DE — آلمان</option><option value="NL">NL — هلند</option>
-            <option value="FI">FI — فنلاند</option><option value="GB">GB — انگلیس</option>
-            <option value="US">US — آمریکا</option><option value="FR">FR — فرانسه</option>
-            <option value="SG">SG — سنگاپور</option><option value="JP">JP — ژاپن</option>
-            <option value="TR">TR — ترکیه</option><option value="SE">SE — سوئد</option>
-            <option value="CH">CH — سوئیس</option><option value="PL">PL — لهستان</option>
+            <option value="AUTO">🌐 AUTO — خودکار هوشمند</option>
+            <option value="MULTI">🌍 MULTI — چندلوکیشن (۸ کشور)</option>
+            <option value="DE">🇩🇪 DE — آلمان</option><option value="NL">🇳🇱 NL — هلند</option>
+            <option value="FI">🇫🇮 FI — فنلاند</option><option value="GB">🇬🇧 GB — انگلیس</option>
+            <option value="US">🇺🇸 US — آمریکا</option><option value="FR">🇫🇷 FR — فرانسه</option>
+            <option value="SG">🇸🇬 SG — سنگاپور</option><option value="JP">🇯🇵 JP — ژاپن</option>
+            <option value="TR">🇹🇷 TR — ترکیه</option><option value="SE">🇸🇪 SE — سوئد</option>
+            <option value="CH">🇨🇭 CH — سوئیس</option><option value="PL">🇵🇱 PL — لهستان</option>
+            <option value="CA">🇨🇦 CA — کانادا</option><option value="AE">🇦🇪 AE — امارات</option>
           </select>
         </div>
-        <div class="fld"><label>آی‌پی/دامنه تمیز اختصاصی (هر خط یک مورد)</label><textarea id="uCleanIps" placeholder="104.16.x.x یا دامنه تمیز"></textarea></div>
+        <div class="u-acts2">
+          <button type="button" class="btn btn-soft btn-xs tap" onclick="pickRandomForUser('clean')">+ آی‌پی تمیز تصادفی</button>
+          <button type="button" class="btn btn-soft btn-xs tap" onclick="pickRandomForUser('proxy')">+ ProxyIP تصادفی کشور</button>
+        </div>
+        <div class="fld"><label>آی‌پی/دامنه تمیز اختصاصی</label><textarea id="uCleanIps" placeholder="هر خط یک آی‌پی یا دامنه..."></textarea></div>
+        <div class="fld"><label>نود ProxyIP اختصاصی (متناسب با کشور)</label><input id="uCustomIp" type="text" dir="ltr" placeholder="ip:port"></div>
       </div>
 
       <!-- Tab 5: Advanced -->
       <div class="mpane" id="mp-adv">
-        <div class="fld"><label>نود خروجی اختصاصی (اختیاری)</label><input id="uCustomIp" type="text" dir="ltr" placeholder="ip:port"></div>
+        <div class="kv-box">
+          <div class="kv-row"><span>تمدید سریع +۳۰ روز</span><button type="button" class="btn btn-xs tap" onclick="renewEditingUser()">اعمال +۳۰ روز</button></div>
+          <div class="kv-row"><span>کانال پشتیبانی</span><a class="btn btn-xs tap" href="https://t.me/miliconfig" target="_blank">@miliconfig ↗</a></div>
+        </div>
       </div>
 
       <!-- Tab 6: Extensions -->
       <div class="mpane" id="mp-ext">
         <div class="kv-box">
-          <div class="kv-row"><span>وب‌پروکسی تلگرام</span><button type="button" class="btn btn-sm tap" onclick="closeModal('userModal');openTgModal()">باز کردن</button></div>
-          <div class="kv-row"><span>تمدید سریع +۳۰ روز</span><button type="button" class="btn btn-sm tap" onclick="renewEditingUser()">اعمال +۳۰ روز</button></div>
+          <div class="kv-row"><span>وب‌پروکسی تلگرام</span><button type="button" class="btn btn-xs tap" onclick="closeModal('userModal');openTgModal()">باز کردن</button></div>
         </div>
       </div>
     </div>
@@ -526,7 +521,7 @@ export function renderDashboardPage(
       <div class="fld"><label>لینک اتصال مستقیم تلگرام (TLS Secret)</label><input id="tgLink" type="text" dir="ltr" readonly></div>
       <div class="fld"><label>آدرس Relay وب / Bot API</label><input id="tgRelay" type="text" dir="ltr" readonly></div>
       <div class="u-acts2">
-        <a class="btn btn-prim tap" id="tgOpenBtn" href="#" target="_blank" style="text-decoration:none">اتصال در تلگرام ↗</a>
+        <a class="btn btn-prim tap" id="tgOpenBtn" href="#" target="_blank">اتصال در تلگرام ↗</a>
         <button class="btn tap" onclick="copyText(document.getElementById('tgLink').value,'لینک پروکسی کپی شد')">کپی لینک</button>
       </div>
       <button class="btn btn-block tap" onclick="loadTgProxy(true)">ساخت سکرت جدید (Rotate)</button>
@@ -534,25 +529,25 @@ export function renderDashboardPage(
   </div>
 </div>
 
-<!-- UPDATE MODAL (1-Click Auto-Update using stored CF_API_TOKEN) -->
+<!-- UPDATE MODAL -->
 <div class="backdrop" id="updModal" onclick="if(event.target===this)closeModal('updModal')">
   <div class="sheet">
     <div class="sheet-head">
-      <b>آپدیت خودکار پنل MiLiOS</b>
+      <b>آپدیت خودکار MiLiOS</b>
       <button class="ico-btn tap" onclick="closeModal('updModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="sheet-body">
       <div class="kv-box">
-        <div class="kv-row"><span>نسخه فعلی</span><code id="uCurVer">3.1.0</code></div>
+        <div class="kv-row"><span>نسخه فعلی</span><code id="uCurVer">3.2.0</code></div>
         <div class="kv-row"><span>آخرین نسخه</span><code id="uLatVer">...</code></div>
-        <div class="kv-row"><span>وضعیت توکن ذخیره شده</span><code id="uTokSt">...</code></div>
+        <div class="kv-row"><span>توکن ذخیره شده</span><code id="uTokSt">...</code></div>
       </div>
       <div class="fld" id="uTokBox" style="display:none">
-        <label>توکن کلودفلر (فقط یک‌بار وارد کنید تا ذخیره شود)</label>
+        <label>توکن کلودفلر (فقط یک‌بار وارد کنید)</label>
         <input id="uCfToken" type="password" dir="ltr" placeholder="Cloudflare API Token">
-        <a class="btn btn-sm tap" id="uAutoTokLink" href="#" target="_blank" style="text-decoration:none;margin-top:4px">ساخت خودکار توکن محدودشده کلودفلر ↗</a>
+        <a class="btn btn-xs tap" id="uAutoTokLink" href="#" target="_blank" style="margin-top:3px">ساخت خودکار توکن محدودشده کلودفلر ↗</a>
       </div>
-      <button class="btn btn-prim btn-block tap" id="btnDoUpd" onclick="runSelfUpdate()">شروع آپدیت درجا (با حفظ D1 و کاربران)</button>
+      <button class="btn btn-prim btn-block tap" id="btnDoUpd" onclick="runSelfUpdate()">شروع آپدیت درجا (حفظ D1 و کاربران)</button>
     </div>
   </div>
 </div>
@@ -561,12 +556,12 @@ export function renderDashboardPage(
 <div class="backdrop" id="passModal" onclick="if(event.target===this)closeModal('passModal')">
   <div class="sheet">
     <div class="sheet-head">
-      <b>تغییر رمز عبور پنل</b>
+      <b>تغییر رمز عبور</b>
       <button class="ico-btn tap" onclick="closeModal('passModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="sheet-body">
-      <div class="fld"><label>رمز عبور فعلی</label><input id="pOld" type="password" dir="ltr"></div>
-      <div class="fld"><label>رمز عبور جدید (حداقل ۶ کاراکتر)</label><input id="pNew" type="password" dir="ltr"></div>
+      <div class="fld"><label>رمز فعلی</label><input id="pOld" type="password" dir="ltr"></div>
+      <div class="fld"><label>رمز جدید (حداقل ۶ کاراکتر)</label><input id="pNew" type="password" dir="ltr"></div>
       <button class="btn btn-prim btn-block tap" onclick="changePass()">ذخیره رمز جدید</button>
     </div>
   </div>
@@ -577,13 +572,13 @@ export function renderDashboardPage(
 <script>
 const CFG = ${initCfg};
 const PALETTES = ['emerald','sunset','violet','ocean'];
-let STATE = { users: [], session: null, selectedRegion: 'AUTO', bgOn: true, deferredPwa: null };
+const FLAGS = {DE:'🇩🇪',NL:'🇳🇱',FI:'🇫🇮',GB:'🇬🇧',US:'🇺🇸',FR:'🇫🇷',SG:'🇸🇬',JP:'🇯🇵',TR:'🇹🇷',SE:'🇸🇪',CH:'🇨🇭',PL:'🇵🇱',CA:'🇨🇦',AU:'🇦🇺',HK:'🇭🇰',KR:'🇰🇷',AE:'🇦🇪',IT:'🇮🇹',ES:'🇪🇸',AT:'🇦🇹',BR:'🇧🇷',AUTO:'🌐'};
+let STATE = { users: [], session: null, multiSet: new Set(['DE','NL','FI','US']), bgOn: true, deferredPwa: null };
 
-// Register Service Worker for real PWA installability
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); STATE.deferredPwa = e; });
 
-// Tactile Ripple Engine on all .tap elements
+// Tactile Ripple
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.tap');
   if (!el) return;
@@ -593,17 +588,15 @@ document.addEventListener('pointerdown', (e) => {
   w.className = 'ripple-wave';
   w.style.cssText = 'width:'+sz+'px;height:'+sz+'px;left:'+(e.clientX-rect.left-sz/2)+'px;top:'+(e.clientY-rect.top-sz/2)+'px';
   el.appendChild(w);
-  setTimeout(() => w.remove(), 540);
+  setTimeout(() => w.remove(), 500);
 });
 
-// Toast Helper
 let toastTimer;
 function toast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 function copyText(txt, msg) {
   navigator.clipboard.writeText(txt).then(() => toast(msg || 'کپی شد ✓')).catch(() => toast('کپی ناموفق'));
@@ -611,31 +604,29 @@ function copyText(txt, msg) {
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// Persisted Theme / Mode / BG
 function applyVisualPrefs() {
   const mode = localStorage.getItem('mili_mode') || 'dark';
   const pal = localStorage.getItem('mili_pal') || 'emerald';
   STATE.bgOn = localStorage.getItem('mili_bg') !== '0';
   document.documentElement.setAttribute('data-mode', mode);
   document.documentElement.setAttribute('data-palette', pal);
-  document.getElementById('bgCanvas').style.opacity = STATE.bgOn ? '.62' : '0';
+  document.getElementById('bgCanvas').style.opacity = STATE.bgOn ? '.55' : '0';
 }
 applyVisualPrefs();
 
 function toggleMode() {
   const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('mili_mode', next); applyVisualPrefs(); toast(next === 'light' ? 'تم روشن فعال شد' : 'تم تاریک فعال شد');
+  localStorage.setItem('mili_mode', next); applyVisualPrefs(); toast(next === 'light' ? 'تم روشن' : 'تم تاریک');
 }
 function cyclePalette() {
   const cur = document.documentElement.getAttribute('data-palette') || 'emerald';
   const next = PALETTES[(PALETTES.indexOf(cur) + 1) % PALETTES.length];
-  localStorage.setItem('mili_pal', next); applyVisualPrefs(); toast('پالت رنگی: ' + next);
+  localStorage.setItem('mili_pal', next); applyVisualPrefs(); toast('پالت: ' + next);
 }
 function toggleBg() {
-  localStorage.setItem('mili_bg', STATE.bgOn ? '0' : '1'); applyVisualPrefs(); toast(STATE.bgOn ? 'پس‌زمینه متحرک روشن' : 'پس‌زمینه متحرک خاموش');
+  localStorage.setItem('mili_bg', STATE.bgOn ? '0' : '1'); applyVisualPrefs(); toast(STATE.bgOn ? 'پس‌زمینه روشن' : 'پس‌زمینه خاموش');
 }
 
-// Tab Switching
 document.querySelectorAll('.tab-btn').forEach((b) => {
   b.onclick = () => {
     const t = b.dataset.tab;
@@ -643,8 +634,6 @@ document.querySelectorAll('.tab-btn').forEach((b) => {
     document.querySelectorAll('.win').forEach(w => w.classList.toggle('active', w.id === 'win-' + t));
   };
 });
-
-// Modal 6-Tabs
 document.querySelectorAll('.mtab').forEach((b) => {
   b.onclick = () => {
     const t = b.dataset.mt;
@@ -652,14 +641,10 @@ document.querySelectorAll('.mtab').forEach((b) => {
     document.querySelectorAll('.mpane').forEach(p => p.classList.toggle('active', p.id === 'mp-' + t));
   };
 });
-
-// Port Pill Toggles & Scanner Card Toggles
 document.querySelectorAll('.port-pill').forEach(p => { p.onclick = () => p.classList.toggle('on'); });
 document.querySelectorAll('.scan-card').forEach(c => { c.onclick = () => c.classList.toggle('on'); });
 
-// Taskbar Buttons
 document.getElementById('btnDrawer').onclick = () => openModal('ccModal');
-document.getElementById('btnTgTop').onclick = () => openTgModal();
 document.getElementById('btnBackupTop').onclick = () => downloadBackup();
 document.getElementById('btnUpdateTop').onclick = () => openUpdateModal();
 document.getElementById('btnSecTop').onclick = () => openPassModal();
@@ -671,12 +656,9 @@ document.getElementById('btnPwa').onclick = async () => {
     const res = await STATE.deferredPwa.userChoice;
     if (res.outcome === 'accepted') toast('اپ MiLiOS نصب شد ✓');
     STATE.deferredPwa = null;
-  } else {
-    toast('از منوی مرورگر گزینه Add to Home Screen را بزنید');
-  }
+  } else { toast('از منوی مرورگر گزینه Add to Home Screen را بزنید'); }
 };
 
-// API Wrapper
 async function api(url, opts) {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...(opts || {}) });
   if (r.status === 401) { location.reload(); throw new Error('401'); }
@@ -685,17 +667,25 @@ async function api(url, opts) {
 
 async function loadAll() {
   try {
+    const t0 = performance.now();
     const s = await api('/api/session');
+    const ms = Math.max(1, Math.round(performance.now() - t0));
     STATE.session = s;
+    const ccKeys = Object.keys(s.stats.country_counts || {});
     document.getElementById('kUsers').textContent = (s.stats.active_users || 0) + ' / ' + (s.stats.total_users || 0);
+    document.getElementById('kDbBadge').textContent = (s.storage || 'D1').toUpperCase();
     document.getElementById('kUsage').textContent = ((s.stats.total_used_bytes || 0) / 1073741824).toFixed(2) + ' GB';
+    document.getElementById('kPing').textContent = ms + 'ms';
     document.getElementById('kPool').textContent = s.stats.proxy_pool_count || 0;
-    document.getElementById('kColo').textContent = s.colo || 'EDGE';
-    document.getElementById('kStorage').textContent = (s.storage || 'D1').toUpperCase();
-    document.getElementById('kvDb').textContent = (s.storage || 'D1').toUpperCase();
+    document.getElementById('kRegCount').textContent = ccKeys.length + ' کشور';
+    document.getElementById('kFlags').textContent = ccKeys.slice(0, 6).map(c => FLAGS[c] || '🌐').join(' ');
+    document.getElementById('kColo').textContent = '⚡ ' + (s.colo || 'EDGE');
+    document.getElementById('kDefRegion').textContent = 'پیش‌فرض: ' + (s.settings.default_proxy_country || 'AUTO');
+    document.getElementById('kTokPill').textContent = s.has_cf_token ? 'AUTO-UPD' : 'LOCAL';
+    document.getElementById('kvDb').textContent = (s.storage || 'D1').toUpperCase() + ' • ' + ms + 'ms';
     document.getElementById('kvTok').textContent = s.has_cf_token ? 'ذخیره شده ✓' : 'تنظیم نشده';
-    document.getElementById('tbSub').textContent = 'v3.1.0 • ' + (s.colo || 'EDGE');
-    renderRegions(s.stats.country_counts || {}, s.settings.default_proxy_country || 'AUTO');
+    document.getElementById('tbSub').textContent = 'v3.2.0 • ' + (s.colo || 'EDGE');
+    renderRegions(s.stats.country_counts || {});
     await loadUsers();
     checkUpdateQuiet();
   } catch {}
@@ -706,55 +696,56 @@ async function loadUsers() {
   STATE.users = res.users || [];
   const box = document.getElementById('usersList');
   if (!STATE.users.length) {
-    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 10px">هنوز کاربری نساخته‌اید؛ از دکمه‌های دایره‌ای بالا یا «ایجاد کاربر» شروع کنید.</div>';
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px 8px">هنوز کاربری نساخته‌اید؛ از دکمه‌های دایره‌ای بالا شروع کنید.</div>';
     return;
   }
   box.innerHTML = STATE.users.map((u) => {
     const subUrl = CFG.origin + CFG.subPath + '/' + encodeURIComponent(u.uuid);
     const stUrl = CFG.origin + '/status/' + encodeURIComponent(u.uuid);
     const usedMb = ((u.used_bytes || 0) / 1048576).toFixed(1);
-    const usedGb = ((u.used_bytes || 0) / 1073741824).toFixed(2);
     const pct = u.limit_gb > 0 ? Math.min(100, Math.round(((u.used_bytes || 0) / (u.limit_gb * 1073741824)) * 100)) : 6;
-    const expTxt = u.expiry_ts > 0 ? new Date(u.expiry_ts).toLocaleDateString('fa-IR') : 'بدون انقضا';
+    const expTxt = u.expiry_ts > 0 ? new Date(u.expiry_ts).toLocaleDateString('fa-IR') : 'نامحدود';
+    const regLabel = (u.proxy_country || 'AUTO').startsWith('MULTI') ? '🌍 ' + u.proxy_country : (FLAGS[u.proxy_country] || '🌐') + ' ' + (u.proxy_country || 'AUTO');
     return '<article class="u-card">' +
       '<div class="u-head">' +
         '<div><div class="u-name">' + u.username + '</div><div class="u-path">' + CFG.subPath + '/' + u.username + '</div></div>' +
         '<span class="u-status ' + (u.is_active ? '' : 'off') + '">' + (u.is_active ? 'فعال' : 'غیرفعال') + '</span>' +
       '</div>' +
-      '<div class="u-usage"><span>مصرف <b>' + usedMb + ' MB</b> (' + usedGb + ' GB)</span><span>' + (u.limit_gb > 0 ? u.limit_gb + ' GB' : 'نامحدود') + '</span></div>' +
+      '<div class="u-usage"><span>مصرف <b>' + usedMb + ' MB</b></span><span>' + (u.limit_gb > 0 ? u.limit_gb + ' GB' : 'نامحدود') + ' · ' + expTxt + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="u-tags">' +
         '<span class="tag">' + (u.protocol || 'both').toUpperCase() + '</span>' +
-        '<span class="tag">' + (u.proxy_country || 'AUTO') + '</span>' +
-        '<span class="tag">' + expTxt + '</span>' +
+        '<span class="tag">' + regLabel + '</span>' +
+      '</div>' +
+      '<div class="u-acts4">' +
+        '<button class="btn btn-prim btn-xs tap" onclick="copyText(\\'' + subUrl + '\\',\\'لینک ساب کپی شد ✓\\')">ساب</button>' +
+        '<button class="btn btn-soft btn-xs tap" onclick="copyText(\\'' + subUrl + '?format=clash\\',\\'لینک Clash کپی شد ✓\\')">Clash</button>' +
+        '<button class="btn btn-soft btn-xs tap" onclick="copyText(\\'' + subUrl + '?format=singbox\\',\\'لینک Singbox کپی شد ✓\\')">Singbox</button>' +
+        '<a class="btn btn-xs tap" href="' + stUrl + '" target="_blank">وضعیت ↗</a>' +
       '</div>' +
       '<div class="u-acts2">' +
-        '<button class="btn btn-prim tap" onclick="copyText(\\'' + subUrl + '\\',\\'لینک ساب کپی شد ✓\\')">کپی ساب</button>' +
-        '<a class="btn tap" style="text-decoration:none" href="' + stUrl + '" target="_blank">وضعیت ↗</a>' +
+        '<button class="btn btn-xs tap" onclick="openUserModal(' + u.id + ')">ویرایش پیشرفته</button>' +
+        '<button class="drawer-toggle tap" onclick="toggleDrawer(this)"><span>ابزارها</span><span>+</span></button>' +
       '</div>' +
-      '<button class="btn btn-block tap" onclick="openUserModal(' + u.id + ')">ویرایش پیشرفته</button>' +
-      '<button class="drawer-toggle tap" onclick="toggleDrawer(this)"><span>لینک‌ها و ابزارها</span><span>+</span></button>' +
       '<div class="drawer-body"><div class="drawer-inner"><div class="drawer-grid">' +
-        '<button class="btn btn-sm tap" onclick="copyText(\\'' + subUrl + '?format=clash\\',\\'لینک Clash کپی شد\\')">Clash</button>' +
-        '<button class="btn btn-sm tap" onclick="copyText(\\'' + subUrl + '?format=singbox\\',\\'لینک Singbox کپی شد\\')">Singbox</button>' +
-        '<button class="btn btn-sm tap" onclick="copyText(\\'' + subUrl + '?format=raw\\',\\'لینک‌های خام کپی شد\\')">لینک خام</button>' +
-        '<button class="btn btn-sm tap" onclick="renewUser(' + u.id + ')">تمدید +۳۰ روز</button>' +
-        '<button class="btn btn-sm tap" onclick="toggleUser(' + u.id + ',' + (u.is_active ? 0 : 1) + ')">' + (u.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی') + '</button>' +
-        '<button class="btn btn-sm btn-danger tap" onclick="delUser(' + u.id + ')">حذف</button>' +
+        '<button class="btn btn-xs tap" onclick="copyText(\\'' + subUrl + '?format=raw\\',\\'لینک خام کپی شد\\')">لینک خام</button>' +
+        '<button class="btn btn-xs tap" onclick="renewUser(' + u.id + ')">تمدید +۳۰ روز</button>' +
+        '<button class="btn btn-xs tap" onclick="toggleUser(' + u.id + ',' + (u.is_active ? 0 : 1) + ')">' + (u.is_active ? 'غیرفعال' : 'فعال') + '</button>' +
+        '<button class="btn btn-xs btn-danger tap" onclick="delUser(' + u.id + ')">حذف</button>' +
       '</div></div></div>' +
     '</article>';
   }).join('');
 }
 
 function toggleDrawer(btn) {
-  const body = btn.nextElementSibling;
+  const body = btn.parentElement.nextElementSibling;
   const open = body.classList.toggle('open');
   btn.lastElementChild.textContent = open ? '−' : '+';
 }
 
 async function quickUser(preset) {
   toast('در حال ساخت سریع...');
-  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset, country: STATE.selectedRegion }) });
+  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset }) });
   if (r.ok) { toast('کاربر ' + r.user.username + ' ساخته شد ✓'); loadAll(); } else { toast(r.error || 'خطا'); }
 }
 
@@ -772,12 +763,30 @@ function openUserModal(id) {
   document.getElementById('uActive').checked = !u || u.is_active === 1;
   document.getElementById('uEch').checked = Boolean(u && u.ech_enabled === 1);
   document.getElementById('uFrag').checked = !u || u.fragment_enabled === 1;
-  document.getElementById('uCountry').value = u ? (u.proxy_country || 'AUTO') : 'AUTO';
+  const sel = document.getElementById('uCountry');
+  const cc = u ? (u.proxy_country || 'AUTO') : 'AUTO';
+  sel.value = cc.startsWith('MULTI') ? 'MULTI' : cc;
   document.getElementById('uCleanIps').value = u ? (u.clean_ips || '') : '';
   document.getElementById('uCustomIp').value = u ? (u.custom_proxy_ip || '') : '';
   const activePorts = new Set((u ? u.ports : '443,2053,2083,8443').split(',').map(s => s.trim()));
   document.querySelectorAll('.port-pill').forEach(p => p.classList.toggle('on', activePorts.has(p.dataset.p)));
   openModal('userModal');
+}
+
+async function pickRandomForUser(kind) {
+  const cc = document.getElementById('uCountry').value || 'DE';
+  toast('دریافت تصادفی از مخازن...');
+  const r = await api('/api/random-ips?kind=' + kind + '&country=' + encodeURIComponent(cc) + '&count=' + (kind === 'proxy' ? 1 : 6));
+  if (r.ok && r.ips && r.ips.length) {
+    if (kind === 'proxy') {
+      document.getElementById('uCustomIp').value = r.ips[0];
+      toast('ProxyIP تصادفی (' + cc + ') اضافه شد ✓');
+    } else {
+      const cur = document.getElementById('uCleanIps').value.trim();
+      document.getElementById('uCleanIps').value = (cur ? cur + '\\n' : '') + r.ips.join('\\n');
+      toast(r.ips.length + ' آی‌پی تمیز تصادفی اضافه شد ✓');
+    }
+  } else { toast('موردی یافت نشد'); }
 }
 
 async function saveUser() {
@@ -802,7 +811,7 @@ async function saveUser() {
     ports
   };
   const r = await api(id ? '/api/users/' + id : '/api/users', { method: id ? 'PUT' : 'POST', body: JSON.stringify(payload) });
-  if (r.ok) { closeModal('userModal'); toast('تغییرات ذخیره شد ✓'); loadAll(); } else { toast(r.error || 'خطا در ذخیره'); }
+  if (r.ok) { closeModal('userModal'); toast('ذخیره شد ✓'); loadAll(); } else { toast(r.error || 'خطا'); }
 }
 
 async function renewUser(id) {
@@ -812,12 +821,12 @@ async function renewUser(id) {
 function renewEditingUser() { const id = document.getElementById('uId').value; if (id) renewUser(Number(id)); }
 async function toggleUser(id, active) {
   const r = await api('/api/users/' + id, { method: 'PUT', body: JSON.stringify({ is_active: active }) });
-  if (r.ok) { toast(active ? 'کاربر فعال شد' : 'کاربر غیرفعال شد'); loadAll(); }
+  if (r.ok) { toast(active ? 'فعال شد' : 'غیرفعال شد'); loadAll(); }
 }
 async function delUser(id) {
   if (!confirm('حذف این کاربر؟')) return;
   const r = await api('/api/users/' + id, { method: 'DELETE' });
-  if (r.ok) { toast('کاربر حذف شد'); loadAll(); }
+  if (r.ok) { toast('حذف شد'); loadAll(); }
 }
 
 // Telegram WebProxy
@@ -832,14 +841,14 @@ async function loadTgProxy(rotate) {
   }
 }
 
-// Live Scanner
+// Fixed Live Scanner (POST /api/sources/fetch-live)
 async function runLiveScan() {
   const srcs = Array.from(document.querySelectorAll('.scan-card.on')).map(c => c.dataset.src);
   toast('در حال اسکن مخازن زنده...');
-  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ sources: srcs }) });
-  if (r.ok) {
-    document.getElementById('scanOut').value = (r.ips || []).slice(0, 60).join('\\n');
-    toast((r.ips || []).length + ' نود سالم دریافت شد ✓');
+  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ sources: srcs, limit: 50 }) });
+  if (r.ok && r.ips) {
+    document.getElementById('scanOut').value = r.ips.join('\\n');
+    toast(r.ips.length + ' نود سالم دریافت شد ✓');
   } else { toast(r.error || 'خطا در اسکن'); }
 }
 async function applyCleanIps() {
@@ -854,27 +863,55 @@ async function seedPoolFromScan() {
   if (r.ok) { toast('در دیتابیس D1 ذخیره شد ✓'); loadAll(); }
 }
 
-// Multi-Location
-function renderRegions(counts, defCountry) {
-  STATE.selectedRegion = defCountry || 'AUTO';
-  const keys = ['AUTO', ...Object.keys(counts).sort()];
-  document.getElementById('regGrid').innerHTML = keys.map(c =>
-    '<button class="reg-btn tap ' + (c === STATE.selectedRegion ? 'active' : '') + '" onclick="selectRegion(\\'' + c + '\\')"><span>' + c + '</span><span style="opacity:.6">' + (counts[c] || '∞') + '</span></button>'
-  ).join('');
-  loadRegionNodes(STATE.selectedRegion);
+// Multi-Location (Multi-Select Country Chips + 1-Click Multi-Location User)
+function renderRegions(counts) {
+  const keys = Object.keys(counts).sort();
+  document.getElementById('regGrid').innerHTML = keys.map(c => {
+    const on = STATE.multiSet.has(c);
+    return '<button class="reg-btn tap ' + (on ? 'active' : '') + '" data-cc="' + c + '" onclick="toggleMultiRegion(\\'' + c + '\\')"><span>' + (FLAGS[c] || '🌐') + ' ' + c + '</span><span style="opacity:.6;font-size:10px">' + counts[c] + '</span></button>';
+  }).join('');
+  updateMultiPreview();
 }
-async function selectRegion(cc) {
-  STATE.selectedRegion = cc;
-  document.querySelectorAll('.reg-btn').forEach(b => b.classList.toggle('active', b.firstElementChild.textContent === cc));
-  loadRegionNodes(cc);
+function toggleMultiRegion(cc) {
+  if (STATE.multiSet.has(cc)) { if (STATE.multiSet.size > 1) STATE.multiSet.delete(cc); }
+  else STATE.multiSet.add(cc);
+  document.querySelectorAll('.reg-btn').forEach(b => b.classList.toggle('active', STATE.multiSet.has(b.dataset.cc)));
+  updateMultiPreview();
 }
-async function loadRegionNodes(cc) {
-  const r = await api('/api/proxy-pool?country=' + encodeURIComponent(cc === 'AUTO' ? '' : cc));
-  document.getElementById('regNodes').value = (r.entries || []).slice(0, 40).map(e => e.address + ' #' + e.country).join('\\n');
+async function updateMultiPreview() {
+  const list = Array.from(STATE.multiSet);
+  document.getElementById('multiCountBadge').textContent = list.length + ' کشور';
+  const r = await api('/api/proxy-pool?country=ALL');
+  const matched = (r.entries || r.items || []).filter(e => STATE.multiSet.has(e.country)).slice(0, 45);
+  document.getElementById('regNodesCnt').textContent = matched.length + ' نود';
+  document.getElementById('regNodes').value = matched.map(e => (FLAGS[e.country] || '') + ' ' + e.address + ' #' + e.country).join('\\n');
 }
-async function saveRegionDefault() {
-  const r = await api('/api/settings', { method: 'POST', body: JSON.stringify({ default_proxy_country: STATE.selectedRegion }) });
-  if (r.ok) toast('منطقه پیش‌فرض: ' + STATE.selectedRegion);
+async function createMultiUser() {
+  const list = Array.from(STATE.multiSet);
+  if (!list.length) return toast('حداقل یک کشور انتخاب کنید');
+  const val = 'MULTI:' + list.join(',');
+  toast('در حال ساخت کاربر چندلوکیشن...');
+  const r = await api('/api/users', {
+    method: 'POST',
+    body: JSON.stringify({
+      username: 'multi-' + Math.random().toString(36).slice(2, 6),
+      protocol: 'both',
+      limit_gb: 0,
+      expiry_days: 0,
+      proxy_country: val,
+      note: 'چندلوکیشن (' + list.join(', ') + ')'
+    })
+  });
+  if (r.ok) {
+    toast('کاربر چندلوکیشن ' + r.user.username + ' ساخته شد ✓');
+    loadAll();
+    document.querySelector('[data-tab="users"]').click();
+  } else { toast(r.error || 'خطا'); }
+}
+async function saveMultiDefault() {
+  const val = 'MULTI:' + Array.from(STATE.multiSet).join(',');
+  const r = await api('/api/settings', { method: 'POST', body: JSON.stringify({ default_proxy_country: val }) });
+  if (r.ok) { toast('پیش‌فرض چندلوکیشن ذخیره شد ✓'); loadAll(); }
 }
 
 // Backup / Restore
@@ -889,59 +926,58 @@ document.getElementById('restoreFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   const txt = await f.text();
   const r = await api('/api/backup/import', { method: 'POST', body: txt });
-  if (r.ok) { toast('بازیابی با موفقیت انجام شد ✓'); loadAll(); } else { toast(r.error || 'خطا در بازیابی'); }
+  if (r.ok) { toast('بازیابی انجام شد ✓'); loadAll(); } else { toast(r.error || 'خطا'); }
 };
 
-// Self-Update (1-click with stored CF_API_TOKEN)
+// Self-Update
 async function checkUpdateQuiet() {
   try {
     const r = await api('/api/check-update');
-    document.getElementById('uCurVer').textContent = r.current || '3.1.0';
-    document.getElementById('uLatVer').textContent = r.latest || '3.1.0';
-    document.getElementById('uTokSt').textContent = r.has_token ? 'ذخیره شده روی کلودفلر ✓' : 'نیاز به ورود یک‌باره';
+    document.getElementById('uCurVer').textContent = r.current || '3.2.0';
+    document.getElementById('uLatVer').textContent = r.latest || '3.2.0';
+    document.getElementById('uTokSt').textContent = r.has_token ? 'ذخیره شده ✓' : 'نیاز به ورود';
     document.getElementById('uTokBox').style.display = r.has_token ? 'none' : 'grid';
     document.getElementById('uAutoTokLink').href = CFG.tokenBase + encodeURIComponent('mili-' + Math.random().toString(36).slice(2, 7));
     if (r.has_update) {
       document.getElementById('updDot').classList.add('show');
       document.getElementById('updBanner').classList.add('show');
-      document.getElementById('updBannerTitle').textContent = 'نسخه جدید v' + r.latest + ' آماده است';
-      document.getElementById('updBannerSub').textContent = r.notes || 'برای بروزرسانی ۱ کلیکی ضربه بزنید';
+      document.getElementById('updBannerTitle').textContent = 'نسخه جدید v' + r.latest;
+      document.getElementById('updBannerSub').textContent = r.notes || 'آماده بروزرسانی ۱ کلیکی';
     }
   } catch {}
 }
 function openUpdateModal() { openModal('updModal'); checkUpdateQuiet(); }
 async function runSelfUpdate() {
   const btn = document.getElementById('btnDoUpd');
-  btn.disabled = true; btn.textContent = 'در حال بروزرسانی روی کلودفلر...';
+  btn.disabled = true; btn.textContent = 'در حال بروزرسانی...';
   try {
     const cf_api_token = (document.getElementById('uCfToken')?.value || '').trim();
     const r = await api('/api/update-panel', { method: 'POST', body: JSON.stringify({ cf_api_token }) });
     if (r.ok) { toast(r.message || 'آپدیت انجام شد ✓'); setTimeout(() => location.reload(), 1500); }
-    else { toast(r.error || 'خطا در آپدیت'); }
-  } finally { btn.disabled = false; btn.textContent = 'شروع آپدیت درجا (با حفظ D1 و کاربران)'; }
+    else { toast(r.error || 'خطا'); }
+  } finally { btn.disabled = false; btn.textContent = 'شروع آپدیت درجا (حفظ D1 و کاربران)'; }
 }
 
-// Password & Logout
 function openPassModal() { openModal('passModal'); }
 async function changePass() {
   const r = await api('/api/change-password', { method: 'POST', body: JSON.stringify({ current: document.getElementById('pOld').value, next: document.getElementById('pNew').value }) });
-  if (r.ok) { closeModal('passModal'); toast('رمز عبور تغییر کرد ✓'); } else { toast(r.error || 'خطا'); }
+  if (r.ok) { closeModal('passModal'); toast('رمز تغییر کرد ✓'); } else { toast(r.error || 'خطا'); }
 }
 async function doLogout() { await api('/api/logout', { method: 'POST' }); location.reload(); }
 
-// Smooth Orbital Background Canvas
+// Orbital Canvas
 (function(){
   const c = document.getElementById('bgCanvas'), ctx = c.getContext('2d');
   let w, h, t = 0;
   function resize(){ w = c.width = innerWidth; h = c.height = innerHeight; }
   resize(); addEventListener('resize', resize);
-  const stars = Array.from({length: 34}, () => ({ r: 70 + Math.random()*280, a: Math.random()*6.28, s: (Math.random()-.5)*.004, sz: 1 + Math.random()*2 }));
+  const stars = Array.from({length: 30}, () => ({ r: 65 + Math.random()*260, a: Math.random()*6.28, s: (Math.random()-.5)*.004, sz: 1 + Math.random()*1.8 }));
   function frame(){
     if (STATE.bgOn) {
       ctx.clearRect(0, 0, w, h); t += .003;
       const cx = w/2, cy = h*.32;
       ctx.strokeStyle = 'rgba(45,212,191,0.08)';
-      [110, 195, 290].forEach((r, i) => {
+      [100, 180, 270].forEach((r, i) => {
         ctx.beginPath();
         ctx.ellipse(cx, cy, r, r * .44, t * (i % 2 ? -.15 : .18), 0, Math.PI * 2);
         ctx.stroke();
@@ -949,7 +985,7 @@ async function doLogout() { await api('/api/logout', { method: 'POST' }); locati
       stars.forEach(p => {
         p.a += p.s;
         const x = cx + Math.cos(p.a) * p.r, y = cy + Math.sin(p.a) * p.r * .44;
-        ctx.fillStyle = 'rgba(129,140,248,0.48)';
+        ctx.fillStyle = 'rgba(129,140,248,0.45)';
         ctx.beginPath(); ctx.arc(x, y, p.sz, 0, Math.PI * 2); ctx.fill();
       });
     }
