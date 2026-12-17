@@ -162,7 +162,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       latency_ms: Date.now() - t0,
       colo,
       timestamp: Date.now()
-    });
+    }, 200, { 'Access-Control-Allow-Origin': '*' });
   }
 
   // Initial setup password
