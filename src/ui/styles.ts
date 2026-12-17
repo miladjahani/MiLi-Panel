@@ -512,25 +512,41 @@ html, body {
 .m3-sw.on::after { transform: translateX(18px); background: #fff; }
 [dir="rtl"] .m3-sw.on::after { transform: translateX(-18px); }
 
-/* MiLi Stealth Engine Card (Compact M3E, zero giant SVG) */
+/* MiLi Stealth Engine Bar — Ultra-Slim Minimal M3E Strip */
 .stealth-card {
-  border-radius: 15px; border: 0.5px solid var(--border-hi);
-  background: var(--surface-2); padding: 11px 12px;
-  display: flex; flex-direction: column; gap: 9px;
-  transition: border-color var(--fx-fast);
+  border-radius: 12px; border: 0.5px solid var(--border-hi);
+  background: var(--bg); padding: 7px 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  transition: border-color var(--fx-fast), background var(--fx-fast);
 }
-.stealth-card.on { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft), var(--surface-2) 60%); }
-.stealth-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.stealth-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); min-width: 0; }
+.stealth-card.on {
+  border-color: var(--accent);
+  background: linear-gradient(90deg, var(--accent-soft), var(--bg) 70%);
+}
+.stealth-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.stealth-title { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--text); min-width: 0; }
 .stealth-ico {
-  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
   display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--accent); border: 0.5px solid var(--border-hi);
+  background: var(--accent-soft); color: var(--accent); border: 0.5px solid var(--border);
 }
-.stealth-ico svg { width: 15px; height: 15px; display: block; }
+.stealth-ico svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
+.stealth-tag {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 1px 6px; border-radius: 99px; color: var(--accent);
+  background: var(--accent-soft); border: 0.5px solid var(--border);
+}
+.stealth-card .m3-sw { width: 34px; height: 19px; }
+.stealth-card .m3-sw::after { top: 2px; inset-inline-start: 2px; width: 13px; height: 13px; }
+.stealth-card .m3-sw.on::after { transform: translateX(15px); }
+[dir="rtl"] .stealth-card .m3-sw.on::after { transform: translateX(-15px); }
+.stealth-body {
+  display: none; flex-direction: column; gap: 7px;
+  padding-top: 7px; border-top: 0.5px solid var(--border);
+}
 .stealth-note {
-  font-size: 10.5px; line-height: 1.5; color: var(--muted);
-  padding: 6px 9px; border-radius: 9px; background: var(--bg); border: 0.5px solid var(--border);
+  font-size: 10px; line-height: 1.45; color: var(--muted);
+  padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 0.5px solid var(--border);
 }
 
 /* Scanner Quick Actions & Latency Badges */

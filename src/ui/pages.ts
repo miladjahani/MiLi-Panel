@@ -27,7 +27,8 @@ const SVG = {
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3z"/></svg>',
-  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>',
+  bolt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
+  stealth: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a9.5 9.5 0 0 1 8.2 4.7M21.5 12a9.5 9.5 0 0 1-4.7 8.2M12 21.5a9.5 9.5 0 0 1-8.2-4.7M2.5 12a9.5 9.5 0 0 1 4.7-8.2" opacity="0.48"/><path d="M12 5.2 18.8 12 12 18.8 5.2 12Z"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>',
   activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -252,7 +253,7 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v6.1.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v6.1.1 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -494,17 +495,17 @@ export function renderDashboardPage(
           <input type="text" id="uPorts" class="mono" value="443,2053,2083,2087,2096,8443" oninput="syncPortChipsFromInput()">
         </div>
 
-        <!-- MiLi Stealth Engine Card -->
+        <!-- MiLi Stealth Engine — Ultra-Slim Minimal Bar -->
         <div class="stealth-card" id="stealthCard">
           <div class="stealth-head">
             <div class="stealth-title">
-              <span class="stealth-ico">${SVG.shield}</span>
+              <span class="stealth-ico">${SVG.stealth}</span>
               <span data-i18n="stealth_title">عبور هوشمند (MiLi Stealth)</span>
-              <span class="pill">Pages</span>
+              <span class="stealth-tag">Pages</span>
             </div>
             <button type="button" class="m3-sw" id="swDialMode" onclick="toggleDialMode()" aria-label="Toggle MiLi Stealth"></button>
           </div>
-          <div id="dmBody" style="display:none;flex-direction:column;gap:8px">
+          <div class="stealth-body" id="dmBody">
             <div class="field">
               <label data-i18n="stealth_preset">پروفایل آماده عبور هوشمند</label>
               <div class="m3-dd" id="dd-uStealthPreset"></div>
@@ -707,7 +708,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.1.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.1.1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1065,7 +1066,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v6.1.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.1.1 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
