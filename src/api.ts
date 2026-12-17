@@ -568,5 +568,85 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
   }
 
+
+  // Check for newer MiLi-Panel release on GitHub
+  if (path === '/api/check-update' && method === 'GET') {
+    const current = '3.0.0';
+    try {
+      const r = await fetch('https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/version.json', {
+        headers: { 'User-Agent': 'MiLi-Updater/3.0' }
+      });
+      if (r.ok) {
+        const j = (await r.json()) as { version?: string; notes?: string };
+        const latest = j.version || current;
+        return jsonResponse({
+          ok: true,
+          current,
+          latest,
+          has_update: latest !== current,
+          notes: j.notes || ''
+        });
+      }
+    } catch {}
+    return jsonResponse({ ok: true, current, latest: current, has_update: false, notes: '' });
+  }
+
+  // Self-update panel directly from inside MiLi-Panel using CF API Token
+  if (path === '/api/update-panel' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { cf_api_token?: string; worker_name?: string; target?: string };
+    const settings = await getAllSettings(env);
+    const token = (body.cf_api_token || settings.cf_api_token || env.CF_API_TOKEN || '').trim();
+    if (!token || token.startsWith('••')) {
+      return jsonResponse({ error: 'توکن کلودفلر برای آپدیت خودکار وارد نشده است' }, 400);
+    }
+    try {
+      // Auto-discover Account ID from token
+      const accRes = await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=5', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const accJson = (await accRes.json()) as { success?: boolean; result?: Array<{ id: string }> };
+      const accountId = settings.cf_account_id || env.CF_ACCOUNT_ID || accJson.result?.[0]?.id || '';
+      const scriptName = (body.worker_name || settings.worker_name || env.WORKER_NAME || url.hostname.split('.')[0] || '').trim();
+      if (!accountId || !scriptName) {
+        return jsonResponse({ error: 'Account ID یا نام ورکر شناسایی نشد' }, 400);
+      }
+      const srcRes = await fetch('https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/dist/worker.js', {
+        headers: { 'User-Agent': 'MiLi-Updater/3.0' }
+      });
+      if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه از گیت‌هاب ناموفق بود' }, 502);
+      const code = await srcRes.text();
+
+      // Fetch existing bindings so D1 & env vars stay untouched!
+      const setRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/settings`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const setJson = (await setRes.json()) as { result?: { bindings?: unknown[]; placement?: unknown } };
+      const metadata: Record<string, unknown> = {
+        main_module: 'worker.js',
+        compatibility_date: '2025-02-01',
+        bindings: setJson.result?.bindings || []
+      };
+      if (setJson.result?.placement) metadata.placement = setJson.result.placement;
+
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
+
+      const up = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form
+      });
+      const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
+      if (!upJson.success) {
+        return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت ورکر' }, 400);
+      }
+      await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
+      return jsonResponse({ ok: true, message: 'پنل با موفقیت به آخرین نسخه بروزرسانی شد' });
+    } catch (e: unknown) {
+      return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
+    }
+  }
+
   return jsonResponse({ error: 'مسیر API یافت نشد' }, 404);
 }
