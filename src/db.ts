@@ -3,7 +3,7 @@ import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
-  theme: 'crimson',
+  theme: 'emerald',
   camouflage_mode: 'status',
   camouflage_url: '',
   panel_path: '/mili',

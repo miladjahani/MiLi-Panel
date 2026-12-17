@@ -1,9 +1,10 @@
 import { Env, ExecutionContext } from './types';
-import { ensureSchema, getAllSettings, getUserByUuid } from './db';
+import { ensureSchema, getAllSettings, getUserByUuid, listUsers } from './db';
 import { handleWebSocketUpgrade } from './proxy-core';
 import { serveCamouflage } from './camouflage';
 import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
 import { buildSubResponse } from './subscription';
+import { MILI_LOGO_PNG_B64 } from './logo';
 import {
   renderAuthPage,
   renderClientStatusPage,
@@ -18,10 +19,24 @@ function normalizePath(p: string, fallback: string): string {
   return s.length > 1 && s.endsWith('/') ? s.slice(0, -1) : s;
 }
 
+function base64ToUint8Array(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function resolveUserByIdentifier(env: Env, identifier: string) {
+  const byUuid = await getUserByUuid(env, identifier);
+  if (byUuid) return byUuid;
+  const all = await listUsers(env);
+  return all.find((u) => u.username.toLowerCase() === identifier.toLowerCase()) || null;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      // 1. WebSocket Edge Relay Upgrade (VLESS / Trojan)
+      // 1. WebSocket Edge Relay Upgrade
       const upgradeHeader = request.headers.get('Upgrade');
       if (upgradeHeader && upgradeHeader.toLowerCase() === 'websocket') {
         return await handleWebSocketUpgrade(request, env, ctx);
@@ -33,69 +48,110 @@ export default {
       const panelPath = normalizePath(settings.panel_path, '/mili');
       const subPath = normalizePath(settings.sub_path, '/sub');
 
-      // 2. PWA Assets
-      if (pathname === '/manifest.json') {
-        return new Response(renderManifestJson(), {
-          headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
+      // 2. Anti-crawler robots.txt
+      if (pathname === '/robots.txt') {
+        return new Response('User-agent: *\nDisallow: /\n', {
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
+        });
+      }
+
+      // 3. Real Installable PWA Assets (Manifest + PNG Icons + Service Worker)
+      if (pathname === '/manifest.webmanifest' || pathname === '/manifest.json') {
+        return new Response(renderManifestJson(panelPath), {
+          headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' }
+        });
+      }
+      if (pathname === '/icon-192.png' || pathname === '/icon-512.png') {
+        return new Response(base64ToUint8Array(MILI_LOGO_PNG_B64).buffer as ArrayBuffer, {
+          headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' }
         });
       }
       if (pathname === '/sw.js') {
         return new Response(renderServiceWorkerJs(), {
-          headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }
+          headers: {
+            'Content-Type': 'application/javascript; charset=utf-8',
+            'Service-Worker-Allowed': '/',
+            'Cache-Control': 'no-cache'
+          }
         });
       }
 
-      // 3. REST API
+      // 4. Live Telegram WebProxy / Bot API Relay: /tg-relay/:secret/*
+      if (pathname.startsWith('/tg-relay/')) {
+        const rest = pathname.slice('/tg-relay/'.length);
+        const slashIdx = rest.indexOf('/');
+        const providedSecret = slashIdx >= 0 ? rest.slice(0, slashIdx) : rest;
+        const targetPath = slashIdx >= 0 ? rest.slice(slashIdx) : '/';
+        if (!settings.tg_proxy_secret || providedSecret !== settings.tg_proxy_secret) {
+          return new Response('Unauthorized Relay', { status: 403 });
+        }
+        const upstream = `https://api.telegram.org${targetPath}${url.search}`;
+        const fwdHeaders = new Headers(request.headers);
+        fwdHeaders.delete('host');
+        const proxyRes = await fetch(upstream, {
+          method: request.method,
+          headers: fwdHeaders,
+          body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined
+        });
+        return new Response(proxyRes.body, {
+          status: proxyRes.status,
+          headers: {
+            'Content-Type': proxyRes.headers.get('Content-Type') || 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+
+      // 5. REST API
       if (pathname.startsWith('/api/')) {
         return await handleApiRequest(request, env, url);
       }
 
-      // 4. Subscription Endpoint: /sub/:uuid
+      // 6. Subscription Endpoint: /sub/:uuid OR /sub/:username
       if (pathname.startsWith(subPath + '/')) {
-        const uuid = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
-        const user = await getUserByUuid(env, uuid);
+        const ident = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
+        const user = await resolveUserByIdentifier(env, ident);
         if (!user || !user.is_active) {
           return new Response('Subscription not found or inactive', { status: 404 });
         }
-        const fmt = url.searchParams.get('format') || 'base64';
-        return buildSubResponse(user, url.host, settings, fmt);
+        const fmt = url.searchParams.get('format') || '';
+        const ua = request.headers.get('User-Agent') || '';
+        return buildSubResponse(user, url.host, settings, fmt, ua);
       }
 
-      // 5. Client Status Page: /status/:uuid
+      // 7. Client Status Page: /status/:uuid OR /status/:username
       if (pathname.startsWith('/status/')) {
-        const uuid = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
-        const user = await getUserByUuid(env, uuid);
+        const ident = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
+        const user = await resolveUserByIdentifier(env, ident);
         if (!user) {
           return new Response('User not found', { status: 404 });
         }
         return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
         });
       }
 
-      // 6. MiLi Panel UI (Secret Panel Path)
+      // 8. MiLiOS Panel UI (Secret Panel Path)
       if (pathname === panelPath || pathname === panelPath + '/') {
         const configured = await isPasswordConfigured(env);
+        const secHeaders = {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow'
+        };
         if (!configured) {
-          return new Response(renderAuthPage('setup', settings.theme, panelPath), {
-            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
-          });
+          return new Response(renderAuthPage('setup', settings.theme, panelPath), { headers: secHeaders });
         }
         const authed = await isAuthenticated(request, env);
         if (!authed) {
-          return new Response(renderAuthPage('login', settings.theme, panelPath), {
-            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
-          });
+          return new Response(renderAuthPage('login', settings.theme, panelPath), { headers: secHeaders });
         }
-        return new Response(renderDashboardPage(settings, url.origin, panelPath, subPath), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
-        });
+        return new Response(renderDashboardPage(settings, url.origin, panelPath, subPath), { headers: secHeaders });
       }
 
-      // 7. Default Anti-Abuse Camouflage Layer
+      // 9. Default Anti-Abuse Camouflage Layer
       return await serveCamouflage(request, settings);
-    } catch (err) {
-      // Global Error-1101 Shield: Never allow uncaught exceptions to crash the Worker isolate
+    } catch {
       return new Response(
         JSON.stringify({ ok: false, error: 'Edge gateway recovered from transient fault' }),
         { status: 500, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
@@ -109,7 +165,6 @@ export default {
         try {
           await ensureSchema(env);
           if (env.DB) {
-            // Auto-deactivate expired accounts daily
             await env.DB.prepare(`UPDATE users SET is_active = 0 WHERE expiry_ts > 0 AND expiry_ts < ? AND is_active = 1`)
               .bind(Date.now())
               .run();

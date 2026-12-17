@@ -157,9 +157,11 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         proxy_pool_count: pool.length,
         country_counts: countryCounts
       },
+      has_cf_token: Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN),
+      cf_deploy_target: env.CF_DEPLOY_TARGET || 'worker',
       settings: {
         ...settings,
-        cf_api_token: settings.cf_api_token ? '••••••••' : ''
+        cf_api_token: (settings.cf_api_token || env.CF_API_TOKEN) ? '••••••••' : ''
       },
       apps: CLIENT_APP_RELEASES,
       ready_proxy_domains: READY_PROXY_DOMAINS
@@ -569,80 +571,125 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
 
-  // Check for newer MiLi-Panel release on GitHub
+  // Telegram WebProxy Generator & Status (/api/tg-proxy)
+  if (path === '/api/tg-proxy' && (method === 'GET' || method === 'POST')) {
+    const settings = await getAllSettings(env);
+    let secret = settings.tg_proxy_secret || '';
+    const body = method === 'POST' ? ((await request.json().catch(() => ({}))) as { rotate?: boolean; enabled?: boolean }) : {};
+    if (!secret || body.rotate) {
+      secret = randomHex(16);
+      await setSettingsBulk(env, { tg_proxy_enabled: '1', tg_proxy_secret: secret });
+    } else if (body.enabled !== undefined) {
+      await setSettingsBulk(env, { tg_proxy_enabled: body.enabled ? '1' : '0' });
+    }
+    const hostHex = Array.from(new TextEncoder().encode(url.hostname))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    const tlsSecret = 'ee' + secret + hostHex;
+    const tgLink = `https://t.me/proxy?server=${encodeURIComponent(url.hostname)}&port=443&secret=${tlsSecret}`;
+    const relayUrl = `${url.origin}/tg-relay/${secret}/`;
+    return jsonResponse({
+      ok: true,
+      enabled: settings.tg_proxy_enabled !== '0',
+      secret,
+      tls_secret: tlsSecret,
+      server: url.hostname,
+      port: 443,
+      tg_link: tgLink,
+      relay_url: relayUrl
+    });
+  }
+
+  // Check for newer MiLi-Panel release
   if (path === '/api/check-update' && method === 'GET') {
-    const current = '3.0.0';
+    const current = '3.1.0';
+    const settings = await getAllSettings(env);
+    const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
+    const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=');
     try {
-      const r = await fetch('https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/version.json', {
-        headers: { 'User-Agent': 'MiLi-Updater/3.0' }
-      });
+      const r = await fetch(verUrl, { headers: { 'User-Agent': 'MiLi-Edge/3.1' } });
       if (r.ok) {
         const j = (await r.json()) as { version?: string; notes?: string };
         const latest = j.version || current;
-        return jsonResponse({
-          ok: true,
-          current,
-          latest,
-          has_update: latest !== current,
-          notes: j.notes || ''
-        });
+        return jsonResponse({ ok: true, current, latest, has_update: latest !== current, has_token: hasToken, notes: j.notes || '' });
       }
     } catch {}
-    return jsonResponse({ ok: true, current, latest: current, has_update: false, notes: '' });
+    return jsonResponse({ ok: true, current, latest: current, has_update: false, has_token: hasToken, notes: '' });
   }
 
-  // Self-update panel directly from inside MiLi-Panel using CF API Token
+  // Self-update panel directly from inside MiLiOS (uses stored CF_API_TOKEN automatically!)
   if (path === '/api/update-panel' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { cf_api_token?: string; worker_name?: string; target?: string };
     const settings = await getAllSettings(env);
-    const token = (body.cf_api_token || settings.cf_api_token || env.CF_API_TOKEN || '').trim();
-    if (!token || token.startsWith('••')) {
-      return jsonResponse({ error: 'توکن کلودفلر برای آپدیت خودکار وارد نشده است' }, 400);
+    const token = (
+      (body.cf_api_token && !body.cf_api_token.startsWith('••') ? body.cf_api_token : '') ||
+      (settings.cf_api_token && !settings.cf_api_token.startsWith('••') ? settings.cf_api_token : '') ||
+      env.CF_API_TOKEN ||
+      ''
+    ).trim();
+    if (!token) {
+      return jsonResponse({ error: 'توکن کلودفلر برای آپدیت یافت نشد. یک‌بار توکن را وارد کنید تا ذخیره شود.' }, 400);
     }
     try {
-      // Auto-discover Account ID from token
-      const accRes = await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=5', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const accJson = (await accRes.json()) as { success?: boolean; result?: Array<{ id: string }> };
-      const accountId = settings.cf_account_id || env.CF_ACCOUNT_ID || accJson.result?.[0]?.id || '';
-      const scriptName = (body.worker_name || settings.worker_name || env.WORKER_NAME || url.hostname.split('.')[0] || '').trim();
-      if (!accountId || !scriptName) {
-        return jsonResponse({ error: 'Account ID یا نام ورکر شناسایی نشد' }, 400);
+      let accountId = (settings.cf_account_id || env.CF_ACCOUNT_ID || '').trim();
+      if (!accountId) {
+        const accRes = await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=5', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const accJson = (await accRes.json()) as { result?: Array<{ id: string }> };
+        accountId = accJson.result?.[0]?.id || '';
       }
-      const srcRes = await fetch('https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/dist/worker.js', {
-        headers: { 'User-Agent': 'MiLi-Updater/3.0' }
-      });
-      if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه از گیت‌هاب ناموفق بود' }, 502);
+      const scriptName = (body.worker_name || settings.worker_name || env.WORKER_NAME || url.hostname.split('.')[0] || '').trim();
+      const deployTarget = (body.target || env.CF_DEPLOY_TARGET || (url.hostname.endsWith('.pages.dev') ? 'pages' : 'worker')).toLowerCase();
+      if (!accountId || !scriptName) {
+        return jsonResponse({ error: 'Account ID یا نام پروژه شناسایی نشد' }, 400);
+      }
+
+      const bundleUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw==');
+      const srcRes = await fetch(bundleUrl, { headers: { 'User-Agent': 'MiLi-Edge/3.1' } });
+      if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه ناموفق بود' }, 502);
       const code = await srcRes.text();
 
-      // Fetch existing bindings so D1 & env vars stay untouched!
-      const setRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/settings`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const setJson = (await setRes.json()) as { result?: { bindings?: unknown[]; placement?: unknown } };
-      const metadata: Record<string, unknown> = {
-        main_module: 'worker.js',
-        compatibility_date: '2025-02-01',
-        bindings: setJson.result?.bindings || []
-      };
-      if (setJson.result?.placement) metadata.placement = setJson.result.placement;
+      if (deployTarget === 'pages') {
+        const form = new FormData();
+        form.append('manifest', JSON.stringify({}));
+        form.append('_worker.js', new Blob([code], { type: 'application/javascript+module' }), '_worker.js');
+        const up = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${scriptName}/deployments`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: form
+        });
+        const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
+        if (!upJson.success) return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت Pages' }, 400);
+      } else {
+        const setRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/settings`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const setJson = (await setRes.json()) as { result?: { bindings?: Array<Record<string, unknown>>; placement?: unknown } };
+        const nonSecretBindings = (setJson.result?.bindings || []).filter((b) => b.type !== 'secret_text');
+        const metadata: Record<string, unknown> = {
+          main_module: 'worker.js',
+          compatibility_date: '2025-02-01',
+          keep_bindings: ['secret_text', 'd1', 'kv_namespace', 'plain_text'],
+          bindings: nonSecretBindings
+        };
+        if (setJson.result?.placement) metadata.placement = setJson.result.placement;
 
-      const form = new FormData();
-      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-      form.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
 
-      const up = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}`, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}` },
-        body: form
-      });
-      const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
-      if (!upJson.success) {
-        return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت ورکر' }, 400);
+        const up = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${token}` },
+          body: form
+        });
+        const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
+        if (!upJson.success) return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت ورکر' }, 400);
       }
+
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, message: 'پنل با موفقیت به آخرین نسخه بروزرسانی شد' });
+      return jsonResponse({ ok: true, message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

@@ -33,6 +33,7 @@ export interface Env {
   CAMOUFLAGE_URL?: string;
   CF_API_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
+  CF_DEPLOY_TARGET?: string;
   WORKER_NAME?: string;
   DEFAULT_PROXY_COUNTRY?: string;
   DEFAULT_PROXY_IP?: string;
@@ -45,12 +46,12 @@ export interface UserRecord {
   protocol: 'vless' | 'trojan' | 'both';
   limit_gb: number;
   used_bytes: number;
-  expiry_ts: number; // unix ms, 0 = unlimited
-  is_active: number; // 1 or 0
-  proxy_country: string; // e.g. 'AUTO', 'DE', 'NL', 'US', 'FI', 'GB', etc.
+  expiry_ts: number;
+  is_active: number;
+  proxy_country: string;
   custom_proxy_ip: string;
-  clean_ips: string; // comma or newline separated clean CF IPs
-  ports: string; // e.g. '443,8443,2053,2083,2087,2096'
+  clean_ips: string;
+  ports: string;
   fragment_enabled: number;
   ech_enabled: number;
   note: string;
@@ -60,7 +61,7 @@ export interface UserRecord {
 
 export interface ProxyPoolEntry {
   id?: number;
-  address: string; // ip:port
+  address: string;
   country: string;
   latency_ms: number;
   is_healthy: number;
@@ -68,7 +69,7 @@ export interface ProxyPoolEntry {
 }
 
 export interface PanelSettings {
-  theme: 'crimson' | 'midnight' | 'emerald' | 'violet' | 'amber' | 'light';
+  theme: 'emerald' | 'sunset' | 'violet' | 'ocean' | 'light';
   camouflage_mode: 'status' | 'blog' | 'nginx' | 'proxy';
   camouflage_url: string;
   panel_path: string;
@@ -81,8 +82,8 @@ export interface PanelSettings {
   fragment_packets: string;
   ech_domain: string;
   doh_url: string;
-  anti_abuse_strict: string; // '1' | '0'
-  tg_proxy_enabled: string; // '1' | '0'
+  anti_abuse_strict: string;
+  tg_proxy_enabled: string;
   tg_proxy_secret: string;
   cf_account_id: string;
   cf_api_token: string;

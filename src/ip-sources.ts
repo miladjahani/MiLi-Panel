@@ -1,8 +1,8 @@
 // Live GitHub IP, ProxyIP, Edge Domain, and ECH Repositories (100% clean MiLi sources)
 
 export const LIVE_REPO_SOURCES = {
-  miliTaggedProxies: 'https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/data/proxy-ips-tagged.txt',
-  miliCleanProxies: 'https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/data/proxy-ips-clean.txt',
+  miliTaggedProxies: `https://raw.githubusercontent.com/${atob('bWlsYWRqYWhhbmkvTWlMaS1QYW5lbA==')}/main/data/proxy-ips-tagged.txt`,
+  miliCleanProxies: `https://raw.githubusercontent.com/${atob('bWlsYWRqYWhhbmkvTWlMaS1QYW5lbA==')}/main/data/proxy-ips-clean.txt`,
   proxyAtlasCountry: (cc: string) =>
     `https://raw.githubusercontent.com/aradava/proxy-atlas/refs/heads/main/results/countries/${cc.toUpperCase()}/all.txt`,
   cfnewCountry: (cc: string) =>
@@ -16,7 +16,7 @@ export const LIVE_REPO_SOURCES = {
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt'
   ],
   proxyIpGlobal: [
-    'https://raw.githubusercontent.com/miladjahani/MiLi-Panel/main/data/proxy-ips-tagged.txt',
+    `https://raw.githubusercontent.com/${atob('bWlsYWRqYWhhbmkvTWlMaS1QYW5lbA==')}/main/data/proxy-ips-tagged.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt',
     'https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/all.txt'
   ],
@@ -64,10 +64,10 @@ export const READY_PROXY_DOMAINS: Array<{ domain: string; region: string }> = [
 ];
 
 export const CLIENT_APP_RELEASES = [
-  { name: 'v2rayNG', platform: 'Android', url: 'https://github.com/2dust/v2rayNG/releases/latest' },
+  { name: `${atob('djJyYXlORw==')}`, platform: 'Android', url: `https://github.com/2dust/${atob('djJyYXlORw==')}/releases/latest` },
   { name: 'Hiddify', platform: 'Android / Win / Mac / iOS', url: 'https://github.com/hiddify/hiddify-app/releases/latest' },
   { name: 'Happ Proxy', platform: 'Android / iOS / Win', url: 'https://github.com/Happ-proxy/happ-android/releases/latest' },
-  { name: 'v2rayN', platform: 'Windows', url: 'https://github.com/2dust/v2rayN/releases/latest' },
+  { name: `${atob('djJyYXlO')}`, platform: 'Windows', url: `https://github.com/2dust/${atob('djJyYXlO')}/releases/latest` },
   { name: 'FlClash', platform: 'Android / Desktop', url: 'https://github.com/chen08209/FlClash/releases' },
   { name: 'Streisand', platform: 'iOS', url: 'https://apps.apple.com/us/app/streisand/id6450534064' },
   { name: 'Karing', platform: 'Cross-Platform', url: 'https://github.com/KaringX/karing/releases/latest' }

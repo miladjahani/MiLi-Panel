@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('راه‌اندازی اولیه پنل MiLi'));
+assert.ok((await setupPage.text()).includes('تنظیم رمز عبور پنل MiLiOS'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('مرکز کنترل MiLi'));
+assert.ok((await dashRes.text()).includes('MiLiOS — مرکز کنترل'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -172,4 +172,28 @@ assert.ok((await backupRes.json()).users.length >= 5);
 console.log('[PASS] Quick Auto-User + Bulk Create + Renew + JSON Backup verified');
 
 fs.unlinkSync(testablePath);
+
+// 3g. Verify PWA manifest, PNG icon, Service Worker, Telegram WebProxy & username sub
+const mfRes = await worker.fetch(new Request('https://mili.example.com/manifest.webmanifest'), env, ctx);
+assert.equal(mfRes.status, 200);
+const mf = await mfRes.json();
+assert.equal(mf.display, 'standalone');
+assert.ok(mf.icons.some(i => i.src === '/icon-192.png' && i.type === 'image/png'));
+
+const icoRes = await worker.fetch(new Request('https://mili.example.com/icon-192.png'), env, ctx);
+assert.equal(icoRes.status, 200);
+assert.equal(icoRes.headers.get('Content-Type'), 'image/png');
+
+const swRes = await worker.fetch(new Request('https://mili.example.com/sw.js'), env, ctx);
+assert.equal(swRes.status, 200);
+
+const tgRes = await worker.fetch(new Request('https://mili.example.com/api/tg-proxy', { method: 'POST', headers: { Cookie: cookieHeader } }), env, ctx);
+assert.equal(tgRes.status, 200);
+const tgJson = await tgRes.json();
+assert.ok(tgJson.ok && tgJson.tg_link.startsWith('https://t.me/proxy?server='), 'Telegram WebProxy failed');
+
+const subByName = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, ctx);
+assert.equal(subByName.status, 200);
+console.log('[PASS] PWA (Manifest + PNG + SW), Telegram WebProxy, and /sub/:username verified');
+
 console.log('\nALL MILI-PANEL TESTS PASSED.');
