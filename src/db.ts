@@ -1,0 +1,381 @@
+import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
+import { DEFAULT_PROXY_POOL } from './proxy-data';
+import { randomHex } from './crypto';
+
+export const DEFAULT_SETTINGS: PanelSettings = {
+  theme: 'crimson',
+  camouflage_mode: 'status',
+  camouflage_url: '',
+  panel_path: '/mili',
+  sub_path: '/sub',
+  default_proxy_country: 'AUTO',
+  default_clean_ips: 'www.speedtest.net\nicook.hk\ntime.is\n104.16.132.229\n104.17.148.22',
+  fragment_length: '10-20',
+  fragment_interval: '10-20',
+  fragment_packets: 'tlshello',
+  ech_domain: 'cloudflare-ech.com',
+  anti_abuse_strict: '1',
+  cf_account_id: '',
+  cf_api_token: '',
+  worker_name: ''
+};
+
+// In-isolate safety caches & memory fallback (prevents Error 1101 when D1 is unbound)
+let schemaInitialized = false;
+const memSettings = new Map<string, string>();
+const memUsers = new Map<string, UserRecord>();
+let memAutoId = 1;
+const trafficBuffer = new Map<string, { bytes: number; lastFlush: number }>();
+
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    uuid TEXT UNIQUE NOT NULL,
+    protocol TEXT DEFAULT 'both',
+    limit_gb REAL DEFAULT 50,
+    used_bytes INTEGER DEFAULT 0,
+    expiry_ts INTEGER DEFAULT 0,
+    is_active INTEGER DEFAULT 1,
+    proxy_country TEXT DEFAULT 'AUTO',
+    custom_proxy_ip TEXT DEFAULT '',
+    clean_ips TEXT DEFAULT '',
+    ports TEXT DEFAULT '443,8443,2053,2083',
+    fragment_enabled INTEGER DEFAULT 1,
+    ech_enabled INTEGER DEFAULT 0,
+    note TEXT DEFAULT '',
+    created_at INTEGER DEFAULT 0,
+    last_seen INTEGER DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS proxy_pool (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    address TEXT UNIQUE NOT NULL,
+    country TEXT NOT NULL,
+    latency_ms INTEGER DEFAULT 0,
+    is_healthy INTEGER DEFAULT 1,
+    updated_at INTEGER DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_users_uuid ON users(uuid)`,
+  `CREATE INDEX IF NOT EXISTS idx_proxy_country ON proxy_pool(country, is_healthy)`
+];
+
+export async function ensureSchema(env: Env): Promise<{ mode: 'd1' | 'kv' | 'memory'; ok: boolean }> {
+  if (!env.DB) {
+    return { mode: env.KV ? 'kv' : 'memory', ok: true };
+  }
+  if (schemaInitialized) {
+    return { mode: 'd1', ok: true };
+  }
+  try {
+    const stmts = SCHEMA_STATEMENTS.map((sql) => env.DB!.prepare(sql));
+    await env.DB.batch(stmts);
+    schemaInitialized = true;
+    return { mode: 'd1', ok: true };
+  } catch (err) {
+    // Retry statement-by-statement for older D1 compatibility without throwing 1101
+    try {
+      for (const sql of SCHEMA_STATEMENTS) {
+        await env.DB.prepare(sql).run();
+      }
+      schemaInitialized = true;
+      return { mode: 'd1', ok: true };
+    } catch {
+      return { mode: env.KV ? 'kv' : 'memory', ok: false };
+    }
+  }
+}
+
+/**
+ * Atomic chunked D1 seeding for the curated ProxyIP pool.
+ * Splits into 40-row atomic batches so D1 never hits statement/payload limits.
+ */
+export async function atomicSeedProxyPool(
+  env: Env,
+  customEntries?: Array<{ address: string; country: string }>
+): Promise<{ inserted: number; total: number; mode: string }> {
+  const status = await ensureSchema(env);
+  const now = Date.now();
+  const list: Array<{ address: string; country: string }> = customEntries && customEntries.length > 0
+    ? customEntries
+    : Object.entries(DEFAULT_PROXY_POOL).flatMap(([country, addrs]) =>
+        addrs.map((address) => ({ address, country }))
+      );
+
+  if (status.mode !== 'd1' || !env.DB) {
+    return { inserted: list.length, total: list.length, mode: status.mode };
+  }
+
+  const CHUNK_SIZE = 40;
+  let inserted = 0;
+  for (let i = 0; i < list.length; i += CHUNK_SIZE) {
+    const chunk = list.slice(i, i + CHUNK_SIZE);
+    const stmts = chunk.map((item) =>
+      env.DB!.prepare(
+        `INSERT OR IGNORE INTO proxy_pool (address, country, latency_ms, is_healthy, updated_at) VALUES (?, ?, 0, 1, ?)`
+      ).bind(item.address, item.country, now)
+    );
+    try {
+      await env.DB.batch(stmts);
+      inserted += chunk.length;
+    } catch {
+      // Continue safely on partial contention
+    }
+  }
+  return { inserted, total: list.length, mode: 'd1' };
+}
+
+export async function getSetting(env: Env, key: string): Promise<string | null> {
+  await ensureSchema(env);
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = ?`).bind(key).first<{ value: string }>();
+      if (row && typeof row.value === 'string') return row.value;
+    } catch {}
+  }
+  if (env.KV) {
+    try {
+      const val = await env.KV.get(`setting:${key}`, 'text');
+      if (val !== null) return val;
+    } catch {}
+  }
+  return memSettings.get(key) ?? null;
+}
+
+export async function setSetting(env: Env, key: string, value: string): Promise<void> {
+  await ensureSchema(env);
+  memSettings.set(key, value);
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+      ).bind(key, value).run();
+    } catch {}
+  }
+  if (env.KV) {
+    try {
+      await env.KV.put(`setting:${key}`, value);
+    } catch {}
+  }
+}
+
+export async function getAllSettings(env: Env): Promise<PanelSettings> {
+  await ensureSchema(env);
+  const merged: Record<string, string> = { ...DEFAULT_SETTINGS };
+  if (env.PANEL_PATH) merged.panel_path = env.PANEL_PATH;
+  if (env.SUB_PATH) merged.sub_path = env.SUB_PATH;
+  if (env.CAMOUFLAGE_MODE) merged.camouflage_mode = env.CAMOUFLAGE_MODE;
+  if (env.CAMOUFLAGE_URL) merged.camouflage_url = env.CAMOUFLAGE_URL;
+  if (env.DEFAULT_PROXY_COUNTRY) merged.default_proxy_country = env.DEFAULT_PROXY_COUNTRY;
+  if (env.CF_ACCOUNT_ID) merged.cf_account_id = env.CF_ACCOUNT_ID;
+  if (env.CF_API_TOKEN) merged.cf_api_token = env.CF_API_TOKEN;
+  if (env.WORKER_NAME) merged.worker_name = env.WORKER_NAME;
+
+  if (env.DB) {
+    try {
+      const { results } = await env.DB.prepare(`SELECT key, value FROM settings`).all<{ key: string; value: string }>();
+      for (const r of results || []) {
+        if (r.key in merged) merged[r.key] = r.value;
+      }
+    } catch {}
+  } else {
+    for (const [k, v] of memSettings.entries()) {
+      if (k in merged) merged[k] = v;
+    }
+  }
+  return merged as unknown as PanelSettings;
+}
+
+export async function setSettingsBulk(env: Env, updates: Record<string, string>): Promise<void> {
+  await ensureSchema(env);
+  const entries = Object.entries(updates).filter(([, v]) => typeof v === 'string');
+  for (const [k, v] of entries) memSettings.set(k, v);
+  if (env.DB && entries.length > 0) {
+    try {
+      const stmts = entries.map(([k, v]) =>
+        env.DB!.prepare(
+          `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+        ).bind(k, v)
+      );
+      await env.DB.batch(stmts);
+    } catch {}
+  }
+}
+
+export async function getSessionSecret(env: Env): Promise<string> {
+  if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 16) return env.SESSION_SECRET;
+  const existing = await getSetting(env, '__session_secret');
+  if (existing && existing.length >= 16) return existing;
+  const created = randomHex(32);
+  await setSetting(env, '__session_secret', created);
+  return created;
+}
+
+export async function listUsers(env: Env): Promise<UserRecord[]> {
+  await ensureSchema(env);
+  if (env.DB) {
+    try {
+      const { results } = await env.DB.prepare(`SELECT * FROM users ORDER BY id DESC`).all<UserRecord>();
+      return results || [];
+    } catch {}
+  }
+  return Array.from(memUsers.values()).sort((a, b) => b.id - a.id);
+}
+
+export async function getUserByUuid(env: Env, uuid: string): Promise<UserRecord | null> {
+  await ensureSchema(env);
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(`SELECT * FROM users WHERE uuid = ?`).bind(uuid).first<UserRecord>();
+      return row || null;
+    } catch {}
+  }
+  for (const u of memUsers.values()) {
+    if (u.uuid === uuid) return u;
+  }
+  return null;
+}
+
+export async function getUserById(env: Env, id: number): Promise<UserRecord | null> {
+  await ensureSchema(env);
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(`SELECT * FROM users WHERE id = ?`).bind(id).first<UserRecord>();
+      return row || null;
+    } catch {}
+  }
+  for (const u of memUsers.values()) {
+    if (u.id === id) return u;
+  }
+  return null;
+}
+
+export async function createUser(env: Env, user: Omit<UserRecord, 'id'>): Promise<UserRecord> {
+  await ensureSchema(env);
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      user.username, user.uuid, user.protocol, user.limit_gb, user.used_bytes,
+      user.expiry_ts, user.is_active, user.proxy_country, user.custom_proxy_ip,
+      user.clean_ips, user.ports, user.fragment_enabled, user.ech_enabled,
+      user.note, user.created_at, user.last_seen
+    ).run();
+    const created = await getUserByUuid(env, user.uuid);
+    if (created) return created;
+  }
+  const rec: UserRecord = { id: memAutoId++, ...user };
+  memUsers.set(rec.uuid, rec);
+  return rec;
+}
+
+export async function updateUser(env: Env, id: number, patch: Partial<UserRecord>): Promise<UserRecord | null> {
+  await ensureSchema(env);
+  const existing = await getUserById(env, id);
+  if (!existing) return null;
+  const merged: UserRecord = { ...existing, ...patch, id };
+  if (env.DB) {
+    await env.DB.prepare(
+      `UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=? WHERE id=?`
+    ).bind(
+      merged.username, merged.protocol, merged.limit_gb, merged.used_bytes,
+      merged.expiry_ts, merged.is_active, merged.proxy_country, merged.custom_proxy_ip,
+      merged.clean_ips, merged.ports, merged.fragment_enabled, merged.ech_enabled,
+      merged.note, id
+    ).run();
+  } else {
+    memUsers.set(merged.uuid, merged);
+  }
+  return merged;
+}
+
+export async function deleteUser(env: Env, id: number): Promise<boolean> {
+  await ensureSchema(env);
+  if (env.DB) {
+    await env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(id).run();
+    return true;
+  }
+  for (const [k, v] of memUsers.entries()) {
+    if (v.id === id) {
+      memUsers.delete(k);
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Debounced traffic accounting to protect D1 from excessive write IOPS and prevent CPU 1101 spikes.
+ */
+export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, force = false): Promise<void> {
+  if (deltaBytes <= 0 && !force) return;
+  const now = Date.now();
+  const entry = trafficBuffer.get(uuid) || { bytes: 0, lastFlush: now };
+  entry.bytes += deltaBytes;
+  trafficBuffer.set(uuid, entry);
+
+  if (!force && entry.bytes < 512 * 1024 && now - entry.lastFlush < 30000) {
+    return;
+  }
+  const toFlush = entry.bytes;
+  entry.bytes = 0;
+  entry.lastFlush = now;
+
+  if (env.DB && toFlush > 0) {
+    try {
+      await env.DB.prepare(
+        `UPDATE users SET used_bytes = used_bytes + ?, last_seen = ? WHERE uuid = ?`
+      ).bind(toFlush, now, uuid).run();
+    } catch {}
+  } else if (memUsers.has(uuid)) {
+    const u = memUsers.get(uuid)!;
+    u.used_bytes += toFlush;
+    u.last_seen = now;
+  }
+}
+
+export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoolEntry[]> {
+  await ensureSchema(env);
+  if (env.DB) {
+    try {
+      const q = country && country !== 'ALL'
+        ? env.DB.prepare(`SELECT * FROM proxy_pool WHERE country = ? AND is_healthy = 1 ORDER BY latency_ms ASC LIMIT 120`).bind(country.toUpperCase())
+        : env.DB.prepare(`SELECT * FROM proxy_pool WHERE is_healthy = 1 ORDER BY country ASC, latency_ms ASC LIMIT 400`);
+      const { results } = await q.all<ProxyPoolEntry>();
+      if (results && results.length > 0) return results;
+    } catch {}
+  }
+  // Fallback seamlessly to curated embedded pool
+  const out: ProxyPoolEntry[] = [];
+  const now = Date.now();
+  for (const [cc, list] of Object.entries(DEFAULT_PROXY_POOL)) {
+    if (country && country !== 'ALL' && cc !== country.toUpperCase()) continue;
+    for (const address of list) {
+      out.push({ address, country: cc, latency_ms: 0, is_healthy: 1, updated_at: now });
+    }
+  }
+  return out;
+}
+
+export async function pickProxyIp(env: Env, preferredCountry: string, customProxyIp?: string): Promise<string> {
+  if (customProxyIp && customProxyIp.trim().length > 3) {
+    const list = customProxyIp.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+    if (list.length > 0) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+  }
+  const cc = (preferredCountry || 'AUTO').toUpperCase();
+  const candidates = cc === 'AUTO'
+    ? await getProxyPool(env, 'DE')
+    : await getProxyPool(env, cc);
+
+  if (candidates.length > 0) {
+    return candidates[Math.floor(Math.random() * candidates.length)].address;
+  }
+  const fallback = DEFAULT_PROXY_POOL.DE || DEFAULT_PROXY_POOL.NL || ['89.117.1.150:443'];
+  return fallback[Math.floor(Math.random() * fallback.length)];
+}

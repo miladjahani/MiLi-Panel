@@ -1,0 +1,17 @@
+{
+  "name": "mili-panel",
+  "version": "1.0.0",
+  "description": "MiLi — Android 17/18 Material Expressive Cloudflare Workers & Pages Edge Relay Panel with Atomic D1 & Anti-Abuse Architecture",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/verify.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "pages:deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2"
+  }
+}

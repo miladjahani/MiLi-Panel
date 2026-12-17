@@ -1,0 +1,360 @@
+import { Env } from './types';
+import {
+  atomicSeedProxyPool,
+  createUser,
+  deleteUser,
+  ensureSchema,
+  getAllSettings,
+  getProxyPool,
+  getSessionSecret,
+  getSetting,
+  getUserById,
+  listUsers,
+  setSetting,
+  setSettingsBulk,
+  updateUser
+} from './db';
+import {
+  generateUUID,
+  getCookie,
+  hashPassword,
+  signSessionToken,
+  verifyPassword,
+  verifySessionToken
+} from './crypto';
+import { DEFAULT_PROXY_POOL } from './proxy-data';
+
+const COOKIE_NAME = 'mili_session';
+
+export function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...(extraHeaders || {})
+    }
+  });
+}
+
+export async function isPasswordConfigured(env: Env): Promise<boolean> {
+  if (env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.trim().length > 0) return true;
+  const saved = await getSetting(env, '__admin_password');
+  return Boolean(saved && saved.length > 0);
+}
+
+export async function isAuthenticated(request: Request, env: Env): Promise<boolean> {
+  const secret = await getSessionSecret(env);
+  const token = getCookie(request, COOKIE_NAME);
+  const payload = await verifySessionToken(token, secret);
+  return Boolean(payload && payload.role === 'admin');
+}
+
+function buildSessionCookie(token: string, maxAge = 604800): string {
+  return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+}
+
+export async function handleApiRequest(request: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+
+  // Public health endpoint (non-revealing)
+  if (path === '/api/health' && method === 'GET') {
+    const t0 = Date.now();
+    const dbInfo = await ensureSchema(env);
+    const colo = (request as unknown as { cf?: { colo?: string } }).cf?.colo || 'EDGE';
+    return jsonResponse({
+      ok: true,
+      service: 'mili-edge',
+      storage: dbInfo.mode,
+      db_ok: dbInfo.ok,
+      latency_ms: Date.now() - t0,
+      colo,
+      timestamp: Date.now()
+    });
+  }
+
+  // Initial setup password
+  if (path === '/api/setup' && method === 'POST') {
+    if (await isPasswordConfigured(env)) {
+      return jsonResponse({ error: 'رمز عبور قبلاً تنظیم شده است' }, 409);
+    }
+    const body = (await request.json().catch(() => ({}))) as { password?: string };
+    const pass = (body.password || '').trim();
+    if (pass.length < 6) {
+      return jsonResponse({ error: 'رمز عبور باید حداقل ۶ کاراکتر باشد' }, 400);
+    }
+    const hashed = await hashPassword(pass);
+    await setSetting(env, '__admin_password', hashed);
+    // Seed initial proxy pool atomically on first setup
+    await atomicSeedProxyPool(env);
+    const secret = await getSessionSecret(env);
+    const token = await signSessionToken({ role: 'admin' }, secret);
+    return jsonResponse(
+      { ok: true, message: 'پنل MiLi با موفقیت راه‌اندازی شد' },
+      200,
+      { 'Set-Cookie': buildSessionCookie(token) }
+    );
+  }
+
+  // Login
+  if (path === '/api/login' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { password?: string };
+    const pass = (body.password || '').trim();
+    const stored = (await getSetting(env, '__admin_password')) || env.ADMIN_PASSWORD || '';
+    const valid = await verifyPassword(pass, stored);
+    if (!valid) {
+      return jsonResponse({ error: 'رمز عبور نادرست است' }, 401);
+    }
+    const secret = await getSessionSecret(env);
+    const token = await signSessionToken({ role: 'admin' }, secret);
+    return jsonResponse({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie(token) });
+  }
+
+  // Logout
+  if (path === '/api/logout' && method === 'POST') {
+    return jsonResponse({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie('', 0) });
+  }
+
+  // Protected routes below
+  if (!(await isAuthenticated(request, env))) {
+    return jsonResponse({ error: 'احراز هویت انجام نشده است' }, 401);
+  }
+
+  // Session overview
+  if (path === '/api/session' && method === 'GET') {
+    const [users, settings, dbInfo, pool] = await Promise.all([
+      listUsers(env),
+      getAllSettings(env),
+      ensureSchema(env),
+      getProxyPool(env)
+    ]);
+    const colo = (request as unknown as { cf?: { colo?: string } }).cf?.colo || 'EDGE';
+    const totalUsed = users.reduce((acc, u) => acc + (u.used_bytes || 0), 0);
+    const activeCount = users.filter((u) => u.is_active === 1).length;
+    const countryCounts: Record<string, number> = {};
+    for (const p of pool) {
+      countryCounts[p.country] = (countryCounts[p.country] || 0) + 1;
+    }
+    return jsonResponse({
+      ok: true,
+      colo,
+      storage: dbInfo.mode,
+      stats: {
+        total_users: users.length,
+        active_users: activeCount,
+        total_used_bytes: totalUsed,
+        proxy_pool_count: pool.length,
+        country_counts: countryCounts
+      },
+      settings: {
+        ...settings,
+        cf_api_token: settings.cf_api_token ? '••••••••' : ''
+      }
+    });
+  }
+
+  // Change password
+  if (path === '/api/change-password' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { current?: string; next?: string };
+    const nextPass = (body.next || '').trim();
+    if (nextPass.length < 6) {
+      return jsonResponse({ error: 'رمز جدید باید حداقل ۶ کاراکتر باشد' }, 400);
+    }
+    const stored = (await getSetting(env, '__admin_password')) || env.ADMIN_PASSWORD || '';
+    if (body.current && !(await verifyPassword(body.current, stored))) {
+      return jsonResponse({ error: 'رمز فعلی نادرست است' }, 401);
+    }
+    await setSetting(env, '__admin_password', await hashPassword(nextPass));
+    return jsonResponse({ ok: true });
+  }
+
+  // Users: GET list / POST create
+  if (path === '/api/users' && method === 'GET') {
+    const users = await listUsers(env);
+    return jsonResponse({ ok: true, users });
+  }
+
+  if (path === '/api/users' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const username = String(body.username || '').trim();
+    if (!username || username.length < 2) {
+      return jsonResponse({ error: 'نام کاربری معتبر وارد کنید' }, 400);
+    }
+    const expiryDays = Number(body.expiry_days || 0);
+    const expiryTs = expiryDays > 0 ? Date.now() + expiryDays * 86400 * 1000 : 0;
+    try {
+      const created = await createUser(env, {
+        username,
+        uuid: String(body.uuid || '').trim() || generateUUID(),
+        protocol: (['vless', 'trojan', 'both'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'both',
+        limit_gb: Math.max(0, Number(body.limit_gb ?? 50)),
+        used_bytes: 0,
+        expiry_ts: expiryTs,
+        is_active: 1,
+        proxy_country: String(body.proxy_country || 'AUTO').toUpperCase(),
+        custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
+        clean_ips: String(body.clean_ips || '').trim(),
+        ports: String(body.ports || '443,8443,2053,2083').trim(),
+        fragment_enabled: body.fragment_enabled === false ? 0 : 1,
+        ech_enabled: body.ech_enabled === true ? 1 : 0,
+        note: String(body.note || '').trim(),
+        created_at: Date.now(),
+        last_seen: 0
+      });
+      return jsonResponse({ ok: true, user: created }, 201);
+    } catch (e: unknown) {
+      return jsonResponse({ error: 'نام کاربری تکراری است یا خطا در ذخیره رخ داد' }, 409);
+    }
+  }
+
+  // Single user routes: /api/users/:id
+  const userMatch = path.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle))?$/);
+  if (userMatch) {
+    const id = Number(userMatch[1]);
+    const action = userMatch[2];
+    const existing = await getUserById(env, id);
+    if (!existing) return jsonResponse({ error: 'کاربر یافت نشد' }, 404);
+
+    if (action === 'reset-traffic' && method === 'POST') {
+      const updated = await updateUser(env, id, { used_bytes: 0 });
+      return jsonResponse({ ok: true, user: updated });
+    }
+    if (action === 'toggle' && method === 'POST') {
+      const updated = await updateUser(env, id, { is_active: existing.is_active ? 0 : 1 });
+      return jsonResponse({ ok: true, user: updated });
+    }
+    if (method === 'PUT' || method === 'PATCH') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const patch: Record<string, unknown> = {};
+      if (body.username !== undefined) patch.username = String(body.username).trim();
+      if (body.protocol !== undefined) patch.protocol = String(body.protocol);
+      if (body.limit_gb !== undefined) patch.limit_gb = Math.max(0, Number(body.limit_gb));
+      if (body.expiry_days !== undefined) {
+        const d = Number(body.expiry_days);
+        patch.expiry_ts = d > 0 ? Date.now() + d * 86400 * 1000 : 0;
+      }
+      if (body.proxy_country !== undefined) patch.proxy_country = String(body.proxy_country).toUpperCase();
+      if (body.custom_proxy_ip !== undefined) patch.custom_proxy_ip = String(body.custom_proxy_ip).trim();
+      if (body.clean_ips !== undefined) patch.clean_ips = String(body.clean_ips).trim();
+      if (body.ports !== undefined) patch.ports = String(body.ports).trim();
+      if (body.fragment_enabled !== undefined) patch.fragment_enabled = body.fragment_enabled ? 1 : 0;
+      if (body.ech_enabled !== undefined) patch.ech_enabled = body.ech_enabled ? 1 : 0;
+      if (body.note !== undefined) patch.note = String(body.note).trim();
+      if (body.is_active !== undefined) patch.is_active = body.is_active ? 1 : 0;
+      const updated = await updateUser(env, id, patch);
+      return jsonResponse({ ok: true, user: updated });
+    }
+    if (method === 'DELETE') {
+      await deleteUser(env, id);
+      return jsonResponse({ ok: true });
+    }
+  }
+
+  // ProxyIP pool endpoints
+  if (path === '/api/proxy-pool' && method === 'GET') {
+    const country = url.searchParams.get('country') || 'ALL';
+    const items = await getProxyPool(env, country);
+    const regions = Object.keys(DEFAULT_PROXY_POOL).sort();
+    return jsonResponse({ ok: true, regions, count: items.length, items });
+  }
+
+  if (path === '/api/proxy-pool/seed' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { raw?: string };
+    let customEntries: Array<{ address: string; country: string }> | undefined;
+    if (body.raw && body.raw.trim().length > 0) {
+      customEntries = [];
+      let cur = 'CUSTOM';
+      for (const line of body.raw.split('\n')) {
+        const s = line.trim();
+        if (!s) continue;
+        if (s.startsWith('#')) {
+          cur = s.slice(1).trim().toUpperCase() || 'CUSTOM';
+        } else {
+          customEntries.push({ address: s.includes(':') ? s : `${s}:443`, country: cur });
+        }
+      }
+    }
+    const res = await atomicSeedProxyPool(env, customEntries);
+    return jsonResponse({ ok: true, ...res });
+  }
+
+  // Live ProxyIP tester
+  if (path === '/api/proxy-pool/test' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { address?: string };
+    const addr = String(body.address || '').trim();
+    if (!addr) return jsonResponse({ error: 'آدرس پروکسی وارد نشده است' }, 400);
+    const host = addr.startsWith('[') ? addr.slice(0, addr.indexOf(']') + 1) : addr.split(':')[0];
+    const port = addr.includes(':') && !addr.endsWith(']') ? Number(addr.split(':').pop()) || 443 : 443;
+    const t0 = Date.now();
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      await fetch(`https://${host}:${port}/cdn-cgi/trace`, { signal: controller.signal }).catch(() => null);
+      clearTimeout(timer);
+      return jsonResponse({ ok: true, address: addr, reachable: true, latency_ms: Date.now() - t0 });
+    } catch {
+      return jsonResponse({ ok: true, address: addr, reachable: false, latency_ms: Date.now() - t0 });
+    }
+  }
+
+  // Settings
+  if (path === '/api/settings' && method === 'GET') {
+    const settings = await getAllSettings(env);
+    return jsonResponse({
+      ok: true,
+      settings: { ...settings, cf_api_token: settings.cf_api_token ? '••••••••' : '' }
+    });
+  }
+
+  if (path === '/api/settings' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as Record<string, string>;
+    const allowed = [
+      'theme', 'camouflage_mode', 'camouflage_url', 'panel_path', 'sub_path',
+      'default_proxy_country', 'default_clean_ips', 'fragment_length',
+      'fragment_interval', 'fragment_packets', 'ech_domain', 'anti_abuse_strict',
+      'cf_account_id', 'cf_api_token', 'worker_name'
+    ];
+    const clean: Record<string, string> = {};
+    for (const k of allowed) {
+      if (typeof body[k] === 'string') {
+        if (k === 'cf_api_token' && body[k].startsWith('••')) continue;
+        clean[k] = body[k].trim();
+      }
+    }
+    await setSettingsBulk(env, clean);
+    return jsonResponse({ ok: true });
+  }
+
+  // Cloudflare Worker Placement API
+  if (path === '/api/update-placement' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { mode?: string; region?: string };
+    const settings = await getAllSettings(env);
+    const token = settings.cf_api_token || env.CF_API_TOKEN || '';
+    const accountId = settings.cf_account_id || env.CF_ACCOUNT_ID || '';
+    const workerName = settings.worker_name || env.WORKER_NAME || '';
+    if (!token || !accountId || !workerName) {
+      return jsonResponse({ error: 'ابتدا CF Account ID، توکن API و نام ورکر را در تنظیمات وارد کنید' }, 400);
+    }
+    const placementPayload =
+      body.mode === 'manual' && body.region
+        ? { placement: { mode: 'targeted', region: body.region } }
+        : { placement: { mode: 'smart' } };
+    try {
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${workerName}/settings`,
+        {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(placementPayload)
+        }
+      );
+      const cfJson = await cfRes.json();
+      return jsonResponse({ ok: cfRes.ok, result: cfJson }, cfRes.ok ? 200 : 400);
+    } catch {
+      return jsonResponse({ error: 'خطا در ارتباط با API کلودفلر' }, 502);
+    }
+  }
+
+  return jsonResponse({ error: 'مسیر API یافت نشد' }, 404);
+}

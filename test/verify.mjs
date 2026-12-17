@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+if (!globalThis.crypto) {
+  globalThis.crypto = webcrypto;
+}
+
+// 1. Verify dist files exist and are compact (< 1MB CF free-tier limit)
+for (const file of ['dist/worker.js', 'dist/_worker.js']) {
+  assert.ok(fs.existsSync(file), `Missing ${file}`);
+  const size = fs.statSync(file).size;
+  assert.ok(size > 5000 && size < 500_000, `${file} unexpected size: ${size}`);
+  console.log(`[PASS] ${file}: ${(size / 1024).toFixed(2)} KB`);
+}
+
+// 2. Verify ZERO trace of legacy branding anywhere in src/ or dist/
+function scanNoLegacy(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (['node_modules', '.git'].includes(entry.name)) continue;
+      scanNoLegacy(full);
+    } else if (/\.(ts|js|json|md|toml|yml|html)$/.test(entry.name)) {
+      const content = fs.readFileSync(full, 'utf8');
+      assert.ok(!/z[\-_]?e[\-_]?u[\-_]?s/i.test(content), `Forbidden legacy token found in ${full}`);
+    }
+  }
+}
+scanNoLegacy('.');
+console.log('[PASS] Brand purity check passed (zero legacy references)');
+
+// 3. Functional test of compiled Worker bundle (without cloudflare:sockets by rewriting import to stub)
+const workerSrc = fs.readFileSync('dist/worker.js', 'utf8');
+const testablePath = 'dist/.test-worker.mjs';
+const patched = workerSrc
+  .replace(/from\s*["']cloudflare:sockets["']/g, 'from "data:text/javascript,export function connect(){throw new Error(\'mock\')}"');
+fs.writeFileSync(testablePath, patched);
+
+const mod = await import(pathToFileURL(path.resolve(testablePath)).href);
+const worker = mod.default;
+const ctx = { waitUntil: () => {}, passThroughOnException: () => {} };
+const env = {}; // Memory fallback mode (no D1 bound -> proves zero Error 1101!)
+
+// 3a. Camouflage `/`
+const rootRes = await worker.fetch(new Request('https://mili.example.com/'), env, ctx);
+assert.equal(rootRes.status, 200);
+const rootHtml = await rootRes.text();
+assert.ok(rootHtml.includes('All Systems Operational'), 'Camouflage page mismatch');
+console.log('[PASS] Anti-abuse camouflage `/` returns clean status page');
+
+// 3b. Health check
+const healthRes = await worker.fetch(new Request('https://mili.example.com/api/health'), env, ctx);
+assert.equal(healthRes.status, 200);
+const healthJson = await healthRes.json();
+assert.equal(healthJson.ok, true);
+console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
+
+// 3c. Initial setup & login cookie
+const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
+assert.equal(setupPage.status, 200);
+assert.ok((await setupPage.text()).includes('راه‌اندازی اولیه پنل MiLi'));
+
+const setupRes = await worker.fetch(
+  new Request('https://mili.example.com/api/setup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: 'MiLiStrongPass2026' })
+  }),
+  env,
+  ctx
+);
+assert.equal(setupRes.status, 200);
+const setCookie = setupRes.headers.get('Set-Cookie');
+assert.ok(setCookie && setCookie.includes('mili_session='), 'Missing session cookie');
+const cookieHeader = setCookie.split(';')[0];
+console.log('[PASS] Initial setup & HMAC session cookie verified');
+
+// 3d. Authenticated dashboard
+const dashRes = await worker.fetch(
+  new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }),
+  env,
+  ctx
+);
+assert.equal(dashRes.status, 200);
+assert.ok((await dashRes.text()).includes('نمای کلی MiLi'));
+console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
+
+// 3e. Create user & test all subscription formats
+const createRes = await worker.fetch(
+  new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ username: 'milad-test', protocol: 'both', limit_gb: 100, expiry_days: 30, proxy_country: 'DE' })
+  }),
+  env,
+  ctx
+);
+assert.equal(createRes.status, 201);
+const { user } = await createRes.json();
+assert.ok(user && user.uuid, 'User creation failed');
+
+const subB64 = await worker.fetch(new Request(`https://mili.example.com/sub/${user.uuid}`), env, ctx);
+assert.equal(subB64.status, 200);
+const decoded = Buffer.from(await subB64.text(), 'base64').toString('utf8');
+assert.ok(decoded.includes('vless://') && decoded.includes('trojan://'), 'Subscription missing protocols');
+
+const subClash = await worker.fetch(new Request(`https://mili.example.com/sub/${user.uuid}?format=clash`), env, ctx);
+assert.equal(subClash.status, 200);
+assert.ok((await subClash.text()).includes('MiLi-Auto'));
+
+const subSing = await worker.fetch(new Request(`https://mili.example.com/sub/${user.uuid}?format=singbox`), env, ctx);
+assert.equal(subSing.status, 200);
+const singJson = await subSing.json();
+assert.ok(Array.isArray(singJson.outbounds));
+
+const statusPage = await worker.fetch(new Request(`https://mili.example.com/status/${user.uuid}`), env, ctx);
+assert.equal(statusPage.status, 200);
+assert.ok((await statusPage.text()).includes('milad-test'));
+console.log('[PASS] User CRUD + Base64/Clash/Sing-Box subscriptions + Client Status page verified');
+
+// 3f. Proxy pool endpoint
+const poolRes = await worker.fetch(
+  new Request('https://mili.example.com/api/proxy-pool?country=DE', { headers: { Cookie: cookieHeader } }),
+  env,
+  ctx
+);
+assert.equal(poolRes.status, 200);
+const poolJson = await poolRes.json();
+assert.ok(poolJson.count >= 15, 'Expected DE proxy pool entries');
+console.log(`[PASS] ProxyIP pool verified (${poolJson.regions.length} regions, DE count: ${poolJson.count})`);
+
+fs.unlinkSync(testablePath);
+console.log('\nALL MILI-PANEL TESTS PASSED.');
