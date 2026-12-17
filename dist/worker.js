@@ -1,8 +1,8 @@
-var N={AE:["156.154.245.83:443","172.86.77.145:443","95.174.68.155:2083","80.227.252.11:8443","90.156.221.54:443","146.70.37.253:443"],AU:["45.59.131.117:443","103.43.75.82:443","170.64.135.128:443","154.26.156.24:443","139.99.134.170:443","192.9.162.124:8443","54.253.246.242:8443","66.226.145.131:443","152.67.126.254:443","58.96.64.83:443","158.180.5.171:443"],BR:["43.169.18.179:443","144.22.204.102:50317","146.235.59.153:2053"],CA:["96.44.136.186:2053","40.233.110.251:443","178.128.237.86:443","158.69.196.206:8443","167.114.67.25:443","144.217.12.20:8443","40.233.71.238:443","51.79.50.234:8443","144.217.92.9:443","24.150.16.183:8443","151.145.33.145:443","45.45.217.48:443","174.4.69.68:443","155.138.128.135:443","38.9.96.61:443","138.197.173.118:443","216.128.183.58:443","104.248.107.186:443","142.93.154.249:443","155.138.131.219:443"],CH:["83.228.242.220:443","199.68.196.28:443","83.228.217.38:8443","83.228.207.179:443","194.154.29.151:8443","152.67.70.113:2053","83.228.240.71:443","45.90.59.186:443","83.228.193.162:8443","38.180.161.128:443","152.67.85.239:443","167.17.183.184:443","179.237.108.163:8443","171.22.16.201:443","167.17.183.183:2083","16.63.207.85:443","179.237.64.55:2053","82.21.4.172:443","185.167.234.192:443","179.237.82.177:8443"],CUSTOM:["[2803:f800:50::dc]:443","[2a06:98c1:3100::54]:443","[2803:f800:50::ea]:443","[2a06:98c1:3100::bc]:443","[2606:4700:3000::ee]:443","[2a06:98c1:3100::30]:443","[2803:f800:50::48]:443","[2a06:98c1:3100::76]:443","[2a06:98c1:3100::13]:443","[2803:f800:50::2b]:443","[2a06:98c1:3100::fe]:443","[2606:4700:3000::a7]:443","[2803:f800:50::60]:443","[2606:4700:3000::99]:443","[2606:4700:3000::c3]:443","[2606:4700:3000::c1]:443","[2606:4700:3000::bb]:443","[2a06:98c1:3100::1c]:443","[2803:f800:50::8d]:443","[2a06:98c1:3100::9a]:443"],DE:["89.117.1.150:443","79.137.207.26:8443","91.107.244.198:443","46.224.188.212:8443","89.127.220.63:443","216.57.104.59:443","62.60.216.151:443","185.210.154.230:8443","138.124.54.223:2083","134.122.84.25:443","46.225.136.91:2083","201.10.74.13:443","113.30.191.181:443","87.121.47.130:443","46.224.118.72:443","134.122.69.33:2053","178.105.180.139:2053","5.61.42.102:8443","178.63.23.61:8443","178.253.45.198:8443"],ES:["91.149.242.134:443","66.163.118.13:443","217.154.185.87:443","154.62.226.66:443","45.86.229.39:443","185.47.131.138:8443","89.128.206.51:443","93.93.119.91:443","78.138.9.206:8443","45.86.229.28:443"],FI:["2.26.149.23:8443","64.188.93.158:8443","2.26.66.193:443","138.124.241.143:443","144.31.245.91:2053","194.113.38.191:2053","185.112.83.149:443","31.76.19.8:443","93.77.165.232:443","151.243.208.197:2053","2.26.28.11:443","103.71.23.247:443","144.31.183.235:443","95.85.250.1:2053","31.76.97.91:8443","144.31.245.192:8443","144.31.245.91:443","95.214.8.42:443","185.112.83.221:443","141.105.143.132:2053"],FR:["45.38.228.85:8443","173.212.207.89:8443","31.56.176.194:443","77.221.152.92:443","185.252.233.195:443","45.77.60.133:8443","157.173.121.92:443","82.40.49.242:2053","62.60.246.37:8443","92.205.17.56:443","144.91.81.243:443","95.182.97.242:443","167.104.216.173:8443","78.232.40.53:8443","31.56.146.206:8443","194.59.245.245:8443","37.187.98.185:443","95.111.226.161:443","51.38.50.15:443","89.208.97.224:2053"],GB:["144.126.239.205:2083","31.97.58.104:443","188.166.169.50:443","139.59.178.6:443","77.90.40.240:8443","138.68.130.235:2087","104.248.172.66:443","206.189.16.136:443","144.126.193.181:2083","206.189.118.129:443","178.62.111.180:2096","144.126.237.116:443","138.68.152.227:2096","143.110.161.220:2087","139.59.183.33:2096","206.189.16.130:443","167.99.193.245:443","178.128.38.173:2087","134.209.176.127:2096","206.189.119.143:2096"],IE:["5.157.30.2:8443","54.229.164.147:2053"],IN:["65.20.85.14:443","98.70.26.236:443","168.144.155.167:443","140.238.243.203:443","172.232.85.65:443","168.144.70.236:443","168.144.91.212:443","172.105.52.59:443","65.20.87.219:443","172.232.85.173:443","134.209.148.128:443","52.66.200.252:443","130.210.29.22:8443","172.236.187.52:443","5.253.29.83:443","103.111.114.87:443","65.20.80.121:443","64.227.164.129:443"],JP:["178.239.117.24:443","8.222.185.236:443","154.83.95.129:443","160.16.209.61:443","45.192.206.158:443","216.23.84.115:443","91.200.243.254:443","194.68.27.154:8443","45.77.130.24:443","45.11.1.4:443","131.186.58.223:8443","45.77.11.68:443","133.117.72.96:443","45.142.127.210:443","163.44.97.217:443","167.148.6.161:2087","132.226.10.72:2083","45.78.58.239:443","202.182.121.70:443","156.246.95.196:443"],LV:["37.128.205.43:443","185.22.173.141:443","37.128.206.49:443","188.253.20.190:443","216.173.71.120:443","46.32.185.99:443","216.173.68.124:443","195.135.253.121:443","31.57.62.175:2053","37.128.204.210:443","31.56.206.92:443","31.57.92.105:443","91.197.3.157:443","94.158.218.252:443","45.38.41.242:443","195.123.209.7:2053","5.34.209.198:443","31.56.205.135:8443","31.57.26.227:2053","104.252.127.58:443"],NL:["78.17.229.103:443","178.62.229.196:443","72.56.67.115:443","94.228.160.83:443","89.110.101.137:443","146.190.233.213:2096","91.149.241.32:8443","89.110.127.51:8443","209.38.103.172:2096","132.243.251.194:8443","79.137.196.187:443","202.148.52.85:443","209.38.109.222:2087","87.199.209.231:443","147.45.242.73:443","167.99.40.165:2053","95.85.18.16:443","77.105.136.139:443","193.41.86.76:443","109.71.241.254:443"],PL:["64.176.75.144:2096","185.224.132.92:443","70.34.244.250:53062","45.144.51.246:8443","195.3.223.111:8443","64.176.68.73:443","70.34.243.176:443","139.28.97.231:443","64.176.75.144:2053","82.118.21.169:443","145.239.90.29:443","148.253.212.218:443","91.92.46.238:443","179.198.49.67:8443","176.124.33.223:443","146.59.105.122:443","145.239.88.255:8443","83.168.89.9:443","78.17.173.67:443","213.21.232.29:443"],SE:["196.196.5.26:443","196.196.5.28:443","88.216.60.68:8443","62.182.192.194:443","213.21.246.188:443","51.20.202.203:443","62.182.195.169:443","62.182.195.6:443","213.21.252.238:443","89.125.76.10:443","2.56.118.139:8443","188.93.140.230:443","153.92.126.18:443","193.68.89.220:8443","77.221.139.39:443","91.186.218.54:443","70.34.216.64:2053","77.221.138.243:2053","80.78.22.178:443","148.253.211.16:8443"],SG:["192.124.176.70:443","167.99.77.156:443","168.144.109.68:443","167.71.198.82:8443","178.128.114.149:443","167.253.159.63:443","149.28.158.103:10030","157.230.32.230:443","146.190.97.53:443","165.22.57.131:443","5.34.176.32:443","159.65.8.14:443","103.25.202.102:443","146.190.87.188:443","5.223.51.84:443","157.230.248.157:443","159.65.141.109:443","5.223.71.252:443","143.198.90.188:443","146.190.100.44:443"],TR:["89.45.45.144:443","213.155.119.28:443","84.51.54.101:2053","87.120.106.70:8443","203.202.232.154:443","193.187.132.11:2053","155.103.71.111:443","155.103.70.240:2083","188.132.215.32:8443","178.157.15.73:443","38.180.112.151:443","103.83.86.134:443","130.94.1.177:443","84.51.54.101:8443"],US:["111.88.227.71:2053","176.119.141.154:443","216.22.13.78:2096","45.63.6.185:443","172.86.110.19:443","217.28.130.23:443","142.4.38.40:443","43.130.134.123:65002","5.161.19.165:443","23.27.139.111:443","162.141.123.128:8443","67.207.89.132:2096","162.243.50.180:443","209.50.240.119:2096","172.86.105.183:443","4.236.130.132:443","107.170.40.201:443","74.121.150.129:8443","18.222.50.18:443","64.177.112.4:443"]};var J=new TextEncoder;function at(e){let t=e instanceof Uint8Array?e:new Uint8Array(e),n="";for(let a=0;a<t.length;a++)n+=t[a].toString(16).padStart(2,"0");return n}function ot(){if(typeof crypto<"u"&&typeof crypto.randomUUID=="function")return crypto.randomUUID();let e=new Uint8Array(16);crypto.getRandomValues(e),e[6]=e[6]&15|64,e[8]=e[8]&63|128;let t=at(e);return`${t.slice(0,8)}-${t.slice(8,12)}-${t.slice(12,16)}-${t.slice(16,20)}-${t.slice(20)}`}function B(e=16){let t=new Uint8Array(e);return crypto.getRandomValues(t),at(t)}async function Jt(e){let t=J.encode(e),n=new Uint32Array([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),a=new Uint32Array([3238371032,914150663,812702999,4144912697,4290775857,1750603025,1694076839,3204075428]),o=t.length*8,l=t.length+9+63&-64,r=new Uint8Array(l);r.set(t),r[t.length]=128;let i=new DataView(r.buffer);i.setUint32(l-8,Math.floor(o/4294967296),!1),i.setUint32(l-4,o>>>0,!1);let s=new Uint32Array(64);for(let d=0;d<l;d+=64){for(let x=0;x<16;x++)s[x]=i.getUint32(d+x*4,!1);for(let x=16;x<64;x++){let A=(s[x-15]>>>7|s[x-15]<<25)^(s[x-15]>>>18|s[x-15]<<14)^s[x-15]>>>3,E=(s[x-2]>>>17|s[x-2]<<15)^(s[x-2]>>>19|s[x-2]<<13)^s[x-2]>>>10;s[x]=s[x-16]+A+s[x-7]+E>>>0}let[p,u,g,y,h,v,_,w]=a;for(let x=0;x<64;x++){let A=(h>>>6|h<<26)^(h>>>11|h<<21)^(h>>>25|h<<7),E=h&v^~h&_,O=w+A+E+n[x]+s[x]>>>0,j=(p>>>2|p<<30)^(p>>>13|p<<19)^(p>>>22|p<<10),P=p&u^p&g^u&g,T=j+P>>>0;w=_,_=v,v=h,h=y+O>>>0,y=g,g=u,u=p,p=O+T>>>0}a[0]=a[0]+p>>>0,a[1]=a[1]+u>>>0,a[2]=a[2]+g>>>0,a[3]=a[3]+y>>>0,a[4]=a[4]+h>>>0,a[5]=a[5]+v>>>0,a[6]=a[6]+_>>>0,a[7]=a[7]+w>>>0}let c="";for(let d=0;d<7;d++)c+=a[d].toString(16).padStart(8,"0");return c}async function lt(e,t){let n=t||B(16),a=await crypto.subtle.importKey("raw",J.encode(e),"PBKDF2",!1,["deriveBits"]),o=await crypto.subtle.deriveBits({name:"PBKDF2",salt:J.encode(n),iterations:6e4,hash:"SHA-256"},a,256);return`pbkdf2$${n}$${at(o)}`}async function _t(e,t){if(!t)return!1;if(t.startsWith("pbkdf2$")){let n=t.split("$");if(n.length!==3)return!1;let a=await lt(e,n[1]);return kt(a,t)}return kt(e,t)}function kt(e,t){if(e.length!==t.length)return!1;let n=0;for(let a=0;a<e.length;a++)n|=e.charCodeAt(a)^t.charCodeAt(a);return n===0}async function Et(e,t){let n=btoa(JSON.stringify({...e,exp:Date.now()+6048e5})),a=await crypto.subtle.importKey("raw",J.encode(t),{name:"HMAC",hash:"SHA-256"},!1,["sign"]),o=await crypto.subtle.sign("HMAC",a,J.encode(n));return`${n}.${at(o)}`}async function qt(e,t){if(!e||!e.includes("."))return null;try{let[n,a]=e.split("."),o=await crypto.subtle.importKey("raw",J.encode(t),{name:"HMAC",hash:"SHA-256"},!1,["sign"]),l=at(await crypto.subtle.sign("HMAC",o,J.encode(n)));if(!kt(a,l))return null;let r=JSON.parse(atob(n));return!r||typeof r.exp!="number"||r.exp<Date.now()?null:r}catch{return null}}function Vt(e,t){let n=e.headers.get("Cookie")||"";for(let a of n.split(";")){let[o,...l]=a.trim().split("=");if(o===t)return decodeURIComponent(l.join("="))}return null}var Le={theme:"emerald",camouflage_mode:"status",camouflage_url:"",panel_path:"/mili",sub_path:"/sub",default_proxy_country:"AUTO",default_clean_ips:`www.speedtest.net
+var F={AE:["156.154.245.83:443","172.86.77.145:443","95.174.68.155:2083","80.227.252.11:8443","90.156.221.54:443","146.70.37.253:443"],AU:["45.59.131.117:443","103.43.75.82:443","170.64.135.128:443","154.26.156.24:443","139.99.134.170:443","192.9.162.124:8443","54.253.246.242:8443","66.226.145.131:443","152.67.126.254:443","58.96.64.83:443","158.180.5.171:443"],BR:["43.169.18.179:443","144.22.204.102:50317","146.235.59.153:2053"],CA:["96.44.136.186:2053","40.233.110.251:443","178.128.237.86:443","158.69.196.206:8443","167.114.67.25:443","144.217.12.20:8443","40.233.71.238:443","51.79.50.234:8443","144.217.92.9:443","24.150.16.183:8443","151.145.33.145:443","45.45.217.48:443","174.4.69.68:443","155.138.128.135:443","38.9.96.61:443","138.197.173.118:443","216.128.183.58:443","104.248.107.186:443","142.93.154.249:443","155.138.131.219:443"],CH:["83.228.242.220:443","199.68.196.28:443","83.228.217.38:8443","83.228.207.179:443","194.154.29.151:8443","152.67.70.113:2053","83.228.240.71:443","45.90.59.186:443","83.228.193.162:8443","38.180.161.128:443","152.67.85.239:443","167.17.183.184:443","179.237.108.163:8443","171.22.16.201:443","167.17.183.183:2083","16.63.207.85:443","179.237.64.55:2053","82.21.4.172:443","185.167.234.192:443","179.237.82.177:8443"],CUSTOM:["[2803:f800:50::dc]:443","[2a06:98c1:3100::54]:443","[2803:f800:50::ea]:443","[2a06:98c1:3100::bc]:443","[2606:4700:3000::ee]:443","[2a06:98c1:3100::30]:443","[2803:f800:50::48]:443","[2a06:98c1:3100::76]:443","[2a06:98c1:3100::13]:443","[2803:f800:50::2b]:443","[2a06:98c1:3100::fe]:443","[2606:4700:3000::a7]:443","[2803:f800:50::60]:443","[2606:4700:3000::99]:443","[2606:4700:3000::c3]:443","[2606:4700:3000::c1]:443","[2606:4700:3000::bb]:443","[2a06:98c1:3100::1c]:443","[2803:f800:50::8d]:443","[2a06:98c1:3100::9a]:443"],DE:["89.117.1.150:443","79.137.207.26:8443","91.107.244.198:443","46.224.188.212:8443","89.127.220.63:443","216.57.104.59:443","62.60.216.151:443","185.210.154.230:8443","138.124.54.223:2083","134.122.84.25:443","46.225.136.91:2083","201.10.74.13:443","113.30.191.181:443","87.121.47.130:443","46.224.118.72:443","134.122.69.33:2053","178.105.180.139:2053","5.61.42.102:8443","178.63.23.61:8443","178.253.45.198:8443"],ES:["91.149.242.134:443","66.163.118.13:443","217.154.185.87:443","154.62.226.66:443","45.86.229.39:443","185.47.131.138:8443","89.128.206.51:443","93.93.119.91:443","78.138.9.206:8443","45.86.229.28:443"],FI:["2.26.149.23:8443","64.188.93.158:8443","2.26.66.193:443","138.124.241.143:443","144.31.245.91:2053","194.113.38.191:2053","185.112.83.149:443","31.76.19.8:443","93.77.165.232:443","151.243.208.197:2053","2.26.28.11:443","103.71.23.247:443","144.31.183.235:443","95.85.250.1:2053","31.76.97.91:8443","144.31.245.192:8443","144.31.245.91:443","95.214.8.42:443","185.112.83.221:443","141.105.143.132:2053"],FR:["45.38.228.85:8443","173.212.207.89:8443","31.56.176.194:443","77.221.152.92:443","185.252.233.195:443","45.77.60.133:8443","157.173.121.92:443","82.40.49.242:2053","62.60.246.37:8443","92.205.17.56:443","144.91.81.243:443","95.182.97.242:443","167.104.216.173:8443","78.232.40.53:8443","31.56.146.206:8443","194.59.245.245:8443","37.187.98.185:443","95.111.226.161:443","51.38.50.15:443","89.208.97.224:2053"],GB:["144.126.239.205:2083","31.97.58.104:443","188.166.169.50:443","139.59.178.6:443","77.90.40.240:8443","138.68.130.235:2087","104.248.172.66:443","206.189.16.136:443","144.126.193.181:2083","206.189.118.129:443","178.62.111.180:2096","144.126.237.116:443","138.68.152.227:2096","143.110.161.220:2087","139.59.183.33:2096","206.189.16.130:443","167.99.193.245:443","178.128.38.173:2087","134.209.176.127:2096","206.189.119.143:2096"],IE:["5.157.30.2:8443","54.229.164.147:2053"],IN:["65.20.85.14:443","98.70.26.236:443","168.144.155.167:443","140.238.243.203:443","172.232.85.65:443","168.144.70.236:443","168.144.91.212:443","172.105.52.59:443","65.20.87.219:443","172.232.85.173:443","134.209.148.128:443","52.66.200.252:443","130.210.29.22:8443","172.236.187.52:443","5.253.29.83:443","103.111.114.87:443","65.20.80.121:443","64.227.164.129:443"],JP:["178.239.117.24:443","8.222.185.236:443","154.83.95.129:443","160.16.209.61:443","45.192.206.158:443","216.23.84.115:443","91.200.243.254:443","194.68.27.154:8443","45.77.130.24:443","45.11.1.4:443","131.186.58.223:8443","45.77.11.68:443","133.117.72.96:443","45.142.127.210:443","163.44.97.217:443","167.148.6.161:2087","132.226.10.72:2083","45.78.58.239:443","202.182.121.70:443","156.246.95.196:443"],LV:["37.128.205.43:443","185.22.173.141:443","37.128.206.49:443","188.253.20.190:443","216.173.71.120:443","46.32.185.99:443","216.173.68.124:443","195.135.253.121:443","31.57.62.175:2053","37.128.204.210:443","31.56.206.92:443","31.57.92.105:443","91.197.3.157:443","94.158.218.252:443","45.38.41.242:443","195.123.209.7:2053","5.34.209.198:443","31.56.205.135:8443","31.57.26.227:2053","104.252.127.58:443"],NL:["78.17.229.103:443","178.62.229.196:443","72.56.67.115:443","94.228.160.83:443","89.110.101.137:443","146.190.233.213:2096","91.149.241.32:8443","89.110.127.51:8443","209.38.103.172:2096","132.243.251.194:8443","79.137.196.187:443","202.148.52.85:443","209.38.109.222:2087","87.199.209.231:443","147.45.242.73:443","167.99.40.165:2053","95.85.18.16:443","77.105.136.139:443","193.41.86.76:443","109.71.241.254:443"],PL:["64.176.75.144:2096","185.224.132.92:443","70.34.244.250:53062","45.144.51.246:8443","195.3.223.111:8443","64.176.68.73:443","70.34.243.176:443","139.28.97.231:443","64.176.75.144:2053","82.118.21.169:443","145.239.90.29:443","148.253.212.218:443","91.92.46.238:443","179.198.49.67:8443","176.124.33.223:443","146.59.105.122:443","145.239.88.255:8443","83.168.89.9:443","78.17.173.67:443","213.21.232.29:443"],SE:["196.196.5.26:443","196.196.5.28:443","88.216.60.68:8443","62.182.192.194:443","213.21.246.188:443","51.20.202.203:443","62.182.195.169:443","62.182.195.6:443","213.21.252.238:443","89.125.76.10:443","2.56.118.139:8443","188.93.140.230:443","153.92.126.18:443","193.68.89.220:8443","77.221.139.39:443","91.186.218.54:443","70.34.216.64:2053","77.221.138.243:2053","80.78.22.178:443","148.253.211.16:8443"],SG:["192.124.176.70:443","167.99.77.156:443","168.144.109.68:443","167.71.198.82:8443","178.128.114.149:443","167.253.159.63:443","149.28.158.103:10030","157.230.32.230:443","146.190.97.53:443","165.22.57.131:443","5.34.176.32:443","159.65.8.14:443","103.25.202.102:443","146.190.87.188:443","5.223.51.84:443","157.230.248.157:443","159.65.141.109:443","5.223.71.252:443","143.198.90.188:443","146.190.100.44:443"],TR:["89.45.45.144:443","213.155.119.28:443","84.51.54.101:2053","87.120.106.70:8443","203.202.232.154:443","193.187.132.11:2053","155.103.71.111:443","155.103.70.240:2083","188.132.215.32:8443","178.157.15.73:443","38.180.112.151:443","103.83.86.134:443","130.94.1.177:443","84.51.54.101:8443"],US:["111.88.227.71:2053","176.119.141.154:443","216.22.13.78:2096","45.63.6.185:443","172.86.110.19:443","217.28.130.23:443","142.4.38.40:443","43.130.134.123:65002","5.161.19.165:443","23.27.139.111:443","162.141.123.128:8443","67.207.89.132:2096","162.243.50.180:443","209.50.240.119:2096","172.86.105.183:443","4.236.130.132:443","107.170.40.201:443","74.121.150.129:8443","18.222.50.18:443","64.177.112.4:443"]};var J=new TextEncoder;function at(e){let t=e instanceof Uint8Array?e:new Uint8Array(e),n="";for(let a=0;a<t.length;a++)n+=t[a].toString(16).padStart(2,"0");return n}function rt(){if(typeof crypto<"u"&&typeof crypto.randomUUID=="function")return crypto.randomUUID();let e=new Uint8Array(16);crypto.getRandomValues(e),e[6]=e[6]&15|64,e[8]=e[8]&63|128;let t=at(e);return`${t.slice(0,8)}-${t.slice(8,12)}-${t.slice(12,16)}-${t.slice(16,20)}-${t.slice(20)}`}function R(e=16){let t=new Uint8Array(e);return crypto.getRandomValues(t),at(t)}async function qt(e){let t=J.encode(e),n=new Uint32Array([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),a=new Uint32Array([3238371032,914150663,812702999,4144912697,4290775857,1750603025,1694076839,3204075428]),r=t.length*8,l=t.length+9+63&-64,o=new Uint8Array(l);o.set(t),o[t.length]=128;let c=new DataView(o.buffer);c.setUint32(l-8,Math.floor(r/4294967296),!1),c.setUint32(l-4,r>>>0,!1);let s=new Uint32Array(64);for(let d=0;d<l;d+=64){for(let y=0;y<16;y++)s[y]=c.getUint32(d+y*4,!1);for(let y=16;y<64;y++){let w=(s[y-15]>>>7|s[y-15]<<25)^(s[y-15]>>>18|s[y-15]<<14)^s[y-15]>>>3,E=(s[y-2]>>>17|s[y-2]<<15)^(s[y-2]>>>19|s[y-2]<<13)^s[y-2]>>>10;s[y]=s[y-16]+w+s[y-7]+E>>>0}let[p,u,g,h,m,k,A,v]=a;for(let y=0;y<64;y++){let w=(m>>>6|m<<26)^(m>>>11|m<<21)^(m>>>25|m<<7),E=m&k^~m&A,B=v+w+E+n[y]+s[y]>>>0,N=(p>>>2|p<<30)^(p>>>13|p<<19)^(p>>>22|p<<10),U=p&u^p&g^u&g,T=N+U>>>0;v=A,A=k,k=m,m=h+B>>>0,h=g,g=u,u=p,p=B+T>>>0}a[0]=a[0]+p>>>0,a[1]=a[1]+u>>>0,a[2]=a[2]+g>>>0,a[3]=a[3]+h>>>0,a[4]=a[4]+m>>>0,a[5]=a[5]+k>>>0,a[6]=a[6]+A>>>0,a[7]=a[7]+v>>>0}let i="";for(let d=0;d<7;d++)i+=a[d].toString(16).padStart(8,"0");return i}async function lt(e,t){let n=t||R(16),a=await crypto.subtle.importKey("raw",J.encode(e),"PBKDF2",!1,["deriveBits"]),r=await crypto.subtle.deriveBits({name:"PBKDF2",salt:J.encode(n),iterations:6e4,hash:"SHA-256"},a,256);return`pbkdf2$${n}$${at(r)}`}async function _t(e,t){if(!t)return!1;if(t.startsWith("pbkdf2$")){let n=t.split("$");if(n.length!==3)return!1;let a=await lt(e,n[1]);return At(a,t)}return At(e,t)}function At(e,t){if(e.length!==t.length)return!1;let n=0;for(let a=0;a<e.length;a++)n|=e.charCodeAt(a)^t.charCodeAt(a);return n===0}async function Et(e,t){let n=btoa(JSON.stringify({...e,exp:Date.now()+6048e5})),a=await crypto.subtle.importKey("raw",J.encode(t),{name:"HMAC",hash:"SHA-256"},!1,["sign"]),r=await crypto.subtle.sign("HMAC",a,J.encode(n));return`${n}.${at(r)}`}async function Vt(e,t){if(!e||!e.includes("."))return null;try{let[n,a]=e.split("."),r=await crypto.subtle.importKey("raw",J.encode(t),{name:"HMAC",hash:"SHA-256"},!1,["sign"]),l=at(await crypto.subtle.sign("HMAC",r,J.encode(n)));if(!At(a,l))return null;let o=JSON.parse(atob(n));return!o||typeof o.exp!="number"||o.exp<Date.now()?null:o}catch{return null}}function Kt(e,t){let n=e.headers.get("Cookie")||"";for(let a of n.split(";")){let[r,...l]=a.trim().split("=");if(r===t)return decodeURIComponent(l.join("="))}return null}var Re={theme:"emerald",camouflage_mode:"status",camouflage_url:"",panel_path:"/mili",sub_path:"/sub",default_proxy_country:"AUTO",default_clean_ips:`www.speedtest.net
 icook.hk
 time.is
 104.16.132.229
-104.17.148.22`,fragment_length:"10-20",fragment_interval:"10-20",fragment_packets:"tlshello",default_ports:"443,8443,2053,2083",ech_domain:"cloudflare-ech.com",doh_url:"https://cloudflare-dns.com/dns-query",tg_proxy_enabled:"0",tg_proxy_secret:"",anti_abuse_strict:"1",cf_account_id:"",cf_api_token:"",worker_name:""},St=!1,dt=new Map,$=new Map,Me=1,Kt=new Map,Yt=[`CREATE TABLE IF NOT EXISTS users (
+104.17.148.22`,fragment_length:"10-20",fragment_interval:"10-20",fragment_packets:"tlshello",default_ports:"443,8443,2053,2083",ech_domain:"cloudflare-ech.com",doh_url:"https://cloudflare-dns.com/dns-query",tg_proxy_enabled:"0",tg_proxy_secret:"",anti_abuse_strict:"1",cf_account_id:"",cf_api_token:"",worker_name:""},St=!1,dt=new Map,$=new Map,Oe=1,Yt=new Map,Xt=[`CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     uuid TEXT UNIQUE NOT NULL,
@@ -19,7 +19,8 @@ time.is
     ech_enabled INTEGER DEFAULT 0,
     note TEXT DEFAULT '',
     created_at INTEGER DEFAULT 0,
-    last_seen INTEGER DEFAULT 0
+    last_seen INTEGER DEFAULT 0,
+    extra_cfg TEXT DEFAULT '{}'
   )`,`CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -43,8 +44,8 @@ time.is
     req_date TEXT DEFAULT '',
     created_at INTEGER DEFAULT 0,
     updated_at INTEGER DEFAULT 0
-  )`,"CREATE INDEX IF NOT EXISTS idx_users_uuid ON users(uuid)","CREATE INDEX IF NOT EXISTS idx_proxy_country ON proxy_pool(country, is_healthy)"];async function k(e){if(!e.DB)return{mode:e.KV?"kv":"memory",ok:!0};if(St)return{mode:"d1",ok:!0};try{try{let n=await e.DB.prepare("PRAGMA table_info(users)").all(),a=new Set((n.results||[]).map(r=>r.name));if(a.size>0&&(!a.has("id")||!a.has("limit_gb")))await e.DB.prepare("DROP TABLE IF EXISTS users").run();else if(a.size>0){let r=[["clean_ips","TEXT DEFAULT ''"],["ports","TEXT DEFAULT '443,8443,2053,2083'"],["fragment_enabled","INTEGER DEFAULT 1"],["ech_enabled","INTEGER DEFAULT 0"],["last_seen","INTEGER DEFAULT 0"]];for(let[i,s]of r)a.has(i)||await e.DB.prepare(`ALTER TABLE users ADD COLUMN ${i} ${s}`).run().catch(()=>{})}let o=await e.DB.prepare("PRAGMA table_info(proxy_pool)").all(),l=new Set((o.results||[]).map(r=>r.name));l.size>0&&!l.has("updated_at")&&await e.DB.prepare("DROP TABLE IF EXISTS proxy_pool").run()}catch{}let t=Yt.map(n=>e.DB.prepare(n));return await e.DB.batch(t),St=!0,{mode:"d1",ok:!0}}catch{try{for(let n of Yt)await e.DB.prepare(n).run();return St=!0,{mode:"d1",ok:!0}}catch{return{mode:e.KV?"kv":"memory",ok:!1}}}}async function pt(e,t){let n=await k(e),a=Date.now(),o=t&&t.length>0?t:Object.entries(N).flatMap(([i,s])=>s.map(c=>({address:c,country:i})));if(n.mode!=="d1"||!e.DB)return{inserted:o.length,total:o.length,mode:n.mode};let l=40,r=0;for(let i=0;i<o.length;i+=l){let s=o.slice(i,i+l),c=s.map(d=>e.DB.prepare("INSERT OR IGNORE INTO proxy_pool (address, country, latency_ms, is_healthy, updated_at) VALUES (?, ?, 0, 1, ?)").bind(d.address,d.country,a));try{await e.DB.batch(c),r+=s.length}catch{}}return{inserted:r,total:o.length,mode:"d1"}}async function rt(e,t){if(await k(e),e.DB)try{let n=await e.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(t).first();if(n&&typeof n.value=="string")return n.value}catch{}if(e.KV)try{let n=await e.KV.get(`setting:${t}`,"text");if(n!==null)return n}catch{}return dt.get(t)??null}async function X(e,t,n){if(await k(e),dt.set(t,n),e.DB)try{await e.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(t,n).run()}catch{}if(e.KV)try{await e.KV.put(`setting:${t}`,n)}catch{}}async function C(e){await k(e);let t={...Le};if(e.PANEL_PATH&&(t.panel_path=e.PANEL_PATH),e.SUB_PATH&&(t.sub_path=e.SUB_PATH),e.CAMOUFLAGE_MODE&&(t.camouflage_mode=e.CAMOUFLAGE_MODE),e.CAMOUFLAGE_URL&&(t.camouflage_url=e.CAMOUFLAGE_URL),e.DEFAULT_PROXY_COUNTRY&&(t.default_proxy_country=e.DEFAULT_PROXY_COUNTRY),e.CF_ACCOUNT_ID&&(t.cf_account_id=e.CF_ACCOUNT_ID),e.CF_API_TOKEN&&(t.cf_api_token=e.CF_API_TOKEN),e.WORKER_NAME&&(t.worker_name=e.WORKER_NAME),e.DB)try{let{results:n}=await e.DB.prepare("SELECT key, value FROM settings").all();for(let a of n||[])a.key in t&&(t[a.key]=a.value)}catch{}else for(let[n,a]of dt.entries())n in t&&(t[n]=a);return t}async function K(e,t){await k(e);let n=Object.entries(t).filter(([,a])=>typeof a=="string");for(let[a,o]of n)dt.set(a,o);if(e.DB&&n.length>0)try{let a=n.map(([o,l])=>e.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(o,l));await e.DB.batch(a)}catch{}}async function ut(e){if(e.SESSION_SECRET&&e.SESSION_SECRET.length>=16)return e.SESSION_SECRET;let t=await rt(e,"__session_secret");if(t&&t.length>=16)return t;let n=B(32);return await X(e,"__session_secret",n),n}async function F(e){if(await k(e),e.DB)try{let{results:t}=await e.DB.prepare("SELECT * FROM users ORDER BY id DESC").all();return t||[]}catch{}return Array.from($.values()).sort((t,n)=>n.id-t.id)}async function Q(e,t){if(await k(e),e.DB)try{return await e.DB.prepare("SELECT * FROM users WHERE uuid = ?").bind(t).first()||null}catch{}for(let n of $.values())if(n.uuid===t)return n;return null}async function Tt(e,t){if(await k(e),e.DB)try{return await e.DB.prepare("SELECT * FROM users WHERE id = ?").bind(t).first()||null}catch{}for(let n of $.values())if(n.id===t)return n;return null}async function st(e,t){if(await k(e),e.DB){await e.DB.prepare(`INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(t.username,t.uuid,t.protocol,t.limit_gb,t.used_bytes,t.expiry_ts,t.is_active,t.proxy_country,t.custom_proxy_ip,t.clean_ips,t.ports,t.fragment_enabled,t.ech_enabled,t.note,t.created_at,t.last_seen).run();let a=await Q(e,t.uuid);if(a)return a}let n={id:Me++,...t};return $.set(n.uuid,n),n}async function q(e,t,n){await k(e);let a=await Tt(e,t);if(!a)return null;let o={...a,...n,id:t};return e.DB?await e.DB.prepare("UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=? WHERE id=?").bind(o.username,o.protocol,o.limit_gb,o.used_bytes,o.expiry_ts,o.is_active,o.proxy_country,o.custom_proxy_ip,o.clean_ips,o.ports,o.fragment_enabled,o.ech_enabled,o.note,t).run():$.set(o.uuid,o),o}async function Xt(e,t){if(await k(e),e.DB)return await e.DB.prepare("DELETE FROM users WHERE id = ?").bind(t).run(),!0;for(let[n,a]of $.entries())if(a.id===t)return $.delete(n),!0;return!1}async function gt(e,t,n,a=!1){if(n<=0&&!a)return;let o=Date.now(),l=Kt.get(t)||{bytes:0,lastFlush:o};if(l.bytes+=n,Kt.set(t,l),!a&&l.bytes<512*1024&&o-l.lastFlush<3e4)return;let r=l.bytes;if(l.bytes=0,l.lastFlush=o,e.DB&&r>0)try{await e.DB.prepare("UPDATE users SET used_bytes = used_bytes + ?, last_seen = ? WHERE uuid = ?").bind(r,o,t).run()}catch{}else if($.has(t)){let i=$.get(t);i.used_bytes+=r,i.last_seen=o}}async function V(e,t){if(await k(e),e.DB)try{let o=t&&t!=="ALL"?e.DB.prepare("SELECT * FROM proxy_pool WHERE country = ? AND is_healthy = 1 ORDER BY latency_ms ASC LIMIT 120").bind(t.toUpperCase()):e.DB.prepare("SELECT * FROM proxy_pool WHERE is_healthy = 1 ORDER BY country ASC, latency_ms ASC LIMIT 400"),{results:l}=await o.all();if(l&&l.length>0)return l}catch{}let n=[],a=Date.now();for(let[o,l]of Object.entries(N))if(!(t&&t!=="ALL"&&o!==t.toUpperCase()))for(let r of l)n.push({address:r,country:o,latency_ms:0,is_healthy:1,updated_at:a});return n}async function Qt(e,t,n){if(n&&n.trim().length>3){let r=n.split(/[\n,]+/).map(i=>i.trim()).filter(Boolean);if(r.length>0)return r[Math.floor(Math.random()*r.length)]}let a=(t||"AUTO").toUpperCase(),o=a==="AUTO"?await V(e,"DE"):await V(e,a);if(o.length>0)return o[Math.floor(Math.random()*o.length)].address;let l=N.DE||N.NL||["89.117.1.150:443"];return l[Math.floor(Math.random()*l.length)]}async function Zt(e,t){await k(e);let n=await Q(e,t.uuid);if(n)return await q(e,n.id,{username:t.username,protocol:t.protocol,limit_gb:t.limit_gb,used_bytes:t.used_bytes,expiry_ts:t.expiry_ts,is_active:t.is_active,proxy_country:t.proxy_country,custom_proxy_ip:t.custom_proxy_ip,clean_ips:t.clean_ips,ports:t.ports,fragment_enabled:t.fragment_enabled,ech_enabled:t.ech_enabled,note:t.note}),"updated";let o=(await F(e)).find(l=>l.username.toLowerCase()===t.username.toLowerCase());return o?(await q(e,o.id,{protocol:t.protocol,limit_gb:t.limit_gb,used_bytes:t.used_bytes,expiry_ts:t.expiry_ts,is_active:t.is_active,proxy_country:t.proxy_country,custom_proxy_ip:t.custom_proxy_ip,clean_ips:t.clean_ips,ports:t.ports,fragment_enabled:t.fragment_enabled,ech_enabled:t.ech_enabled,note:t.note}),"updated"):(await st(e,{...t,created_at:Date.now(),last_seen:0}),"created")}import{connect as Ct}from"cloudflare:sockets";var Ut=1;function te(e){let t=e.trim();if(t.startsWith("[")){let a=t.indexOf("]"),o=t.slice(0,a+1),l=t.slice(a+2);return{hostname:o,port:Number(l)||443}}let n=t.lastIndexOf(":");return n>0?{hostname:t.slice(0,n),port:Number(t.slice(n+1))||443}:{hostname:t,port:443}}function Re(e){let t=[];for(let n=0;n<16;n++)t.push(e[n].toString(16).padStart(2,"0"));return`${t.slice(0,4).join("")}-${t.slice(4,6).join("")}-${t.slice(6,8).join("")}-${t.slice(8,10).join("")}-${t.slice(10,16).join("")}`}function Be(e){try{let t=e.replace(/-/g,"+").replace(/_/g,"/"),n=atob(t),a=new Uint8Array(n.length);for(let o=0;o<n.length;o++)a[o]=n.charCodeAt(o);return a}catch{return null}}function De(e){if(e.byteLength<24)return null;let t=e[0],n=Re(e.subarray(1,17)),o=18+e[17];if(o+4>e.byteLength)return null;let l=e[o];if(l!==1&&l!==2)return null;let r=l===2,i=e[o+1]<<8|e[o+2],s=e[o+3],c=o+4,d="";if(s===1){if(c+4>e.byteLength)return null;d=`${e[c]}.${e[c+1]}.${e[c+2]}.${e[c+3]}`,c+=4}else if(s===2){let p=e[c++];if(c+p>e.byteLength)return null;d=new TextDecoder().decode(e.subarray(c,c+p)),c+=p}else if(s===3){if(c+16>e.byteLength)return null;let p=[];for(let u=0;u<16;u+=2)p.push((e[c+u]<<8|e[c+u+1]).toString(16));d=`[${p.join(":")}]`,c+=16}else return null;return{protocol:"vless",uuid:n,isUdp:r,address:d,port:i,payloadOffset:c,responsePrefix:new Uint8Array([t,0])}}async function Oe(e,t){if(e.byteLength<64||e[56]!==13||e[57]!==10)return null;let n=new TextDecoder().decode(e.subarray(0,56)).toLowerCase(),a=await F(t),o=null;for(let p of a){if(p.protocol==="vless")continue;if(await Jt(p.uuid)===n){o=p.uuid;break}}if(!o)return null;let r=e[58]===3,i=e[59],s=60,c="";if(i===1){if(s+4>e.byteLength)return null;c=`${e[s]}.${e[s+1]}.${e[s+2]}.${e[s+3]}`,s+=4}else if(i===3){let p=e[s++];if(s+p>e.byteLength)return null;c=new TextDecoder().decode(e.subarray(s,s+p)),s+=p}else if(i===4){if(s+16>e.byteLength)return null;let p=[];for(let u=0;u<16;u+=2)p.push((e[s+u]<<8|e[s+u+1]).toString(16));c=`[${p.join(":")}]`,s+=16}else return null;if(s+4>e.byteLength)return null;let d=e[s]<<8|e[s+1];return s+=4,{protocol:"trojan",uuid:o,isUdp:r,address:c,port:d,payloadOffset:s,responsePrefix:null}}function Ne(e){try{e.readyState===Ut&&e.close(1e3,"closed")}catch{}}async function $e(e,t,n){try{let a=e.byteLength>2?e.subarray(2):e,o=await fetch("https://1.1.1.1/dns-query",{method:"POST",headers:{"content-type":"application/dns-message"},body:a}),l=new Uint8Array(await o.arrayBuffer()),r=new Uint8Array([l.byteLength>>8&255,l.byteLength&255]),i=(n?n.byteLength:0)+2+l.byteLength,s=new Uint8Array(i),c=0;n&&(s.set(n,c),c+=n.byteLength),s.set(r,c),s.set(l,c+2),t.readyState===Ut&&t.send(s)}catch{}}async function ee(e,t,n){let a=new WebSocketPair,o=a[0],l=a[1];l.accept();let r=new URL(e.url),i=r.searchParams.get("proxyip")||r.searchParams.get("pyip")||"",s=(r.searchParams.get("cc")||"").trim().toUpperCase(),c=e.headers.get("sec-websocket-protocol")||"",d=null,p=null,u=null,g=!1,y=!1,h=()=>{if(!y){y=!0;try{p?.releaseLock()}catch{}try{d?.close()}catch{}Ne(l)}},v=async(w,x,A,E)=>{let O=!1,j=!1;try{let P=w.readable.getReader();for(;!y;){let{value:T,done:Ie}=await P.read();if(Ie)break;if(T&&T.byteLength>0){if(O=!0,u&&n.waitUntil(gt(t,u,T.byteLength)),l.readyState!==Ut)break;if(!j&&x){let At=new Uint8Array(x.byteLength+T.byteLength);At.set(x,0),At.set(T,x.byteLength),l.send(At),j=!0}else l.send(T)}}try{P.releaseLock()}catch{}}catch{}if(!O&&!y&&A)try{let P=te(A),T=Ct({hostname:P.hostname,port:P.port});d=T,p=T.writable.getWriter(),E.byteLength>0&&p&&await p.write(E),await v(T,x,"",new Uint8Array(0));return}catch{}h()},_=async w=>{if(y||w.byteLength===0)return;if(g){if(p)try{await p.write(w),u&&n.waitUntil(gt(t,u,w.byteLength))}catch{h()}return}let x=null;if(w.byteLength>=64&&w[56]===13&&w[57]===10&&(x=await Oe(w,t)),x||(x=De(w)),!x){h();return}let A=await Q(t,x.uuid);if(!A||!A.is_active){h();return}if(A.expiry_ts>0&&Date.now()>A.expiry_ts){h();return}if(A.limit_gb>0&&A.used_bytes>=A.limit_gb*1024*1024*1024){h();return}u=A.uuid,g=!0;let E=w.subarray(x.payloadOffset);if(x.isUdp&&x.port===53){await $e(E,l,x.responsePrefix),h();return}let O=s||(A.proxy_country.toUpperCase().startsWith("MULTI:")?(A.proxy_country.slice(6).split(",")[0]||"AUTO").trim().toUpperCase():A.proxy_country),j=i||await Qt(t,O,s?"":A.custom_proxy_ip);try{let P=Ct({hostname:x.address,port:x.port});d=P,p=P.writable.getWriter(),E.byteLength>0&&p&&(await p.write(E),n.waitUntil(gt(t,u,E.byteLength))),n.waitUntil(v(P,x.responsePrefix,j,E))}catch{try{let P=te(j),T=Ct({hostname:P.hostname,port:P.port});d=T,p=T.writable.getWriter(),E.byteLength>0&&p&&await p.write(E),n.waitUntil(v(T,x.responsePrefix,"",new Uint8Array(0)))}catch{h()}}};if(l.addEventListener("message",w=>{try{let x=w.data,A=x instanceof ArrayBuffer?new Uint8Array(x):new TextEncoder().encode(String(x));n.waitUntil(_(A))}catch{h()}}),l.addEventListener("close",h),l.addEventListener("error",h),c){let w=Be(c);w&&w.byteLength>0&&n.waitUntil(_(w))}return new Response(null,{status:101,webSocket:o})}async function ne(e,t){let n=t.camouflage_mode||"status";if(n==="proxy"&&t.camouflage_url&&/^https?:\/\//i.test(t.camouflage_url))try{let l=new URL(t.camouflage_url),r=new URL(e.url);l.pathname=r.pathname,l.search=r.search;let i=await fetch(l.toString(),{headers:{"User-Agent":e.headers.get("User-Agent")||"Mozilla/5.0"},redirect:"follow"}),s=new Headers(i.headers);return s.delete("content-security-policy"),s.delete("x-frame-options"),new Response(i.body,{status:i.status,headers:s})}catch{}if(n==="nginx"){let l=`<!DOCTYPE html>
+  )`,"CREATE INDEX IF NOT EXISTS idx_users_uuid ON users(uuid)","CREATE INDEX IF NOT EXISTS idx_proxy_country ON proxy_pool(country, is_healthy)"];async function _(e){if(!e.DB)return{mode:e.KV?"kv":"memory",ok:!0};if(St)return{mode:"d1",ok:!0};try{try{let n=await e.DB.prepare("PRAGMA table_info(users)").all(),a=new Set((n.results||[]).map(o=>o.name));if(a.size>0&&(!a.has("id")||!a.has("limit_gb")))await e.DB.prepare("DROP TABLE IF EXISTS users").run();else if(a.size>0){let o=[["clean_ips","TEXT DEFAULT ''"],["ports","TEXT DEFAULT '443,8443,2053,2083'"],["fragment_enabled","INTEGER DEFAULT 1"],["ech_enabled","INTEGER DEFAULT 0"],["last_seen","INTEGER DEFAULT 0"],["extra_cfg","TEXT DEFAULT '{}'"]];for(let[c,s]of o)a.has(c)||await e.DB.prepare(`ALTER TABLE users ADD COLUMN ${c} ${s}`).run().catch(()=>{})}let r=await e.DB.prepare("PRAGMA table_info(proxy_pool)").all(),l=new Set((r.results||[]).map(o=>o.name));l.size>0&&!l.has("updated_at")&&await e.DB.prepare("DROP TABLE IF EXISTS proxy_pool").run()}catch{}let t=Xt.map(n=>e.DB.prepare(n));return await e.DB.batch(t),St=!0,{mode:"d1",ok:!0}}catch{try{for(let n of Xt)await e.DB.prepare(n).run();return St=!0,{mode:"d1",ok:!0}}catch{return{mode:e.KV?"kv":"memory",ok:!1}}}}async function pt(e,t){let n=await _(e),a=Date.now(),r=t&&t.length>0?t:Object.entries(F).flatMap(([c,s])=>s.map(i=>({address:i,country:c})));if(n.mode!=="d1"||!e.DB)return{inserted:r.length,total:r.length,mode:n.mode};let l=40,o=0;for(let c=0;c<r.length;c+=l){let s=r.slice(c,c+l),i=s.map(d=>e.DB.prepare("INSERT OR IGNORE INTO proxy_pool (address, country, latency_ms, is_healthy, updated_at) VALUES (?, ?, 0, 1, ?)").bind(d.address,d.country,a));try{await e.DB.batch(i),o+=s.length}catch{}}return{inserted:o,total:r.length,mode:"d1"}}async function ot(e,t){if(await _(e),e.DB)try{let n=await e.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(t).first();if(n&&typeof n.value=="string")return n.value}catch{}if(e.KV)try{let n=await e.KV.get(`setting:${t}`,"text");if(n!==null)return n}catch{}return dt.get(t)??null}async function X(e,t,n){if(await _(e),dt.set(t,n),e.DB)try{await e.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(t,n).run()}catch{}if(e.KV)try{await e.KV.put(`setting:${t}`,n)}catch{}}async function C(e){await _(e);let t={...Re};if(e.PANEL_PATH&&(t.panel_path=e.PANEL_PATH),e.SUB_PATH&&(t.sub_path=e.SUB_PATH),e.CAMOUFLAGE_MODE&&(t.camouflage_mode=e.CAMOUFLAGE_MODE),e.CAMOUFLAGE_URL&&(t.camouflage_url=e.CAMOUFLAGE_URL),e.DEFAULT_PROXY_COUNTRY&&(t.default_proxy_country=e.DEFAULT_PROXY_COUNTRY),e.CF_ACCOUNT_ID&&(t.cf_account_id=e.CF_ACCOUNT_ID),e.CF_API_TOKEN&&(t.cf_api_token=e.CF_API_TOKEN),e.WORKER_NAME&&(t.worker_name=e.WORKER_NAME),e.DB)try{let{results:n}=await e.DB.prepare("SELECT key, value FROM settings").all();for(let a of n||[])a.key in t&&(t[a.key]=a.value)}catch{}else for(let[n,a]of dt.entries())n in t&&(t[n]=a);return t}async function K(e,t){await _(e);let n=Object.entries(t).filter(([,a])=>typeof a=="string");for(let[a,r]of n)dt.set(a,r);if(e.DB&&n.length>0)try{let a=n.map(([r,l])=>e.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(r,l));await e.DB.batch(a)}catch{}}async function ut(e){if(e.SESSION_SECRET&&e.SESSION_SECRET.length>=16)return e.SESSION_SECRET;let t=await ot(e,"__session_secret");if(t&&t.length>=16)return t;let n=R(32);return await X(e,"__session_secret",n),n}async function H(e){if(await _(e),e.DB)try{let{results:t}=await e.DB.prepare("SELECT * FROM users ORDER BY id DESC").all();return t||[]}catch{}return Array.from($.values()).sort((t,n)=>n.id-t.id)}async function Q(e,t){if(await _(e),e.DB)try{return await e.DB.prepare("SELECT * FROM users WHERE uuid = ?").bind(t).first()||null}catch{}for(let n of $.values())if(n.uuid===t)return n;return null}async function Tt(e,t){if(await _(e),e.DB)try{return await e.DB.prepare("SELECT * FROM users WHERE id = ?").bind(t).first()||null}catch{}for(let n of $.values())if(n.id===t)return n;return null}async function st(e,t){if(await _(e),e.DB){await e.DB.prepare(`INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(t.username,t.uuid,t.protocol,t.limit_gb,t.used_bytes,t.expiry_ts,t.is_active,t.proxy_country,t.custom_proxy_ip,t.clean_ips,t.ports,t.fragment_enabled,t.ech_enabled,t.note,t.created_at,t.last_seen).run();let a=await Q(e,t.uuid);if(a)return a}let n={id:Oe++,...t};return $.set(n.uuid,n),n}async function q(e,t,n){await _(e);let a=await Tt(e,t);if(!a)return null;let r={...a,...n,id:t};return e.DB?await e.DB.prepare("UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=? WHERE id=?").bind(r.username,r.protocol,r.limit_gb,r.used_bytes,r.expiry_ts,r.is_active,r.proxy_country,r.custom_proxy_ip,r.clean_ips,r.ports,r.fragment_enabled,r.ech_enabled,r.note,t).run():$.set(r.uuid,r),r}async function Qt(e,t){if(await _(e),e.DB)return await e.DB.prepare("DELETE FROM users WHERE id = ?").bind(t).run(),!0;for(let[n,a]of $.entries())if(a.id===t)return $.delete(n),!0;return!1}async function gt(e,t,n,a=!1){if(n<=0&&!a)return;let r=Date.now(),l=Yt.get(t)||{bytes:0,lastFlush:r};if(l.bytes+=n,Yt.set(t,l),!a&&l.bytes<512*1024&&r-l.lastFlush<3e4)return;let o=l.bytes;if(l.bytes=0,l.lastFlush=r,e.DB&&o>0)try{await e.DB.prepare("UPDATE users SET used_bytes = used_bytes + ?, last_seen = ? WHERE uuid = ?").bind(o,r,t).run()}catch{}else if($.has(t)){let c=$.get(t);c.used_bytes+=o,c.last_seen=r}}async function V(e,t){if(await _(e),e.DB)try{let r=t&&t!=="ALL"?e.DB.prepare("SELECT * FROM proxy_pool WHERE country = ? AND is_healthy = 1 ORDER BY latency_ms ASC LIMIT 120").bind(t.toUpperCase()):e.DB.prepare("SELECT * FROM proxy_pool WHERE is_healthy = 1 ORDER BY country ASC, latency_ms ASC LIMIT 400"),{results:l}=await r.all();if(l&&l.length>0)return l}catch{}let n=[],a=Date.now();for(let[r,l]of Object.entries(F))if(!(t&&t!=="ALL"&&r!==t.toUpperCase()))for(let o of l)n.push({address:o,country:r,latency_ms:0,is_healthy:1,updated_at:a});return n}async function Zt(e,t,n){if(n&&n.trim().length>3){let o=n.split(/[\n,]+/).map(c=>c.trim()).filter(Boolean);if(o.length>0)return o[Math.floor(Math.random()*o.length)]}let a=(t||"AUTO").toUpperCase(),r=a==="AUTO"?await V(e,"DE"):await V(e,a);if(r.length>0)return r[Math.floor(Math.random()*r.length)].address;let l=F.DE||F.NL||["89.117.1.150:443"];return l[Math.floor(Math.random()*l.length)]}async function te(e,t){await _(e);let n=await Q(e,t.uuid);if(n)return await q(e,n.id,{username:t.username,protocol:t.protocol,limit_gb:t.limit_gb,used_bytes:t.used_bytes,expiry_ts:t.expiry_ts,is_active:t.is_active,proxy_country:t.proxy_country,custom_proxy_ip:t.custom_proxy_ip,clean_ips:t.clean_ips,ports:t.ports,fragment_enabled:t.fragment_enabled,ech_enabled:t.ech_enabled,note:t.note}),"updated";let r=(await H(e)).find(l=>l.username.toLowerCase()===t.username.toLowerCase());return r?(await q(e,r.id,{protocol:t.protocol,limit_gb:t.limit_gb,used_bytes:t.used_bytes,expiry_ts:t.expiry_ts,is_active:t.is_active,proxy_country:t.proxy_country,custom_proxy_ip:t.custom_proxy_ip,clean_ips:t.clean_ips,ports:t.ports,fragment_enabled:t.fragment_enabled,ech_enabled:t.ech_enabled,note:t.note}),"updated"):(await st(e,{...t,created_at:Date.now(),last_seen:0}),"created")}import{connect as Ct}from"cloudflare:sockets";var Pt=1;function ee(e){let t=e.trim();if(t.startsWith("[")){let a=t.indexOf("]"),r=t.slice(0,a+1),l=t.slice(a+2);return{hostname:r,port:Number(l)||443}}let n=t.lastIndexOf(":");return n>0?{hostname:t.slice(0,n),port:Number(t.slice(n+1))||443}:{hostname:t,port:443}}function Ne(e){let t=[];for(let n=0;n<16;n++)t.push(e[n].toString(16).padStart(2,"0"));return`${t.slice(0,4).join("")}-${t.slice(4,6).join("")}-${t.slice(6,8).join("")}-${t.slice(8,10).join("")}-${t.slice(10,16).join("")}`}function Fe(e){try{let t=e.replace(/-/g,"+").replace(/_/g,"/"),n=atob(t),a=new Uint8Array(n.length);for(let r=0;r<n.length;r++)a[r]=n.charCodeAt(r);return a}catch{return null}}function $e(e){if(e.byteLength<24)return null;let t=e[0],n=Ne(e.subarray(1,17)),r=18+e[17];if(r+4>e.byteLength)return null;let l=e[r];if(l!==1&&l!==2)return null;let o=l===2,c=e[r+1]<<8|e[r+2],s=e[r+3],i=r+4,d="";if(s===1){if(i+4>e.byteLength)return null;d=`${e[i]}.${e[i+1]}.${e[i+2]}.${e[i+3]}`,i+=4}else if(s===2){let p=e[i++];if(i+p>e.byteLength)return null;d=new TextDecoder().decode(e.subarray(i,i+p)),i+=p}else if(s===3){if(i+16>e.byteLength)return null;let p=[];for(let u=0;u<16;u+=2)p.push((e[i+u]<<8|e[i+u+1]).toString(16));d=`[${p.join(":")}]`,i+=16}else return null;return{protocol:"vless",uuid:n,isUdp:o,address:d,port:c,payloadOffset:i,responsePrefix:new Uint8Array([t,0])}}async function He(e,t){if(e.byteLength<64||e[56]!==13||e[57]!==10)return null;let n=new TextDecoder().decode(e.subarray(0,56)).toLowerCase(),a=await H(t),r=null;for(let p of a){if(p.protocol==="vless")continue;if(await qt(p.uuid)===n){r=p.uuid;break}}if(!r)return null;let o=e[58]===3,c=e[59],s=60,i="";if(c===1){if(s+4>e.byteLength)return null;i=`${e[s]}.${e[s+1]}.${e[s+2]}.${e[s+3]}`,s+=4}else if(c===3){let p=e[s++];if(s+p>e.byteLength)return null;i=new TextDecoder().decode(e.subarray(s,s+p)),s+=p}else if(c===4){if(s+16>e.byteLength)return null;let p=[];for(let u=0;u<16;u+=2)p.push((e[s+u]<<8|e[s+u+1]).toString(16));i=`[${p.join(":")}]`,s+=16}else return null;if(s+4>e.byteLength)return null;let d=e[s]<<8|e[s+1];return s+=4,{protocol:"trojan",uuid:r,isUdp:o,address:i,port:d,payloadOffset:s,responsePrefix:null}}function Ge(e){try{e.readyState===Pt&&e.close(1e3,"closed")}catch{}}async function ze(e,t,n){try{let a=e.byteLength>2?e.subarray(2):e,r=await fetch("https://1.1.1.1/dns-query",{method:"POST",headers:{"content-type":"application/dns-message"},body:a}),l=new Uint8Array(await r.arrayBuffer()),o=new Uint8Array([l.byteLength>>8&255,l.byteLength&255]),c=(n?n.byteLength:0)+2+l.byteLength,s=new Uint8Array(c),i=0;n&&(s.set(n,i),i+=n.byteLength),s.set(o,i),s.set(l,i+2),t.readyState===Pt&&t.send(s)}catch{}}async function ne(e,t,n){let a=new WebSocketPair,r=a[0],l=a[1];l.accept();let o=new URL(e.url),c=o.searchParams.get("proxyip")||o.searchParams.get("pyip")||"",s=(o.searchParams.get("cc")||"").trim().toUpperCase(),i=e.headers.get("sec-websocket-protocol")||"",d=null,p=null,u=null,g=!1,h=!1,m=()=>{if(!h){h=!0;try{p?.releaseLock()}catch{}try{d?.close()}catch{}Ge(l)}},k=async(v,y,w,E)=>{let B=!1,N=!1;try{let U=v.readable.getReader();for(;!h;){let{value:T,done:Be}=await U.read();if(Be)break;if(T&&T.byteLength>0){if(B=!0,u&&n.waitUntil(gt(t,u,T.byteLength)),l.readyState!==Pt)break;if(!N&&y){let kt=new Uint8Array(y.byteLength+T.byteLength);kt.set(y,0),kt.set(T,y.byteLength),l.send(kt),N=!0}else l.send(T)}}try{U.releaseLock()}catch{}}catch{}if(!B&&!h&&w)try{let U=ee(w),T=Ct({hostname:U.hostname,port:U.port});d=T,p=T.writable.getWriter(),E.byteLength>0&&p&&await p.write(E),await k(T,y,"",new Uint8Array(0));return}catch{}m()},A=async v=>{if(h||v.byteLength===0)return;if(g){if(p)try{await p.write(v),u&&n.waitUntil(gt(t,u,v.byteLength))}catch{m()}return}let y=null;if(v.byteLength>=64&&v[56]===13&&v[57]===10&&(y=await He(v,t)),y||(y=$e(v)),!y){m();return}let w=await Q(t,y.uuid);if(!w||!w.is_active){m();return}if(w.expiry_ts>0&&Date.now()>w.expiry_ts){m();return}if(w.limit_gb>0&&w.used_bytes>=w.limit_gb*1024*1024*1024){m();return}u=w.uuid,g=!0;let E=v.subarray(y.payloadOffset);if(y.isUdp&&y.port===53){await ze(E,l,y.responsePrefix),m();return}let B=s||(w.proxy_country.toUpperCase().startsWith("MULTI:")?(w.proxy_country.slice(6).split(",")[0]||"AUTO").trim().toUpperCase():w.proxy_country),N=c||await Zt(t,B,s?"":w.custom_proxy_ip);try{let U=Ct({hostname:y.address,port:y.port});d=U,p=U.writable.getWriter(),E.byteLength>0&&p&&(await p.write(E),n.waitUntil(gt(t,u,E.byteLength))),n.waitUntil(k(U,y.responsePrefix,N,E))}catch{try{let U=ee(N),T=Ct({hostname:U.hostname,port:U.port});d=T,p=T.writable.getWriter(),E.byteLength>0&&p&&await p.write(E),n.waitUntil(k(T,y.responsePrefix,"",new Uint8Array(0)))}catch{m()}}};if(l.addEventListener("message",v=>{try{let y=v.data,w=y instanceof ArrayBuffer?new Uint8Array(y):new TextEncoder().encode(String(y));n.waitUntil(A(w))}catch{m()}}),l.addEventListener("close",m),l.addEventListener("error",m),i){let v=Fe(i);v&&v.byteLength>0&&n.waitUntil(A(v))}return new Response(null,{status:101,webSocket:r})}async function ae(e,t){let n=t.camouflage_mode||"status";if(n==="proxy"&&t.camouflage_url&&/^https?:\/\//i.test(t.camouflage_url))try{let l=new URL(t.camouflage_url),o=new URL(e.url);l.pathname=o.pathname,l.search=o.search;let c=await fetch(l.toString(),{headers:{"User-Agent":e.headers.get("User-Agent")||"Mozilla/5.0"},redirect:"follow"}),s=new Headers(c.headers);return s.delete("content-security-policy"),s.delete("x-frame-options"),new Response(c.body,{status:c.status,headers:s})}catch{}if(n==="nginx"){let l=`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Welcome to nginx!</title>
 <style>html{color-scheme:light dark}body{width:35em;margin:0 auto;font-family:Tahoma,Verdana,Arial,sans-serif}</style>
 </head><body><h1>Welcome to nginx!</h1>
@@ -65,7 +66,7 @@ time.is
 <div class="meta">Notes on distributed caching, HTTP/3 transport, and low-latency routing</div>
 <article><h2>Understanding Anycast Latency Variance</h2><p>Regional peering agreements and BGP convergence windows account for most tail-latency spikes observed across continental fiber links.</p></article>
 <article><h2>Structured Logging at the Network Edge</h2><p>Batching telemetry payloads before committing to distributed SQLite replicas minimizes write amplification and keeps cold-start times predictable.</p></article>
-</main></body></html>`;return new Response(l,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=3600"}})}let o=`<!DOCTYPE html>
+</main></body></html>`;return new Response(l,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=3600"}})}let r=`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Edge Service Status</title>
 <style>
@@ -82,11 +83,11 @@ time.is
 <div class="row"><span>Edge Routing Gateway</span><span class="muted">Operational (${e.cf?.colo||"EDGE"})</span></div>
 <div class="row"><span>Static Asset Delivery</span><span class="muted">99.98% uptime</span></div>
 <div class="row"><span>API Edge Cache</span><span class="muted">Operational</span></div>
-</div></div></body></html>`;return new Response(o,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=120"}})}import{connect as Fe}from"cloudflare:sockets";var Z=new TextEncoder,He=new TextDecoder,M={OPEN:1,DATA:2,CLOSE:3,WINDOW:4,PING:5,PONG:6,HELLO:16,WELCOME:17,BYE:31},R=8,se=1024*1024,Ge=4096,mt=4*1024*1024,Pt=64*1024,Lt=2*1024*1024,ie={1:"149.154.175.50",2:"149.154.167.51",3:"149.154.175.100",4:"149.154.167.91",5:"149.154.171.5"},ze=new Set([4025479151,4008636142,3722304989]),S={itemCost:256,ingressBytes:8*1024*1024,ingressItems:128,uplinkBytes:8*1024*1024,uplinkItems:8192,streamBytes:mt+1024*1024,streamItems:4096,downlinkBytes:8*1024*1024,downlinkItems:8192,handshakeTimeout:15e3,connectTimeout:1e4,writeTimeout:3e4},f={row:null,lastFetch:0,activeSessions:0,lastActivity:0,lastDbPing:0,pendingBytes:0,pendingReqs:0,lastTrafficWrite:0,trafficLock:!1,lastStatsFetch:0,dbStats:{traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:0}};function Mt(){return{name:"",secret:"",status:"not_created",enabled:0,last_seen:0,traffic_total:0,req_total:0,req_today:0,req_date:""}}function ce(e,t,n=new Uint8Array){if(t<0||t>16777215||n.length>se)throw new Error("invalid frame");let a=new Uint8Array(R+n.length);return a[0]=e,a[1]=t>>>16,a[2]=t>>>8,a[3]=t,new DataView(a.buffer).setUint32(4,n.length),a.set(n,R),a}function le(e){let t=[],n=0;for(;n<e.length;){if(t.length>=Ge||e.length-n<R)throw new Error("bad batch");let o=new DataView(e.buffer,e.byteOffset+n,R).getUint32(4);if(o>se||n+R+o>e.length)throw new Error("bad payload");t.push({type:e[n],streamId:e[n+1]<<16|e[n+2]<<8|e[n+3],payload:e.subarray(n+R,n+R+o)}),n+=R+o}if(!t.length)throw new Error("empty batch");return t}function We(e){let t=new Uint8Array(4);return new DataView(t.buffer).setUint32(0,e),t}function it(e){let t=new Uint8Array(e.length/2);for(let n=0;n<t.length;n++)t[n]=Number.parseInt(e.slice(n*2,n*2+2),16);return t}function je(e){return Array.from(e,t=>t.toString(16).padStart(2,"0")).join("")}function Je(e=16){let t=new Uint8Array(e);return crypto.getRandomValues(t),je(t)}function G(e){let t="";for(let n=0;n<e.length;n+=32768)t+=String.fromCharCode(...e.subarray(n,n+32768));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}function de(e){let t=e.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-e.length%4)%4),n=atob(t);return Uint8Array.from(n,a=>a.charCodeAt(0))}function Dt(e,t){if(e.length!==t.length)return!1;let n=0;for(let a=0;a<e.length;a++)n|=e.charCodeAt(a)^t.charCodeAt(a);return n===0}async function ht(e,t){let n=await crypto.subtle.importKey("raw",e,{name:"HMAC",hash:"SHA-256"},!1,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",n,t))}function Ot(e){return Z.encode(`twp-cf/session-signing/v1
-`+String(e||""))}function qe(e){let t=new Uint8Array(e);return crypto.getRandomValues(t),G(t)}function pe(e){return Uint8Array.from(e).reverse()}function ae(e,t){let n=new Uint8Array(e.length+t.length);return n.set(e),n.set(t,e.length),n}async function oe(e){return new Uint8Array(await crypto.subtle.digest("SHA-256",e))}function Ve(e,t){let n=t;for(let a=15;a>=0&&n;a--){let o=e[a]+(n&255);e[a]=o&255,n=Math.floor(n/256)+(o>>>8)}}var tt=class{keyPromise;counter;spare=new Uint8Array;constructor(t,n){if(t.length!==32||n.length!==16)throw new Error("bad AES material");this.keyPromise=crypto.subtle.importKey("raw",t,"AES-CTR",!1,["encrypt"]),this.counter=new Uint8Array(n)}async crypt(t){let n=new Uint8Array(t.length),a=0;if(this.spare.length){let o=Math.min(this.spare.length,t.length);for(let l=0;l<o;l++)n[l]=t[l]^this.spare[l];this.spare=this.spare.subarray(o),a=o}if(a<t.length){let o=t.length-a,l=Math.ceil(o/16),r=new Uint8Array(l*16),i=await this.keyPromise,s=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CTR",counter:this.counter,length:128},i,r));Ve(this.counter,l);for(let c=0;c<o;c++)n[a+c]=t[a+c]^s[c];o<s.length&&(this.spare=s.subarray(o))}return n}};function et(e){return/^(?:[0-9a-f]{32}|dd[0-9a-f]{32})$/.test(String(e||"").trim().toLowerCase())}function Ke(e){let t=String(e||"").trim().toLowerCase();if(/^[0-9a-f]{32}$/.test(t))return{bridge:it(t),inner:it(t),mode:"plain"};if(/^dd[0-9a-f]{32}$/.test(t))return{bridge:it(t),inner:it(t.slice(2)),mode:"dd"};throw new Error("secret must be 32 hex chars, optionally prefixed with dd")}function Ye(e){let t=new DataView(e.buffer,e.byteOffset,e.byteLength),n=t.getUint32(0,!0);return e[0]===239||n===1145128264||n===1414745936||n===542393671||n===4008636142||n===3722304989||t.getUint32(4,!0)===0}async function Xe(e,t){if(e.length!==64)throw new Error("bad handshake length");let n=e.subarray(8,56),a=pe(n),o=await oe(ae(n.subarray(0,32),t)),l=new tt(o,n.subarray(32,48)),r=await oe(ae(a.subarray(0,32),t)),i=new tt(r,a.subarray(32,48)),s=await l.crypt(e),c=new DataView(s.buffer,s.byteOffset,s.byteLength),d=c.getUint32(56,!0),p=c.getInt16(60,!0);if(!ze.has(d)||!ie[Math.abs(p)])throw new Error("invalid handshake");return{tag:d,dcId:p,clientDecrypt:l,clientEncrypt:i}}async function Qe(e,t){let n;do n=new Uint8Array(64),crypto.getRandomValues(n);while(Ye(n));let a=new DataView(n.buffer);a.setUint32(56,e,!0),a.setInt16(60,t,!0),n[62]=n[63]=0;let o=n.subarray(8,56),l=pe(o),r=new tt(o.subarray(0,32),o.subarray(32,48)),i=new tt(l.subarray(0,32),l.subarray(32,48)),s=await r.crypt(n),c=new Uint8Array(n);return c.set(s.subarray(56),56),{wire:c,encrypt:r,decrypt:i}}async function Ze(e,t,n){if(!et(n))return!1;let a=it(String(n).trim().toLowerCase()),o=Z.encode(`tdesktop-web-proxy-bridge-v1
-`+t),l=G(await ht(a,o));return Dt(e,l)}async function tn(e){let t=G(Z.encode(JSON.stringify({exp:Math.floor(Date.now()/1e3)+300,n:qe(16)}))),n=G(await ht(Ot(e),Z.encode(t)));return`${t}.${n}`}async function en(e,t){let n=String(e||"").split(".");if(n.length!==2)return!1;let[a,o]=n,l=G(await ht(Ot(t),Z.encode(a)));if(!Dt(o,l))return!1;try{let r=JSON.parse(He.decode(de(a)));return Number.isInteger(r.exp)&&r.exp>=Math.floor(Date.now()/1e3)}catch{return!1}}function ue(e,t,n){let a=Z.encode(`twp-cf/session-token/v1
+</div></div></body></html>`;return new Response(r,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=120"}})}import{connect as je}from"cloudflare:sockets";var Z=new TextEncoder,We=new TextDecoder,D={OPEN:1,DATA:2,CLOSE:3,WINDOW:4,PING:5,PONG:6,HELLO:16,WELCOME:17,BYE:31},M=8,ie=1024*1024,Je=4096,ft=4*1024*1024,Ut=64*1024,Lt=2*1024*1024,ce={1:"149.154.175.50",2:"149.154.167.51",3:"149.154.175.100",4:"149.154.167.91",5:"149.154.171.5"},qe=new Set([4025479151,4008636142,3722304989]),S={itemCost:256,ingressBytes:8*1024*1024,ingressItems:128,uplinkBytes:8*1024*1024,uplinkItems:8192,streamBytes:ft+1024*1024,streamItems:4096,downlinkBytes:8*1024*1024,downlinkItems:8192,handshakeTimeout:15e3,connectTimeout:1e4,writeTimeout:3e4},b={row:null,lastFetch:0,activeSessions:0,lastActivity:0,lastDbPing:0,pendingBytes:0,pendingReqs:0,lastTrafficWrite:0,trafficLock:!1,lastStatsFetch:0,dbStats:{traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:0}};function Dt(){return{name:"",secret:"",status:"not_created",enabled:0,last_seen:0,traffic_total:0,req_total:0,req_today:0,req_date:""}}function le(e,t,n=new Uint8Array){if(t<0||t>16777215||n.length>ie)throw new Error("invalid frame");let a=new Uint8Array(M+n.length);return a[0]=e,a[1]=t>>>16,a[2]=t>>>8,a[3]=t,new DataView(a.buffer).setUint32(4,n.length),a.set(n,M),a}function de(e){let t=[],n=0;for(;n<e.length;){if(t.length>=Je||e.length-n<M)throw new Error("bad batch");let r=new DataView(e.buffer,e.byteOffset+n,M).getUint32(4);if(r>ie||n+M+r>e.length)throw new Error("bad payload");t.push({type:e[n],streamId:e[n+1]<<16|e[n+2]<<8|e[n+3],payload:e.subarray(n+M,n+M+r)}),n+=M+r}if(!t.length)throw new Error("empty batch");return t}function Ve(e){let t=new Uint8Array(4);return new DataView(t.buffer).setUint32(0,e),t}function it(e){let t=new Uint8Array(e.length/2);for(let n=0;n<t.length;n++)t[n]=Number.parseInt(e.slice(n*2,n*2+2),16);return t}function Ke(e){return Array.from(e,t=>t.toString(16).padStart(2,"0")).join("")}function Ye(e=16){let t=new Uint8Array(e);return crypto.getRandomValues(t),Ke(t)}function z(e){let t="";for(let n=0;n<e.length;n+=32768)t+=String.fromCharCode(...e.subarray(n,n+32768));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}function pe(e){let t=e.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-e.length%4)%4),n=atob(t);return Uint8Array.from(n,a=>a.charCodeAt(0))}function Rt(e,t){if(e.length!==t.length)return!1;let n=0;for(let a=0;a<e.length;a++)n|=e.charCodeAt(a)^t.charCodeAt(a);return n===0}async function ht(e,t){let n=await crypto.subtle.importKey("raw",e,{name:"HMAC",hash:"SHA-256"},!1,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",n,t))}function Ot(e){return Z.encode(`twp-cf/session-signing/v1
+`+String(e||""))}function Xe(e){let t=new Uint8Array(e);return crypto.getRandomValues(t),z(t)}function ue(e){return Uint8Array.from(e).reverse()}function re(e,t){let n=new Uint8Array(e.length+t.length);return n.set(e),n.set(t,e.length),n}async function oe(e){return new Uint8Array(await crypto.subtle.digest("SHA-256",e))}function Qe(e,t){let n=t;for(let a=15;a>=0&&n;a--){let r=e[a]+(n&255);e[a]=r&255,n=Math.floor(n/256)+(r>>>8)}}var tt=class{keyPromise;counter;spare=new Uint8Array;constructor(t,n){if(t.length!==32||n.length!==16)throw new Error("bad AES material");this.keyPromise=crypto.subtle.importKey("raw",t,"AES-CTR",!1,["encrypt"]),this.counter=new Uint8Array(n)}async crypt(t){let n=new Uint8Array(t.length),a=0;if(this.spare.length){let r=Math.min(this.spare.length,t.length);for(let l=0;l<r;l++)n[l]=t[l]^this.spare[l];this.spare=this.spare.subarray(r),a=r}if(a<t.length){let r=t.length-a,l=Math.ceil(r/16),o=new Uint8Array(l*16),c=await this.keyPromise,s=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CTR",counter:this.counter,length:128},c,o));Qe(this.counter,l);for(let i=0;i<r;i++)n[a+i]=t[a+i]^s[i];r<s.length&&(this.spare=s.subarray(r))}return n}};function et(e){return/^(?:[0-9a-f]{32}|dd[0-9a-f]{32})$/.test(String(e||"").trim().toLowerCase())}function Ze(e){let t=String(e||"").trim().toLowerCase();if(/^[0-9a-f]{32}$/.test(t))return{bridge:it(t),inner:it(t),mode:"plain"};if(/^dd[0-9a-f]{32}$/.test(t))return{bridge:it(t),inner:it(t.slice(2)),mode:"dd"};throw new Error("secret must be 32 hex chars, optionally prefixed with dd")}function tn(e){let t=new DataView(e.buffer,e.byteOffset,e.byteLength),n=t.getUint32(0,!0);return e[0]===239||n===1145128264||n===1414745936||n===542393671||n===4008636142||n===3722304989||t.getUint32(4,!0)===0}async function en(e,t){if(e.length!==64)throw new Error("bad handshake length");let n=e.subarray(8,56),a=ue(n),r=await oe(re(n.subarray(0,32),t)),l=new tt(r,n.subarray(32,48)),o=await oe(re(a.subarray(0,32),t)),c=new tt(o,a.subarray(32,48)),s=await l.crypt(e),i=new DataView(s.buffer,s.byteOffset,s.byteLength),d=i.getUint32(56,!0),p=i.getInt16(60,!0);if(!qe.has(d)||!ce[Math.abs(p)])throw new Error("invalid handshake");return{tag:d,dcId:p,clientDecrypt:l,clientEncrypt:c}}async function nn(e,t){let n;do n=new Uint8Array(64),crypto.getRandomValues(n);while(tn(n));let a=new DataView(n.buffer);a.setUint32(56,e,!0),a.setInt16(60,t,!0),n[62]=n[63]=0;let r=n.subarray(8,56),l=ue(r),o=new tt(r.subarray(0,32),r.subarray(32,48)),c=new tt(l.subarray(0,32),l.subarray(32,48)),s=await o.crypt(n),i=new Uint8Array(n);return i.set(s.subarray(56),56),{wire:i,encrypt:o,decrypt:c}}async function an(e,t,n){if(!et(n))return!1;let a=it(String(n).trim().toLowerCase()),r=Z.encode(`tdesktop-web-proxy-bridge-v1
+`+t),l=z(await ht(a,r));return Rt(e,l)}async function rn(e){let t=z(Z.encode(JSON.stringify({exp:Math.floor(Date.now()/1e3)+300,n:Xe(16)}))),n=z(await ht(Ot(e),Z.encode(t)));return`${t}.${n}`}async function on(e,t){let n=String(e||"").split(".");if(n.length!==2)return!1;let[a,r]=n,l=z(await ht(Ot(t),Z.encode(a)));if(!Rt(r,l))return!1;try{let o=JSON.parse(We.decode(pe(a)));return Number.isInteger(o.exp)&&o.exp>=Math.floor(Date.now()/1e3)}catch{return!1}}function ge(e,t,n){let a=Z.encode(`twp-cf/session-token/v1
 `+e+`
-`),o=new Uint8Array(a.length+t.length);return o.set(a),o.set(t,a.length),ht(Ot(n),o)}async function nn(e,t){let n=crypto.getRandomValues(new Uint8Array(16)),a=await ue(e,n,t),o=new Uint8Array(32);return o.set(n),o.set(a.subarray(0,16),16),G(o)}async function ge(e,t,n){if(!/^[A-Za-z0-9_-]{43}$/.test(t||""))return!1;let a=de(t);if(G(a)!==t)return!1;let o=await ue(e,a.subarray(0,16),n);return Dt(G(a.subarray(16)),G(o.subarray(0,16)))}async function an(e){if(!e.body)return new Uint8Array;let t=e.body.getReader(),n=new Uint8Array(9),a=0;try{for(;;){let{value:o,done:l}=await t.read();if(l)return n.subarray(0,a);if(a+o.length>n.length)return await t.cancel(),new Uint8Array;n.set(o,a),a+=o.length}}finally{try{t.releaseLock()}catch{}}}function on(e){try{let t=le(e);return t.length===1&&t[0].type===M.HELLO&&t[0].streamId===0&&t[0].payload.length===1&&t[0].payload[0]===1}catch{return!1}}function D(e){return String(e||"").trim().toLowerCase().replace(/\.$/,"")}function rn(e,t,n){return!e.searchParams.has("server")||!e.searchParams.has("secret")?!1:D(e.searchParams.get("server")||"")===D(t)&&e.searchParams.get("secret")===String(n||"")}function sn(e){if(!e.searchParams.has("bridge"))return null;let t=e.searchParams.get("bridge")||"";return/^[A-Za-z0-9_-]{43}$/.test(t)&&e.search===`?bridge=${t}`?t:null}function It(e,t,n,a){return new Promise((o,l)=>{let r,i=!1,s=(d,p)=>{i||(i=!0,clearTimeout(r),t.removeEventListener("abort",c),d(p))},c=()=>s(l,new Error("stream closed"));if(Promise.resolve(e).then(d=>s(o,d),d=>s(l,d)),t.aborted)return c();t.addEventListener("abort",c,{once:!0}),r=setTimeout(()=>s(l,new Error(a)),n)})}function H(){return new Response("<!doctype html><meta charset=utf-8><title>Not found</title><h1>Not found</h1>",{status:404,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})}function I(e,t=200){return new Response(JSON.stringify(e),{status:t,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}})}function re(e){return String(e||"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]||t)}async function yt(e,t=!1){let n=Date.now();if(!t&&f.row&&n-f.lastFetch<2e4)return f.row;let a=f.row?{...f.row}:Mt();if(await k(e),e.DB)try{let o=await e.DB.prepare("SELECT name, secret, status, enabled, last_seen, traffic_total, req_total, req_today, req_date FROM telegram_proxy WHERE id = 1").first();o&&(a={...Mt(),...o})}catch{}return f.row=a,f.lastFetch=n,a}async function bt(e,t=!1){let n=await yt(e,t),a=et(n.secret)?String(n.secret).trim().toLowerCase():"",o=Number(n.enabled)===1,l=n.status||(a?"active":"not_created");return{row:n,secret:a,name:n.name||"MiLi-Telegram-Proxy",status:l,enabled:o,active:!!(a&&o&&l==="active")}}async function ct(e,t){let a={...await yt(e,!0),...t},o=Date.now();if(f.row={...a},f.lastFetch=o,f.lastStatsFetch=0,await k(e),!e.DB)return!0;try{return await e.DB.prepare(`INSERT INTO telegram_proxy (id, name, secret, status, enabled, last_seen, traffic_total, req_total, req_today, req_date, created_at, updated_at)
+`),r=new Uint8Array(a.length+t.length);return r.set(a),r.set(t,a.length),ht(Ot(n),r)}async function sn(e,t){let n=crypto.getRandomValues(new Uint8Array(16)),a=await ge(e,n,t),r=new Uint8Array(32);return r.set(n),r.set(a.subarray(0,16),16),z(r)}async function fe(e,t,n){if(!/^[A-Za-z0-9_-]{43}$/.test(t||""))return!1;let a=pe(t);if(z(a)!==t)return!1;let r=await ge(e,a.subarray(0,16),n);return Rt(z(a.subarray(16)),z(r.subarray(0,16)))}async function cn(e){if(!e.body)return new Uint8Array;let t=e.body.getReader(),n=new Uint8Array(9),a=0;try{for(;;){let{value:r,done:l}=await t.read();if(l)return n.subarray(0,a);if(a+r.length>n.length)return await t.cancel(),new Uint8Array;n.set(r,a),a+=r.length}}finally{try{t.releaseLock()}catch{}}}function ln(e){try{let t=de(e);return t.length===1&&t[0].type===D.HELLO&&t[0].streamId===0&&t[0].payload.length===1&&t[0].payload[0]===1}catch{return!1}}function O(e){return String(e||"").trim().toLowerCase().replace(/\.$/,"")}function dn(e,t,n){return!e.searchParams.has("server")||!e.searchParams.has("secret")?!1:O(e.searchParams.get("server")||"")===O(t)&&e.searchParams.get("secret")===String(n||"")}function pn(e){if(!e.searchParams.has("bridge"))return null;let t=e.searchParams.get("bridge")||"";return/^[A-Za-z0-9_-]{43}$/.test(t)&&e.search===`?bridge=${t}`?t:null}function It(e,t,n,a){return new Promise((r,l)=>{let o,c=!1,s=(d,p)=>{c||(c=!0,clearTimeout(o),t.removeEventListener("abort",i),d(p))},i=()=>s(l,new Error("stream closed"));if(Promise.resolve(e).then(d=>s(r,d),d=>s(l,d)),t.aborted)return i();t.addEventListener("abort",i,{once:!0}),o=setTimeout(()=>s(l,new Error(a)),n)})}function G(){return new Response("<!doctype html><meta charset=utf-8><title>Not found</title><h1>Not found</h1>",{status:404,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})}function I(e,t=200){return new Response(JSON.stringify(e),{status:t,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}})}function se(e){return String(e||"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]||t)}async function bt(e,t=!1){let n=Date.now();if(!t&&b.row&&n-b.lastFetch<2e4)return b.row;let a=b.row?{...b.row}:Dt();if(await _(e),e.DB)try{let r=await e.DB.prepare("SELECT name, secret, status, enabled, last_seen, traffic_total, req_total, req_today, req_date FROM telegram_proxy WHERE id = 1").first();r&&(a={...Dt(),...r})}catch{}return b.row=a,b.lastFetch=n,a}async function yt(e,t=!1){let n=await bt(e,t),a=et(n.secret)?String(n.secret).trim().toLowerCase():"",r=Number(n.enabled)===1,l=n.status||(a?"active":"not_created");return{row:n,secret:a,name:n.name||"MiLi-Telegram-Proxy",status:l,enabled:r,active:!!(a&&r&&l==="active")}}async function ct(e,t){let a={...await bt(e,!0),...t},r=Date.now();if(b.row={...a},b.lastFetch=r,b.lastStatsFetch=0,await _(e),!e.DB)return!0;try{return await e.DB.prepare(`INSERT INTO telegram_proxy (id, name, secret, status, enabled, last_seen, traffic_total, req_total, req_today, req_date, created_at, updated_at)
        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name,
@@ -94,13 +95,13 @@ time.is
          status = excluded.status,
          enabled = excluded.enabled,
          last_seen = excluded.last_seen,
-         updated_at = excluded.updated_at`).bind(String(a.name||""),String(a.secret||""),String(a.status||"not_created"),Number(a.enabled)?1:0,Number(a.last_seen)||0,Number(a.traffic_total)||0,Number(a.req_total)||0,Number(a.req_today)||0,String(a.req_date||""),o,o).run(),!0}catch{return!1}}function ft(e,t,n=0,a=!1){n>0&&(f.pendingBytes+=n),a&&(f.pendingReqs+=1);let o=Date.now();if(!(f.pendingBytes>=2*1024*1024||f.pendingReqs>=10||o-f.lastTrafficWrite>6e4)||f.trafficLock||!e.DB||f.pendingBytes<=0&&f.pendingReqs<=0)return;f.trafficLock=!0;let r=f.pendingBytes,i=f.pendingReqs;f.pendingBytes=0,f.pendingReqs=0,f.lastTrafficWrite=o;let s=async()=>{try{let c=new Date().toISOString().split("T")[0];await e.DB.prepare(`UPDATE telegram_proxy SET
+         updated_at = excluded.updated_at`).bind(String(a.name||""),String(a.secret||""),String(a.status||"not_created"),Number(a.enabled)?1:0,Number(a.last_seen)||0,Number(a.traffic_total)||0,Number(a.req_total)||0,Number(a.req_today)||0,String(a.req_date||""),r,r).run(),!0}catch{return!1}}function mt(e,t,n=0,a=!1){n>0&&(b.pendingBytes+=n),a&&(b.pendingReqs+=1);let r=Date.now();if(!(b.pendingBytes>=2*1024*1024||b.pendingReqs>=10||r-b.lastTrafficWrite>6e4)||b.trafficLock||!e.DB||b.pendingBytes<=0&&b.pendingReqs<=0)return;b.trafficLock=!0;let o=b.pendingBytes,c=b.pendingReqs;b.pendingBytes=0,b.pendingReqs=0,b.lastTrafficWrite=r;let s=async()=>{try{let i=new Date().toISOString().split("T")[0];await e.DB.prepare(`UPDATE telegram_proxy SET
            traffic_total = traffic_total + ?,
            req_total = req_total + ?,
            req_today = CASE WHEN req_date = ? THEN req_today + ? ELSE ? END,
            req_date = ?,
            updated_at = ?
-         WHERE id = 1`).bind(r,i,c,i,i,c,Date.now()).run(),f.lastStatsFetch=0}catch{f.pendingBytes+=r,f.pendingReqs+=i}finally{f.trafficLock=!1}};t?.waitUntil?t.waitUntil(s()):s()}function Rt(e,t){let n=Date.now();if(f.lastActivity=n,e.DB&&n-f.lastDbPing>15e3){f.lastDbPing=n;let a=e.DB.prepare("UPDATE telegram_proxy SET last_seen = ? WHERE id = 1").bind(n).run().catch(()=>{});t?.waitUntil&&t.waitUntil(a)}}async function cn(e,t=!1){let n=Date.now(),a=f.row||Mt();if(!t&&n-f.lastStatsFetch<4e3)return f.dbStats;if(e.DB)try{let o=await e.DB.prepare("SELECT traffic_total, req_total, req_today, req_date, last_seen FROM telegram_proxy WHERE id = 1").first();if(o)return f.dbStats={traffic:Number(o.traffic_total)||0,reqTotal:Number(o.req_total)||0,reqToday:Number(o.req_today)||0,date:String(o.req_date||""),lastSeen:Number(o.last_seen)||0},f.lastStatsFetch=n,f.dbStats}catch{}return f.dbStats={traffic:Number(a.traffic_total)||0,reqTotal:Number(a.req_total)||0,reqToday:Number(a.req_today)||0,date:String(a.req_date||""),lastSeen:Number(a.last_seen)||0},f.lastStatsFetch=n,f.dbStats}async function ln(e,t){let n=await bt(e,!0),a=await cn(e,!0),o=D(t.hostname),l=new Date().toISOString().split("T")[0],r=Math.max(f.lastActivity,Number(a.lastSeen)||0),i=n.active&&(f.activeSessions>0||Date.now()-r<45e3),s=a.traffic+f.pendingBytes,c=a.reqTotal+f.pendingReqs,d=(a.date===l?a.reqToday:0)+f.pendingReqs,p=n.secret?`https://t.me/webproxy?server=${encodeURIComponent(o)}&secret=${encodeURIComponent(n.secret)}`:"",u=n.secret?`${t.origin}/?server=${encodeURIComponent(o)}&secret=${encodeURIComponent(n.secret)}`:"";return{ok:!0,success:!0,configured:!!n.secret,enabled:n.enabled,active:n.active,status:n.status,name:n.name,secret:n.secret,host:o,port:443,telegramUrl:p,publicUrl:u,onlineCount:i?Math.max(1,f.activeSessions):0,trafficBytes:s,requestsToday:d,requestsTotal:c}}var Bt=class{ctx;env;ws;secret;closed=!1;countedActive;streams=new Map;closedIds=new Set;maxStreams=64;messageChain=Promise.resolve();ingressBytes=0;ingressItems=0;uplinkBytes=0;uplinkItems=0;downlinkBytes=0;downlinkItems=0;downlinkWaiters=new Set;constructor(t,n,a,o){this.ctx=t,this.env=n,this.ws=a,this.secret=Ke(o).inner,this.countedActive=!!a,this.countedActive&&(f.activeSessions++,Rt(n,t))}enqueueMessage(t){if(this.closed)return;Rt(this.env,this.ctx);let n=t instanceof Blob?t.size:t instanceof ArrayBuffer?t.byteLength:0;if(!n||n>Lt)return this.protocolError();let a=n+S.itemCost;if(this.ingressBytes+a>S.ingressBytes||this.ingressItems>=S.ingressItems)return this.protocolError();this.ingressBytes+=a,this.ingressItems++,this.messageChain=this.messageChain.then(()=>this.onMessage(t)).catch(()=>this.protocolError()).finally(()=>{this.ingressBytes-=a,this.ingressItems--}),this.ctx.waitUntil(this.messageChain)}async onMessage(t){if(this.closed||(t instanceof Blob&&(t=await t.arrayBuffer()),this.closed))return;if(!(t instanceof ArrayBuffer)||!t.byteLength||t.byteLength>Lt)return this.protocolError();let n;try{n=le(new Uint8Array(t))}catch{return this.protocolError()}for(let a of n){if(a.streamId===0){if(a.type!==M.PONG||a.payload.length>64)return this.protocolError()}else if(a.type===M.OPEN)this.openStream(a);else if(a.type===M.DATA)this.queueWrite(a);else if(a.type===M.WINDOW)this.addWindow(a);else if(a.type===M.CLOSE){if(a.payload.length)return this.protocolError();if(!this.streams.has(a.streamId)&&!this.closedIds.has(a.streamId))return this.protocolError();this.closeStream(a.streamId,!1)}else return this.protocolError();if(this.closed)return}}openStream(t){let n=t.streamId;if(!n||t.payload.length||this.streams.has(n)||this.closedIds.has(n))return this.protocolError();if(this.streams.size>=this.maxStreams)return this.rememberClosed(n),this.sendFrame(M.CLOSE,n);let a={id:n,socket:null,writer:null,handshake:new Uint8Array,handshakeBytes:0,handshakeTimer:setTimeout(()=>this.closeStream(n,!0),S.handshakeTimeout),receiveWindow:mt,sendCredit:mt,closed:!1,queue:[],queueHead:0,pendingBytes:0,pendingItems:0,draining:!1,abort:new AbortController,sent:[],sentHead:0,downlinkBytes:0,downlinkItems:0};this.streams.set(n,a)}queueWrite(t){let n=this.streams.get(t.streamId);if(!n)return this.closedIds.has(t.streamId)&&t.payload.length?void 0:this.protocolError();let a=t.payload.length;if(!a||a>n.receiveWindow)return this.protocolError();ft(this.env,this.ctx,a,!1);let o=a+R+S.itemCost;if(n.pendingBytes+o>S.streamBytes||n.pendingItems>=S.streamItems||this.uplinkBytes+o>S.uplinkBytes||this.uplinkItems>=S.uplinkItems)return this.closeStream(n.id,!0);n.receiveWindow-=a,n.pendingBytes+=o,n.pendingItems++,this.uplinkBytes+=o,this.uplinkItems++,n.queue.push({payload:new Uint8Array(t.payload),cost:o}),n.draining||(n.draining=!0,this.ctx.waitUntil(this.drainStream(n)))}releaseWrite(t,n){n&&(t.pendingBytes-=n.cost,t.pendingItems--,this.uplinkBytes-=n.cost,this.uplinkItems--)}async drainStream(t){try{for(;!t.closed&&!this.closed&&t.queueHead<t.queue.length;){let n=t.queue[t.queueHead];if(t.queue[t.queueHead++]=null,!!n){try{await this.writeStream(t,n.payload)}finally{this.releaseWrite(t,n)}t.queueHead===t.queue.length?(t.queue=[],t.queueHead=0):t.queueHead>=64&&(t.queue=t.queue.slice(t.queueHead),t.queueHead=0)}}}catch{this.closeStream(t.id,!0)}finally{t.draining=!1}}ensureActive(t){if(t.closed||this.closed)throw new Error("stream closed")}async writeStream(t,n){this.ensureActive(t);let a=n.length;if(!t.writer){let o=Math.min(64-t.handshake.length,n.length),l=new Uint8Array(t.handshake.length+o);if(l.set(t.handshake),l.set(n.subarray(0,o),t.handshake.length),t.handshake=l,t.handshakeBytes+=o,l.length<64)return;let r=await Xe(l,this.secret);this.ensureActive(t);let i=await Qe(r.tag,r.dcId);this.ensureActive(t),t.handshakeTimer&&clearTimeout(t.handshakeTimer),t.handshakeTimer=null;let s=Fe({hostname:ie[Math.abs(r.dcId)],port:443},{allowHalfOpen:!1});t.socket=s,Promise.resolve(s.closed).catch(()=>{}),await It(s.opened,t.abort.signal,S.connectTimeout,"connect timeout"),this.ensureActive(t),t.writer=s.writable.getWriter(),t.clientDecrypt=r.clientDecrypt,t.clientEncrypt=r.clientEncrypt,t.tgEncrypt=i.encrypt,t.tgDecrypt=i.decrypt,t.handshake=new Uint8Array,await It(t.writer.write(i.wire),t.abort.signal,S.writeTimeout,"write timeout"),this.ensureActive(t),this.ctx.waitUntil(this.readStream(t)),a=t.handshakeBytes+n.length-o,t.handshakeBytes=0,n=n.subarray(o)}for(let o=0;o<n.length;o+=Pt){let l=await t.clientDecrypt.crypt(n.subarray(o,o+Pt));this.ensureActive(t);let r=await t.tgEncrypt.crypt(l);this.ensureActive(t),await It(t.writer.write(r),t.abort.signal,S.writeTimeout,"write timeout"),this.ensureActive(t)}!t.closed&&!this.closed&&a&&(t.receiveWindow+=a,this.sendFrame(M.WINDOW,t.id,We(a)))}addWindow(t){if(t.payload.length!==4)return this.protocolError();let n=new DataView(t.payload.buffer,t.payload.byteOffset,4).getUint32(0);if(!n)return this.protocolError();let a=this.streams.get(t.streamId);if(!a)return this.closedIds.has(t.streamId)?void 0:this.protocolError();if(n>mt-a.sendCredit)return this.protocolError();a.sendCredit+=n;let o=n;for(;o;){let l=a.sent[a.sentHead];if(!l)break;let r=Math.min(o,l.remaining);if(l.remaining-=r,o-=r,a.downlinkBytes-=r,this.downlinkBytes-=r,!l.remaining){let i=R+S.itemCost;a.downlinkBytes-=i,this.downlinkBytes-=i,a.downlinkItems--,this.downlinkItems--,a.sent[a.sentHead++]=null}}a.sentHead===a.sent.length?(a.sent=[],a.sentHead=0):a.sentHead>=64&&(a.sent=a.sent.slice(a.sentHead),a.sentHead=0),this.wakeDownlink()}downlinkRoom(t){return this.downlinkItems>=S.downlinkItems?0:Math.max(0,Math.min(Pt,t.sendCredit,S.downlinkBytes-this.downlinkBytes-R-S.itemCost))}async waitDownlink(t){for(;!t.closed&&!this.closed&&!this.downlinkRoom(t);)await new Promise(n=>this.downlinkWaiters.add(n));return!t.closed&&!this.closed}wakeDownlink(){let t=[...this.downlinkWaiters];this.downlinkWaiters.clear();for(let n of t)n()}async readStream(t){let n=t.socket.readable.getReader();try{for(;await this.waitDownlink(t);){let{value:a,done:o}=await n.read();if(o||t.closed||this.closed)break;let l=a instanceof Uint8Array?a:new Uint8Array(a);ft(this.env,this.ctx,l.length,!1);let r=0;for(;r<l.length&&await this.waitDownlink(t);){let i=Math.min(l.length-r,this.downlinkRoom(t));if(!i)continue;let s=i+R+S.itemCost;t.sendCredit-=i,t.sent.push({remaining:i}),t.downlinkBytes+=s,t.downlinkItems++,this.downlinkBytes+=s,this.downlinkItems++;let c=await t.tgDecrypt.crypt(l.subarray(r,r+i));this.ensureActive(t);let d=await t.clientEncrypt.crypt(c);this.ensureActive(t),this.sendFrame(M.DATA,t.id,d),r+=i}}}catch{}finally{try{await n.cancel()}catch{}try{n.releaseLock()}catch{}this.closeStream(t.id,!0)}}closeStream(t,n){let a=this.streams.get(t);if(a){this.streams.delete(t),this.rememberClosed(t),a.closed=!0,a.handshakeTimer&&clearTimeout(a.handshakeTimer),a.handshakeTimer=null,a.abort.abort();for(let o=a.queueHead;o<a.queue.length;o++)this.releaseWrite(a,a.queue[o]);a.queue=[],a.queueHead=0,a.handshake=new Uint8Array,this.downlinkBytes-=a.downlinkBytes,this.downlinkItems-=a.downlinkItems,a.downlinkBytes=0,a.downlinkItems=0,a.sent=[],a.sentHead=0,this.wakeDownlink();try{a.writer?.abort().catch(()=>{})}catch{}try{a.socket?.close()}catch{}n&&!this.closed&&this.sendFrame(M.CLOSE,t)}}rememberClosed(t){if(this.closedIds.add(t),this.closedIds.size>4096){let n=this.closedIds.values().next().value;n!==void 0&&this.closedIds.delete(n)}}sendFrame(t,n,a=new Uint8Array){if(!(this.closed||!this.ws||this.ws.readyState!==1))try{this.ws.send(ce(t,n,a))}catch{this.shutdown()}}protocolError(){this.sendFrame(M.BYE,0),this.shutdown()}shutdown(){if(!this.closed){this.closed=!0,this.countedActive&&(this.countedActive=!1,f.activeSessions=Math.max(0,f.activeSessions-1));for(let t of[...this.streams.keys()])this.closeStream(t,!1);this.wakeDownlink();try{this.ws?.close(1e3,"session closed")}catch{}this.ws=null}}};function dn(e,t){let n=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))),a=JSON.stringify({origin:`https://${e}`,bootstrap:t,batchLimit:Lt,maxPendingItems:1024,connectTimeout:15e3}),o=`<!doctype html>
+         WHERE id = 1`).bind(o,c,i,c,c,i,Date.now()).run(),b.lastStatsFetch=0}catch{b.pendingBytes+=o,b.pendingReqs+=c}finally{b.trafficLock=!1}};t?.waitUntil?t.waitUntil(s()):s()}function Mt(e,t){let n=Date.now();if(b.lastActivity=n,e.DB&&n-b.lastDbPing>15e3){b.lastDbPing=n;let a=e.DB.prepare("UPDATE telegram_proxy SET last_seen = ? WHERE id = 1").bind(n).run().catch(()=>{});t?.waitUntil&&t.waitUntil(a)}}async function un(e,t=!1){let n=Date.now(),a=b.row||Dt();if(!t&&n-b.lastStatsFetch<4e3)return b.dbStats;if(e.DB)try{let r=await e.DB.prepare("SELECT traffic_total, req_total, req_today, req_date, last_seen FROM telegram_proxy WHERE id = 1").first();if(r)return b.dbStats={traffic:Number(r.traffic_total)||0,reqTotal:Number(r.req_total)||0,reqToday:Number(r.req_today)||0,date:String(r.req_date||""),lastSeen:Number(r.last_seen)||0},b.lastStatsFetch=n,b.dbStats}catch{}return b.dbStats={traffic:Number(a.traffic_total)||0,reqTotal:Number(a.req_total)||0,reqToday:Number(a.req_today)||0,date:String(a.req_date||""),lastSeen:Number(a.last_seen)||0},b.lastStatsFetch=n,b.dbStats}async function gn(e,t){let n=await yt(e,!0),a=await un(e,!0),r=O(t.hostname),l=new Date().toISOString().split("T")[0],o=Math.max(b.lastActivity,Number(a.lastSeen)||0),c=n.active&&(b.activeSessions>0||Date.now()-o<45e3),s=a.traffic+b.pendingBytes,i=a.reqTotal+b.pendingReqs,d=(a.date===l?a.reqToday:0)+b.pendingReqs,p=n.secret?`https://t.me/webproxy?server=${encodeURIComponent(r)}&secret=${encodeURIComponent(n.secret)}`:"",u=n.secret?`${t.origin}/?server=${encodeURIComponent(r)}&secret=${encodeURIComponent(n.secret)}`:"";return{ok:!0,success:!0,configured:!!n.secret,enabled:n.enabled,active:n.active,status:n.status,name:n.name,secret:n.secret,host:r,port:443,telegramUrl:p,publicUrl:u,onlineCount:c?Math.max(1,b.activeSessions):0,trafficBytes:s,requestsToday:d,requestsTotal:i}}var Bt=class{ctx;env;ws;secret;closed=!1;countedActive;streams=new Map;closedIds=new Set;maxStreams=64;messageChain=Promise.resolve();ingressBytes=0;ingressItems=0;uplinkBytes=0;uplinkItems=0;downlinkBytes=0;downlinkItems=0;downlinkWaiters=new Set;constructor(t,n,a,r){this.ctx=t,this.env=n,this.ws=a,this.secret=Ze(r).inner,this.countedActive=!!a,this.countedActive&&(b.activeSessions++,Mt(n,t))}enqueueMessage(t){if(this.closed)return;Mt(this.env,this.ctx);let n=t instanceof Blob?t.size:t instanceof ArrayBuffer?t.byteLength:0;if(!n||n>Lt)return this.protocolError();let a=n+S.itemCost;if(this.ingressBytes+a>S.ingressBytes||this.ingressItems>=S.ingressItems)return this.protocolError();this.ingressBytes+=a,this.ingressItems++,this.messageChain=this.messageChain.then(()=>this.onMessage(t)).catch(()=>this.protocolError()).finally(()=>{this.ingressBytes-=a,this.ingressItems--}),this.ctx.waitUntil(this.messageChain)}async onMessage(t){if(this.closed||(t instanceof Blob&&(t=await t.arrayBuffer()),this.closed))return;if(!(t instanceof ArrayBuffer)||!t.byteLength||t.byteLength>Lt)return this.protocolError();let n;try{n=de(new Uint8Array(t))}catch{return this.protocolError()}for(let a of n){if(a.streamId===0){if(a.type!==D.PONG||a.payload.length>64)return this.protocolError()}else if(a.type===D.OPEN)this.openStream(a);else if(a.type===D.DATA)this.queueWrite(a);else if(a.type===D.WINDOW)this.addWindow(a);else if(a.type===D.CLOSE){if(a.payload.length)return this.protocolError();if(!this.streams.has(a.streamId)&&!this.closedIds.has(a.streamId))return this.protocolError();this.closeStream(a.streamId,!1)}else return this.protocolError();if(this.closed)return}}openStream(t){let n=t.streamId;if(!n||t.payload.length||this.streams.has(n)||this.closedIds.has(n))return this.protocolError();if(this.streams.size>=this.maxStreams)return this.rememberClosed(n),this.sendFrame(D.CLOSE,n);let a={id:n,socket:null,writer:null,handshake:new Uint8Array,handshakeBytes:0,handshakeTimer:setTimeout(()=>this.closeStream(n,!0),S.handshakeTimeout),receiveWindow:ft,sendCredit:ft,closed:!1,queue:[],queueHead:0,pendingBytes:0,pendingItems:0,draining:!1,abort:new AbortController,sent:[],sentHead:0,downlinkBytes:0,downlinkItems:0};this.streams.set(n,a)}queueWrite(t){let n=this.streams.get(t.streamId);if(!n)return this.closedIds.has(t.streamId)&&t.payload.length?void 0:this.protocolError();let a=t.payload.length;if(!a||a>n.receiveWindow)return this.protocolError();mt(this.env,this.ctx,a,!1);let r=a+M+S.itemCost;if(n.pendingBytes+r>S.streamBytes||n.pendingItems>=S.streamItems||this.uplinkBytes+r>S.uplinkBytes||this.uplinkItems>=S.uplinkItems)return this.closeStream(n.id,!0);n.receiveWindow-=a,n.pendingBytes+=r,n.pendingItems++,this.uplinkBytes+=r,this.uplinkItems++,n.queue.push({payload:new Uint8Array(t.payload),cost:r}),n.draining||(n.draining=!0,this.ctx.waitUntil(this.drainStream(n)))}releaseWrite(t,n){n&&(t.pendingBytes-=n.cost,t.pendingItems--,this.uplinkBytes-=n.cost,this.uplinkItems--)}async drainStream(t){try{for(;!t.closed&&!this.closed&&t.queueHead<t.queue.length;){let n=t.queue[t.queueHead];if(t.queue[t.queueHead++]=null,!!n){try{await this.writeStream(t,n.payload)}finally{this.releaseWrite(t,n)}t.queueHead===t.queue.length?(t.queue=[],t.queueHead=0):t.queueHead>=64&&(t.queue=t.queue.slice(t.queueHead),t.queueHead=0)}}}catch{this.closeStream(t.id,!0)}finally{t.draining=!1}}ensureActive(t){if(t.closed||this.closed)throw new Error("stream closed")}async writeStream(t,n){this.ensureActive(t);let a=n.length;if(!t.writer){let r=Math.min(64-t.handshake.length,n.length),l=new Uint8Array(t.handshake.length+r);if(l.set(t.handshake),l.set(n.subarray(0,r),t.handshake.length),t.handshake=l,t.handshakeBytes+=r,l.length<64)return;let o=await en(l,this.secret);this.ensureActive(t);let c=await nn(o.tag,o.dcId);this.ensureActive(t),t.handshakeTimer&&clearTimeout(t.handshakeTimer),t.handshakeTimer=null;let s=je({hostname:ce[Math.abs(o.dcId)],port:443},{allowHalfOpen:!1});t.socket=s,Promise.resolve(s.closed).catch(()=>{}),await It(s.opened,t.abort.signal,S.connectTimeout,"connect timeout"),this.ensureActive(t),t.writer=s.writable.getWriter(),t.clientDecrypt=o.clientDecrypt,t.clientEncrypt=o.clientEncrypt,t.tgEncrypt=c.encrypt,t.tgDecrypt=c.decrypt,t.handshake=new Uint8Array,await It(t.writer.write(c.wire),t.abort.signal,S.writeTimeout,"write timeout"),this.ensureActive(t),this.ctx.waitUntil(this.readStream(t)),a=t.handshakeBytes+n.length-r,t.handshakeBytes=0,n=n.subarray(r)}for(let r=0;r<n.length;r+=Ut){let l=await t.clientDecrypt.crypt(n.subarray(r,r+Ut));this.ensureActive(t);let o=await t.tgEncrypt.crypt(l);this.ensureActive(t),await It(t.writer.write(o),t.abort.signal,S.writeTimeout,"write timeout"),this.ensureActive(t)}!t.closed&&!this.closed&&a&&(t.receiveWindow+=a,this.sendFrame(D.WINDOW,t.id,Ve(a)))}addWindow(t){if(t.payload.length!==4)return this.protocolError();let n=new DataView(t.payload.buffer,t.payload.byteOffset,4).getUint32(0);if(!n)return this.protocolError();let a=this.streams.get(t.streamId);if(!a)return this.closedIds.has(t.streamId)?void 0:this.protocolError();if(n>ft-a.sendCredit)return this.protocolError();a.sendCredit+=n;let r=n;for(;r;){let l=a.sent[a.sentHead];if(!l)break;let o=Math.min(r,l.remaining);if(l.remaining-=o,r-=o,a.downlinkBytes-=o,this.downlinkBytes-=o,!l.remaining){let c=M+S.itemCost;a.downlinkBytes-=c,this.downlinkBytes-=c,a.downlinkItems--,this.downlinkItems--,a.sent[a.sentHead++]=null}}a.sentHead===a.sent.length?(a.sent=[],a.sentHead=0):a.sentHead>=64&&(a.sent=a.sent.slice(a.sentHead),a.sentHead=0),this.wakeDownlink()}downlinkRoom(t){return this.downlinkItems>=S.downlinkItems?0:Math.max(0,Math.min(Ut,t.sendCredit,S.downlinkBytes-this.downlinkBytes-M-S.itemCost))}async waitDownlink(t){for(;!t.closed&&!this.closed&&!this.downlinkRoom(t);)await new Promise(n=>this.downlinkWaiters.add(n));return!t.closed&&!this.closed}wakeDownlink(){let t=[...this.downlinkWaiters];this.downlinkWaiters.clear();for(let n of t)n()}async readStream(t){let n=t.socket.readable.getReader();try{for(;await this.waitDownlink(t);){let{value:a,done:r}=await n.read();if(r||t.closed||this.closed)break;let l=a instanceof Uint8Array?a:new Uint8Array(a);mt(this.env,this.ctx,l.length,!1);let o=0;for(;o<l.length&&await this.waitDownlink(t);){let c=Math.min(l.length-o,this.downlinkRoom(t));if(!c)continue;let s=c+M+S.itemCost;t.sendCredit-=c,t.sent.push({remaining:c}),t.downlinkBytes+=s,t.downlinkItems++,this.downlinkBytes+=s,this.downlinkItems++;let i=await t.tgDecrypt.crypt(l.subarray(o,o+c));this.ensureActive(t);let d=await t.clientEncrypt.crypt(i);this.ensureActive(t),this.sendFrame(D.DATA,t.id,d),o+=c}}}catch{}finally{try{await n.cancel()}catch{}try{n.releaseLock()}catch{}this.closeStream(t.id,!0)}}closeStream(t,n){let a=this.streams.get(t);if(a){this.streams.delete(t),this.rememberClosed(t),a.closed=!0,a.handshakeTimer&&clearTimeout(a.handshakeTimer),a.handshakeTimer=null,a.abort.abort();for(let r=a.queueHead;r<a.queue.length;r++)this.releaseWrite(a,a.queue[r]);a.queue=[],a.queueHead=0,a.handshake=new Uint8Array,this.downlinkBytes-=a.downlinkBytes,this.downlinkItems-=a.downlinkItems,a.downlinkBytes=0,a.downlinkItems=0,a.sent=[],a.sentHead=0,this.wakeDownlink();try{a.writer?.abort().catch(()=>{})}catch{}try{a.socket?.close()}catch{}n&&!this.closed&&this.sendFrame(D.CLOSE,t)}}rememberClosed(t){if(this.closedIds.add(t),this.closedIds.size>4096){let n=this.closedIds.values().next().value;n!==void 0&&this.closedIds.delete(n)}}sendFrame(t,n,a=new Uint8Array){if(!(this.closed||!this.ws||this.ws.readyState!==1))try{this.ws.send(le(t,n,a))}catch{this.shutdown()}}protocolError(){this.sendFrame(D.BYE,0),this.shutdown()}shutdown(){if(!this.closed){this.closed=!0,this.countedActive&&(this.countedActive=!1,b.activeSessions=Math.max(0,b.activeSessions-1));for(let t of[...this.streams.keys()])this.closeStream(t,!1);this.wakeDownlink();try{this.ws?.close(1e3,"session closed")}catch{}this.ws=null}}};function fn(e,t){let n=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))),a=JSON.stringify({origin:`https://${e}`,bootstrap:t,batchLimit:Lt,maxPendingItems:1024,connectTimeout:15e3}),r=`<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiLi Web Proxy</title></head>
 <body><main><h1>Connection bridge</h1><p>This page is opened by a compatible Telegram client.</p></main>
 <script nonce="${n}">
@@ -179,7 +180,7 @@ addEventListener('message',e=>{
 function close(notify){if(closed)return;closed=true;clearTimeout(connectTimer);connectTimer=null;bootstrapAbort.abort();pending.length=0;pendingBytes=0;try{socket&&socket.close()}catch(e){}if(notify&&sessionToken)fetch(cfg.origin+'/api/v1/session',{method:'DELETE',headers:{Authorization:'Bearer '+sessionToken},keepalive:true,mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});try{port&&port.close()}catch(e){}}
 addEventListener('pagehide',()=>close(true),{once:true});
 })();
-<\/script></body></html>`;return new Response(o,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":`default-src 'none'; script-src 'nonce-${n}'; connect-src https://${e} wss://${e}; style-src 'none'; img-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors http://127.0.0.1:*; sandbox allow-same-origin allow-scripts`,"Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Permissions-Policy":"camera=(), microphone=(), geolocation=()"}})}function pn(e,t,n){let a=re(D(e)),o=String(t||"").replace(/[^0-9a-f]/gi,"").toLowerCase(),l=re(n||"MiLi-Telegram-Proxy"),r=`https://t.me/webproxy?server=${encodeURIComponent(D(e))}&secret=${encodeURIComponent(o)}`,i=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<\/script></body></html>`;return new Response(r,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":`default-src 'none'; script-src 'nonce-${n}'; connect-src https://${e} wss://${e}; style-src 'none'; img-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors http://127.0.0.1:*; sandbox allow-same-origin allow-scripts`,"Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Permissions-Policy":"camera=(), microphone=(), geolocation=()"}})}function mn(e,t,n){let a=se(O(e)),r=String(t||"").replace(/[^0-9a-f]/gi,"").toLowerCase(),l=se(n||"MiLi-Telegram-Proxy"),o=`https://t.me/webproxy?server=${encodeURIComponent(O(e))}&secret=${encodeURIComponent(r)}`,c=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>${l} | MiLi WebProxy</title><style>
@@ -209,32 +210,32 @@ addEventListener('pagehide',()=>close(true),{once:true});
 <section class="grid">
 <div class="card"><div class="label">Host</div><div class="value">${a}</div></div>
 <div class="card"><div class="label">Port</div><div class="value">443</div></div>
-<div class="card wide"><div class="label">Secret</div><div class="row"><div class="value" id="secret">${o}</div><button class="btn" onclick="copyText('${o}',this)">Copy</button></div></div>
-<div class="card wide"><div class="label">Telegram WebProxy Link</div><div class="row"><div class="value">${r}</div><button class="btn" onclick="copyText('${r}',this)">Copy Link</button></div>
+<div class="card wide"><div class="label">Secret</div><div class="row"><div class="value" id="secret">${r}</div><button class="btn" onclick="copyText('${r}',this)">Copy</button></div></div>
+<div class="card wide"><div class="label">Telegram WebProxy Link</div><div class="row"><div class="value">${o}</div><button class="btn" onclick="copyText('${o}',this)">Copy Link</button></div>
 <div class="actions"><button class="btn primary" id="openProxy">Connect in Telegram</button><a class="btn" href="/healthz">Health Check</a></div></div>
 </section>
 <div class="footer">${l} \xB7 MiLiOS Edge</div></main>
-<script>const tg=${JSON.stringify(r)};document.getElementById("openProxy").onclick=function(){location.href=tg};function copyText(v,b){if(!v)return;var done=function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1200)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done).catch(function(){})}else{var a=document.createElement("textarea");a.value=v;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}}<\/script>
-</body></html>`;return new Response(i,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})}async function me(e,t,n){let a=n.pathname;if(a!=="/"&&a!=="/healthz")return null;let o=await bt(t);if(!o.active)return null;let l=D(n.hostname);if(a==="/healthz")return e.method!=="GET"&&e.method!=="HEAD"?null:I({ok:!0,carrier:"websocket",relay:"direct-telegram-dc",name:o.name},200);if(e.method!=="GET"&&e.method!=="HEAD")return null;let r=sn(n);if(r){if(!await Ze(r,l,o.secret))return H();let i=await tn(o.secret);return dn(l,i)}return rn(n,l,o.secret)?pn(l,o.secret,o.name):null}async function fe(e,t,n,a){let o=await bt(t);if(!o.active)return H();ft(t,n,0,!0);let l=D(a.hostname),i=(e.headers.get("Sec-WebSocket-Protocol")||"").split(",").map(g=>g.trim()).find(g=>g.startsWith("tproxy-v1.")),s=i?i.slice(10):"";if(!s||!await ge(l,s,o.secret))return H();let c=new WebSocketPair,d=c[0],p=c[1];p.accept();let u=new Bt(n,t,p,o.secret);return p.addEventListener("message",g=>u.enqueueMessage(g.data)),p.addEventListener("close",()=>u.shutdown()),p.addEventListener("error",()=>u.shutdown()),new Response(null,{status:101,webSocket:d,headers:i?{"Sec-WebSocket-Protocol":i}:{}})}async function he(e,t,n,a){let o=await bt(t);if(!o.active)return H();let l=D(a.hostname);if(e.method==="DELETE"){let u=e.headers.get("Authorization")||"",g=u.startsWith("Bearer ")?u.slice(7):"";return await ge(l,g,o.secret)?new Response(null,{status:204,headers:{"Cache-Control":"no-store"}}):H()}let r=e.headers.get("Content-Type")||"";if(e.method!=="POST"||!/^application\/octet-stream(?:\s*;.*)?$/i.test(r)||e.headers.has("Cookie"))return H();let i=e.headers.get("Authorization")||"",s=i.startsWith("Bearer ")?i.slice(7):"";if(!s||!await en(s,o.secret))return H();let c=await an(e);if(!on(c))return H();let d=await nn(l,o.secret);Rt(t,n),ft(t,n,0,!0);let p=ce(M.WELCOME,0);return new Response(p.buffer,{status:200,headers:{"Cache-Control":"no-store","Content-Type":"application/octet-stream","X-Session-Token":d,"X-Carrier-Mode":"websocket","X-Down-Cursor":"0"}})}async function ye(e,t,n,a){if(a==="status"&&e.method==="GET")return I(await ln(t,n));if(a==="save"&&e.method==="POST"){let o=await e.json().catch(()=>({})),l=String(o.name||"").trim().slice(0,60)||"MiLi-Telegram-Proxy",r=String(o.secret||"").trim().toLowerCase();if(r||(r=Je(16)),!et(r))return I({ok:!1,success:!1,error:"Secret must be 32 hex chars (optionally prefixed with dd)"},400);if(!await ct(t,{name:l,secret:r,status:"active",enabled:1}))return I({ok:!1,success:!1,error:"Database write failed"},500);let s=D(n.hostname);return I({ok:!0,success:!0,name:l,secret:r,host:s,port:443,telegramUrl:`https://t.me/webproxy?server=${encodeURIComponent(s)}&secret=${encodeURIComponent(r)}`,publicUrl:`${n.origin}/?server=${encodeURIComponent(s)}&secret=${encodeURIComponent(r)}`})}if(a==="update-secret"&&e.method==="POST"){let o=await e.json().catch(()=>({})),l=String(o.secret||"").trim().toLowerCase();if(!et(l))return I({ok:!1,success:!1,error:"Secret must be 32 hex chars (optionally prefixed with dd)"},400);if(!await ct(t,{secret:l}))return I({ok:!1,success:!1,error:"Database write failed"},500);let i=D(n.hostname);return I({ok:!0,success:!0,secret:l,telegramUrl:`https://t.me/webproxy?server=${encodeURIComponent(i)}&secret=${encodeURIComponent(l)}`,publicUrl:`${n.origin}/?server=${encodeURIComponent(i)}&secret=${encodeURIComponent(l)}`})}if(a==="toggle"&&e.method==="POST"){let l=!!(await e.json().catch(()=>({}))).enabled;return await ct(t,{enabled:l?1:0,status:l?"active":"stopped"})?I({ok:!0,success:!0,enabled:l,status:l?"active":"stopped"}):I({ok:!1,success:!1,error:"Database write failed"},500)}if(a==="reset-stats"&&e.method==="POST"){if(f.pendingBytes=0,f.pendingReqs=0,f.lastStatsFetch=0,f.dbStats={traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:f.lastActivity},f.row&&(f.row.traffic_total=0,f.row.req_total=0,f.row.req_today=0,f.row.req_date=""),t.DB)try{await t.DB.prepare("UPDATE telegram_proxy SET traffic_total = 0, req_total = 0, req_today = 0, req_date = '', updated_at = ? WHERE id = 1").bind(Date.now()).run()}catch{}return I({ok:!0,success:!0})}if(a==="delete"&&e.method==="POST"){if(t.DB)try{await t.DB.prepare("DELETE FROM telegram_proxy WHERE id = 1").run()}catch{}return f.row=null,f.lastFetch=0,f.lastStatsFetch=0,f.activeSessions=0,f.lastActivity=0,f.pendingBytes=0,f.pendingReqs=0,f.dbStats={traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:0},I({ok:!0,success:!0})}return I({ok:!1,success:!1,error:"Telegram proxy route not found"},404)}var nt=()=>atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw=="),z={miliTaggedProxies:`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-tagged.txt`,miliCleanProxies:`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-clean.txt`,proxyAtlasCountry:e=>`https://raw.githubusercontent.com/aradava/proxy-atlas/refs/heads/main/results/countries/${e.toUpperCase()}/all.txt`,cfnewCountry:e=>`https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/country/${e.toUpperCase()}.txt`,mirrorCountryProxy:e=>`${nt()}proxy/${e.toUpperCase()}.txt`,mirrorCountryVip:e=>`${nt()}proxy_vip/${e.toUpperCase()}.txt`,ipv4Clean:()=>[`${nt()}ips.txt`,"https://bestcf.pages.dev/vps789/top10.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/bestcf.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt","https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv4.txt","https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv4.txt"],ipv6Clean:()=>[`${nt()}ip6.txt`,"https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt","https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt","https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv6.txt","https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv6.txt"],proxyIpGlobal:()=>[`${nt()}proxy/ALL.txt`,`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-tagged.txt`,"https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy&country.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/proxy.txt","https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/all.txt"],edgeDomains:()=>[`${nt()}dom.txt`,"https://raw.githubusercontent.com/qwer-search/bestip/refs/heads/main/kejilandbestip.txt"],socks5Repos:()=>["https://sunny9577.github.io/proxy-scraper/generated/socks5_proxies.txt","https://sunny9577.github.io/proxy-scraper/generated/http_proxies.txt","https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/http.txt","https://raw.githubusercontent.com/zloi-user/hideip.me/main/http.txt"]},xt=[{host:"www.speedtest.net",port:443,label:"Speedtest"},{host:"icook.hk",port:443,label:"iCook"},{host:"time.is",port:443,label:"TimeIS"},{host:"cloudflare.182682.xyz",port:443,label:"CF-Edge-1"},{host:"bestcf.top",port:443,label:"BestCF"},{host:"speed.marisalnc.com",port:443,label:"Marisa"},{host:"cf.090227.xyz",port:443,label:"CF-Edge-2"},{host:"cf.0sm.com",port:443,label:"CF-Edge-3"},{host:"cloudflare.9jy.cc",port:443,label:"CF-Edge-4"},{host:"cfip.1323123.xyz",port:443,label:"CF-Edge-5"},{host:"cdn.2020111.xyz",port:443,label:"CF-Edge-6"},{host:"cf.877771.xyz",port:443,label:"CF-Edge-7"},{host:"cdn.tzpro.xyz",port:443,label:"CF-Edge-8"},{host:"freeyx.cloudflare88.eu.org",port:443,label:"CF-Edge-9"},{host:"cf.zerone-cdn.pp.ua",port:443,label:"CF-Edge-10"},{host:"cloudflare-ip.mofashi.ltd",port:443,label:"CF-Edge-11"},{host:"cname.xirancdn.us",port:443,label:"CF-Edge-12"},{host:"cfip.cfcdn.vip",port:443,label:"CF-Edge-13"},{host:"104.16.132.229",port:443,label:"Anycast-1"},{host:"104.16.133.229",port:443,label:"Anycast-2"},{host:"104.17.147.22",port:443,label:"Anycast-3"},{host:"104.17.148.22",port:443,label:"Anycast-4"},{host:"104.18.21.226",port:443,label:"Anycast-5"},{host:"104.18.22.226",port:443,label:"Anycast-6"},{host:"104.19.240.93",port:443,label:"Anycast-7"},{host:"104.21.16.1",port:443,label:"Anycast-8"},{host:"104.22.4.1",port:443,label:"Anycast-9"},{host:"104.24.10.1",port:443,label:"Anycast-10"},{host:"104.26.10.228",port:443,label:"Anycast-11"},{host:"104.26.11.228",port:443,label:"Anycast-12"},{host:"162.159.135.42",port:443,label:"Anycast-13"},{host:"162.159.136.42",port:443,label:"Anycast-14"},{host:"162.159.137.42",port:443,label:"Anycast-15"},{host:"162.159.138.42",port:443,label:"Anycast-16"},{host:"172.64.147.1",port:443,label:"Anycast-17"},{host:"172.64.155.1",port:443,label:"Anycast-18"},{host:"172.67.1.1",port:443,label:"Anycast-19"},{host:"172.67.68.1",port:443,label:"Anycast-20"},{host:"188.114.96.3",port:443,label:"Anycast-21"},{host:"188.114.97.3",port:443,label:"Anycast-22"},{host:"188.114.98.3",port:443,label:"Anycast-23"},{host:"188.114.99.3",port:443,label:"Anycast-24"}],Y=xt.filter(e=>/[a-z]/i.test(e.host)).map(e=>e.host),be=[{domain:"ProxyIP.DE.CMLiussss.net",region:"DE"},{domain:"ProxyIP.NL.CMLiussss.net",region:"NL"},{domain:"ProxyIP.US.CMLiussss.net",region:"US"},{domain:"ProxyIP.GB.CMLiussss.net",region:"GB"},{domain:"ProxyIP.FI.CMLiussss.net",region:"FI"},{domain:"ProxyIP.FR.CMLiussss.net",region:"FR"},{domain:"ProxyIP.SE.CMLiussss.net",region:"SE"},{domain:"ProxyIP.SG.CMLiussss.net",region:"SG"},{domain:"ProxyIP.JP.CMLiussss.net",region:"JP"},{domain:"ProxyIP.HK.CMLiussss.net",region:"HK"},{domain:"ProxyIP.KR.CMLiussss.net",region:"KR"},{domain:"ProxyIP.CMLiussss.net",region:"Global"},{domain:"bpb.yousef.isegaro.com",region:"BPB"},{domain:"cdn-all.xn--b6gac.eu.org",region:"Multi"}],vt=[{name:`${["v2","ray","NG"].join("")}`,platform:"Android",url:`https://github.com/2dust/${["v2","ray","NG"].join("")}/releases/latest`},{name:"Hiddify",platform:"Android / Win / Mac / iOS",url:"https://github.com/hiddify/hiddify-app/releases/latest"},{name:"Happ Proxy",platform:"Android / iOS / Win",url:"https://github.com/Happ-proxy/happ-android/releases/latest"},{name:`${["v2","ray","N"].join("")}`,platform:"Windows",url:`https://github.com/2dust/${["v2","ray","N"].join("")}/releases/latest`},{name:"FlClash",platform:"Android / Desktop",url:"https://github.com/chen08209/FlClash/releases"},{name:"Streisand",platform:"iOS",url:"https://apps.apple.com/us/app/streisand/id6450534064"},{name:"Karing",platform:"Cross-Platform",url:"https://github.com/KaringX/karing/releases/latest"}];async function W(e,t="DE",n=40){let a=t.toUpperCase(),o=[];e==="proxy"?(a!=="AUTO"&&a!=="ALL"&&(o.push({url:z.mirrorCountryVip(a),label:"Mirror-VIP"}),o.push({url:z.mirrorCountryProxy(a),label:"Mirror-Country"}),o.push({url:z.proxyAtlasCountry(a),label:"ProxyAtlas"}),o.push({url:z.cfnewCountry(a),label:"CFNew-IPDB"})),z.proxyIpGlobal().forEach((s,c)=>o.push({url:s,label:`ProxyPool-${c+1}`}))):e==="ipv4"?z.ipv4Clean().forEach((s,c)=>o.push({url:s,label:`CleanIPv4-${c+1}`})):e==="ipv6"?z.ipv6Clean().forEach((s,c)=>o.push({url:s,label:`CleanIPv6-${c+1}`})):e==="socks5"?z.socks5Repos().forEach((s,c)=>o.push({url:s,label:`SOCKS5-${c+1}`})):z.edgeDomains().forEach((s,c)=>o.push({url:s,label:`EdgeDomains-${c+1}`}));let l=new Set,r=[],i=0;if(e==="domain")for(let s of Y)l.add(s),r.push({address:s,country:"EDGE",source:"MiLi-Curated",kind:"domain"});for(let s of o){if(r.length>=n)break;i++;try{let c=await fetch(s.url,{headers:{"User-Agent":"MiLi-Scanner/3.0"}});if(!c.ok)continue;let p=(await c.text()).split(/\r?\n/),u=p.length>200?Math.max(1,Math.floor(p.length/(n*2))):1;for(let g=0;g<p.length&&r.length<n;g+=u){let y=(p[g]||"").trim();if(!y||y.startsWith("#")||s.label==="ProxyPool-2"&&a!=="AUTO"&&a!=="ALL"&&!y.toUpperCase().includes(`#${a}`))continue;let h=y.split(/[\s#,|]/)[0].trim();!h||h.length<4||l.has(h)||e==="ipv4"&&h.includes("/")||(l.add(h),r.push({address:h,country:a,source:s.label,kind:e}))}}catch{}}if(e==="ipv4"&&r.length<10)for(let s of xt){if(r.length>=n)break;/^\d+\.\d+\.\d+\.\d+$/.test(s.host)&&!l.has(s.host)&&(l.add(s.host),r.push({address:s.host,country:"CF",source:"MiLi-BuiltIn",kind:"ipv4"}))}return{items:r.slice(0,n),sourcesChecked:i}}var ve="mili_session",xe={test:{prefix:"test",limit_gb:1,days:1,protocol:"vless",note:"\u0627\u06A9\u0627\u0646\u062A \u062A\u0633\u062A \u06F2\u06F4 \u0633\u0627\u0639\u062A\u0647"},"10gb":{prefix:"mili10",limit_gb:10,days:30,protocol:"both",note:"\u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u06F1\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F1 \u0645\u0627\u0647"},"50gb":{prefix:"mili50",limit_gb:50,days:30,protocol:"both",note:"\u067E\u0631\u0641\u0631\u0648\u0634 \u06F5\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F1 \u0645\u0627\u0647"},"100gb":{prefix:"mili100",limit_gb:100,days:60,protocol:"both",note:"\u0648\u06CC\u0698\u0647 \u06F1\u06F0\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F2 \u0645\u0627\u0647"},"200gb":{prefix:"mili200",limit_gb:200,days:90,protocol:"both",note:"\u067E\u0631\u0648 \u06F2\u06F0\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F3 \u0645\u0627\u0647"},unlimited:{prefix:"vip",limit_gb:0,days:0,protocol:"both",note:"\u0646\u0627\u0645\u062D\u062F\u0648\u062F VIP"}};function b(e,t=200,n){return new Response(JSON.stringify(e),{status:t,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...n||{}}})}async function $t(e){if(e.ADMIN_PASSWORD&&e.ADMIN_PASSWORD.trim().length>0)return!0;let t=await rt(e,"__admin_password");return!!(t&&t.length>0)}async function Ft(e,t){let n=await ut(t),a=Vt(e,ve),o=await qt(a,n);return!!(o&&o.role==="admin")}function Nt(e,t=604800){return`${ve}=${encodeURIComponent(e)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${t}`}async function we(e,t,n){let a=n.pathname,o=e.method.toUpperCase();if(a==="/api/health"&&o==="GET"){let r=Date.now(),i=await k(t),s=e.cf?.colo||"EDGE";return b({ok:!0,service:"mili-edge",storage:i.mode,db_ok:i.ok,latency_ms:Date.now()-r,colo:s,timestamp:Date.now()})}if(a==="/api/setup"&&o==="POST"){if(await $t(t))return b({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0642\u0628\u0644\u0627\u064B \u062A\u0646\u0638\u06CC\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A"},409);let i=((await e.json().catch(()=>({}))).password||"").trim();if(i.length<6)return b({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await lt(i);await X(t,"__admin_password",s),await pt(t);let c=await ut(t),d=await Et({role:"admin"},c);return b({ok:!0,message:"\u067E\u0646\u0644 MiLi \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0631\u0627\u0647\u200C\u0627\u0646\u062F\u0627\u0632\u06CC \u0634\u062F"},200,{"Set-Cookie":Nt(d)})}if(a==="/api/login"&&o==="POST"){let i=((await e.json().catch(()=>({}))).password||"").trim(),s=await rt(t,"__admin_password")||t.ADMIN_PASSWORD||"";if(!await _t(i,s))return b({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0646\u0627\u062F\u0631\u0633\u062A \u0627\u0633\u062A"},401);let d=await ut(t),p=await Et({role:"admin"},d);return b({ok:!0},200,{"Set-Cookie":Nt(p)})}if(a==="/api/logout"&&o==="POST")return b({ok:!0},200,{"Set-Cookie":Nt("",0)});if(!await Ft(e,t))return b({error:"\u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A \u0627\u0646\u062C\u0627\u0645 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},401);if(a==="/api/session"&&o==="GET"){let[r,i,s,c]=await Promise.all([F(t),C(t),k(t),V(t)]),d=e.cf?.colo||"EDGE",p=r.reduce((y,h)=>y+(h.used_bytes||0),0),u=r.filter(y=>y.is_active===1).length,g={};for(let y of c)g[y.country]=(g[y.country]||0)+1;return b({ok:!0,colo:d,storage:s.mode,stats:{total_users:r.length,active_users:u,total_used_bytes:p,proxy_pool_count:c.length,country_counts:g},has_cf_token:!!(i.cf_api_token&&!i.cf_api_token.startsWith("\u2022\u2022")||t.CF_API_TOKEN),cf_deploy_target:t.CF_DEPLOY_TARGET||"worker",settings:{...i,cf_api_token:i.cf_api_token||t.CF_API_TOKEN?"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022":""},apps:vt,ready_proxy_domains:be})}if(a==="/api/change-password"&&o==="POST"){let r=await e.json().catch(()=>({})),i=(r.next||"").trim();if(i.length<6)return b({error:"\u0631\u0645\u0632 \u062C\u062F\u06CC\u062F \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await rt(t,"__admin_password")||t.ADMIN_PASSWORD||"";return r.current&&!await _t(r.current,s)?b({error:"\u0631\u0645\u0632 \u0641\u0639\u0644\u06CC \u0646\u0627\u062F\u0631\u0633\u062A \u0627\u0633\u062A"},401):(await X(t,"__admin_password",await lt(i)),b({ok:!0}))}if(a==="/api/users/quick"&&o==="POST"){let r=await e.json().catch(()=>({})),i=xe[String(r.preset||"50gb")]||xe["50gb"],s=await C(t),c=String(r.country||s.default_proxy_country||"AUTO").toUpperCase(),d=`${i.prefix}-${B(3)}`,p=i.days>0?Date.now()+i.days*86400*1e3:0;try{let u=await st(t,{username:d,uuid:ot(),protocol:i.protocol,limit_gb:i.limit_gb,used_bytes:0,expiry_ts:p,is_active:1,proxy_country:c,custom_proxy_ip:"",clean_ips:"",ports:s.default_ports||"443,8443,2053,2083",fragment_enabled:1,ech_enabled:0,note:i.note,created_at:Date.now(),last_seen:0});return b({ok:!0,user:u},201)}catch(u){let g=u instanceof Error?u.message:"\u062E\u0637\u0627 \u062F\u0631 \u0630\u062E\u06CC\u0631\u0647 \u06A9\u0627\u0631\u0628\u0631";return b({error:`\u062E\u0637\u0627 \u062F\u0631 \u0633\u0627\u062E\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u06A9\u0627\u0631\u0628\u0631: ${g}`},500)}}if(a==="/api/users/bulk"&&o==="POST"){let r=await e.json().catch(()=>({})),i=Math.min(20,Math.max(1,Number(r.count||3))),s=String(r.prefix||"mili").replace(/[^a-zA-Z0-9_-]/g,"")||"mili",c=Math.max(0,Number(r.limit_gb??50)),d=Math.max(0,Number(r.expiry_days??30)),p=await C(t),u=String(r.country||p.default_proxy_country||"AUTO").toUpperCase(),g=["vless","trojan","both"].includes(String(r.protocol))?String(r.protocol):"both",y=[];for(let h=0;h<i;h++)try{let v=await st(t,{username:`${s}-${B(3)}`,uuid:ot(),protocol:g,limit_gb:c,used_bytes:0,expiry_ts:d>0?Date.now()+d*86400*1e3:0,is_active:1,proxy_country:u,custom_proxy_ip:"",clean_ips:"",ports:p.default_ports||"443,8443,2053,2083",fragment_enabled:1,ech_enabled:0,note:`\u0633\u0627\u062E\u062A \u062F\u0633\u062A\u0647\u200C\u0627\u06CC (${i} \u062A\u0627\u06CC\u06CC)`,created_at:Date.now(),last_seen:0});y.push(v)}catch{}return b({ok:!0,count:y.length,users:y},201)}if(a==="/api/users"&&o==="GET"){let r=await F(t);return b({ok:!0,users:r})}if(a==="/api/users"&&o==="POST"){let r=await e.json().catch(()=>({})),i=String(r.username||"").trim()||`user-${B(3)}`;if(i.length<2)return b({error:"\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F2 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await C(t),c=Number(r.expiry_days||0),d=c>0?Date.now()+c*86400*1e3:0;try{let p=await st(t,{username:i,uuid:String(r.uuid||"").trim()||ot(),protocol:["vless","trojan","both"].includes(String(r.protocol))?String(r.protocol):"both",limit_gb:Math.max(0,Number(r.limit_gb??50)),used_bytes:0,expiry_ts:d,is_active:1,proxy_country:String(r.proxy_country||s.default_proxy_country||"AUTO").toUpperCase(),custom_proxy_ip:String(r.custom_proxy_ip||"").trim(),clean_ips:String(r.clean_ips||"").trim(),ports:String(r.ports||s.default_ports||"443,8443,2053,2083").trim(),fragment_enabled:r.fragment_enabled===!1?0:1,ech_enabled:r.ech_enabled===!0?1:0,note:String(r.note||"").trim(),created_at:Date.now(),last_seen:0});return b({ok:!0,user:p},201)}catch(p){let u=p instanceof Error?p.message:"",g=/UNIQUE|constraint/i.test(u);return b({error:g?"\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u06CC\u0627 UUID \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A":`\u062E\u0637\u0627 \u062F\u0631 \u0630\u062E\u06CC\u0631\u0647 \u06A9\u0627\u0631\u0628\u0631: ${u||"D1 error"}`},g?409:500)}}let l=a.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle|renew))?$/);if(l){let r=Number(l[1]),i=l[2],s=await Tt(t,r);if(!s)return b({error:"\u06A9\u0627\u0631\u0628\u0631 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F"},404);if(i==="reset-traffic"&&o==="POST"){let c=await q(t,r,{used_bytes:0});return b({ok:!0,user:c})}if(i==="toggle"&&o==="POST"){let c=await q(t,r,{is_active:s.is_active?0:1});return b({ok:!0,user:c})}if(i==="renew"&&o==="POST"){let c=await e.json().catch(()=>({})),d=Math.max(1,Number(c.days||30)),p=s.expiry_ts&&s.expiry_ts>Date.now()?s.expiry_ts:Date.now(),u=await q(t,r,{expiry_ts:p+d*86400*1e3,is_active:1});return b({ok:!0,user:u})}if(o==="PUT"||o==="PATCH"){let c=await e.json().catch(()=>({})),d={};if(c.username!==void 0&&(d.username=String(c.username).trim()),c.protocol!==void 0&&(d.protocol=String(c.protocol)),c.limit_gb!==void 0&&(d.limit_gb=Math.max(0,Number(c.limit_gb))),c.expiry_days!==void 0){let u=Number(c.expiry_days);d.expiry_ts=u>0?Date.now()+u*86400*1e3:0}c.proxy_country!==void 0&&(d.proxy_country=String(c.proxy_country).toUpperCase()),c.custom_proxy_ip!==void 0&&(d.custom_proxy_ip=String(c.custom_proxy_ip).trim()),c.clean_ips!==void 0&&(d.clean_ips=String(c.clean_ips).trim()),c.ports!==void 0&&(d.ports=String(c.ports).trim()),c.fragment_enabled!==void 0&&(d.fragment_enabled=c.fragment_enabled?1:0),c.ech_enabled!==void 0&&(d.ech_enabled=c.ech_enabled?1:0),c.note!==void 0&&(d.note=String(c.note).trim()),c.is_active!==void 0&&(d.is_active=c.is_active?1:0);let p=await q(t,r,d);return b({ok:!0,user:p})}if(o==="DELETE")return await Xt(t,r),b({ok:!0})}if(a==="/api/scanner/fetch"&&o==="GET"){let r=(n.searchParams.get("kind")||"proxy").toLowerCase(),i=["proxy","ipv4","ipv6","domain","socks5"].includes(r)?r:"proxy",s=(n.searchParams.get("country")||"DE").toUpperCase(),c=Math.min(80,Math.max(5,Number(n.searchParams.get("limit")||30))),d=await W(i,s,c);return b({ok:!0,kind:i,country:s,count:d.items.length,...d})}if(a==="/api/sources/fetch-live"&&o==="POST"){let r=await e.json().catch(()=>({})),i=Array.isArray(r.sources)&&r.sources.length?r.sources:["ipv4","domain","proxyip"],s=String(r.country||"DE").toUpperCase(),c=Math.min(80,Math.max(10,Number(r.limit||40))),d=[],p=[];for(let g of i){let y=g.toLowerCase();y==="ipv4"?p.push(W("ipv4",s,25).then(h=>{h.items.forEach(v=>d.push(v.address))}).catch(()=>{})):y==="ipv6"?p.push(W("ipv6",s,20).then(h=>{h.items.forEach(v=>d.push(v.address))}).catch(()=>{})):y==="domain"?(p.push(W("domain",s,20).then(h=>{h.items.forEach(v=>d.push(v.address))}).catch(()=>{})),Y.slice(0,8).forEach(h=>d.push(h))):y==="proxyip"?p.push(W("proxy",s,25).then(h=>{h.items.forEach(v=>d.push(`${v.address}#${v.country}`))}).catch(()=>{})):y==="socks5"&&p.push(W("socks5",s,25).then(h=>{h.items.forEach(v=>d.push(v.address))}).catch(()=>{}))}await Promise.all(p),d.length===0&&((await V(t,s==="AUTO"?"ALL":s)).slice(0,25).forEach(y=>d.push(`${y.address}#${y.country}`)),Y.slice(0,10).forEach(y=>d.push(y)));let u=Array.from(new Set(d)).slice(0,c);return b({ok:!0,count:u.length,ips:u})}if(a==="/api/random-ips"&&o==="GET"){let r=(n.searchParams.get("kind")||"clean").toLowerCase(),i=(n.searchParams.get("country")||"DE").toUpperCase(),s=i.startsWith("MULTI:")?i.slice(6).split(",")[0]||"DE":i==="AUTO"||i==="MULTI"?"ALL":i,c=Math.min(20,Math.max(1,Number(n.searchParams.get("count")||6))),d=[];if(r==="proxy"){if(d=(await V(t,s)).map(g=>g.address),d.length<c){let g=await W("proxy",s==="ALL"?"DE":s,25).catch(()=>({items:[]}));d.push(...g.items.map(y=>y.address))}d.length===0&&(d=(N[s]||N.DE||[]).slice())}else d=[...(await W("ipv4","DE",30).catch(()=>({items:[]}))).items.map(g=>g.address),...Y];for(let u=d.length-1;u>0;u--){let g=Math.floor(Math.random()*(u+1));[d[u],d[g]]=[d[g],d[u]]}let p=Array.from(new Set(d)).slice(0,c);return b({ok:!0,kind:r,country:s,ips:p})}if(a==="/api/scanner/apply"&&o==="POST"){let r=await e.json().catch(()=>({})),i=(r.addresses||[]).map(s=>String(s).trim()).filter(Boolean);if(i.length===0)return b({error:"\u0622\u062F\u0631\u0633\u06CC \u0628\u0631\u0627\u06CC \u0627\u0639\u0645\u0627\u0644 \u0627\u0646\u062A\u062E\u0627\u0628 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},400);if(r.target==="proxy_pool"){let s=String(r.country||"CUSTOM").toUpperCase(),c=i.map(p=>({address:p.includes(":")?p:`${p}:443`,country:s})),d=await pt(t,c);return b({ok:!0,target:"proxy_pool",...d})}else{let c=(await C(t)).default_clean_ips.split(/[\n,]/).map(p=>p.trim()).filter(Boolean),d=Array.from(new Set([...i,...c])).slice(0,60).join(`
-`);return await X(t,"default_clean_ips",d),b({ok:!0,target:"clean_ips",count:i.length})}}if(a==="/api/scanner/add-defaults"&&o==="POST"){let i=(await C(t)).default_clean_ips.split(/[\n,]/).map(c=>c.trim()).filter(Boolean),s=Array.from(new Set([...Y,...i])).slice(0,60).join(`
-`);return await X(t,"default_clean_ips",s),b({ok:!0,count:Y.length})}if(a.startsWith("/api/telegram-proxy/")){let r=a.slice(20).replace(/\/+$/,"");return await ye(e,t,n,r)}if(a==="/api/telegram-proxy"&&o==="POST"){let r=await e.json().catch(()=>({})),i={};return typeof r.enabled=="boolean"&&(i.tg_proxy_enabled=r.enabled?"1":"0"),typeof r.secret=="string"&&(i.tg_proxy_secret=r.secret.trim()||`ee${B(16)}636c6f7564666c6172652e636f6d`),await K(t,i),b({ok:!0,...i})}if((a==="/api/backup"||a==="/api/backup/export")&&o==="GET"){let[r,i,s]=await Promise.all([F(t),C(t),yt(t,!0)]);return b({ok:!0,exported_at:new Date().toISOString(),version:"4.0.0",users:r,settings:{...i,cf_api_token:""},telegram_proxy:s.secret?{name:s.name,secret:s.secret,enabled:s.enabled,status:s.status}:null})}if((a==="/api/restore"||a==="/api/backup/import")&&o==="POST"){let r=await e.json().catch(()=>null);if(!r||typeof r!="object")return b({ok:!1,error:"Invalid JSON backup payload"},400);let i=r.data&&typeof r.data=="object"?r.data:r,s=0,c=0;if(Array.isArray(i.users))for(let g of i.users)try{await Zt(t,{username:String(g.username||`restored-${B(2)}`),uuid:String(g.uuid||ot()),protocol:["vless","trojan","both"].includes(String(g.protocol))?String(g.protocol):"both",limit_gb:Number(g.limit_gb??50),used_bytes:Number(g.used_bytes??0),expiry_ts:Number(g.expiry_ts??0),is_active:Number(g.is_active??1)?1:0,proxy_country:String(g.proxy_country||"AUTO"),custom_proxy_ip:String(g.custom_proxy_ip||""),clean_ips:String(g.clean_ips||""),ports:String(g.ports||"443,8443,2053,2083"),fragment_enabled:Number(g.fragment_enabled??1)?1:0,ech_enabled:Number(g.ech_enabled??0)?1:0,note:String(g.note||"")})==="created"?s++:c++}catch{}let d=0;if(i.settings&&typeof i.settings=="object"){let g={};for(let[y,h]of Object.entries(i.settings))!y.startsWith("__")&&y!=="cf_api_token"&&h!==void 0&&h!==null&&(g[y]=String(h),d++);Object.keys(g).length>0&&await K(t,g)}let p=!1,u=i.telegram_proxy||i.telegramProxy;return u&&u.secret&&et(String(u.secret))&&(p=await ct(t,{name:String(u.name||"MiLi-Telegram-Proxy"),secret:String(u.secret).trim().toLowerCase(),enabled:u.enabled?1:0,status:u.enabled?"active":"stopped"})),b({ok:!0,restored_users:s+c,created_users:s,updated_users:c,restored_settings:d,restored_tg_proxy:p})}if(a==="/api/proxy-pool"&&o==="GET"){let r=n.searchParams.get("country")||"ALL",i=await V(t,r),s=Object.keys(N).sort();return b({ok:!0,regions:s,count:i.length,items:i,entries:i})}if(a==="/api/proxy-pool/seed"&&o==="POST"){let r=await e.json().catch(()=>({})),i;if(r.raw&&r.raw.trim().length>0){i=[];let c="CUSTOM";for(let d of r.raw.split(`
-`)){let p=d.trim();p&&(p.startsWith("#")?c=p.slice(1).trim().toUpperCase()||"CUSTOM":i.push({address:p.includes(":")?p:`${p}:443`,country:c}))}}let s=await pt(t,i);return b({ok:!0,...s})}if(a==="/api/proxy-pool/test"&&o==="POST"){let r=await e.json().catch(()=>({})),i=String(r.address||"").trim();if(!i)return b({error:"\u0622\u062F\u0631\u0633 \u067E\u0631\u0648\u06A9\u0633\u06CC \u0648\u0627\u0631\u062F \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},400);let s=i.startsWith("[")?i.slice(0,i.indexOf("]")+1):i.split(":")[0],c=i.includes(":")&&!i.endsWith("]")&&Number(i.split(":").pop())||443,d=Date.now();try{let p=new AbortController,u=setTimeout(()=>p.abort(),3500);return await fetch(`https://${s}:${c}/cdn-cgi/trace`,{signal:p.signal}).catch(()=>null),clearTimeout(u),b({ok:!0,address:i,reachable:!0,latency_ms:Date.now()-d})}catch{return b({ok:!0,address:i,reachable:!1,latency_ms:Date.now()-d})}}if(a==="/api/settings"&&o==="GET"){let r=await C(t);return b({ok:!0,settings:{...r,cf_api_token:r.cf_api_token?"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022":""}})}if(a==="/api/settings"&&o==="POST"){let r=await e.json().catch(()=>({})),i=["theme","camouflage_mode","camouflage_url","panel_path","sub_path","default_proxy_country","default_clean_ips","default_ports","fragment_length","fragment_interval","fragment_packets","ech_domain","doh_url","anti_abuse_strict","tg_proxy_enabled","tg_proxy_secret","cf_account_id","cf_api_token","worker_name"],s={};for(let c of i)if(typeof r[c]=="string"){if(c==="cf_api_token"&&r[c].startsWith("\u2022\u2022"))continue;s[c]=r[c].trim()}return await K(t,s),b({ok:!0})}if(a==="/api/update-placement"&&o==="POST"){let r=await e.json().catch(()=>({})),i=await C(t),s=i.cf_api_token||t.CF_API_TOKEN||"",c=i.cf_account_id||t.CF_ACCOUNT_ID||"",d=i.worker_name||t.WORKER_NAME||"";if(!s||!c||!d)return b({error:"\u0627\u0628\u062A\u062F\u0627 CF Account ID\u060C \u062A\u0648\u06A9\u0646 API \u0648 \u0646\u0627\u0645 \u0648\u0631\u06A9\u0631 \u0631\u0627 \u062F\u0631 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F"},400);let p=r.mode==="manual"&&r.region?{placement:{mode:"targeted",region:r.region}}:{placement:{mode:"smart"}};try{let u=await fetch(`https://api.cloudflare.com/client/v4/accounts/${c}/workers/scripts/${d}/settings`,{method:"PATCH",headers:{Authorization:`Bearer ${s}`,"Content-Type":"application/json"},body:JSON.stringify(p)}),g=await u.json();return b({ok:u.ok,result:g},u.ok?200:400)}catch{return b({error:"\u062E\u0637\u0627 \u062F\u0631 \u0627\u0631\u062A\u0628\u0627\u0637 \u0628\u0627 API \u06A9\u0644\u0648\u062F\u0641\u0644\u0631"},502)}}if(a==="/api/tg-proxy"&&(o==="GET"||o==="POST")){let r=await C(t),i=r.tg_proxy_secret||"",s=o==="POST"?await e.json().catch(()=>({})):{};!i||s.rotate?(i=B(16),await K(t,{tg_proxy_enabled:"1",tg_proxy_secret:i})):s.enabled!==void 0&&await K(t,{tg_proxy_enabled:s.enabled?"1":"0"});let c=Array.from(new TextEncoder().encode(n.hostname)).map(g=>g.toString(16).padStart(2,"0")).join(""),d="ee"+i+c,p=`https://t.me/proxy?server=${encodeURIComponent(n.hostname)}&port=443&secret=${d}`,u=`${n.origin}/tg-relay/${i}/`;return b({ok:!0,enabled:r.tg_proxy_enabled!=="0",secret:i,tls_secret:d,server:n.hostname,port:443,tg_link:p,relay_url:u})}if(a==="/api/check-update"&&o==="GET"){let r="4.0.0",i=await C(t),s=!!(i.cf_api_token&&!i.cf_api_token.startsWith("\u2022\u2022")||t.CF_API_TOKEN),c=atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=");try{let d=await fetch(c,{headers:{"User-Agent":"MiLi-Edge/3.1"}});if(d.ok){let p=await d.json(),u=p.version||r;return b({ok:!0,current:r,latest:u,has_update:u!==r,has_token:s,notes:p.notes||""})}}catch{}return b({ok:!0,current:r,latest:r,has_update:!1,has_token:s,notes:""})}if(a==="/api/update-panel"&&o==="POST"){let r=await e.json().catch(()=>({})),i=await C(t),s=((r.cf_api_token&&!r.cf_api_token.startsWith("\u2022\u2022")?r.cf_api_token:"")||(i.cf_api_token&&!i.cf_api_token.startsWith("\u2022\u2022")?i.cf_api_token:"")||t.CF_API_TOKEN||"").trim();if(!s)return b({error:"\u062A\u0648\u06A9\u0646 \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u0628\u0631\u0627\u06CC \u0622\u067E\u062F\u06CC\u062A \u06CC\u0627\u0641\u062A \u0646\u0634\u062F. \u06CC\u06A9\u200C\u0628\u0627\u0631 \u062A\u0648\u06A9\u0646 \u0631\u0627 \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F \u062A\u0627 \u0630\u062E\u06CC\u0631\u0647 \u0634\u0648\u062F."},400);try{let c=(i.cf_account_id||t.CF_ACCOUNT_ID||"").trim();c||(c=(await(await fetch("https://api.cloudflare.com/client/v4/accounts?per_page=5",{headers:{Authorization:`Bearer ${s}`}})).json()).result?.[0]?.id||"");let d=(r.worker_name||i.worker_name||t.WORKER_NAME||n.hostname.split(".")[0]||"").trim(),p=(r.target||t.CF_DEPLOY_TARGET||(n.hostname.endsWith(".pages.dev")?"pages":"worker")).toLowerCase();if(!c||!d)return b({error:"Account ID \u06CC\u0627 \u0646\u0627\u0645 \u067E\u0631\u0648\u0698\u0647 \u0634\u0646\u0627\u0633\u0627\u06CC\u06CC \u0646\u0634\u062F"},400);let u=atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw=="),g=await fetch(u,{headers:{"User-Agent":"MiLi-Edge/3.1"}});if(!g.ok)return b({error:"\u062F\u0631\u06CC\u0627\u0641\u062A \u0622\u062E\u0631\u06CC\u0646 \u0646\u0633\u062E\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F"},502);let y=await g.text();if(p==="pages"){let h=new FormData;h.append("manifest",JSON.stringify({})),h.append("_worker.js",new Blob([y],{type:"application/javascript+module"}),"_worker.js");let _=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${c}/pages/projects/${d}/deployments`,{method:"POST",headers:{Authorization:`Bearer ${s}`},body:h})).json();if(!_.success)return b({error:_.errors?.[0]?.message||"\u062E\u0637\u0627 \u062F\u0631 \u0622\u067E\u062F\u06CC\u062A Pages"},400)}else{let v=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${c}/workers/scripts/${d}/settings`,{headers:{Authorization:`Bearer ${s}`}})).json(),_=(v.result?.bindings||[]).filter(O=>O.type!=="secret_text"),w={main_module:"worker.js",compatibility_date:"2025-02-01",keep_bindings:["secret_text","d1","kv_namespace","plain_text"],bindings:_};v.result?.placement&&(w.placement=v.result.placement);let x=new FormData;x.append("metadata",new Blob([JSON.stringify(w)],{type:"application/json"})),x.append("worker.js",new Blob([y],{type:"application/javascript+module"}),"worker.js");let E=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${c}/workers/scripts/${d}`,{method:"PUT",headers:{Authorization:`Bearer ${s}`},body:x})).json();if(!E.success)return b({error:E.errors?.[0]?.message||"\u062E\u0637\u0627 \u062F\u0631 \u0622\u067E\u062F\u06CC\u062A \u0648\u0631\u06A9\u0631"},400)}return await K(t,{cf_account_id:c,cf_api_token:s,worker_name:d}),b({ok:!0,message:"\u067E\u0646\u0644 MiLiOS \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F (D1 \u0648 \u06A9\u0627\u0631\u0628\u0631\u0627\u0646 \u062D\u0641\u0638 \u0634\u062F\u0646\u062F)"})}catch(c){return b({error:c instanceof Error?c.message:"\u062E\u0637\u0627 \u062F\u0631 \u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC"},500)}}return b({error:"\u0645\u0633\u06CC\u0631 API \u06CC\u0627\u0641\u062A \u0646\u0634\u062F"},404)}var Ht=()=>atob("dmxlc3M="),un=()=>atob("dHJvamFu"),Ae=new Set([443,2053,2083,2087,2096,8443]),L="@miliconfig",gn="https://223.5.5.5/dns-query";function ke(e){let t=new TextEncoder().encode(e),n="";for(let a=0;a<t.length;a++)n+=String.fromCharCode(t[a]);return btoa(n)}function mn(e,t){let n=(e||"").split(/[\n,]+/).map(r=>r.trim()).filter(Boolean),a=[],o=new Set,l=(r,i,s)=>{let c=`${r}:${i||""}`;!r||o.has(c)||(o.add(c),a.push({host:r,port:i,label:s}))};for(let r of n){let[i,s]=r.split("#"),c=(i||"").trim();if(!c)continue;let d=c,p;if(c.startsWith("[")){let u=c.indexOf("]");if(u>0){d=c.slice(0,u+1);let g=c.slice(u+1);if(g.startsWith(":")){let y=Number(g.slice(1));y>0&&y<=65535&&(p=y)}}}else if(c.includes(":")&&c.indexOf(":")===c.lastIndexOf(":")){let[u,g]=c.split(":");d=u.trim();let y=Number(g);y>0&&y<=65535&&(p=y)}else c.includes(":")&&(d=`[${c}]`);l(d,p,s?s.trim():void 0)}l(t,443,"Direct");for(let r of xt)l(r.host,r.port,r.label);return a}function fn(e){let t=(e||"443,2053,2083,2087,2096,8443").split(/[\n,\s]+/).map(n=>Number(n.trim())).filter(n=>Number.isInteger(n)&&n>0&&n<=65535);return t.length>0?t:[443,2053,2083,2087,2096,8443]}function hn(e){let t=(e||"AUTO").trim().toUpperCase();if(t==="MULTI")return["DE","NL","FI","GB","US","FR","SG","TR","SE","JP"];if(t.startsWith("MULTI:")){let n=Array.from(new Set(t.slice(6).split(",").map(a=>a.trim()).filter(Boolean)));return n.length>0?n:["DE","NL","FI","US"]}if(t.includes(",")){let n=Array.from(new Set(t.split(",").map(a=>a.trim()).filter(Boolean)));return n.length>0?n:["AUTO"]}return[t||"AUTO"]}function Gt(e,t,n,a=42){let o=[e.clean_ips||"",n.default_clean_ips||""].filter(Boolean).join(`
-`),l=mn(o,t),r=fn(e.ports||n.default_ports||"443,2053,2083,2087,2096,8443"),i=hn(e.proxy_country),s=[];if(i.length>1){let p=i.length<=6?6:i.length<=12?4:3,u=0;for(let g=0;g<i.length;g++){let y=i[g];for(let h=0;h<p;h++){let v=l[u%l.length],_=v.port||r[u%r.length]||443,w=Ae.has(_),x=`/?ed=2048&cc=${y}`,A=`${L} | ${y}-${h+1}`;s.push({ep:v,cc:y,port:_,isTls:w,wsPathRaw:x,labelBase:A}),u++}}return s}let c=i[0]||"AUTO",d=Math.min(Math.max(a,36),Math.max(l.length,42));for(let p=0;p<d;p++){let u=l[p%l.length],g=p<l.length&&u.port?u.port:r[p%r.length]||443,y=Ae.has(g),h=c!=="AUTO"?`/?ed=2048&cc=${c}`:"/?ed=2048",v=u.label?`${u.label}`:`N${p+1}`,_=`${L} | ${c} ${v}`;s.push({ep:u,cc:c,port:g,isTls:y,wsPathRaw:h,labelBase:_})}return s}function yn(e,t,n){let a=Gt(e,t,n,42),o=Ht(),l=un(),r=[],i=e.ech_enabled===1&&n.ech_domain?`${n.ech_domain}+${gn}`:"";for(let s of a){let c=encodeURIComponent(s.labelBase);if(e.protocol===o||e.protocol==="both")if(s.isTls){let d=new URLSearchParams({encryption:"none",security:"tls",sni:t,fp:"chrome",alpn:"http/1.1",type:"ws",host:t,path:s.wsPathRaw});i&&d.set("ech",i),e.fragment_enabled===1&&d.set("fragment","10-20,10-20,tlshello"),r.push(`${o}://${e.uuid}@${s.ep.host}:${s.port}?${d.toString()}#${c}`)}else{let d=new URLSearchParams({encryption:"none",security:"none",type:"ws",host:t,path:s.wsPathRaw});r.push(`${o}://${e.uuid}@${s.ep.host}:${s.port}?${d.toString()}#${c}`)}if((e.protocol===l||e.protocol==="both")&&s.isTls){let d=new URLSearchParams({security:"tls",sni:t,fp:"chrome",alpn:"http/1.1",type:"ws",host:t,path:s.wsPathRaw});r.push(`${l}://${encodeURIComponent(e.uuid)}@${s.ep.host}:${s.port}?${d.toString()}#${encodeURIComponent(s.labelBase+" TR")}`)}}return r}function bn(e,t,n){let a=Gt(e,t,n,40),o=Ht(),l=[],r=[];for(let s=0;s<a.length;s++){let c=a[s],d=c.ep.host.replace(/^\[|\]$/g,""),p=`${c.labelBase} #${s+1}`;l.push(p),r.push(`  - name: "${p}"
-    type: ${o}
-    server: ${d}
-    port: ${c.port}
+<script>const tg=${JSON.stringify(o)};document.getElementById("openProxy").onclick=function(){location.href=tg};function copyText(v,b){if(!v)return;var done=function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1200)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done).catch(function(){})}else{var a=document.createElement("textarea");a.value=v;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}}<\/script>
+</body></html>`;return new Response(c,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})}async function me(e,t,n){let a=n.pathname;if(a!=="/"&&a!=="/healthz")return null;let r=await yt(t);if(!r.active)return null;let l=O(n.hostname);if(a==="/healthz")return e.method!=="GET"&&e.method!=="HEAD"?null:I({ok:!0,carrier:"websocket",relay:"direct-telegram-dc",name:r.name},200);if(e.method!=="GET"&&e.method!=="HEAD")return null;let o=pn(n);if(o){if(!await an(o,l,r.secret))return G();let c=await rn(r.secret);return fn(l,c)}return dn(n,l,r.secret)?mn(l,r.secret,r.name):null}async function he(e,t,n,a){let r=await yt(t);if(!r.active)return G();mt(t,n,0,!0);let l=O(a.hostname),c=(e.headers.get("Sec-WebSocket-Protocol")||"").split(",").map(g=>g.trim()).find(g=>g.startsWith("tproxy-v1.")),s=c?c.slice(10):"";if(!s||!await fe(l,s,r.secret))return G();let i=new WebSocketPair,d=i[0],p=i[1];p.accept();let u=new Bt(n,t,p,r.secret);return p.addEventListener("message",g=>u.enqueueMessage(g.data)),p.addEventListener("close",()=>u.shutdown()),p.addEventListener("error",()=>u.shutdown()),new Response(null,{status:101,webSocket:d,headers:c?{"Sec-WebSocket-Protocol":c}:{}})}async function be(e,t,n,a){let r=await yt(t);if(!r.active)return G();let l=O(a.hostname);if(e.method==="DELETE"){let u=e.headers.get("Authorization")||"",g=u.startsWith("Bearer ")?u.slice(7):"";return await fe(l,g,r.secret)?new Response(null,{status:204,headers:{"Cache-Control":"no-store"}}):G()}let o=e.headers.get("Content-Type")||"";if(e.method!=="POST"||!/^application\/octet-stream(?:\s*;.*)?$/i.test(o)||e.headers.has("Cookie"))return G();let c=e.headers.get("Authorization")||"",s=c.startsWith("Bearer ")?c.slice(7):"";if(!s||!await on(s,r.secret))return G();let i=await cn(e);if(!ln(i))return G();let d=await sn(l,r.secret);Mt(t,n),mt(t,n,0,!0);let p=le(D.WELCOME,0);return new Response(p.buffer,{status:200,headers:{"Cache-Control":"no-store","Content-Type":"application/octet-stream","X-Session-Token":d,"X-Carrier-Mode":"websocket","X-Down-Cursor":"0"}})}async function ye(e,t,n,a){if(a==="status"&&e.method==="GET")return I(await gn(t,n));if(a==="save"&&e.method==="POST"){let r=await e.json().catch(()=>({})),l=String(r.name||"").trim().slice(0,60)||"MiLi-Telegram-Proxy",o=String(r.secret||"").trim().toLowerCase();if(o||(o=Ye(16)),!et(o))return I({ok:!1,success:!1,error:"Secret must be 32 hex chars (optionally prefixed with dd)"},400);if(!await ct(t,{name:l,secret:o,status:"active",enabled:1}))return I({ok:!1,success:!1,error:"Database write failed"},500);let s=O(n.hostname);return I({ok:!0,success:!0,name:l,secret:o,host:s,port:443,telegramUrl:`https://t.me/webproxy?server=${encodeURIComponent(s)}&secret=${encodeURIComponent(o)}`,publicUrl:`${n.origin}/?server=${encodeURIComponent(s)}&secret=${encodeURIComponent(o)}`})}if(a==="update-secret"&&e.method==="POST"){let r=await e.json().catch(()=>({})),l=String(r.secret||"").trim().toLowerCase();if(!et(l))return I({ok:!1,success:!1,error:"Secret must be 32 hex chars (optionally prefixed with dd)"},400);if(!await ct(t,{secret:l}))return I({ok:!1,success:!1,error:"Database write failed"},500);let c=O(n.hostname);return I({ok:!0,success:!0,secret:l,telegramUrl:`https://t.me/webproxy?server=${encodeURIComponent(c)}&secret=${encodeURIComponent(l)}`,publicUrl:`${n.origin}/?server=${encodeURIComponent(c)}&secret=${encodeURIComponent(l)}`})}if(a==="toggle"&&e.method==="POST"){let l=!!(await e.json().catch(()=>({}))).enabled;return await ct(t,{enabled:l?1:0,status:l?"active":"stopped"})?I({ok:!0,success:!0,enabled:l,status:l?"active":"stopped"}):I({ok:!1,success:!1,error:"Database write failed"},500)}if(a==="reset-stats"&&e.method==="POST"){if(b.pendingBytes=0,b.pendingReqs=0,b.lastStatsFetch=0,b.dbStats={traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:b.lastActivity},b.row&&(b.row.traffic_total=0,b.row.req_total=0,b.row.req_today=0,b.row.req_date=""),t.DB)try{await t.DB.prepare("UPDATE telegram_proxy SET traffic_total = 0, req_total = 0, req_today = 0, req_date = '', updated_at = ? WHERE id = 1").bind(Date.now()).run()}catch{}return I({ok:!0,success:!0})}if(a==="delete"&&e.method==="POST"){if(t.DB)try{await t.DB.prepare("DELETE FROM telegram_proxy WHERE id = 1").run()}catch{}return b.row=null,b.lastFetch=0,b.lastStatsFetch=0,b.activeSessions=0,b.lastActivity=0,b.pendingBytes=0,b.pendingReqs=0,b.dbStats={traffic:0,reqTotal:0,reqToday:0,date:"",lastSeen:0},I({ok:!0,success:!0})}return I({ok:!1,success:!1,error:"Telegram proxy route not found"},404)}var nt=()=>atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw=="),j={miliTaggedProxies:`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-tagged.txt`,miliCleanProxies:`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-clean.txt`,proxyAtlasCountry:e=>`https://raw.githubusercontent.com/aradava/proxy-atlas/refs/heads/main/results/countries/${e.toUpperCase()}/all.txt`,cfnewCountry:e=>`https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/country/${e.toUpperCase()}.txt`,mirrorCountryProxy:e=>`${nt()}proxy/${e.toUpperCase()}.txt`,mirrorCountryVip:e=>`${nt()}proxy_vip/${e.toUpperCase()}.txt`,ipv4Clean:()=>[`${nt()}ips.txt`,"https://bestcf.pages.dev/vps789/top10.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/bestcf.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt","https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv4.txt","https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv4.txt"],ipv6Clean:()=>[`${nt()}ip6.txt`,"https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt","https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt","https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv6.txt","https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv6.txt"],proxyIpGlobal:()=>[`${nt()}proxy/ALL.txt`,`https://raw.githubusercontent.com/${["milad","jahani","/MiLi","-Panel"].join("")}/main/data/proxy-ips-tagged.txt`,"https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy&country.txt","https://raw.githubusercontent.com/ymyuuu/IPDB/main/proxy.txt","https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/all.txt"],edgeDomains:()=>[`${nt()}dom.txt`,"https://raw.githubusercontent.com/qwer-search/bestip/refs/heads/main/kejilandbestip.txt"],socks5Repos:()=>["https://sunny9577.github.io/proxy-scraper/generated/socks5_proxies.txt","https://sunny9577.github.io/proxy-scraper/generated/http_proxies.txt","https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/http.txt","https://raw.githubusercontent.com/zloi-user/hideip.me/main/http.txt"]},xt=[{host:"www.speedtest.net",port:443,label:"Speedtest"},{host:"icook.hk",port:443,label:"iCook"},{host:"time.is",port:443,label:"TimeIS"},{host:"cloudflare.182682.xyz",port:443,label:"CF-Edge-1"},{host:"bestcf.top",port:443,label:"BestCF"},{host:"speed.marisalnc.com",port:443,label:"Marisa"},{host:"cf.090227.xyz",port:443,label:"CF-Edge-2"},{host:"cf.0sm.com",port:443,label:"CF-Edge-3"},{host:"cloudflare.9jy.cc",port:443,label:"CF-Edge-4"},{host:"cfip.1323123.xyz",port:443,label:"CF-Edge-5"},{host:"cdn.2020111.xyz",port:443,label:"CF-Edge-6"},{host:"cf.877771.xyz",port:443,label:"CF-Edge-7"},{host:"cdn.tzpro.xyz",port:443,label:"CF-Edge-8"},{host:"freeyx.cloudflare88.eu.org",port:443,label:"CF-Edge-9"},{host:"cf.zerone-cdn.pp.ua",port:443,label:"CF-Edge-10"},{host:"cloudflare-ip.mofashi.ltd",port:443,label:"CF-Edge-11"},{host:"cname.xirancdn.us",port:443,label:"CF-Edge-12"},{host:"cfip.cfcdn.vip",port:443,label:"CF-Edge-13"},{host:"104.16.132.229",port:443,label:"Anycast-1"},{host:"104.16.133.229",port:443,label:"Anycast-2"},{host:"104.17.147.22",port:443,label:"Anycast-3"},{host:"104.17.148.22",port:443,label:"Anycast-4"},{host:"104.18.21.226",port:443,label:"Anycast-5"},{host:"104.18.22.226",port:443,label:"Anycast-6"},{host:"104.19.240.93",port:443,label:"Anycast-7"},{host:"104.21.16.1",port:443,label:"Anycast-8"},{host:"104.22.4.1",port:443,label:"Anycast-9"},{host:"104.24.10.1",port:443,label:"Anycast-10"},{host:"104.26.10.228",port:443,label:"Anycast-11"},{host:"104.26.11.228",port:443,label:"Anycast-12"},{host:"162.159.135.42",port:443,label:"Anycast-13"},{host:"162.159.136.42",port:443,label:"Anycast-14"},{host:"162.159.137.42",port:443,label:"Anycast-15"},{host:"162.159.138.42",port:443,label:"Anycast-16"},{host:"172.64.147.1",port:443,label:"Anycast-17"},{host:"172.64.155.1",port:443,label:"Anycast-18"},{host:"172.67.1.1",port:443,label:"Anycast-19"},{host:"172.67.68.1",port:443,label:"Anycast-20"},{host:"188.114.96.3",port:443,label:"Anycast-21"},{host:"188.114.97.3",port:443,label:"Anycast-22"},{host:"188.114.98.3",port:443,label:"Anycast-23"},{host:"188.114.99.3",port:443,label:"Anycast-24"}],Y=xt.filter(e=>/[a-z]/i.test(e.host)).map(e=>e.host),xe=[{domain:"ProxyIP.DE.CMLiussss.net",region:"DE"},{domain:"ProxyIP.NL.CMLiussss.net",region:"NL"},{domain:"ProxyIP.US.CMLiussss.net",region:"US"},{domain:"ProxyIP.GB.CMLiussss.net",region:"GB"},{domain:"ProxyIP.FI.CMLiussss.net",region:"FI"},{domain:"ProxyIP.FR.CMLiussss.net",region:"FR"},{domain:"ProxyIP.SE.CMLiussss.net",region:"SE"},{domain:"ProxyIP.SG.CMLiussss.net",region:"SG"},{domain:"ProxyIP.JP.CMLiussss.net",region:"JP"},{domain:"ProxyIP.HK.CMLiussss.net",region:"HK"},{domain:"ProxyIP.KR.CMLiussss.net",region:"KR"},{domain:"ProxyIP.CMLiussss.net",region:"Global"},{domain:"bpb.yousef.isegaro.com",region:"BPB"},{domain:"cdn-all.xn--b6gac.eu.org",region:"Multi"}],vt=[{name:`${["v2","ray","NG"].join("")}`,platform:"Android",url:`https://github.com/2dust/${["v2","ray","NG"].join("")}/releases/latest`},{name:"Hiddify",platform:"Android / Win / Mac / iOS",url:"https://github.com/hiddify/hiddify-app/releases/latest"},{name:"Happ Proxy",platform:"Android / iOS / Win",url:"https://github.com/Happ-proxy/happ-android/releases/latest"},{name:`${["v2","ray","N"].join("")}`,platform:"Windows",url:`https://github.com/2dust/${["v2","ray","N"].join("")}/releases/latest`},{name:"FlClash",platform:"Android / Desktop",url:"https://github.com/chen08209/FlClash/releases"},{name:"Streisand",platform:"iOS",url:"https://apps.apple.com/us/app/streisand/id6450534064"},{name:"Karing",platform:"Cross-Platform",url:"https://github.com/KaringX/karing/releases/latest"}];async function W(e,t="DE",n=40){let a=t.toUpperCase(),r=[];e==="proxy"?(a!=="AUTO"&&a!=="ALL"&&(r.push({url:j.mirrorCountryVip(a),label:"Mirror-VIP"}),r.push({url:j.mirrorCountryProxy(a),label:"Mirror-Country"}),r.push({url:j.proxyAtlasCountry(a),label:"ProxyAtlas"}),r.push({url:j.cfnewCountry(a),label:"CFNew-IPDB"})),j.proxyIpGlobal().forEach((s,i)=>r.push({url:s,label:`ProxyPool-${i+1}`}))):e==="ipv4"?j.ipv4Clean().forEach((s,i)=>r.push({url:s,label:`CleanIPv4-${i+1}`})):e==="ipv6"?j.ipv6Clean().forEach((s,i)=>r.push({url:s,label:`CleanIPv6-${i+1}`})):e==="socks5"?j.socks5Repos().forEach((s,i)=>r.push({url:s,label:`SOCKS5-${i+1}`})):j.edgeDomains().forEach((s,i)=>r.push({url:s,label:`EdgeDomains-${i+1}`}));let l=new Set,o=[],c=0;if(e==="domain")for(let s of Y)l.add(s),o.push({address:s,country:"EDGE",source:"MiLi-Curated",kind:"domain"});for(let s of r){if(o.length>=n)break;c++;try{let i=await fetch(s.url,{headers:{"User-Agent":"MiLi-Scanner/3.0"}});if(!i.ok)continue;let p=(await i.text()).split(/\r?\n/),u=p.length>200?Math.max(1,Math.floor(p.length/(n*2))):1;for(let g=0;g<p.length&&o.length<n;g+=u){let h=(p[g]||"").trim();if(!h||h.startsWith("#")||s.label==="ProxyPool-2"&&a!=="AUTO"&&a!=="ALL"&&!h.toUpperCase().includes(`#${a}`))continue;let m=h.split(/[\s#,|]/)[0].trim();!m||m.length<4||l.has(m)||e==="ipv4"&&m.includes("/")||(l.add(m),o.push({address:m,country:a,source:s.label,kind:e}))}}catch{}}if(e==="ipv4"&&o.length<10)for(let s of xt){if(o.length>=n)break;/^\d+\.\d+\.\d+\.\d+$/.test(s.host)&&!l.has(s.host)&&(l.add(s.host),o.push({address:s.host,country:"CF",source:"MiLi-BuiltIn",kind:"ipv4"}))}return{items:o.slice(0,n),sourcesChecked:c}}var we="mili_session",ve={test:{prefix:"test",limit_gb:1,days:1,protocol:"vless",note:"\u0627\u06A9\u0627\u0646\u062A \u062A\u0633\u062A \u06F2\u06F4 \u0633\u0627\u0639\u062A\u0647"},"10gb":{prefix:"mili10",limit_gb:10,days:30,protocol:"both",note:"\u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u06F1\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F1 \u0645\u0627\u0647"},"50gb":{prefix:"mili50",limit_gb:50,days:30,protocol:"both",note:"\u067E\u0631\u0641\u0631\u0648\u0634 \u06F5\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F1 \u0645\u0627\u0647"},"100gb":{prefix:"mili100",limit_gb:100,days:60,protocol:"both",note:"\u0648\u06CC\u0698\u0647 \u06F1\u06F0\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F2 \u0645\u0627\u0647"},"200gb":{prefix:"mili200",limit_gb:200,days:90,protocol:"both",note:"\u067E\u0631\u0648 \u06F2\u06F0\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F3 \u0645\u0627\u0647"},unlimited:{prefix:"vip",limit_gb:0,days:0,protocol:"both",note:"\u0646\u0627\u0645\u062D\u062F\u0648\u062F VIP"}};function x(e,t=200,n){return new Response(JSON.stringify(e),{status:t,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...n||{}}})}async function Ft(e){if(e.ADMIN_PASSWORD&&e.ADMIN_PASSWORD.trim().length>0)return!0;let t=await ot(e,"__admin_password");return!!(t&&t.length>0)}async function $t(e,t){let n=await ut(t),a=Kt(e,we),r=await Vt(a,n);return!!(r&&r.role==="admin")}function Nt(e,t=604800){return`${we}=${encodeURIComponent(e)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${t}`}async function ke(e,t,n){let a=n.pathname,r=e.method.toUpperCase();if(a==="/api/health"&&r==="GET"){let o=Date.now(),c=await _(t),s=e.cf?.colo||"EDGE";return x({ok:!0,service:"mili-edge",storage:c.mode,db_ok:c.ok,latency_ms:Date.now()-o,colo:s,timestamp:Date.now()})}if(a==="/api/setup"&&r==="POST"){if(await Ft(t))return x({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0642\u0628\u0644\u0627\u064B \u062A\u0646\u0638\u06CC\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A"},409);let c=((await e.json().catch(()=>({}))).password||"").trim();if(c.length<6)return x({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await lt(c);await X(t,"__admin_password",s),await pt(t);let i=await ut(t),d=await Et({role:"admin"},i);return x({ok:!0,message:"\u067E\u0646\u0644 MiLi \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0631\u0627\u0647\u200C\u0627\u0646\u062F\u0627\u0632\u06CC \u0634\u062F"},200,{"Set-Cookie":Nt(d)})}if(a==="/api/login"&&r==="POST"){let c=((await e.json().catch(()=>({}))).password||"").trim(),s=await ot(t,"__admin_password")||t.ADMIN_PASSWORD||"";if(!await _t(c,s))return x({error:"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0646\u0627\u062F\u0631\u0633\u062A \u0627\u0633\u062A"},401);let d=await ut(t),p=await Et({role:"admin"},d);return x({ok:!0},200,{"Set-Cookie":Nt(p)})}if(a==="/api/logout"&&r==="POST")return x({ok:!0},200,{"Set-Cookie":Nt("",0)});if(!await $t(e,t))return x({error:"\u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A \u0627\u0646\u062C\u0627\u0645 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},401);if(a==="/api/session"&&r==="GET"){let[o,c,s,i]=await Promise.all([H(t),C(t),_(t),V(t)]),d=e.cf?.colo||"EDGE",p=o.reduce((h,m)=>h+(m.used_bytes||0),0),u=o.filter(h=>h.is_active===1).length,g={};for(let h of i)g[h.country]=(g[h.country]||0)+1;return x({ok:!0,colo:d,storage:s.mode,stats:{total_users:o.length,active_users:u,total_used_bytes:p,proxy_pool_count:i.length,country_counts:g},has_cf_token:!!(c.cf_api_token&&!c.cf_api_token.startsWith("\u2022\u2022")||t.CF_API_TOKEN),cf_deploy_target:t.CF_DEPLOY_TARGET||"worker",settings:{...c,cf_api_token:c.cf_api_token||t.CF_API_TOKEN?"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022":""},apps:vt,ready_proxy_domains:xe})}if(a==="/api/change-password"&&r==="POST"){let o=await e.json().catch(()=>({})),c=(o.next||"").trim();if(c.length<6)return x({error:"\u0631\u0645\u0632 \u062C\u062F\u06CC\u062F \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await ot(t,"__admin_password")||t.ADMIN_PASSWORD||"";return o.current&&!await _t(o.current,s)?x({error:"\u0631\u0645\u0632 \u0641\u0639\u0644\u06CC \u0646\u0627\u062F\u0631\u0633\u062A \u0627\u0633\u062A"},401):(await X(t,"__admin_password",await lt(c)),x({ok:!0}))}if(a==="/api/users/quick"&&r==="POST"){let o=await e.json().catch(()=>({})),c=ve[String(o.preset||"50gb")]||ve["50gb"],s=await C(t),i=String(o.country||s.default_proxy_country||"AUTO").toUpperCase(),d=`${c.prefix}-${R(3)}`,p=c.days>0?Date.now()+c.days*86400*1e3:0;try{let u=await st(t,{username:d,uuid:rt(),protocol:c.protocol,limit_gb:c.limit_gb,used_bytes:0,expiry_ts:p,is_active:1,proxy_country:i,custom_proxy_ip:"",clean_ips:"",ports:s.default_ports||"443,8443,2053,2083",fragment_enabled:1,ech_enabled:0,note:c.note,created_at:Date.now(),last_seen:0});return x({ok:!0,user:u},201)}catch(u){let g=u instanceof Error?u.message:"\u062E\u0637\u0627 \u062F\u0631 \u0630\u062E\u06CC\u0631\u0647 \u06A9\u0627\u0631\u0628\u0631";return x({error:`\u062E\u0637\u0627 \u062F\u0631 \u0633\u0627\u062E\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u06A9\u0627\u0631\u0628\u0631: ${g}`},500)}}if(a==="/api/users/bulk"&&r==="POST"){let o=await e.json().catch(()=>({})),c=Math.min(20,Math.max(1,Number(o.count||3))),s=String(o.prefix||"mili").replace(/[^a-zA-Z0-9_-]/g,"")||"mili",i=Math.max(0,Number(o.limit_gb??50)),d=Math.max(0,Number(o.expiry_days??30)),p=await C(t),u=String(o.country||p.default_proxy_country||"AUTO").toUpperCase(),g=["vless","trojan","both"].includes(String(o.protocol))?String(o.protocol):"both",h=[];for(let m=0;m<c;m++)try{let k=await st(t,{username:`${s}-${R(3)}`,uuid:rt(),protocol:g,limit_gb:i,used_bytes:0,expiry_ts:d>0?Date.now()+d*86400*1e3:0,is_active:1,proxy_country:u,custom_proxy_ip:"",clean_ips:"",ports:p.default_ports||"443,8443,2053,2083",fragment_enabled:1,ech_enabled:0,note:`\u0633\u0627\u062E\u062A \u062F\u0633\u062A\u0647\u200C\u0627\u06CC (${c} \u062A\u0627\u06CC\u06CC)`,created_at:Date.now(),last_seen:0});h.push(k)}catch{}return x({ok:!0,count:h.length,users:h},201)}if(a==="/api/users"&&r==="GET"){let o=await H(t);return x({ok:!0,users:o})}if(a==="/api/users"&&r==="POST"){let o=await e.json().catch(()=>({})),c=String(o.username||"").trim()||`user-${R(3)}`;if(c.length<2)return x({error:"\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 \u06F2 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0628\u0627\u0634\u062F"},400);let s=await C(t),i=Number(o.expiry_days||0),d=i>0?Date.now()+i*86400*1e3:0;try{let p=await st(t,{username:c,uuid:String(o.uuid||"").trim()||rt(),protocol:["vless","trojan","both"].includes(String(o.protocol))?String(o.protocol):"both",limit_gb:Math.max(0,Number(o.limit_gb??50)),used_bytes:0,expiry_ts:d,is_active:1,proxy_country:String(o.proxy_country||s.default_proxy_country||"AUTO").toUpperCase(),custom_proxy_ip:String(o.custom_proxy_ip||"").trim(),clean_ips:String(o.clean_ips||"").trim(),ports:String(o.ports||s.default_ports||"443,8443,2053,2083").trim(),fragment_enabled:o.fragment_enabled===!1?0:1,ech_enabled:o.ech_enabled===!0?1:0,note:String(o.note||"").trim(),created_at:Date.now(),last_seen:0,extra_cfg:typeof o.extra_cfg=="string"?o.extra_cfg:JSON.stringify(o.extra_cfg||{})});return x({ok:!0,user:p},201)}catch(p){let u=p instanceof Error?p.message:"",g=/UNIQUE|constraint/i.test(u);return x({error:g?"\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u06CC\u0627 UUID \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A":`\u062E\u0637\u0627 \u062F\u0631 \u0630\u062E\u06CC\u0631\u0647 \u06A9\u0627\u0631\u0628\u0631: ${u||"D1 error"}`},g?409:500)}}let l=a.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle|renew))?$/);if(l){let o=Number(l[1]),c=l[2],s=await Tt(t,o);if(!s)return x({error:"\u06A9\u0627\u0631\u0628\u0631 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F"},404);if(c==="reset-traffic"&&r==="POST"){let i=await q(t,o,{used_bytes:0});return x({ok:!0,user:i})}if(c==="toggle"&&r==="POST"){let i=await q(t,o,{is_active:s.is_active?0:1});return x({ok:!0,user:i})}if(c==="renew"&&r==="POST"){let i=await e.json().catch(()=>({})),d=Math.max(1,Number(i.days||30)),p=s.expiry_ts&&s.expiry_ts>Date.now()?s.expiry_ts:Date.now(),u=await q(t,o,{expiry_ts:p+d*86400*1e3,is_active:1});return x({ok:!0,user:u})}if(r==="PUT"||r==="PATCH"){let i=await e.json().catch(()=>({})),d={};if(i.username!==void 0&&(d.username=String(i.username).trim()),i.protocol!==void 0&&(d.protocol=String(i.protocol)),i.limit_gb!==void 0&&(d.limit_gb=Math.max(0,Number(i.limit_gb))),i.expiry_days!==void 0){let u=Number(i.expiry_days);d.expiry_ts=u>0?Date.now()+u*86400*1e3:0}i.proxy_country!==void 0&&(d.proxy_country=String(i.proxy_country).toUpperCase()),i.custom_proxy_ip!==void 0&&(d.custom_proxy_ip=String(i.custom_proxy_ip).trim()),i.clean_ips!==void 0&&(d.clean_ips=String(i.clean_ips).trim()),i.ports!==void 0&&(d.ports=String(i.ports).trim()),i.fragment_enabled!==void 0&&(d.fragment_enabled=i.fragment_enabled?1:0),i.ech_enabled!==void 0&&(d.ech_enabled=i.ech_enabled?1:0),i.note!==void 0&&(d.note=String(i.note).trim()),i.extra_cfg!==void 0&&(d.extra_cfg=typeof i.extra_cfg=="string"?i.extra_cfg:JSON.stringify(i.extra_cfg||{})),i.is_active!==void 0&&(d.is_active=i.is_active?1:0);let p=await q(t,o,d);return x({ok:!0,user:p})}if(r==="DELETE")return await Qt(t,o),x({ok:!0})}if(a==="/api/scanner/fetch"&&r==="GET"){let o=(n.searchParams.get("kind")||"proxy").toLowerCase(),c=["proxy","ipv4","ipv6","domain","socks5"].includes(o)?o:"proxy",s=(n.searchParams.get("country")||"DE").toUpperCase(),i=Math.min(80,Math.max(5,Number(n.searchParams.get("limit")||30))),d=await W(c,s,i);return x({ok:!0,kind:c,country:s,count:d.items.length,...d})}if(a==="/api/sources/fetch-live"&&r==="POST"){let o=await e.json().catch(()=>({})),c=Array.isArray(o.sources)&&o.sources.length?o.sources:["ipv4","domain","proxyip"],s=String(o.country||"DE").toUpperCase(),i=Math.min(80,Math.max(10,Number(o.limit||40))),d=[],p=[];for(let g of c){let h=g.toLowerCase();h==="ipv4"?p.push(W("ipv4",s,25).then(m=>{m.items.forEach(k=>d.push(k.address))}).catch(()=>{})):h==="ipv6"?p.push(W("ipv6",s,20).then(m=>{m.items.forEach(k=>d.push(k.address))}).catch(()=>{})):h==="domain"?(p.push(W("domain",s,20).then(m=>{m.items.forEach(k=>d.push(k.address))}).catch(()=>{})),Y.slice(0,8).forEach(m=>d.push(m))):h==="proxyip"?p.push(W("proxy",s,25).then(m=>{m.items.forEach(k=>d.push(`${k.address}#${k.country}`))}).catch(()=>{})):h==="socks5"&&p.push(W("socks5",s,25).then(m=>{m.items.forEach(k=>d.push(k.address))}).catch(()=>{}))}await Promise.all(p),d.length===0&&((await V(t,s==="AUTO"?"ALL":s)).slice(0,25).forEach(h=>d.push(`${h.address}#${h.country}`)),Y.slice(0,10).forEach(h=>d.push(h)));let u=Array.from(new Set(d)).slice(0,i);return x({ok:!0,count:u.length,ips:u})}if(a==="/api/random-ips"&&r==="GET"){let o=(n.searchParams.get("kind")||"clean").toLowerCase(),c=(n.searchParams.get("country")||"DE").toUpperCase(),s=c.startsWith("MULTI:")?c.slice(6).split(",")[0]||"DE":c==="AUTO"||c==="MULTI"?"ALL":c,i=Math.min(20,Math.max(1,Number(n.searchParams.get("count")||6))),d=[];if(o==="proxy"){if(d=(await V(t,s)).map(g=>g.address),d.length<i){let g=await W("proxy",s==="ALL"?"DE":s,25).catch(()=>({items:[]}));d.push(...g.items.map(h=>h.address))}d.length===0&&(d=(F[s]||F.DE||[]).slice())}else d=[...(await W("ipv4","DE",30).catch(()=>({items:[]}))).items.map(g=>g.address),...Y];for(let u=d.length-1;u>0;u--){let g=Math.floor(Math.random()*(u+1));[d[u],d[g]]=[d[g],d[u]]}let p=Array.from(new Set(d)).slice(0,i);return x({ok:!0,kind:o,country:s,ips:p})}if(a==="/api/scanner/apply"&&r==="POST"){let o=await e.json().catch(()=>({})),c=(o.addresses||[]).map(s=>String(s).trim()).filter(Boolean);if(c.length===0)return x({error:"\u0622\u062F\u0631\u0633\u06CC \u0628\u0631\u0627\u06CC \u0627\u0639\u0645\u0627\u0644 \u0627\u0646\u062A\u062E\u0627\u0628 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},400);if(o.target==="proxy_pool"){let s=String(o.country||"CUSTOM").toUpperCase(),i=c.map(p=>({address:p.includes(":")?p:`${p}:443`,country:s})),d=await pt(t,i);return x({ok:!0,target:"proxy_pool",...d})}else{let i=(await C(t)).default_clean_ips.split(/[\n,]/).map(p=>p.trim()).filter(Boolean),d=Array.from(new Set([...c,...i])).slice(0,60).join(`
+`);return await X(t,"default_clean_ips",d),x({ok:!0,target:"clean_ips",count:c.length})}}if(a==="/api/scanner/add-defaults"&&r==="POST"){let c=(await C(t)).default_clean_ips.split(/[\n,]/).map(i=>i.trim()).filter(Boolean),s=Array.from(new Set([...Y,...c])).slice(0,60).join(`
+`);return await X(t,"default_clean_ips",s),x({ok:!0,count:Y.length})}if(a.startsWith("/api/telegram-proxy/")){let o=a.slice(20).replace(/\/+$/,"");return await ye(e,t,n,o)}if(a==="/api/telegram-proxy"&&r==="POST"){let o=await e.json().catch(()=>({})),c={};return typeof o.enabled=="boolean"&&(c.tg_proxy_enabled=o.enabled?"1":"0"),typeof o.secret=="string"&&(c.tg_proxy_secret=o.secret.trim()||`ee${R(16)}636c6f7564666c6172652e636f6d`),await K(t,c),x({ok:!0,...c})}if((a==="/api/backup"||a==="/api/backup/export")&&r==="GET"){let[o,c,s]=await Promise.all([H(t),C(t),bt(t,!0)]);return x({ok:!0,exported_at:new Date().toISOString(),version:"4.0.0",users:o,settings:{...c,cf_api_token:""},telegram_proxy:s.secret?{name:s.name,secret:s.secret,enabled:s.enabled,status:s.status}:null})}if((a==="/api/restore"||a==="/api/backup/import")&&r==="POST"){let o=await e.json().catch(()=>null);if(!o||typeof o!="object")return x({ok:!1,error:"Invalid JSON backup payload"},400);let c=o.data&&typeof o.data=="object"?o.data:o,s=0,i=0;if(Array.isArray(c.users))for(let g of c.users)try{await te(t,{username:String(g.username||`restored-${R(2)}`),uuid:String(g.uuid||rt()),protocol:["vless","trojan","both"].includes(String(g.protocol))?String(g.protocol):"both",limit_gb:Number(g.limit_gb??50),used_bytes:Number(g.used_bytes??0),expiry_ts:Number(g.expiry_ts??0),is_active:Number(g.is_active??1)?1:0,proxy_country:String(g.proxy_country||"AUTO"),custom_proxy_ip:String(g.custom_proxy_ip||""),clean_ips:String(g.clean_ips||""),ports:String(g.ports||"443,8443,2053,2083"),fragment_enabled:Number(g.fragment_enabled??1)?1:0,ech_enabled:Number(g.ech_enabled??0)?1:0,note:String(g.note||"")})==="created"?s++:i++}catch{}let d=0;if(c.settings&&typeof c.settings=="object"){let g={};for(let[h,m]of Object.entries(c.settings))!h.startsWith("__")&&h!=="cf_api_token"&&m!==void 0&&m!==null&&(g[h]=String(m),d++);Object.keys(g).length>0&&await K(t,g)}let p=!1,u=c.telegram_proxy||c.telegramProxy;return u&&u.secret&&et(String(u.secret))&&(p=await ct(t,{name:String(u.name||"MiLi-Telegram-Proxy"),secret:String(u.secret).trim().toLowerCase(),enabled:u.enabled?1:0,status:u.enabled?"active":"stopped"})),x({ok:!0,restored_users:s+i,created_users:s,updated_users:i,restored_settings:d,restored_tg_proxy:p})}if(a==="/api/proxy-pool"&&r==="GET"){let o=n.searchParams.get("country")||"ALL",c=await V(t,o),s=Object.keys(F).sort();return x({ok:!0,regions:s,count:c.length,items:c,entries:c})}if(a==="/api/proxy-pool/seed"&&r==="POST"){let o=await e.json().catch(()=>({})),c;if(o.raw&&o.raw.trim().length>0){c=[];let i="CUSTOM";for(let d of o.raw.split(`
+`)){let p=d.trim();p&&(p.startsWith("#")?i=p.slice(1).trim().toUpperCase()||"CUSTOM":c.push({address:p.includes(":")?p:`${p}:443`,country:i}))}}let s=await pt(t,c);return x({ok:!0,...s})}if(a==="/api/proxy-pool/test"&&r==="POST"){let o=await e.json().catch(()=>({})),c=String(o.address||"").trim();if(!c)return x({error:"\u0622\u062F\u0631\u0633 \u067E\u0631\u0648\u06A9\u0633\u06CC \u0648\u0627\u0631\u062F \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"},400);let s=c.startsWith("[")?c.slice(0,c.indexOf("]")+1):c.split(":")[0],i=c.includes(":")&&!c.endsWith("]")&&Number(c.split(":").pop())||443,d=Date.now();try{let p=new AbortController,u=setTimeout(()=>p.abort(),3500);return await fetch(`https://${s}:${i}/cdn-cgi/trace`,{signal:p.signal}).catch(()=>null),clearTimeout(u),x({ok:!0,address:c,reachable:!0,latency_ms:Date.now()-d})}catch{return x({ok:!0,address:c,reachable:!1,latency_ms:Date.now()-d})}}if(a==="/api/settings"&&r==="GET"){let o=await C(t);return x({ok:!0,settings:{...o,cf_api_token:o.cf_api_token?"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022":""}})}if(a==="/api/settings"&&r==="POST"){let o=await e.json().catch(()=>({})),c=["theme","camouflage_mode","camouflage_url","panel_path","sub_path","default_proxy_country","default_clean_ips","default_ports","fragment_length","fragment_interval","fragment_packets","ech_domain","doh_url","anti_abuse_strict","tg_proxy_enabled","tg_proxy_secret","cf_account_id","cf_api_token","worker_name"],s={};for(let i of c)if(typeof o[i]=="string"){if(i==="cf_api_token"&&o[i].startsWith("\u2022\u2022"))continue;s[i]=o[i].trim()}return await K(t,s),x({ok:!0})}if(a==="/api/update-placement"&&r==="POST"){let o=await e.json().catch(()=>({})),c=await C(t),s=c.cf_api_token||t.CF_API_TOKEN||"",i=c.cf_account_id||t.CF_ACCOUNT_ID||"",d=c.worker_name||t.WORKER_NAME||"";if(!s||!i||!d)return x({error:"\u0627\u0628\u062A\u062F\u0627 CF Account ID\u060C \u062A\u0648\u06A9\u0646 API \u0648 \u0646\u0627\u0645 \u0648\u0631\u06A9\u0631 \u0631\u0627 \u062F\u0631 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F"},400);let p=o.mode==="manual"&&o.region?{placement:{mode:"targeted",region:o.region}}:{placement:{mode:"smart"}};try{let u=await fetch(`https://api.cloudflare.com/client/v4/accounts/${i}/workers/scripts/${d}/settings`,{method:"PATCH",headers:{Authorization:`Bearer ${s}`,"Content-Type":"application/json"},body:JSON.stringify(p)}),g=await u.json();return x({ok:u.ok,result:g},u.ok?200:400)}catch{return x({error:"\u062E\u0637\u0627 \u062F\u0631 \u0627\u0631\u062A\u0628\u0627\u0637 \u0628\u0627 API \u06A9\u0644\u0648\u062F\u0641\u0644\u0631"},502)}}if(a==="/api/tg-proxy"&&(r==="GET"||r==="POST")){let o=await C(t),c=o.tg_proxy_secret||"",s=r==="POST"?await e.json().catch(()=>({})):{};!c||s.rotate?(c=R(16),await K(t,{tg_proxy_enabled:"1",tg_proxy_secret:c})):s.enabled!==void 0&&await K(t,{tg_proxy_enabled:s.enabled?"1":"0"});let i=Array.from(new TextEncoder().encode(n.hostname)).map(g=>g.toString(16).padStart(2,"0")).join(""),d="ee"+c+i,p=`https://t.me/proxy?server=${encodeURIComponent(n.hostname)}&port=443&secret=${d}`,u=`${n.origin}/tg-relay/${c}/`;return x({ok:!0,enabled:o.tg_proxy_enabled!=="0",secret:c,tls_secret:d,server:n.hostname,port:443,tg_link:p,relay_url:u})}if(a==="/api/check-update"&&r==="GET"){let o="4.0.0",c=await C(t),s=!!(c.cf_api_token&&!c.cf_api_token.startsWith("\u2022\u2022")||t.CF_API_TOKEN),i=atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=");try{let d=await fetch(i,{headers:{"User-Agent":"MiLi-Edge/3.1"}});if(d.ok){let p=await d.json(),u=p.version||o;return x({ok:!0,current:o,latest:u,has_update:u!==o,has_token:s,notes:p.notes||""})}}catch{}return x({ok:!0,current:o,latest:o,has_update:!1,has_token:s,notes:""})}if(a==="/api/update-panel"&&r==="POST"){let o=await e.json().catch(()=>({})),c=await C(t),s=((o.cf_api_token&&!o.cf_api_token.startsWith("\u2022\u2022")?o.cf_api_token:"")||(c.cf_api_token&&!c.cf_api_token.startsWith("\u2022\u2022")?c.cf_api_token:"")||t.CF_API_TOKEN||"").trim();if(!s)return x({error:"\u062A\u0648\u06A9\u0646 \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u0628\u0631\u0627\u06CC \u0622\u067E\u062F\u06CC\u062A \u06CC\u0627\u0641\u062A \u0646\u0634\u062F. \u06CC\u06A9\u200C\u0628\u0627\u0631 \u062A\u0648\u06A9\u0646 \u0631\u0627 \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F \u062A\u0627 \u0630\u062E\u06CC\u0631\u0647 \u0634\u0648\u062F."},400);try{let i=(c.cf_account_id||t.CF_ACCOUNT_ID||"").trim();i||(i=(await(await fetch("https://api.cloudflare.com/client/v4/accounts?per_page=5",{headers:{Authorization:`Bearer ${s}`}})).json()).result?.[0]?.id||"");let d=(o.worker_name||c.worker_name||t.WORKER_NAME||n.hostname.split(".")[0]||"").trim(),p=(o.target||t.CF_DEPLOY_TARGET||(n.hostname.endsWith(".pages.dev")?"pages":"worker")).toLowerCase();if(!i||!d)return x({error:"Account ID \u06CC\u0627 \u0646\u0627\u0645 \u067E\u0631\u0648\u0698\u0647 \u0634\u0646\u0627\u0633\u0627\u06CC\u06CC \u0646\u0634\u062F"},400);let u=atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw=="),g=await fetch(u,{headers:{"User-Agent":"MiLi-Edge/3.1"}});if(!g.ok)return x({error:"\u062F\u0631\u06CC\u0627\u0641\u062A \u0622\u062E\u0631\u06CC\u0646 \u0646\u0633\u062E\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F"},502);let h=await g.text();if(p==="pages"){let m=new FormData;m.append("manifest",JSON.stringify({})),m.append("_worker.js",new Blob([h],{type:"application/javascript+module"}),"_worker.js");let A=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${i}/pages/projects/${d}/deployments`,{method:"POST",headers:{Authorization:`Bearer ${s}`},body:m})).json();if(!A.success)return x({error:A.errors?.[0]?.message||"\u062E\u0637\u0627 \u062F\u0631 \u0622\u067E\u062F\u06CC\u062A Pages"},400)}else{let k=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${i}/workers/scripts/${d}/settings`,{headers:{Authorization:`Bearer ${s}`}})).json(),A=(k.result?.bindings||[]).filter(B=>B.type!=="secret_text"),v={main_module:"worker.js",compatibility_date:"2025-02-01",keep_bindings:["secret_text","d1","kv_namespace","plain_text"],bindings:A};k.result?.placement&&(v.placement=k.result.placement);let y=new FormData;y.append("metadata",new Blob([JSON.stringify(v)],{type:"application/json"})),y.append("worker.js",new Blob([h],{type:"application/javascript+module"}),"worker.js");let E=await(await fetch(`https://api.cloudflare.com/client/v4/accounts/${i}/workers/scripts/${d}`,{method:"PUT",headers:{Authorization:`Bearer ${s}`},body:y})).json();if(!E.success)return x({error:E.errors?.[0]?.message||"\u062E\u0637\u0627 \u062F\u0631 \u0622\u067E\u062F\u06CC\u062A \u0648\u0631\u06A9\u0631"},400)}return await K(t,{cf_account_id:i,cf_api_token:s,worker_name:d}),x({ok:!0,message:"\u067E\u0646\u0644 MiLiOS \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC \u0634\u062F (D1 \u0648 \u06A9\u0627\u0631\u0628\u0631\u0627\u0646 \u062D\u0641\u0638 \u0634\u062F\u0646\u062F)"})}catch(i){return x({error:i instanceof Error?i.message:"\u062E\u0637\u0627 \u062F\u0631 \u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC"},500)}}return x({error:"\u0645\u0633\u06CC\u0631 API \u06CC\u0627\u0641\u062A \u0646\u0634\u062F"},404)}var Ht=()=>atob("dmxlc3M="),hn=()=>atob("dHJvamFu"),Ae=new Set([443,2053,2083,2087,2096,8443]),L="@miliconfig",_e="https://223.5.5.5/dns-query",Ee="Decoy222.auto.chatgpt.com";function Gt(e){if(!e)return{};try{let t=JSON.parse(e);return t&&typeof t=="object"?t:{}}catch{return{}}}function bn(e,t,n=""){if(e.dial_mode_enabled===!0)return(e.dial_mode||n||Ee).trim();if(e.dial_mode_enabled===!1)return"";let a=(t||"").toLowerCase();return n&&n.trim()?n.trim():a.endsWith(".pages.dev")?Ee:""}function Se(e){let t=new TextEncoder().encode(e),n="";for(let a=0;a<t.length;a++)n+=String.fromCharCode(t[a]);return btoa(n)}function yn(e,t){let n=(e||"").split(/[\n,]+/).map(o=>o.trim()).filter(Boolean),a=[],r=new Set,l=(o,c,s)=>{let i=`${o}:${c||""}`;!o||r.has(i)||(r.add(i),a.push({host:o,port:c,label:s}))};for(let o of n){let[c,s]=o.split("#"),i=(c||"").trim();if(!i)continue;let d=i,p;if(i.startsWith("[")){let u=i.indexOf("]");if(u>0){d=i.slice(0,u+1);let g=i.slice(u+1);if(g.startsWith(":")){let h=Number(g.slice(1));h>0&&h<=65535&&(p=h)}}}else if(i.includes(":")&&i.indexOf(":")===i.lastIndexOf(":")){let[u,g]=i.split(":");d=u.trim();let h=Number(g);h>0&&h<=65535&&(p=h)}else i.includes(":")&&(d=`[${i}]`);l(d,p,s?s.trim():void 0)}l(t,443,"Direct");for(let o of xt)l(o.host,o.port,o.label);return a}function xn(e){let t=(e||"443,2053,2083,2087,2096,8443").split(/[\n,\s]+/).map(n=>Number(n.trim())).filter(n=>Number.isInteger(n)&&n>0&&n<=65535);return t.length>0?t:[443,2053,2083,2087,2096,8443]}function vn(e){let t=(e||"AUTO").trim().toUpperCase();if(t==="MULTI")return["DE","NL","FI","GB","US","FR","SG","TR","SE","JP"];if(t.startsWith("MULTI:")){let n=Array.from(new Set(t.slice(6).split(",").map(a=>a.trim()).filter(Boolean)));return n.length>0?n:["DE","NL","FI","US"]}if(t.includes(",")){let n=Array.from(new Set(t.split(",").map(a=>a.trim()).filter(Boolean)));return n.length>0?n:["AUTO"]}return[t||"AUTO"]}function Te(e,t){let n=(e||"/?ed=2048").trim()||"/?ed=2048";if(!t||t==="AUTO")return n;let a=n.includes("?")?"&":"?";return`${n}${a}cc=${t}`}function zt(e,t,n,a,r=42){let l=[e.clean_ips||"",n.default_clean_ips||""].filter(Boolean).join(`
+`),o=yn(l,t),c=xn(e.ports||n.default_ports||"443,2053,2083,2087,2096,8443"),s=vn(e.proxy_country),i=(a.ws_path||"/?ed=2048").trim()||"/?ed=2048",d=a.node_count&&a.node_count>0?Math.min(120,Math.max(4,Math.floor(a.node_count))):0,p=[];if(s.length>1){let h=d?Math.max(1,Math.ceil(d/s.length)):s.length<=6?6:s.length<=12?4:3,m=0;for(let k=0;k<s.length;k++){let A=s[k];for(let v=0;v<h;v++){let y=o[m%o.length],w=y.port||c[m%c.length]||443,E=Ae.has(w),B=Te(i,A),N=`${L} | ${A}-${v+1}`;p.push({ep:y,cc:A,port:w,isTls:E,wsPathRaw:B,labelBase:N}),m++}}return p}let u=s[0]||"AUTO",g=d||Math.min(Math.max(r,36),Math.max(o.length,42));for(let h=0;h<g;h++){let m=o[h%o.length],k=h<o.length&&m.port?m.port:c[h%c.length]||443,A=Ae.has(k),v=Te(i,u),y=m.label?`${m.label}`:`N${h+1}`,w=`${L} | ${u} ${y}`;p.push({ep:m,cc:u,port:k,isTls:A,wsPathRaw:v,labelBase:w})}return p}function wn(e,t,n,a=""){let r=Gt(e.extra_cfg),l=zt(e,t,n,r,42),o=Ht(),c=hn(),s=[],i=(r.fp||"chrome").trim()||"chrome",d=(r.alpn||"http/1.1").trim()||"http/1.1",p=(r.sni||t).trim()||t,u=bn(r,t,a),g=(r.fragment_len||"10-20").trim()||"10-20",h=(r.fragment_interval||"10-20").trim()||"10-20",m=(r.ech_domain||n.ech_domain||"").trim(),k=(r.ech_doh||_e).trim()||_e,A=e.ech_enabled===1&&m?`${m}+${k}`:"";for(let v of l){let y=encodeURIComponent(v.labelBase);if(e.protocol===o||e.protocol==="both")if(v.isTls){let w=new URLSearchParams({encryption:"none",security:"tls",sni:p,fp:i,alpn:d,type:"ws",host:t,path:v.wsPathRaw});A&&w.set("ech",A),e.fragment_enabled===1&&w.set("fragment",`${g},${h},tlshello`),u&&w.set("dialMode",u),s.push(`${o}://${e.uuid}@${v.ep.host}:${v.port}?${w.toString()}#${y}`)}else{let w=new URLSearchParams({encryption:"none",security:"none",type:"ws",host:t,path:v.wsPathRaw});s.push(`${o}://${e.uuid}@${v.ep.host}:${v.port}?${w.toString()}#${y}`)}if((e.protocol===c||e.protocol==="both")&&v.isTls){let w=new URLSearchParams({security:"tls",sni:p,fp:i,alpn:d,type:"ws",host:t,path:v.wsPathRaw});A&&w.set("ech",A),e.fragment_enabled===1&&w.set("fragment",`${g},${h},tlshello`),u&&w.set("dialMode",u),s.push(`${c}://${encodeURIComponent(e.uuid)}@${v.ep.host}:${v.port}?${w.toString()}#${encodeURIComponent(v.labelBase+" TR")}`)}}return s}function kn(e,t,n){let a=Gt(e.extra_cfg),r=zt(e,t,n,a,40),l=Ht(),o=(a.fp||"chrome").trim()||"chrome",c=(a.sni||t).trim()||t,s=[],i=[];for(let p=0;p<r.length;p++){let u=r[p],g=u.ep.host.replace(/^\[|\]$/g,""),h=`${u.labelBase} #${p+1}`;s.push(h),i.push(`  - name: "${h}"
+    type: ${l}
+    server: ${g}
+    port: ${u.port}
     uuid: ${e.uuid}
-    tls: ${c.isTls?"true":"false"}
+    tls: ${u.isTls?"true":"false"}
     udp: true
-    ${c.isTls?`servername: ${t}
-    client-fingerprint: chrome
+    ${u.isTls?`servername: ${c}
+    client-fingerprint: ${o}
     alpn:
       - http/1.1`:"skip-cert-verify: true"}
     network: ws
     ws-opts:
-      path: "${c.wsPathRaw}"
+      path: "${u.wsPathRaw}"
       headers:
-        Host: ${t}`)}let i=l.map(s=>`      - "${s}"`).join(`
+        Host: ${t}`)}let d=s.map(p=>`      - "${p}"`).join(`
 `);return`port: 7890
 socks-port: 7891
 allow-lan: false
@@ -247,7 +248,7 @@ dns:
     - https://1.1.1.1/dns-query
     - https://8.8.8.8/dns-query
 proxies:
-${r.join(`
+${i.join(`
 `)}
 proxy-groups:
   - name: "${L} Auto"
@@ -255,18 +256,19 @@ proxy-groups:
     url: "https://www.gstatic.com/generate_204"
     interval: 300
     proxies:
-${i}
+${d}
   - name: "${L}"
     type: select
     proxies:
       - "${L} Auto"
-${i}
+${d}
 rules:
   - MATCH,${L}
-`}function xn(e,t,n){let a=Gt(e,t,n,40),o=Ht(),l=[],r=[];for(let i=0;i<a.length;i++){let s=a[i],c=s.ep.host.replace(/^\[|\]$/g,""),d=`${s.labelBase} #${i+1}`;r.push(d),l.push({type:o,tag:d,server:c,server_port:s.port,uuid:e.uuid,...s.isTls?{tls:{enabled:!0,server_name:t,alpn:["http/1.1"],utls:{enabled:!0,fingerprint:"chrome"}}}:{},transport:{type:"ws",path:s.wsPathRaw,headers:{Host:t},max_early_data:2048,early_data_header_name:"Sec-WebSocket-Protocol"}})}return JSON.stringify({log:{level:"warn"},outbounds:[{type:"selector",tag:L,outbounds:[`${L} Auto`,...r],default:`${L} Auto`},{type:"urltest",tag:`${L} Auto`,outbounds:r,url:"https://www.gstatic.com/generate_204",interval:"5m"},...l,{type:"direct",tag:"direct"}]},null,2)}function _e(e,t,n,a,o=""){let l=e.limit_gb>0?Math.floor(e.limit_gb*1024*1024*1024):0,r=e.expiry_ts>0?Math.floor(e.expiry_ts/1e3):0,i=`upload=0; download=${e.used_bytes}; total=${l}; expire=${r}`,s=(o||"").toLowerCase(),c=(a||"").toLowerCase(),d={"Subscription-Userinfo":i,"Profile-Update-Interval":"12","Profile-Title":`base64:${ke(L)}`,"Support-Url":"https://t.me/miliconfig","Profile-Web-Page-Url":"https://t.me/miliconfig","Cache-Control":"no-store","Access-Control-Allow-Origin":"*"};if(c==="clash"||!c&&(s.includes("clash")||s.includes("mihomo")||s.includes("stash")))return new Response(bn(e,t,n),{headers:{...d,"Content-Type":"text/yaml; charset=utf-8","Content-Disposition":`attachment; filename="${L}.yaml"`}});if(c==="singbox"||c==="sing-box"||!c&&(s.includes("sing-box")||s.includes("sfa")||s.includes("sfi")))return new Response(xn(e,t,n),{headers:{...d,"Content-Type":"application/json; charset=utf-8","Content-Disposition":`attachment; filename="${L}.json"`}});let u=yn(e,t,n).join(`
-`);return c==="raw"||c==="txt"?new Response(u,{headers:{...d,"Content-Type":"text/plain; charset=utf-8"}}):new Response(ke(u),{headers:{...d,"Content-Type":"text/plain; charset=utf-8"}})}var zt="iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAB/lBMVEXo0dzOEDOJIC3sYX73baEeICNkEB53HUCNUF+eoaG6wsj/uuADAAEsAwpNBBFtBBYqJiwZFBePCCWKAxlvFin2h6sqExuPFy+uByryaJIoGyLNBzKwN1HuF0pzCiKuKEfRSGjuJlfxdZn0eaStFjbuR3JSFyQ1NDnQVnHPJk7vN2hLR02NZ3fLNlaTKkWSN07qVXfxWYdsaG/4lrezSWVxJjaPJDqzV3DRF0V1dXpSJzFTVVmLeYP6p8uqARtxNkaMh4yyQ1uxdorSZ4fJQlzSdpFJOkOpJDyMV2g8PEF9fIKpZXroNVzUOWPvK2JwWGVLEhxwR1etiJWyaYSLdH7Nyc75mcNZDSHKFTxMMzmTRFm0HUPV1dkdHCCTlZhaXWKWbYHTDEPpDUV6gYSSSmKqkZvOZH31TYL6uNZsUlq3trnQusTqDDw8QUR1K0SppqprMT3LhpzPiqOanaDRp7R6TmCwmqLpgZzwo7xcYWeNHkK2PGHaWoPMkKTRsbze3uMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACc/3BAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xUHpOoAABTrSURBVHja7Z2Jd9pI0sCZ3f1uS8JCJwgdIGEkbnMaQwDjM77tOHHOyT3JJHPuHHvvv/5VtxBImDjCwCTznvq95GVAtOrXXVVdXX1MaOl3XkIBQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAHAHAvhLr8/AOJK+T0BODKTg7JIhtDCWh6LTkFZLMOCABzpI1AciMUghBYg/lD4W7cEKLdsiBHD5wswJv2tWCwejzdisS9u3fIyfJYATutj6QXdzB0Yhpgsl5Ni0TjImbpARzDCnHshNGfdoShaz6lFKIZhWVZJBPEtyzDQJ2puhx4xfFYAQ/F5SU2rm9KOLoAGCTG74H8Lui5tptOqxA816fMBGOgOSK9KNRq7nYEHAtFvOZ4IFX5HSqd7PDU/hNB85Afx85W0xFCkq1DD4vmUBwZJnhdCaD6tLxcqvRrlGrDIseIZ36haL91j5kMQmof8VKFeuEcSk4pbdvenjOQgfFoALAyIP1l6YlJI5zBQUlqiZicIzSx/tVKYECZcG4yOEPIzd0JoRvW596DCXOvXiev8LlOxf/1pAJAE1XrnhqY4QMhDJ8xEEJpN+3upmTwJ1CFXesgSfhOA5THnI/cKs3pC3ApX1Gh5QQD3tz2+n6lUZ/fkqCZe5T22PHzP3FXoNBsdaW9tZvsbEsiqyxtx2beLs4EHP+5yg8BH2aTI+UQzyKGqiuOKT394SSwOgKiUf3yAo5z5yY/7gOopOGCqbrEVYpFeiKyw7FZejpi5yFwBSCqnRCi+nkhUyIUCAEGSLfelnEDNLSC2R2U6Z6qsKFamdalTjwP30olE+S+veYqa18QKy0/RKjuQf8EAxL06Kybb5cqcJiWDkDW/VU702fo9YuEAS0S1z4r9H9s/FOYyu8XiMxvtcr/PvmYQzSIBsLBE5zyRrp//881ZZ/ZOQBIz+z/9tNU/39r/FmojU4sFsAnqW/v1/bN3oQ1mtk7A+rP7r3c/ntfPz+1ZBcksEMARlSjU+/vZ3dard++y98gbh/QYvfPTu1cb5+dI/hP0EcUsLphD6mpLmipAH+xmn7bOLv61e0M9wuI3X11818o+zZ5v1KUq+pBkFgeA5OcHBIxU38hmEcLXoZ9Ob0KAfpHqXrzrthDAxr6Ux9pJ8gsFoNUBAKHk6hv7u7vZ1p3u16FfqlOrETxNZC8untxu3clmn0L7S7ZykkxhUTaAhpvcpuPkyJxSP3+azd5BCBePNprTdQI8+/bdoz+vdbtrq0h+5ZC0Pyfl6vdTreyEpvF3fBGpkD3dSJlKfQNaD5W17x5dtKabm2W+e/Tdi7Xbt9darTsb54o6UBzoAbLTnGZ9KjRNB6gQMg7nS4yl9M/ugB1AaXW/fnSR5XwT3P8ldPHkxRoG6J5tSEbNeQsJA3xnQk5sZgBkwTtqBGnQAIBQjsyts33cAyBK9+t/f/3Wn/zhJ/++6L4A7Xlx+3ardfaDdCiN3sI86NUrvV5lsydJCk/biclrEKYAiBR3KBfAEnloHW5tnAPAamttrbUGvfDdug/x7zwC5V970X3xonsbt7+qku48Uz6vKDmjKCYSoiimJd1eV/gQgX8ASjEiuJplh4AxLPWHDdQHT2+vrkI3dP/30ZPMR8RfuwDxV0F5oPlv32md/bOiioxnagCTA5qmBV3JFROJJMumFUAgydkAkAWkFdwBo5wBkf9Tqf8rJlhFZW1t9cnFxZ8z14kPvbRmP3u7BfJv/Fj/R7IwTEYMTDbF1HikPbTyjyRMP1hVFz6Yegn5t4C03QHQA44VEPW7yf4WBBXHx6t2+evqk9XjDyYVouvr/7O2vv7ll4jg9tpadmNjf6tcX/IAOO9LMaD+9GEiwbbb4iVNkTMCYBeE61h+PARIbbVZIDg+PcYIf/1yfX11Lfxz9AO1dMKr3cw6IljHuNmN+tabH0aCEZzTzIPkKRURjETy7pv2oTAzAF+kB724HF0e+Yzym616dvfnUywX/MlkuqudB5PfVb2feZJBD8Kjq0Ccfbqfbv+lOXqA44ixVqNu5UCJ2v9nfFCHQv4HYaeKcHikQ2ThL6xaOT493caCZTLfAMFx4dtJtaQeZJ6sw/cZDPH2+Hg3WxHLp24Vi47rLRVRk8lk+80cAIq6U4MHgKz/aigvM9vhPRALRPvmm5Uvzzq91IRKCp3WWnhvb0CQOT3dldRE3SXVcnTUA86arS6K0ANlczYVgqp2ihGnhrCbgCBVwywcb2+vbCPBvsl8sxdu3SlMUKJq5/jJysqKDYDKacE00u7nuGiU8E6VYaoPYwHbLgmRWbwQ6oDNHOUCcMwYvSelao0CyA+y7WX2QMSV7Ve7lStKlCp0nqyH4csMPLe3Dbiniqa6eoojuGiK8CaLkPxgxOxDmpoVIL0zrCG8Al3g+pax4nonjMpKeGUP/qysnxWk1LgCfXtnLYzw4LE9eGr7uNawqp63cNwQwF51xu2fLLN5mZppJMY+aKhBS+G9cNRDkNdizHY47DBAae3n895FpXz+tGs/AE9Ab4W3q7qZH5+gpQZiYgdEPSyh9gf5Zw0loDpJHRkRCBmNulP4hKL/oRmOPnYYoLx6qdTcVTCFTjczBIBeuN/kdcWzpsahjAR+iZPpQuKzdxO8HZLOEMyhUUyiCBcAIlgexRQkH6GaYNnRYTesv8orLiUi8/8FHmjwHSrbGYbeIccTpDaALb9SAv/JsuW0fK38fgC8TtQBCA8jCmShPEXeB6bl8ONBM3c3XEoECvRzN+wumRTlmfwOvKaM3oJ3LagJLH5Coj6S9QhNbQJLSEfCjz1dsJRiSG4FPlgG+0YC7mV+efk33vkJk/+2u+eWv5mivNmHwV4RBhkrSvSKSHwWoriPye8ToOYyATBipAaovV2GAJ0fDaNAL4wggPBLUCLGUaB8a3X5P6JD+VeapMy4AtvhVh0IQdHaSQl0v1xmi0rko/L7BJA23QDbWI+jHgCCIQkbCikSUvW1DUUhbQX628tumHu8bKsXaF8T2hpXx0H85topFdF1UP40TGUghi42hIiPHL4/ABjGCLcKITmGBDYGcoFhbggQDa+8qj/ESlTNf3u2smzDPV6OAgBHMraFR7nR7glKpgVBUF4nxATLJlQdbdLxkXAK+XJCrmHMNmK7C7hluxkx5QlJcOHl5VEnZM6wEqUU5s46SD76iiNRBhfVl0IAnLPVixbMP0Ljs2xfkqE7eMpPtskngO4GQO07UCLcjEMtBoIlR0po6dV9/iFJ5PmXrWVXgVYnnRRME4Q/OSFx89O0WUywYLv9PIWHYcXXIpZPAN4L4IxZHEIIc4Ox/x4Q4E5BYkY5Ltp9QPM1vnoWtg0ey89F8Xhlp7mrKfQrFDVH+BxSfTZRYQb7oiI7lJ80jS8A2u1Fl5pIjbE1QheAwE0MMEjh2BE9EhQKKBHPy623jrdZRnOW1CDbg34DAAzDIOtVsfj9wmAnFyKYFwAaBgwXAOEBWB4ALBEyyuBAF7gJVrOMfLrmGi+gA2C4QrHNIJPLMDQoSxobbo937+yiFMZPnuwGAPdBcCQ9Kkhj7p/YoxUdQV48xTmywrjGtTqpbtiTl8DaQTO4A2SF52leKoLbT9TzlGd3F0lJcwTYHAOAHgAd57D8S9/bQTDBgxeUyVSTGCYZlpfCrZY7y0JEU2CdgsCjDgDHo/OKito+XUDbFkYxz1wBUE+r4yqEGx8YlmES2Bm8iHwYi+k0xTRdaYalzKq7plQTyR+7ZOw25qU+jFj9HkOOp3HhH9TmogDuRzmk/kh8lMkBAGfVI/483qCpmmeZjnP3ZRXkv4zFkVMmmXwaGn9rsOVlLA09TwBiQg9g7UFWigaiDk8Nkvt6PK41BFpyE7gBqjJFN+JxE7S9WkmUr0jv8joAoC4SAA/CDoAe+U/7W9K0NMsU9MKEN+OMIUU/BPlpudAvl3+t58kJDb8QAEqlRwMZcZ9DvpLDAOjrQuMWNbA9WbUsw4wp+SuvBtEYHuTX4g0pDXE+tD0aua/sdXSPntQcAUYjMUE0OZxBw2Ek+lMwBd5xHrVSSSzGY7nq1X2WqTwKdnJY+hppO53Ulf2Yrm6fJ8CmPhj8t5sE8T1SHLxKZ0tW0GK6s/ZHSuAUrecxrwFin1OjaR3MNpGuDbaJEE5QPb6Q7gCQ8wPI7eCXNrOnIGPHVn1nIjgAGBBQaTYhWu8bPZLw5nh4XgLp1Zqz4IInvuMAHDkC2OnNEwCltVK72RRq5M6JdxNxwQK/4gCQspgQi1rMLLh9Otoq3e9XdgTd2SeFPozQ/DUAkjRHgJ1cRH65VbCXol0bpe1tk4ZmOhM2pCqiWLTiMbUzigqqu69fSzyMYNYwREaOXhBqXgmJ1AkxtOHNwnwA7CFTVRJbtloDwAnp2YgulazccAkINV3JOrIaMZWxH2h2/vvB9wxIH48fmZQrWKBjsbHsF9FMjQDSNV9rniEf8sPwKbKOSaEeGAMQDYN2AVA5K24dxZAZcKlmtZNCHhTkfx8fyY+e02OX0ocB6DQzBwDnbInIVpx3E5REeg86SMlScQiAdxOb8biFzICpNrGnZ3ZQ+8c117QIAcTjkndBg6gyw2bQ/TmhjwOA/OAapWHbkbLkPalB9dhEkR8ZAfKAR0faUSNm1uzHQH6hEX+vueel8MPLuCaNOdsRACX15gBgJzsqbFKh5DGA4cSJhO8TJR4eGIYanYICEY8G4xk2g5Six+C/4w/dEsEPzSOr5/oEbx6qkiMTmB0A268Mjh1EZoYAtERTnoM+OVaEHmDwHCu6vZt92zwB9Xiuac8vkSck83oMaEau1gHIGUbFcUkDgO+HAHSa8rd5LvQx+ftsUpVx2tUByNGDc0nwN0XJkRw4fuzfm7v7ID0OLyjUBWAGYC81M9YA+TXZo+9oq6tRqpOu8QQ++0ONHPS84i+Q+AgAav+7rKg7R9cwgHAoRGjZOWAl03SueGjytV59Y2O3STjkNDLa+LNcnsnFYkh+nvACUNRmCQPYxU4OFRwAalMiZwXA8v+9zCYN2nWKk5AFKyYIdAQmwCiXE4EIR1Ihxtl6UHXrM1IipDiHucv3moYNwFM5sKslsU56zx/nMQDi9yRybg6gJ++yyUNob5z0wQUA4rGYgGQHCF6RXsO86vUDZkxARPBes6AfvtBsA1gaA4ioIgB4Dp5R+R17gYBUVL9bkEPXyR9RQf5kSaBdx/H4mBV/HxNAeF2poElhAs1pSfKEHN8c0kCjASjPATaASQAldQRwgvfEKxRhL6jk5wJAi21M8BA190DpaaHRuDRzalpMJJPJfiUvw0Cn8LJMjv+e1uKaoWkH2rgB2FmkyKFhqE5oavuECAaw5wJ+N/D6ABBFaKpDU1EeKooiqSpeemNRMkTCaUBe0zQhMg4A7ahrmiEaB3FNuSINAsgdaSoeEx2HHInkkKqhYKTnexP79SoktYGATf4J2ho4SjDdsldO2MRWHaVy4L0y/QU08SQAgjIPDFbUNPOqRyQYKmJq2uZwRLmHs9O5XISYyoSvBwCCShkQwBNhgiTOfcOERR0eW0Wnbk0MQF8FIMDVi388OJgQlaEegIgpJ8vDAZFG4fYBTdjrKb73D17vhSgIpEW2jApu9n69UqjxeBCQ8d+kDXA0AcDOSYpFY1JYTMoR2oxrOfBvaFEJVUYLCEAgxpPhMw1kqGVkcJVQ8jWGuYcbi5F0XQc/6px71i2I3ARanlSBIorSJHMk6YiuxS1dRrLLeES5JcQ0w9RRB/TIOQFMPBUM0RtMGUcAtHBgHZmCIE/KBZH11xPdCSPcMo+0A8AG/yUj+QUYsHOMzKAOYKY4hxL66GzAVezBDPyOaiICdNY8gnIlhmXFYjwxqYaTyccBGAGwLRONh3YRYo1czY5wJWmaczShj81nBotHw8PNOBCTJSAQ7NcLwmWxaMRj+hR7ngk+FjOMYkMQ+EEdQiPH2KvcU4wBPqeUV5OXyDzNRgwxQInFLLF08LwxxWsJmCGUSgauQEdVNMyB3RJUj5/qIJOvZdaR4KMpOZMzB7cuPHtuJhJG3PTv+pZgPmyJovUs1mg8g4Z41kCrMXbKoKZMdxBrykNA7tSZYsWfP3/2DIU8YqKkXYl3rgO4fG+IJa2BCtRw6EQ+0C7SlAfJpj3F5MleqpamwfTXskpJ0dJo32+GQE8riRAnHUEUEj86HIZKMH2jFn6OzBXsyIclw0JXkHyVTBY13T8AHbeSCXR1CRTjkBnJX2OmPQky05l6EgaqklH66quvRFY80P12PkHwWokVMbtRcukMUa1NfRZnplsN0JDQT+AgDyZupn8A3UqWReD+qpRmXIsaJ9PLfyMA96oRKavJZEKEgKnk2w2B/RfLZeAWxYr7N2T1Bqe5btQD7vQITKMgRk0m28mDiG8AU2yzMKsQPfMugrnJabTZ71aBCVkaYtV22+D9DWUQZh+W2zCxSPPuUwFE6kan6W4IQHgIaJW9236T8GnFBCGX0DypJ1OuEJxo3uw84017YIxASbRDZckvAJ98U+7XZLfK3LD9Z7oYw60TtJ5uv6n7BSi022nviQaCu+l50pvbgCexDFPjv7e3/AJstCu0J1HEcTcWY5a7VThPKk6ulKv+3FCqXJ9T8886EnOejRDky11/v+vsetwVl/pEt9vgQzTuXQJE1OdA6EnznnCf7H4h7Pyaw515xI06MTXjmfyZr6g6qVYn3e90dTI3aW6RSnGf+I4tfJKpWnVfx/mRK7Zcs7xUNfXpbzmzEfJ5hvR9T5iz+l1NfRb3zDlbCaQac/VCuUkXzdl3E9VqzGd10x8g1NDx2YjrVj+KmnjVH0XxtVptpmupFgFg7+HbVHMK77pqcXjXorO6IPM7krTDz++uyHle14nvUVTQjZabOUXXBeeyyxhOIOm6ksupKkhPzfGuyzlemDo8xAAQzoWjhiGyiVIR3TYK/7Z7Z953vs7/xlfnytdL0zwwSvi+V9O81IVIZCF31s79zt0RQwRdumvflzq8NvgzvzTYfe2xc2lzZHTnMfn5X9u8dOXiaWr86uylzx1gjGHhd5cv9O713+L6+N/o+v7F3d8f/A8UAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoApy/8DQE/AC3UXh/UAAAAASUVORK5CYII=",zn="data:image/png;base64,"+zt;var wt=`
-/* === MiLiOS v5.0 \u2014 2026 Material 3 Expressive + Ultra-Fast Mobile-First Architecture ===
- * Zero canvas loops, zero backdrop-blur lag, 0.5px hairline borders, 6 themes, 3 UI modes, custom fonts.
+`}function An(e,t,n){let a=Gt(e.extra_cfg),r=zt(e,t,n,a,40),l=Ht(),o=(a.fp||"chrome").trim()||"chrome",c=(a.sni||t).trim()||t,s=[],i=[];for(let d=0;d<r.length;d++){let p=r[d],u=p.ep.host.replace(/^\[|\]$/g,""),g=`${p.labelBase} #${d+1}`;i.push(g),s.push({type:l,tag:g,server:u,server_port:p.port,uuid:e.uuid,...p.isTls?{tls:{enabled:!0,server_name:c,alpn:["http/1.1"],utls:{enabled:!0,fingerprint:o}}}:{},transport:{type:"ws",path:p.wsPathRaw,headers:{Host:t},max_early_data:2048,early_data_header_name:"Sec-WebSocket-Protocol"}})}return JSON.stringify({log:{level:"warn"},outbounds:[{type:"selector",tag:L,outbounds:[`${L} Auto`,...i],default:`${L} Auto`},{type:"urltest",tag:`${L} Auto`,outbounds:i,url:"https://www.gstatic.com/generate_204",interval:"5m"},...s,{type:"direct",tag:"direct"}]},null,2)}function Ce(e,t,n,a,r="",l=""){let o=e.limit_gb>0?Math.floor(e.limit_gb*1024*1024*1024):0,c=e.expiry_ts>0?Math.floor(e.expiry_ts/1e3):0,s=`upload=0; download=${e.used_bytes}; total=${o}; expire=${c}`,i=(r||"").toLowerCase(),d=(a||"").toLowerCase(),p={"Subscription-Userinfo":s,"Profile-Update-Interval":"12","Profile-Title":`base64:${Se(L)}`,"Support-Url":"https://t.me/miliconfig","Profile-Web-Page-Url":"https://t.me/miliconfig","Cache-Control":"no-store","Access-Control-Allow-Origin":"*"};if(d==="clash"||!d&&(i.includes("clash")||i.includes("mihomo")||i.includes("stash")))return new Response(kn(e,t,n),{headers:{...p,"Content-Type":"text/yaml; charset=utf-8","Content-Disposition":`attachment; filename="${L}.yaml"`}});if(d==="singbox"||d==="sing-box"||!d&&(i.includes("sing-box")||i.includes("sfa")||i.includes("sfi")))return new Response(An(e,t,n),{headers:{...p,"Content-Type":"application/json; charset=utf-8","Content-Disposition":`attachment; filename="${L}.json"`}});let g=wn(e,t,n,l).join(`
+`);return d==="raw"||d==="txt"?new Response(g,{headers:{...p,"Content-Type":"text/plain; charset=utf-8"}}):new Response(Se(g),{headers:{...p,"Content-Type":"text/plain; charset=utf-8"}})}var jt="iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAB/lBMVEXo0dzOEDOJIC3sYX73baEeICNkEB53HUCNUF+eoaG6wsj/uuADAAEsAwpNBBFtBBYqJiwZFBePCCWKAxlvFin2h6sqExuPFy+uByryaJIoGyLNBzKwN1HuF0pzCiKuKEfRSGjuJlfxdZn0eaStFjbuR3JSFyQ1NDnQVnHPJk7vN2hLR02NZ3fLNlaTKkWSN07qVXfxWYdsaG/4lrezSWVxJjaPJDqzV3DRF0V1dXpSJzFTVVmLeYP6p8uqARtxNkaMh4yyQ1uxdorSZ4fJQlzSdpFJOkOpJDyMV2g8PEF9fIKpZXroNVzUOWPvK2JwWGVLEhxwR1etiJWyaYSLdH7Nyc75mcNZDSHKFTxMMzmTRFm0HUPV1dkdHCCTlZhaXWKWbYHTDEPpDUV6gYSSSmKqkZvOZH31TYL6uNZsUlq3trnQusTqDDw8QUR1K0SppqprMT3LhpzPiqOanaDRp7R6TmCwmqLpgZzwo7xcYWeNHkK2PGHaWoPMkKTRsbze3uMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACc/3BAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////xUHpOoAABTrSURBVHja7Z2Jd9pI0sCZ3f1uS8JCJwgdIGEkbnMaQwDjM77tOHHOyT3JJHPuHHvvv/5VtxBImDjCwCTznvq95GVAtOrXXVVdXX1MaOl3XkIBQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAHAHAvhLr8/AOJK+T0BODKTg7JIhtDCWh6LTkFZLMOCABzpI1AciMUghBYg/lD4W7cEKLdsiBHD5wswJv2tWCwejzdisS9u3fIyfJYATutj6QXdzB0Yhpgsl5Ni0TjImbpARzDCnHshNGfdoShaz6lFKIZhWVZJBPEtyzDQJ2puhx4xfFYAQ/F5SU2rm9KOLoAGCTG74H8Lui5tptOqxA816fMBGOgOSK9KNRq7nYEHAtFvOZ4IFX5HSqd7PDU/hNB85Afx85W0xFCkq1DD4vmUBwZJnhdCaD6tLxcqvRrlGrDIseIZ36haL91j5kMQmof8VKFeuEcSk4pbdvenjOQgfFoALAyIP1l6YlJI5zBQUlqiZicIzSx/tVKYECZcG4yOEPIzd0JoRvW596DCXOvXiev8LlOxf/1pAJAE1XrnhqY4QMhDJ8xEEJpN+3upmTwJ1CFXesgSfhOA5THnI/cKs3pC3ApX1Gh5QQD3tz2+n6lUZ/fkqCZe5T22PHzP3FXoNBsdaW9tZvsbEsiqyxtx2beLs4EHP+5yg8BH2aTI+UQzyKGqiuOKT394SSwOgKiUf3yAo5z5yY/7gOopOGCqbrEVYpFeiKyw7FZejpi5yFwBSCqnRCi+nkhUyIUCAEGSLfelnEDNLSC2R2U6Z6qsKFamdalTjwP30olE+S+veYqa18QKy0/RKjuQf8EAxL06Kybb5cqcJiWDkDW/VU702fo9YuEAS0S1z4r9H9s/FOYyu8XiMxvtcr/PvmYQzSIBsLBE5zyRrp//881ZZ/ZOQBIz+z/9tNU/39r/FmojU4sFsAnqW/v1/bN3oQ1mtk7A+rP7r3c/ntfPz+1ZBcksEMARlSjU+/vZ3dard++y98gbh/QYvfPTu1cb5+dI/hP0EcUsLphD6mpLmipAH+xmn7bOLv61e0M9wuI3X11818o+zZ5v1KUq+pBkFgeA5OcHBIxU38hmEcLXoZ9Ob0KAfpHqXrzrthDAxr6Ux9pJ8gsFoNUBAKHk6hv7u7vZ1p3u16FfqlOrETxNZC8untxu3clmn0L7S7ZykkxhUTaAhpvcpuPkyJxSP3+azd5BCBePNprTdQI8+/bdoz+vdbtrq0h+5ZC0Pyfl6vdTreyEpvF3fBGpkD3dSJlKfQNaD5W17x5dtKabm2W+e/Tdi7Xbt9darTsb54o6UBzoAbLTnGZ9KjRNB6gQMg7nS4yl9M/ugB1AaXW/fnSR5XwT3P8ldPHkxRoG6J5tSEbNeQsJA3xnQk5sZgBkwTtqBGnQAIBQjsyts33cAyBK9+t/f/3Wn/zhJ/++6L4A7Xlx+3ardfaDdCiN3sI86NUrvV5lsydJCk/biclrEKYAiBR3KBfAEnloHW5tnAPAamttrbUGvfDdug/x7zwC5V970X3xonsbt7+qku48Uz6vKDmjKCYSoiimJd1eV/gQgX8ASjEiuJplh4AxLPWHDdQHT2+vrkI3dP/30ZPMR8RfuwDxV0F5oPlv32md/bOiioxnagCTA5qmBV3JFROJJMumFUAgydkAkAWkFdwBo5wBkf9Tqf8rJlhFZW1t9cnFxZ8z14kPvbRmP3u7BfJv/Fj/R7IwTEYMTDbF1HikPbTyjyRMP1hVFz6Yegn5t4C03QHQA44VEPW7yf4WBBXHx6t2+evqk9XjDyYVouvr/7O2vv7ll4jg9tpadmNjf6tcX/IAOO9LMaD+9GEiwbbb4iVNkTMCYBeE61h+PARIbbVZIDg+PcYIf/1yfX11Lfxz9AO1dMKr3cw6IljHuNmN+tabH0aCEZzTzIPkKRURjETy7pv2oTAzAF+kB724HF0e+Yzym616dvfnUywX/MlkuqudB5PfVb2feZJBD8Kjq0Ccfbqfbv+lOXqA44ixVqNu5UCJ2v9nfFCHQv4HYaeKcHikQ2ThL6xaOT493caCZTLfAMFx4dtJtaQeZJ6sw/cZDPH2+Hg3WxHLp24Vi47rLRVRk8lk+80cAIq6U4MHgKz/aigvM9vhPRALRPvmm5Uvzzq91IRKCp3WWnhvb0CQOT3dldRE3SXVcnTUA86arS6K0ANlczYVgqp2ihGnhrCbgCBVwywcb2+vbCPBvsl8sxdu3SlMUKJq5/jJysqKDYDKacE00u7nuGiU8E6VYaoPYwHbLgmRWbwQ6oDNHOUCcMwYvSelao0CyA+y7WX2QMSV7Ve7lStKlCp0nqyH4csMPLe3Dbiniqa6eoojuGiK8CaLkPxgxOxDmpoVIL0zrCG8Al3g+pax4nonjMpKeGUP/qysnxWk1LgCfXtnLYzw4LE9eGr7uNawqp63cNwQwF51xu2fLLN5mZppJMY+aKhBS+G9cNRDkNdizHY47DBAae3n895FpXz+tGs/AE9Ab4W3q7qZH5+gpQZiYgdEPSyh9gf5Zw0loDpJHRkRCBmNulP4hKL/oRmOPnYYoLx6qdTcVTCFTjczBIBeuN/kdcWzpsahjAR+iZPpQuKzdxO8HZLOEMyhUUyiCBcAIlgexRQkH6GaYNnRYTesv8orLiUi8/8FHmjwHSrbGYbeIccTpDaALb9SAv/JsuW0fK38fgC8TtQBCA8jCmShPEXeB6bl8ONBM3c3XEoECvRzN+wumRTlmfwOvKaM3oJ3LagJLH5Coj6S9QhNbQJLSEfCjz1dsJRiSG4FPlgG+0YC7mV+efk33vkJk/+2u+eWv5mivNmHwV4RBhkrSvSKSHwWoriPye8ToOYyATBipAaovV2GAJ0fDaNAL4wggPBLUCLGUaB8a3X5P6JD+VeapMy4AtvhVh0IQdHaSQl0v1xmi0rko/L7BJA23QDbWI+jHgCCIQkbCikSUvW1DUUhbQX628tumHu8bKsXaF8T2hpXx0H85topFdF1UP40TGUghi42hIiPHL4/ABjGCLcKITmGBDYGcoFhbggQDa+8qj/ESlTNf3u2smzDPV6OAgBHMraFR7nR7glKpgVBUF4nxATLJlQdbdLxkXAK+XJCrmHMNmK7C7hluxkx5QlJcOHl5VEnZM6wEqUU5s46SD76iiNRBhfVl0IAnLPVixbMP0Ljs2xfkqE7eMpPtskngO4GQO07UCLcjEMtBoIlR0po6dV9/iFJ5PmXrWVXgVYnnRRME4Q/OSFx89O0WUywYLv9PIWHYcXXIpZPAN4L4IxZHEIIc4Ox/x4Q4E5BYkY5Ltp9QPM1vnoWtg0ey89F8Xhlp7mrKfQrFDVH+BxSfTZRYQb7oiI7lJ80jS8A2u1Fl5pIjbE1QheAwE0MMEjh2BE9EhQKKBHPy623jrdZRnOW1CDbg34DAAzDIOtVsfj9wmAnFyKYFwAaBgwXAOEBWB4ALBEyyuBAF7gJVrOMfLrmGi+gA2C4QrHNIJPLMDQoSxobbo937+yiFMZPnuwGAPdBcCQ9Kkhj7p/YoxUdQV48xTmywrjGtTqpbtiTl8DaQTO4A2SF52leKoLbT9TzlGd3F0lJcwTYHAOAHgAd57D8S9/bQTDBgxeUyVSTGCYZlpfCrZY7y0JEU2CdgsCjDgDHo/OKito+XUDbFkYxz1wBUE+r4yqEGx8YlmES2Bm8iHwYi+k0xTRdaYalzKq7plQTyR+7ZOw25qU+jFj9HkOOp3HhH9TmogDuRzmk/kh8lMkBAGfVI/483qCpmmeZjnP3ZRXkv4zFkVMmmXwaGn9rsOVlLA09TwBiQg9g7UFWigaiDk8Nkvt6PK41BFpyE7gBqjJFN+JxE7S9WkmUr0jv8joAoC4SAA/CDoAe+U/7W9K0NMsU9MKEN+OMIUU/BPlpudAvl3+t58kJDb8QAEqlRwMZcZ9DvpLDAOjrQuMWNbA9WbUsw4wp+SuvBtEYHuTX4g0pDXE+tD0aua/sdXSPntQcAUYjMUE0OZxBw2Ek+lMwBd5xHrVSSSzGY7nq1X2WqTwKdnJY+hppO53Ulf2Yrm6fJ8CmPhj8t5sE8T1SHLxKZ0tW0GK6s/ZHSuAUrecxrwFin1OjaR3MNpGuDbaJEE5QPb6Q7gCQ8wPI7eCXNrOnIGPHVn1nIjgAGBBQaTYhWu8bPZLw5nh4XgLp1Zqz4IInvuMAHDkC2OnNEwCltVK72RRq5M6JdxNxwQK/4gCQspgQi1rMLLh9Otoq3e9XdgTd2SeFPozQ/DUAkjRHgJ1cRH65VbCXol0bpe1tk4ZmOhM2pCqiWLTiMbUzigqqu69fSzyMYNYwREaOXhBqXgmJ1AkxtOHNwnwA7CFTVRJbtloDwAnp2YgulazccAkINV3JOrIaMZWxH2h2/vvB9wxIH48fmZQrWKBjsbHsF9FMjQDSNV9rniEf8sPwKbKOSaEeGAMQDYN2AVA5K24dxZAZcKlmtZNCHhTkfx8fyY+e02OX0ocB6DQzBwDnbInIVpx3E5REeg86SMlScQiAdxOb8biFzICpNrGnZ3ZQ+8c117QIAcTjkndBg6gyw2bQ/TmhjwOA/OAapWHbkbLkPalB9dhEkR8ZAfKAR0faUSNm1uzHQH6hEX+vueel8MPLuCaNOdsRACX15gBgJzsqbFKh5DGA4cSJhO8TJR4eGIYanYICEY8G4xk2g5Six+C/4w/dEsEPzSOr5/oEbx6qkiMTmB0A268Mjh1EZoYAtERTnoM+OVaEHmDwHCu6vZt92zwB9Xiuac8vkSck83oMaEau1gHIGUbFcUkDgO+HAHSa8rd5LvQx+ftsUpVx2tUByNGDc0nwN0XJkRw4fuzfm7v7ID0OLyjUBWAGYC81M9YA+TXZo+9oq6tRqpOu8QQ++0ONHPS84i+Q+AgAav+7rKg7R9cwgHAoRGjZOWAl03SueGjytV59Y2O3STjkNDLa+LNcnsnFYkh+nvACUNRmCQPYxU4OFRwAalMiZwXA8v+9zCYN2nWKk5AFKyYIdAQmwCiXE4EIR1Ihxtl6UHXrM1IipDiHucv3moYNwFM5sKslsU56zx/nMQDi9yRybg6gJ++yyUNob5z0wQUA4rGYgGQHCF6RXsO86vUDZkxARPBes6AfvtBsA1gaA4ioIgB4Dp5R+R17gYBUVL9bkEPXyR9RQf5kSaBdx/H4mBV/HxNAeF2poElhAs1pSfKEHN8c0kCjASjPATaASQAldQRwgvfEKxRhL6jk5wJAi21M8BA190DpaaHRuDRzalpMJJPJfiUvw0Cn8LJMjv+e1uKaoWkH2rgB2FmkyKFhqE5oavuECAaw5wJ+N/D6ABBFaKpDU1EeKooiqSpeemNRMkTCaUBe0zQhMg4A7ahrmiEaB3FNuSINAsgdaSoeEx2HHInkkKqhYKTnexP79SoktYGATf4J2ho4SjDdsldO2MRWHaVy4L0y/QU08SQAgjIPDFbUNPOqRyQYKmJq2uZwRLmHs9O5XISYyoSvBwCCShkQwBNhgiTOfcOERR0eW0Wnbk0MQF8FIMDVi388OJgQlaEegIgpJ8vDAZFG4fYBTdjrKb73D17vhSgIpEW2jApu9n69UqjxeBCQ8d+kDXA0AcDOSYpFY1JYTMoR2oxrOfBvaFEJVUYLCEAgxpPhMw1kqGVkcJVQ8jWGuYcbi5F0XQc/6px71i2I3ARanlSBIorSJHMk6YiuxS1dRrLLeES5JcQ0w9RRB/TIOQFMPBUM0RtMGUcAtHBgHZmCIE/KBZH11xPdCSPcMo+0A8AG/yUj+QUYsHOMzKAOYKY4hxL66GzAVezBDPyOaiICdNY8gnIlhmXFYjwxqYaTyccBGAGwLRONh3YRYo1czY5wJWmaczShj81nBotHw8PNOBCTJSAQ7NcLwmWxaMRj+hR7ngk+FjOMYkMQ+EEdQiPH2KvcU4wBPqeUV5OXyDzNRgwxQInFLLF08LwxxWsJmCGUSgauQEdVNMyB3RJUj5/qIJOvZdaR4KMpOZMzB7cuPHtuJhJG3PTv+pZgPmyJovUs1mg8g4Z41kCrMXbKoKZMdxBrykNA7tSZYsWfP3/2DIU8YqKkXYl3rgO4fG+IJa2BCtRw6EQ+0C7SlAfJpj3F5MleqpamwfTXskpJ0dJo32+GQE8riRAnHUEUEj86HIZKMH2jFn6OzBXsyIclw0JXkHyVTBY13T8AHbeSCXR1CRTjkBnJX2OmPQky05l6EgaqklH66quvRFY80P12PkHwWokVMbtRcukMUa1NfRZnplsN0JDQT+AgDyZupn8A3UqWReD+qpRmXIsaJ9PLfyMA96oRKavJZEKEgKnk2w2B/RfLZeAWxYr7N2T1Bqe5btQD7vQITKMgRk0m28mDiG8AU2yzMKsQPfMugrnJabTZ71aBCVkaYtV22+D9DWUQZh+W2zCxSPPuUwFE6kan6W4IQHgIaJW9236T8GnFBCGX0DypJ1OuEJxo3uw84017YIxASbRDZckvAJ98U+7XZLfK3LD9Z7oYw60TtJ5uv6n7BSi022nviQaCu+l50pvbgCexDFPjv7e3/AJstCu0J1HEcTcWY5a7VThPKk6ulKv+3FCqXJ9T8886EnOejRDky11/v+vsetwVl/pEt9vgQzTuXQJE1OdA6EnznnCf7H4h7Pyaw515xI06MTXjmfyZr6g6qVYn3e90dTI3aW6RSnGf+I4tfJKpWnVfx/mRK7Zcs7xUNfXpbzmzEfJ5hvR9T5iz+l1NfRb3zDlbCaQac/VCuUkXzdl3E9VqzGd10x8g1NDx2YjrVj+KmnjVH0XxtVptpmupFgFg7+HbVHMK77pqcXjXorO6IPM7krTDz++uyHle14nvUVTQjZabOUXXBeeyyxhOIOm6ksupKkhPzfGuyzlemDo8xAAQzoWjhiGyiVIR3TYK/7Z7Z953vs7/xlfnytdL0zwwSvi+V9O81IVIZCF31s79zt0RQwRdumvflzq8NvgzvzTYfe2xc2lzZHTnMfn5X9u8dOXiaWr86uylzx1gjGHhd5cv9O713+L6+N/o+v7F3d8f/A8UAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoApy/8DQE/AC3UXh/UAAAAASUVORK5CYII=",qn="data:image/png;base64,"+jt;var wt=`
+/* === MiLiOS v6.0 \u2014 2026 Material 3 Expressive + Ultra-Fast Mobile-First Architecture ===
+ * Zero canvas loops, zero backdrop-blur lag, 0.5px hairline borders, 6 themes, 3 UI modes,
+ * custom in-UI dropdowns (zero native select), inline SVG flags (zero emojis), tabbed user studio.
  */
 :root, [data-theme="obsidian"] {
   color-scheme: dark;
@@ -290,6 +292,8 @@ rules:
   --c-lang: #2dd4bf;
   --c-danger: #fb7185;
   --c-chan: #0ea5e9;
+  --c-amber: #f59e0b;
+  --danger: #fb7185;
   --r-card: 22px;
   --r-ctl: 999px;
   --r-in: 12px;
@@ -298,8 +302,8 @@ rules:
   --fs: 13.5px;
   --font: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --sp-fast: 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
-  --sp-med: 360ms cubic-bezier(0.22, 1.18, 0.36, 1);
+  --sp-fast: 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  --sp-med: 340ms cubic-bezier(0.22, 1.18, 0.36, 1);
   --fx-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -373,6 +377,8 @@ rules:
   --c-lang: #0d9488;
   --c-danger: #e11d48;
   --c-chan: #0284c7;
+  --c-amber: #d97706;
+  --danger: #e11d48;
 }
 
 [data-theme="sand"] {
@@ -397,6 +403,8 @@ rules:
   --c-lang: #0f766e;
   --c-danger: #be123c;
   --c-chan: #0369a1;
+  --c-amber: #b45309;
+  --danger: #be123c;
 }
 
 /* UI Layout Styles */
@@ -432,6 +440,16 @@ html, body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
 
+/* Auth & Client Status Center Wrapper */
+.center-wrap {
+  min-height: 100vh; display: grid; place-items: center; padding: 16px;
+}
+.auth-card {
+  width: min(420px, 100%); background: var(--surface-1);
+  border: 0.5px solid var(--border-hi); border-radius: var(--r-card);
+  padding: 20px; display: flex; flex-direction: column; gap: 14px;
+}
+
 /* App Shell \u2014 Mobile-first -> Desktop */
 .shell {
   width: 100%; max-width: 540px; margin: 0 auto;
@@ -442,7 +460,7 @@ html, body {
   .shell { max-width: 1100px; padding: 16px 24px 40px; gap: 14px; }
 }
 
-/* Top Header \u2014 Ultra-thin 0.5px hairline, ZERO borders around icon buttons, each icon has its own semantic color */
+/* Top Header \u2014 Ultra-thin 0.5px hairline, ZERO borders around icon buttons, semantic colors */
 .topbar {
   position: sticky; top: 8px; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -481,10 +499,7 @@ html, body {
   background: var(--c-update); display: none;
 }
 .hdr-ico.has-dot .dot { display: block; }
-.lang-pill {
-  font-size: 11px; font-weight: 700; font-family: var(--mono);
-  min-width: 30px;
-}
+.lang-pill { font-size: 11px; font-weight: 700; font-family: var(--mono); min-width: 30px; }
 
 /* Color-coded header buttons */
 .ic-tg { --ico-c: var(--c-tg); }
@@ -493,7 +508,7 @@ html, body {
 .ic-update { --ico-c: var(--c-update); }
 .ic-sec { --ico-c: var(--c-sec); }
 .ic-lang { --ico-c: var(--c-lang); }
-.ic-danger { --ico-c: var(--c-danger); }
+.ic-danger, .hdr-ico.danger { --ico-c: var(--c-danger); }
 .ic-chan { --ico-c: var(--c-chan); }
 .ic-menu { --ico-c: var(--text); }
 
@@ -512,31 +527,28 @@ html, body {
 }
 .dock-btn svg { width: 18px; height: 18px; stroke-width: 1.8; }
 .dock-btn:active { transform: scale(0.94); border-radius: 12px; }
-.dock-btn.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
+.dock-btn.active { background: var(--accent-soft); color: var(--accent); }
 
 /* Main Tab Window */
 .win {
   display: none; flex-direction: column;
   background: var(--surface-1); border: 0.5px solid var(--border);
-  border-radius: var(--r-card); overflow: hidden;
+  border-radius: var(--r-card); overflow: visible;
 }
-.win.active { display: flex; animation: winIn .22s cubic-bezier(0.2, 0, 0, 1); }
-@keyframes winIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.win.active { display: flex; animation: winIn .2s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes winIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 .win-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 11px 14px; border-bottom: 0.5px solid var(--border);
-  background: var(--surface-1);
+  background: var(--surface-1); border-radius: var(--r-card) var(--r-card) 0 0;
 }
 .win-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
 .win-title svg { width: 17px; height: 17px; color: var(--accent); stroke-width: 1.85; }
 .win-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .win-body { padding: var(--pad-card); display: flex; flex-direction: column; gap: 12px; }
 
-/* M3E Buttons \u2014 Shape Morph on Press, Hairline Borders, Zero Bloat */
+/* M3E Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 36px; padding: 0 14px; border-radius: var(--r-ctl);
@@ -549,29 +561,85 @@ html, body {
 .btn:hover { background: var(--surface-3); }
 .btn:active { transform: scale(0.96); border-radius: 10px; }
 .btn.sm { height: 31px; padding: 0 11px; font-size: 11.5px; }
-.btn.btn-prim {
-  background: var(--accent); color: var(--accent-on); border-color: transparent;
-}
+.btn.btn-prim { background: var(--accent); color: var(--accent-on); border-color: transparent; }
 .btn.btn-prim:hover { opacity: 0.92; background: var(--accent); }
-.btn.btn-tonal {
-  background: var(--accent-soft); color: var(--accent); border-color: transparent;
+.btn.btn-tonal { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.btn.btn-tg { background: rgba(56, 189, 248, 0.14); color: var(--c-tg); border-color: rgba(56, 189, 248, 0.32); }
+.btn.btn-danger { background: rgba(251, 113, 133, 0.10); color: var(--c-danger); border-color: rgba(251, 113, 133, 0.25); }
+
+/* Circular Quick-Create User Orbs (Theme-Harmonized M3E) */
+.orb-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  padding: 2px 0 4px;
 }
-.btn.btn-danger {
-  background: rgba(251, 113, 133, 0.10); color: var(--c-danger);
-  border-color: rgba(251, 113, 133, 0.25);
+.orb-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  border: none; background: transparent; cursor: pointer; padding: 2px 0;
+  font-family: var(--font); color: var(--text-2);
+  transition: transform var(--sp-fast);
+}
+.orb-btn:active { transform: scale(0.9); }
+.orb-ring {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--surface-2);
+  border: 0.5px solid var(--orb-c, var(--accent));
+  color: var(--orb-c, var(--accent));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1.1;
+  transition: background var(--fx-fast), border-radius var(--sp-fast), transform var(--sp-fast);
+}
+.orb-btn:hover .orb-ring { background: var(--accent-soft); }
+.orb-btn:active .orb-ring { border-radius: 16px; }
+.orb-ring small { font-size: 9px; font-weight: 600; opacity: 0.8; font-family: var(--font); }
+.orb-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+/* Inline SVG Flags */
+.svg-flag {
+  width: 20px; height: 14px; border-radius: 3px; flex-shrink: 0;
+  display: inline-block; vertical-align: middle;
+  box-shadow: 0 0 0 0.5px rgba(255,255,255,0.16);
+  overflow: hidden;
 }
 
-/* Single Ready Quick-Create Banner in Users Tab */
-.quick-cta {
-  width: 100%; height: 42px;
-  background: var(--accent-soft); color: var(--accent);
-  border: 0.5px solid var(--accent); border-radius: var(--r-ctl);
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer;
-  transition: transform var(--sp-fast), border-radius var(--sp-fast), background var(--fx-fast);
+/* Custom In-UI Dropdown (ZERO native OS select popups) */
+.m3-dd { position: relative; width: 100%; }
+.m3-dd.inline { width: auto; min-width: 132px; }
+.m3-dd-btn {
+  width: 100%; min-height: 37px; padding: 7px 11px;
+  border-radius: var(--r-in); border: 0.5px solid var(--border-hi);
+  background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 12.5px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; text-align: start;
+  transition: border-color var(--fx-fast), background var(--fx-fast);
 }
-.quick-cta svg { width: 17px; height: 17px; stroke-width: 2; }
-.quick-cta:active { transform: scale(0.97); border-radius: 12px; }
+.m3-dd.inline .m3-dd-btn { min-height: 31px; padding: 0 11px; border-radius: var(--r-ctl); font-size: 11.5px; background: var(--surface-2); }
+.m3-dd.open .m3-dd-btn { border-color: var(--accent); }
+.m3-dd-val { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m3-dd-chev { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; transition: transform .18s ease; }
+.m3-dd.open .m3-dd-chev { transform: rotate(180deg); color: var(--accent); }
+.m3-dd-panel {
+  position: absolute; top: calc(100% + 5px); inset-inline: 0; z-index: 120;
+  min-width: 175px; max-height: 230px; overflow-y: auto;
+  background: var(--surface-1); border: 0.5px solid var(--border-hi);
+  border-radius: 14px; padding: 4px;
+  display: none; flex-direction: column; gap: 2px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+.m3-dd.open .m3-dd-panel { display: flex; animation: ddIn .15s ease; }
+@keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.m3-dd-opt {
+  width: 100%; border: none; background: transparent; color: var(--text-2);
+  padding: 8px 10px; border-radius: 9px; cursor: pointer;
+  font-family: var(--font); font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  text-align: start; transition: background var(--fx-fast), color var(--fx-fast);
+}
+.m3-dd-opt:hover { background: var(--surface-2); color: var(--text); }
+.m3-dd-opt.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.m3-dd-opt-l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.m3-dd-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; flex-shrink: 0; }
+.m3-dd-opt.on .m3-dd-dot { opacity: 1; }
 
 /* KPI Grid */
 .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -587,13 +655,14 @@ html, body {
 .kpi-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
 .pill {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 5px;
   padding: 2px 8px; border-radius: 99px;
   font-size: 10.5px; font-weight: 600; font-family: var(--mono);
   background: var(--accent-soft); color: var(--accent);
 }
 .pill.muted { background: var(--surface-3); color: var(--text-2); }
 .pill.cyan { background: rgba(56, 189, 248, 0.14); color: var(--c-tg); }
+.pill.amber { background: rgba(245, 158, 11, 0.15); color: var(--c-amber); }
 .pill.danger { background: rgba(251, 113, 133, 0.14); color: var(--c-danger); }
 
 /* Key-Value & Client Apps Cards */
@@ -604,14 +673,13 @@ html, body {
 }
 .kv-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 5px 0; border-bottom: 0.5px solid var(--border);
-  font-size: 12px;
+  padding: 5px 0; border-bottom: 0.5px solid var(--border); font-size: 12px;
 }
 .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
 .kv-k { color: var(--muted); }
 .kv-v { color: var(--text); font-family: var(--mono); font-weight: 600; direction: ltr; text-align: end; }
 
-/* User Cards \u2014 Optimized with content-visibility for 60fps on weak phones */
+/* User Cards */
 .user-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
 @media (min-width: 900px) { .user-grid { grid-template-columns: repeat(2, 1fr); } }
 .ucard {
@@ -626,7 +694,7 @@ html, body {
 .u-bar { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .u-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .u-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.u-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.u-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
 /* M3E Connected Button Groups */
 .u-acts4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
@@ -651,42 +719,122 @@ html, body {
 .ui-row-main { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--mono); direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-row-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
-/* Country Selector Chips */
-.reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+/* Country Selector Chips with SVG Flags */
+.reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
 .reg-chip {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: 8px 9px; border-radius: 12px;
   border: 0.5px solid var(--border); background: var(--surface-2);
   color: var(--text-2); font-size: 11.5px; font-weight: 600; cursor: pointer;
   transition: border-radius var(--sp-fast), background var(--fx-fast), color var(--fx-fast), transform var(--sp-fast);
 }
 .reg-chip:active { transform: scale(0.95); }
-.reg-chip.on {
-  border-color: var(--accent); color: var(--accent);
-  background: var(--accent-soft); border-radius: var(--r-ctl);
-}
+.reg-chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: var(--r-ctl); }
+.reg-chip-l { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
 .cc-code {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 1px 5px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+  padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 700;
   font-family: var(--mono); background: var(--surface-3); color: var(--text);
 }
 .reg-chip.on .cc-code { background: var(--accent); color: var(--accent-on); }
 
+/* Tabbed User Editor + dialMode + Port Chips + Toggle Switch */
+.u-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 4px; border-radius: 14px; background: var(--bg);
+  border: 0.5px solid var(--border);
+}
+.u-tab {
+  border: none; background: transparent; color: var(--muted);
+  padding: 7px 4px; border-radius: 10px; font-family: var(--font);
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: background var(--fx-fast), color var(--fx-fast);
+}
+.u-tab.on { background: var(--accent-soft); color: var(--accent); }
+.u-pane { display: none; flex-direction: column; gap: 11px; }
+.u-pane.on { display: flex; }
+
+.port-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.port-chip {
+  padding: 4px 10px; border-radius: 99px; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  border: 0.5px solid var(--border-hi); background: var(--bg); color: var(--muted); cursor: pointer;
+}
+.port-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.sw-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 11px; border-radius: 12px; background: var(--surface-2); border: 0.5px solid var(--border);
+}
+.m3-sw {
+  position: relative; width: 42px; height: 24px; border-radius: 99px;
+  background: var(--surface-3); border: 0.5px solid var(--border-hi);
+  cursor: pointer; flex-shrink: 0; transition: background var(--fx-fast), border-color var(--fx-fast);
+}
+.m3-sw::after {
+  content: ''; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--text-2);
+  transition: transform var(--sp-fast), background var(--fx-fast);
+}
+.m3-sw.on { background: var(--sw-c, var(--accent)); border-color: transparent; }
+.m3-sw.on::after { transform: translateX(18px); background: #fff; }
+[dir="rtl"] .m3-sw.on::after { transform: translateX(-18px); }
+
+/* dialMode Card (Inspired by user's reference, clean M3E craft) */
+.dm-card {
+  border-radius: 16px; border: 0.5px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.06); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.dm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dm-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--c-amber); }
+.dm-presets { display: flex; flex-direction: column; gap: 4px; max-height: 165px; overflow-y: auto; }
+.dm-preset {
+  width: 100%; text-align: left; direction: ltr; font-family: var(--mono); font-size: 11.5px;
+  padding: 7px 10px; border-radius: 9px;
+  border: 0.5px solid rgba(245, 158, 11, 0.22); background: var(--bg); color: var(--text-2);
+  cursor: pointer; transition: border-color var(--fx-fast), color var(--fx-fast);
+}
+.dm-preset:hover, .dm-preset.on { border-color: var(--c-amber); color: var(--c-amber); background: rgba(245, 158, 11, 0.09); }
+.dm-info {
+  padding: 8px 10px; border-radius: 10px; font-size: 11px; line-height: 1.5;
+  background: rgba(16, 185, 129, 0.08); border: 0.5px solid rgba(16, 185, 129, 0.25); color: var(--text-2);
+}
+.dm-warn {
+  padding: 8px 10px; border-radius: 10px; font-size: 11px; line-height: 1.5;
+  background: rgba(245, 158, 11, 0.08); border: 0.5px solid rgba(245, 158, 11, 0.28); color: var(--c-amber);
+}
+
+/* Country-Flag Random ProxyIP Picker Grid */
+.cc-picker-box {
+  display: none; flex-direction: column; gap: 8px; padding: 10px;
+  border-radius: 14px; background: var(--bg); border: 0.5px solid var(--accent);
+}
+.cc-picker-box.open { display: flex; }
+.cc-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; }
+.cc-pick-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 4px; border-radius: 9px; border: 0.5px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  cursor: pointer; transition: border-color var(--fx-fast), transform var(--sp-fast);
+}
+.cc-pick-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cc-pick-btn:active { transform: scale(0.93); }
+
 /* Forms & Inputs \u2014 Hairline borders */
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-input[type="text"], input[type="password"], input[type="number"], select, textarea {
+input[type="text"], input[type="password"], input[type="number"], textarea {
   width: 100%; padding: 9px 11px; border-radius: var(--r-in);
   border: 0.5px solid var(--border-hi); background: var(--bg); color: var(--text);
   font-family: var(--font); font-size: 12.5px; outline: none;
   transition: border-color var(--fx-fast);
 }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input:focus, textarea:focus { border-color: var(--accent); }
 .mono { font-family: var(--mono) !important; direction: ltr; text-align: left; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
 
-/* Color-Coded Fluid Modals \u2014 Spring from clicked button to screen center, ZERO heavy blur */
+/* Color-Coded Fluid Modals \u2014 Spring from clicked button to screen center */
 .modal-bg {
   position: fixed; inset: 0; z-index: 90;
   display: grid; place-items: center; padding: 14px;
@@ -696,7 +844,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 }
 .modal-bg.open { opacity: 1; pointer-events: auto; }
 .modal-card {
-  width: min(540px, 100%); max-height: 88vh;
+  width: min(560px, 100%); max-height: 88vh;
   background: var(--surface-1);
   border: 0.5px solid var(--m-accent, var(--border-hi));
   border-radius: var(--r-card); overflow: hidden;
@@ -718,12 +866,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   display: flex; align-items: center; justify-content: flex-end; gap: 8px;
   padding: 10px 16px; border-top: 0.5px solid var(--border);
 }
-/* Modal accent button inherits the window's unique color */
-.modal-card .btn-prim {
-  background: var(--m-accent, var(--accent));
-  color: #061016;
-  border-color: transparent;
-}
+.modal-card .btn-prim { background: var(--m-accent, var(--accent)); color: #061016; border-color: transparent; }
 [data-theme="frost"] .modal-card .btn-prim, [data-theme="sand"] .modal-card .btn-prim { color: #ffffff; }
 
 /* Per-Window Semantic Colors matching Header Icons */
@@ -787,11 +930,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-`;function U(e){return String(e||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}var m={grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l6.4-6.4"/></svg>',globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>',db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 20h14"/></svg>',refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>',copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>',activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>',sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>',layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>',ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6L5.6 18.4"/></svg>',wifi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>'},Wt=`
+`;function P(e){return String(e||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}var f={grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l6.4-6.4"/></svg>',globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>',db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 20h14"/></svg>',refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>',copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>',activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>',layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>',ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6L5.6 18.4"/></svg>',wifi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>',chev:'<svg class="m3-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>'},Wt=`
 (function(){
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('mili_theme') || 'obsidian';
@@ -807,20 +949,20 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   if (meta) meta.content = themeColors[savedTheme] || '#0b0d12';
   window.addEventListener('pointerdown', e => { window.__lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
 })();
-`;function Ee(e){return JSON.stringify({name:"MiLiOS Edge Panel",short_name:"MiLiOS",description:"Cloudflare Edge Multi-Protocol Management Panel",start_url:e,scope:"/",display:"standalone",orientation:"portrait",background_color:"#000000",theme_color:"#000000",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]},null,2)}function Se(){return`const CACHE='milios-v4';
+`;function Pe(e){return JSON.stringify({name:"MiLiOS Edge Panel",short_name:"MiLiOS",description:"Cloudflare Edge Multi-Protocol Management Panel",start_url:e,scope:"/",display:"standalone",orientation:"portrait",background_color:"#0b0d12",theme_color:"#0b0d12",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]},null,2)}function Ue(){return`const CACHE='milios-v6';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.pathname==='/icon-192.png'||u.pathname==='/icon-512.png'||u.pathname==='/manifest.webmanifest'){e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;}))));}});`}function jt(e,t,n){let a=e==="setup";return`<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${U(t||"dark")}">
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.pathname==='/icon-192.png'||u.pathname==='/icon-512.png'||u.pathname==='/manifest.webmanifest'){e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;}))));}});`}function Jt(e,t,n){let a=e==="setup";return`<!doctype html>
+<html lang="fa" dir="rtl" data-theme="${P(t||"obsidian")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS | ${a?"Initial Setup":"Sign In"}</title>
+<title>MiLiOS v6.0 | ${a?"Initial Setup":"Sign In"}</title>
 <style>${wt}</style>
 </head>
 <body>
@@ -830,11 +972,11 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v4.0</span>
+          <span class="brand-name">MiLiOS v6.0</span>
           <span class="brand-sub">${a?"EDGE INITIAL SETUP":"SECURE CONSOLE"}</span>
         </div>
       </div>
-      <button class="hdr-ico lang-pill" type="button" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn">EN</button>
     </div>
     <p id="authDesc" style="margin:0;color:var(--muted);font-size:13px">
       ${a?"\u06CC\u06A9 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u0627\u0645\u0646 (\u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631) \u0628\u0631\u0627\u06CC \u0645\u062F\u06CC\u0631\u06CC\u062A \u067E\u0646\u0644 \u062A\u0646\u0638\u06CC\u0645 \u06A9\u0646\u06CC\u062F.":"\u0628\u0631\u0627\u06CC \u0648\u0631\u0648\u062F \u0628\u0647 \u06A9\u0646\u0633\u0648\u0644 \u0645\u062F\u06CC\u0631\u06CC\u062A\u060C \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u067E\u0646\u0644 \u0631\u0627 \u0648\u0627\u0631\u062F \u06A9\u0646\u06CC\u062F."}
@@ -844,7 +986,7 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new
       <input type="password" id="pass" class="mono" autocomplete="current-password" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022">
     </div>
     <button class="btn btn-prim" type="button" id="submitBtn" onclick="doAuth()">
-      ${m.lock} <span id="btnTxt">${a?"\u0631\u0627\u0647\u200C\u0627\u0646\u062F\u0627\u0632\u06CC \u0648 \u0648\u0631\u0648\u062F":"\u0648\u0631\u0648\u062F \u0628\u0647 \u067E\u0646\u0644"}</span>
+      ${f.lock} <span id="btnTxt">${a?"\u0631\u0627\u0647\u200C\u0627\u0646\u062F\u0627\u0632\u06CC \u0648 \u0648\u0631\u0648\u062F":"\u0648\u0631\u0648\u062F \u0628\u0647 \u067E\u0646\u0644"}</span>
     </button>
     <div id="errBox" style="color:var(--danger);font-size:12px;min-height:18px"></div>
   </div>
@@ -879,15 +1021,15 @@ async function doAuth(){
   else err.textContent = j.error || (LANG === 'fa' ? '\u062E\u0637\u0627 \u062F\u0631 \u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A' : 'Authentication failed');
 }
 <\/script>
-</body></html>`}function Te(e,t,n,a){let o=`${t}${n}/${encodeURIComponent(e.username)}`,l=`${o}?format=clash`,r=`${o}?format=singbox`,i=(e.used_bytes/(1024*1024*1024)).toFixed(2),s=e.limit_gb>0?`${e.limit_gb} GB`:"Unlimited",c=e.limit_gb>0?Math.min(100,Math.round(e.used_bytes/(e.limit_gb*1024*1024*1024)*100)):8,d=e.expiry_ts>0?new Date(e.expiry_ts).toISOString().split("T")[0]:"No Expiry";return`<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${U(a||"dark")}">
+</body></html>`}function Ie(e,t,n,a){let r=`${t}${n}/${encodeURIComponent(e.username)}`,l=`${r}?format=clash`,o=`${r}?format=singbox`,c=(e.used_bytes/(1024*1024*1024)).toFixed(2),s=e.limit_gb>0?`${e.limit_gb} GB`:"Unlimited",i=e.limit_gb>0?Math.min(100,Math.round(e.used_bytes/(e.limit_gb*1024*1024*1024)*100)):8,d=e.expiry_ts>0?new Date(e.expiry_ts).toISOString().split("T")[0]:"No Expiry";return`<!doctype html>
+<html lang="fa" dir="rtl" data-theme="${P(a||"obsidian")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>${U(e.username)} | MiLiOS Status</title>
+<title>${P(e.username)} | MiLiOS Status</title>
 <style>${wt}</style>
 </head>
 <body>
@@ -897,39 +1039,519 @@ async function doAuth(){
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">${U(e.username)}</span>
-          <span class="brand-sub">${U(e.proxy_country||"AUTO")}</span>
+          <span class="brand-name">${P(e.username)}</span>
+          <span class="brand-sub">${P(e.proxy_country||"AUTO")}</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <span class="pill ${e.is_active?"":"danger"}">${e.is_active?"ACTIVE":"DISABLED"}</span>
-        <a class="hdr-ico tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${m.send}</a>
+        <a class="hdr-ico ic-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${f.send}</a>
       </div>
     </div>
     <div class="kv-card">
-      <div class="kv-row"><span class="kv-k">Usage</span><span class="kv-v">${i} GB / ${U(s)}</span></div>
-      <div class="u-bar"><i style="width:${c}%"></i></div>
-      <div class="kv-row"><span class="kv-k">Expiry</span><span class="kv-v">${U(d)}</span></div>
-      <div class="kv-row"><span class="kv-k">Protocol</span><span class="kv-v">${U(e.protocol.toUpperCase())}</span></div>
+      <div class="kv-row"><span class="kv-k">Usage</span><span class="kv-v">${c} GB / ${P(s)}</span></div>
+      <div class="u-bar"><i style="width:${i}%"></i></div>
+      <div class="kv-row"><span class="kv-k">Expiry</span><span class="kv-v">${P(d)}</span></div>
+      <div class="kv-row"><span class="kv-k">Protocol</span><span class="kv-v">${P(e.protocol.toUpperCase())}</span></div>
     </div>
     <div class="field">
       <label>Subscription Link (V2rayNG / Streisand / Hiddify)</label>
-      <input type="text" class="mono" readonly value="${U(o)}">
+      <input type="text" class="mono" readonly value="${P(r)}">
     </div>
     <div class="u-acts2">
-      <button class="btn btn-prim" type="button" onclick="cp(${JSON.stringify(o)})">${m.copy} Copy Sub</button>
-      <button class="btn" type="button" onclick="cp(${JSON.stringify(l)})">${m.layers} Clash YAML</button>
-      <button class="btn" type="button" onclick="cp(${JSON.stringify(r)})">${m.bolt} Sing-Box</button>
-      <a class="btn btn-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener">${m.send} @miliconfig</a>
+      <button class="btn btn-prim" type="button" onclick="cp(${JSON.stringify(r)})">${f.copy} Copy Sub</button>
+      <button class="btn" type="button" onclick="cp(${JSON.stringify(l)})">${f.layers} Clash YAML</button>
+      <button class="btn" type="button" onclick="cp(${JSON.stringify(o)})">${f.bolt} Sing-Box</button>
+      <a class="btn btn-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener">${f.send} @miliconfig</a>
     </div>
   </div>
 </div>
-<!-- MODAL 7: APPEARANCE, THEMES, UI LAYOUT & FONT STUDIO -->
+<div class="toast" id="toast"></div>
+<script>
+${Wt}
+function cp(t){ navigator.clipboard.writeText(t).then(()=>{ const el=document.getElementById('toast'); el.textContent='Copied'; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }); }
+<\/script>
+</body></html>`}function Le(e,t,n,a){let r=e.theme||"obsidian";return`<!doctype html>
+<html lang="fa" dir="rtl" data-theme="${P(r)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>MiLiOS v6.0 | Edge Panel</title>
+<style>${wt}</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Header: ZERO borders around icon buttons, semantic colors -->
+  <header class="topbar">
+    <div class="brand-grp">
+      <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
+      <div class="brand-txt">
+        <span class="brand-name">MiLiOS</span>
+        <span class="brand-sub" id="hdrSub">v6.0.0 \xB7 EDGE</span>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn" title="FA / EN">EN</button>
+      <button class="hdr-ico ic-tg" type="button" onclick="openTgProxyModal(event)" title="Telegram WebProxy">${f.send}</button>
+      <button class="hdr-ico ic-backup" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${f.db}</button>
+      <button class="hdr-ico ic-theme" type="button" onclick="openThemeModal(event)" title="Themes & Fonts">${f.palette}</button>
+      <button class="hdr-ico ic-update" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${f.download}<span class="dot"></span></button>
+      <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event)" title="Security">${f.lock}</button>
+      <button class="hdr-ico ic-menu" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${f.menu}</button>
+      <button class="hdr-ico ic-danger" type="button" onclick="doLogout()" title="Logout">${f.logout}</button>
+    </div>
+  </header>
+
+  <!-- Navigation Dock -->
+  <nav class="dock" role="tablist">
+    <button class="dock-btn active" data-tab="dash" onclick="switchTab('dash')">${f.grid}<span data-i18n="tab_dash">\u062F\u0627\u0634\u0628\u0648\u0631\u062F</span></button>
+    <button class="dock-btn" data-tab="users" onclick="switchTab('users')">${f.users}<span data-i18n="tab_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646</span></button>
+    <button class="dock-btn" data-tab="scan" onclick="switchTab('scan')">${f.radar}<span data-i18n="tab_scan">\u0627\u0633\u06A9\u0646\u0631</span></button>
+    <button class="dock-btn" data-tab="multi" onclick="switchTab('multi')">${f.globe}<span data-i18n="tab_multi">\u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></button>
+  </nav>
+
+  <!-- WINDOW 1: DASHBOARD -->
+  <section class="win active" id="win-dash">
+    <div class="win-head">
+      <div class="win-title">${f.grid}<span data-i18n="tab_dash">\u062F\u0627\u0634\u0628\u0648\u0631\u062F</span></div>
+      <div class="win-tools">
+        <button class="btn sm" type="button" onclick="loadAll()">${f.refresh}<span data-i18n="refresh">\u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC</span></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-top"><span data-i18n="kpi_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646 \u0641\u0639\u0627\u0644</span>${f.users}</div>
+          <div class="kpi-val" id="kpiUsers">0</div>
+          <div class="kpi-sub"><span class="pill" id="kpiDbBadge">D1</span><span id="kpiUserSub">0 / 0</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span data-i18n="kpi_traffic">\u062D\u062C\u0645 \u0645\u0635\u0631\u0641\u06CC</span>${f.activity}</div>
+          <div class="kpi-val" id="kpiTraffic">0 GB</div>
+          <div class="kpi-sub"><span class="pill cyan" id="kpiPing">0 ms</span><span id="kpiColo">EDGE</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span data-i18n="kpi_pool">\u0627\u0633\u062A\u062E\u0631 \u067E\u0631\u0648\u06A9\u0633\u06CC</span>${f.globe}</div>
+          <div class="kpi-val" id="kpiPool">0</div>
+          <div class="kpi-sub" id="kpiRegions">DE \xB7 NL \xB7 FI \xB7 US</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span data-i18n="kpi_core">\u0647\u0633\u062A\u0647 \u0648 \u0646\u0633\u062E\u0647</span>${f.layers}</div>
+          <div class="kpi-val">v6.0</div>
+          <div class="kpi-sub"><span class="pill" id="kpiAutoUpd">OTA</span><span id="kpiProto">Dual-Core</span></div>
+        </div>
+      </div>
+
+      <div class="kv-card">
+        <div class="kv-row"><span class="kv-k" data-i18n="core_storage">\u0630\u062E\u06CC\u0631\u0647\u200C\u0633\u0627\u0632\u06CC</span><span class="kv-v" id="stStorage">D1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_panel">\u0645\u0633\u06CC\u0631 \u0645\u062F\u06CC\u0631\u06CC\u062A</span><span class="kv-v">${P(n)}</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_sub">\u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0631\u0627\u06A9</span><span class="kv-v">${P(a)}</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">\u06A9\u0627\u0646\u0627\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u06CC</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
+      </div>
+
+      <div class="kv-card">
+        <div class="kv-row" style="padding-top:0;border:none"><span class="kv-k" data-i18n="clients_title">\u062F\u0627\u0646\u0644\u0648\u062F \u06A9\u0644\u0627\u06CC\u0646\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</span><span class="pill">@miliconfig</span></div>
+        <div class="app-grid">
+          ${vt.map(l=>`<a class="app-link" href="${P(l.url)}" target="_blank" rel="noopener"><b>${P(l.name)}</b><span>${P(l.platform)}</span></a>`).join("")}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WINDOW 2: USERS (WITH CIRCULAR THEME-HARMONIZED QUICK-CREATE ORBS) -->
+  <section class="win" id="win-users">
+    <div class="win-head">
+      <div class="win-title">${f.users}<span data-i18n="tab_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646</span></div>
+      <div class="win-tools">
+        <button class="btn sm btn-prim" type="button" onclick="openUserModal(null, event)">${f.plus}<span data-i18n="create_user">\u0627\u06CC\u062C\u0627\u062F \u06A9\u0627\u0631\u0628\u0631</span></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="orb-strip">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('test')">
+          <span class="orb-ring" style="--orb-c:var(--c-tg)">1G<small>3d</small></span>
+          <span class="orb-lbl" data-i18n="orb_test">\u062A\u0633\u062A</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('10gb')">
+          <span class="orb-ring" style="--orb-c:var(--c-lang)">10G<small>30d</small></span>
+          <span class="orb-lbl">10GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('50gb')">
+          <span class="orb-ring" style="--orb-c:var(--accent)">50G<small>30d</small></span>
+          <span class="orb-lbl">50GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('100gb')">
+          <span class="orb-ring" style="--orb-c:var(--c-theme)">100G<small>30d</small></span>
+          <span class="orb-lbl">100GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('vip')">
+          <span class="orb-ring" style="--orb-c:var(--c-amber)">VIP<small>\u221E</small></span>
+          <span class="orb-lbl" data-i18n="orb_vip">\u0646\u0627\u0645\u062D\u062F\u0648\u062F</span>
+        </button>
+      </div>
+      <div class="user-grid" id="userGrid"></div>
+    </div>
+  </section>
+
+  <!-- WINDOW 3: LIVE SCANNER (CUSTOM IN-UI DROPDOWN) -->
+  <section class="win" id="win-scan">
+    <div class="win-head">
+      <div class="win-title">${f.radar}<span data-i18n="tab_scan">\u0627\u0633\u06A9\u0646\u0631 \u0632\u0646\u062F\u0647</span></div>
+      <div class="win-tools">
+        <div class="m3-dd inline" id="dd-scanKind"></div>
+        <button class="btn sm btn-prim" type="button" onclick="runLiveScanner()">${f.radar}<span data-i18n="scan_start">\u0627\u0633\u06A9\u0646 \u0632\u0646\u062F\u0647</span></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="kv-row" style="padding:0 2px">
+        <span class="kv-k" data-i18n="scan_hint">\u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u0632\u0646\u062F\u0647 \u0627\u0632 \u0645\u062E\u0627\u0632\u0646 \u0631\u0633\u0645\u06CC \u062F\u0631\u06CC\u0627\u0641\u062A \u0648 \u0628\u0647 \u0635\u0648\u0631\u062A \u0644\u06CC\u0633\u062A \u062A\u0639\u0627\u0645\u0644\u06CC \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.</span>
+        <span class="pill" id="scanCount">0</span>
+      </div>
+      <div class="ui-list" id="scanList"></div>
+    </div>
+  </section>
+
+  <!-- WINDOW 4: MULTI-LOCATION (WITH CRISP SVG FLAGS) -->
+  <section class="win" id="win-multi">
+    <div class="win-head">
+      <div class="win-title">${f.globe}<span data-i18n="tab_multi">\u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></div>
+      <span class="pill" id="multiCountBadge">0</span>
+    </div>
+    <div class="win-body">
+      <div style="font-size:12.5px;color:var(--muted)" data-i18n="multi_desc">\u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u062F\u0644\u062E\u0648\u0627\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F\u061B \u062A\u0645\u0627\u0645\u06CC \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u062F\u0642\u06CC\u0642 \u0648 \u0628\u062F\u0648\u0646 \u062D\u0630\u0641 \u0648\u0627\u0631\u062F \u0627\u0634\u062A\u0631\u0627\u06A9 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.</div>
+      <div class="reg-grid" id="regGrid"></div>
+      <div class="u-acts2">
+        <button class="btn btn-prim" type="button" onclick="createMultiUser()">${f.plus}<span data-i18n="multi_create">\u0633\u0627\u062E\u062A \u06A9\u0627\u0631\u0628\u0631 \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></button>
+        <button class="btn" type="button" onclick="saveMultiDefault()">${f.shield}<span data-i18n="multi_save">\u0630\u062E\u06CC\u0631\u0647 \u067E\u06CC\u0634\u200C\u0641\u0631\u0636 \u067E\u0646\u0644</span></button>
+      </div>
+      <div class="kv-card">
+        <div class="kv-row" style="padding-top:0"><span class="kv-k" data-i18n="multi_nodes">\u0646\u0648\u062F\u0647\u0627\u06CC \u0632\u0646\u062F\u0647 \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC</span><span class="pill" id="regNodesCnt">0</span></div>
+        <div class="ui-list" id="regNodesList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL 1: OLED BLACK HEADER MENU DRAWER -->
+<div class="modal-bg oled-drawer" id="ctrlDrawer" onclick="bgClose(event,'ctrlDrawer')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.sliders}<span data-i18n="menu_title">\u0645\u0631\u06A9\u0632 \u06A9\u0646\u062A\u0631\u0644 MiLiOS</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('ctrlDrawer')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="ui-list" style="max-height:none">
+        <div class="ui-row">
+          <span data-i18n="opt_studio">\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A</span>
+          <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openThemeModal(event)">${f.palette}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="core_tg">\u06A9\u0627\u0646\u0627\u0644 \u062A\u0644\u06AF\u0631\u0627\u0645 @miliconfig</span>
+          <a class="btn sm" style="color:var(--c-chan)" href="https://t.me/miliconfig" target="_blank" rel="noopener">${f.send}<span>@miliconfig</span></a>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_lang">\u0632\u0628\u0627\u0646 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC (FA / EN)</span>
+          <button class="btn sm" type="button" onclick="toggleLang()"><span id="drawerLangTxt">\u0641\u0627\u0631\u0633\u06CC</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_tgproxy">\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)</span>
+          <button class="btn sm btn-tg" type="button" onclick="closeModal('ctrlDrawer');openTgProxyModal(event)">${f.send}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_backup">\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633</span>
+          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('backupModal',event)">${f.db}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_pass">\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u067E\u0646\u0644</span>
+          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('passModal',event)">${f.lock}<span data-i18n="change">\u062A\u063A\u06CC\u06CC\u0631</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_upd">\u0628\u0631\u0631\u0633\u06CC \u0648 \u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647</span>
+          <button class="btn sm btn-prim" type="button" onclick="closeModal('ctrlDrawer');openUpdateModal(event)">${f.download}<span data-i18n="check">\u0628\u0631\u0631\u0633\u06CC</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: 4-TAB PROFESSIONAL USER STUDIO (FULL SETTINGS + dialMode + SVG FLAG RANDOM PROXYIP) -->
+<div class="modal-bg" id="userModal" onclick="bgClose(event,'userModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.users}<span id="userModalTitle">\u06A9\u0627\u0631\u0628\u0631 \u062C\u062F\u06CC\u062F</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('userModal')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="uEditUuid">
+      <div class="u-tabs" id="uTabs">
+        <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')" data-i18n="ut_info">\u0645\u0634\u062E\u0635\u0627\u062A</button>
+        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">\u067E\u0648\u0631\u062A \u0648 dialMode</button>
+        <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')" data-i18n="ut_proxy">\u067E\u0631\u0648\u06A9\u0633\u06CC \u0648 \u06A9\u0634\u0648\u0631</button>
+        <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')" data-i18n="ut_adv">\u067E\u06CC\u0634\u0631\u0641\u062A\u0647</button>
+      </div>
+
+      <!-- TAB 1: INFO -->
+      <div class="u-pane on" id="upane-info">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="u_name">\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC</label><input type="text" id="uName" class="mono" placeholder="mili-user"></div>
+          <div class="field"><label data-i18n="u_proto">\u067E\u0631\u0648\u062A\u06A9\u0644</label><div class="m3-dd" id="dd-uProto"></div></div>
+          <div class="field"><label data-i18n="u_limit">\u062D\u062C\u0645 \u0645\u062C\u0627\u0632 (GB \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)</label><input type="number" id="uLimit" value="50" min="0"></div>
+          <div class="field"><label data-i18n="u_exp">\u0627\u0646\u0642\u0636\u0627 (\u0631\u0648\u0632 \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)</label><input type="number" id="uExp" value="30" min="0"></div>
+        </div>
+        <div class="field">
+          <label>UUID</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uUuidField" class="mono" placeholder="auto-generated">
+            <button class="btn sm" type="button" onclick="genRandomUuid()" title="Random UUID">${f.refresh}</button>
+          </div>
+        </div>
+        <div class="field"><label data-i18n="u_note">\u06CC\u0627\u062F\u062F\u0627\u0634\u062A</label><input type="text" id="uNote" placeholder=""></div>
+      </div>
+
+      <!-- TAB 2: PORTS, CLEAN IP & dialMode -->
+      <div class="u-pane" id="upane-net">
+        <div class="field">
+          <label data-i18n="u_ports_tls">\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC TLS (\u06A9\u0644\u06CC\u06A9 \u0628\u0631\u0627\u06CC \u0641\u0639\u0627\u0644/\u063A\u06CC\u0631\u0641\u0639\u0627\u0644)</label>
+          <div class="port-grid" id="tlsPortsGrid"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="u_ports_http">\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC \u0628\u062F\u0648\u0646 TLS (HTTP)</label>
+          <div class="port-grid" id="httpPortsGrid"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="u_ports">\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647</label>
+          <input type="text" id="uPorts" class="mono" value="443,2053,2083,2087,2096,8443" oninput="syncPortChipsFromInput()">
+        </div>
+
+        <!-- dialMode Studio Card -->
+        <div class="dm-card">
+          <div class="dm-head">
+            <div class="dm-title">${f.bolt}<span>\u062A\u0646\u0638\u06CC\u0645\u0627\u062A dialMode</span><span class="pill amber">Pages Ready</span></div>
+            <button type="button" class="m3-sw" id="swDialMode" style="--sw-c:var(--c-amber)" onclick="toggleDialMode()" aria-label="Toggle dialMode"></button>
+          </div>
+          <div id="dmBody" style="display:none;flex-direction:column;gap:8px">
+            <div class="field">
+              <label>\u0645\u0642\u062F\u0627\u0631 dialMode (\u0642\u0627\u0628\u0644 \u0648\u06CC\u0631\u0627\u06CC\u0634)</label>
+              <input type="text" id="uDialMode" class="mono" value="Decoy222.auto.chatgpt.com" oninput="highlightDialPreset()">
+            </div>
+            <div class="field">
+              <label>\u0645\u0642\u0627\u062F\u06CC\u0631 \u0622\u0645\u0627\u062F\u0647 (\u06A9\u0644\u06CC\u06A9 \u0628\u0631\u0627\u06CC \u062C\u0627\u06CC\u06AF\u0630\u0627\u0631\u06CC)</label>
+              <div class="dm-presets" id="dmPresets"></div>
+            </div>
+            <div class="dm-info">\u0645\u0632\u06CC\u062A \u0648\u06CC\u0698\u0647: \u0628\u0627 \u0641\u0639\u0627\u0644 \u06A9\u0631\u062F\u0646 \u0627\u06CC\u0646 \u0642\u0627\u0628\u0644\u06CC\u062A\u060C \u06A9\u0627\u0646\u0641\u06CC\u06AF\u200C\u0647\u0627\u06CC \u067E\u0646\u0644\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0631 \u0631\u0648\u06CC \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u067E\u06CC\u062C\u0632 (pages.dev) \u0646\u06CC\u0632 \u0628\u062F\u0648\u0646 \u0646\u06CC\u0627\u0632 \u0628\u0647 \u0633\u062A \u06A9\u0631\u062F\u0646 \u062F\u0627\u0645\u0646\u0647 \u0634\u062E\u0635\u06CC \u0628\u0647\u200C\u0631\u0627\u062D\u062A\u06CC \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.</div>
+            <div class="dm-warn">\u0647\u0634\u062F\u0627\u0631: \u0627\u06CC\u0646 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0642\u0637 \u0631\u0648\u06CC \u06A9\u0627\u0646\u0641\u06CC\u06AF\u200C\u0647\u0627\u06CC TLS \u0627\u0639\u0645\u0627\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u0631\u0648\u06CC \u0634\u062F\u0648\u0633\u0627\u06A9\u0633 \u0648 \u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC \u0628\u062F\u0648\u0646 TLS \u0627\u0639\u0645\u0627\u0644 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="u_cleanips">\u0644\u06CC\u0633\u062A \u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u06A9\u0627\u0631\u0628\u0631</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uCleanInput" class="mono" placeholder="162.159.198.1:443">
+            <button class="btn sm" type="button" onclick="addCleanIpChip()">${f.plus}</button>
+            <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${f.spark}<span data-i18n="rnd_clean">\u062A\u0635\u0627\u062F\u0641\u06CC</span></button>
+          </div>
+          <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:4px"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PROXY & COUNTRY (SVG FLAGS + COUNTRY-FLAG RANDOM PROXYIP PICKER) -->
+      <div class="u-pane" id="upane-proxy">
+        <div class="field">
+          <label data-i18n="u_country">\u06A9\u0634\u0648\u0631 / \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646 \u0627\u0634\u062A\u0631\u0627\u06A9</label>
+          <div class="m3-dd" id="dd-uCountry"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="u_proxyip">ProxyIP \u0627\u062E\u062A\u0635\u0627\u0635\u06CC (\u0627\u062E\u062A\u06CC\u0627\u0631\u06CC)</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port">
+            <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${f.spark}<span data-i18n="rnd_proxy_cc">\u062A\u0635\u0627\u062F\u0641\u06CC \u0628\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0634\u0648\u0631</span></button>
+          </div>
+        </div>
+        <div class="cc-picker-box" id="proxyCcPicker">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
+            <span data-i18n="pick_cc_hint">\u0631\u0648\u06CC \u067E\u0631\u0686\u0645 \u06A9\u0634\u0648\u0631 \u06A9\u0644\u06CC\u06A9 \u06A9\u0646\u06CC\u062F \u062A\u0627 ProxyIP \u0632\u0646\u062F\u0647 \u0647\u0645\u0627\u0646 \u06A9\u0634\u0648\u0631 \u0627\u0646\u062A\u062E\u0627\u0628 \u0634\u0648\u062F:</span>
+            <button class="hdr-ico" style="width:24px;height:24px" type="button" onclick="toggleProxyCountryPicker(false)">${f.close}</button>
+          </div>
+          <div class="cc-picker-grid" id="proxyCcGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADVANCED (FP, ALPN, WS PATH, FRAGMENT, ECH, NODE COUNT) -->
+      <div class="u-pane" id="upane-adv">
+        <div class="form-grid">
+          <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
+          <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
+          <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2048"></div>
+          <div class="field"><label data-i18n="u_nodes_cnt">\u062A\u0639\u062F\u0627\u062F \u0646\u0648\u062F (0 = \u062E\u0648\u062F\u06A9\u0627\u0631)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
+        </div>
+        <div class="field"><label>Custom SNI (\u0627\u062E\u062A\u06CC\u0627\u0631\u06CC)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">TLS Fragment</div>
+            <div style="font-size:11px;color:var(--muted)">\u062A\u06A9\u0647\u200C\u062A\u06A9\u0647 \u06A9\u0631\u062F\u0646 ClientHello \u0628\u0631\u0627\u06CC \u0639\u0628\u0648\u0631 \u0627\u0632 \u0641\u06CC\u0644\u062A\u0631\u06CC\u0646\u06AF</div>
+          </div>
+          <button type="button" class="m3-sw" id="swFrag" onclick="toggleSwitch('swFrag','fragOpts')"></button>
+        </div>
+        <div id="fragOpts" class="form-grid" style="display:none">
+          <div class="field"><label>Fragment Length</label><input type="text" id="uFragLen" class="mono" value="10-20"></div>
+          <div class="field"><label>Fragment Interval (ms)</label><input type="text" id="uFragInt" class="mono" value="10-20"></div>
+        </div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">Encrypted Client Hello (ECH)</div>
+            <div style="font-size:11px;color:var(--muted)">\u0631\u0645\u0632\u0646\u06AF\u0627\u0631\u06CC SNI \u062F\u0631 \u0627\u062A\u0635\u0627\u0644\u200C\u0647\u0627\u06CC TLS</div>
+          </div>
+          <button type="button" class="m3-sw" id="swEch" onclick="toggleSwitch('swEch','echOpts')"></button>
+        </div>
+        <div id="echOpts" class="form-grid" style="display:none">
+          <div class="field"><label>ECH Domain</label><input type="text" id="uEchDom" class="mono" placeholder="cloudflare-ech.com"></div>
+          <div class="field"><label>DoH Resolver</label><input type="text" id="uEchDoh" class="mono" value="https://223.5.5.5/dns-query"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="closeModal('userModal')" data-i18n="cancel">\u0627\u0646\u0635\u0631\u0627\u0641</button>
+      <button class="btn btn-prim" type="button" onclick="saveUser()">${f.shield}<span data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: AUTHENTIC TELEGRAM WEBPROXY (MTPROTO OVER WEBSOCKET) -->
+<div class="modal-bg" id="tgProxyModal" onclick="bgClose(event,'tgProxyModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.send}<span data-i18n="tgp_title">\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('tgProxyModal')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <div id="tgpLoading" style="text-align:center;color:var(--muted);padding:18px" data-i18n="loading">\u062F\u0631 \u062D\u0627\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A \u0648\u0636\u0639\u06CC\u062A...</div>
+      <div id="tgpCreateView" style="display:none;flex-direction:column;gap:12px">
+        <div style="font-size:12.5px;color:var(--muted)" data-i18n="tgp_intro">\u067E\u0631\u0648\u06A9\u0633\u06CC \u0627\u062E\u062A\u0635\u0627\u0635\u06CC MTProto \u0631\u0648\u06CC \u0647\u0645\u06CC\u0646 \u0648\u0631\u06A9\u0631 \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0647 \u062F\u06CC\u062A\u0627\u0633\u0646\u062A\u0631\u0647\u0627\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u06AF\u0631\u062F\u062F.</div>
+        <div class="form-grid">
+          <div class="field"><label data-i18n="tgp_name">\u0646\u0627\u0645 \u067E\u0631\u0648\u06A9\u0633\u06CC</label><input type="text" id="tgpName" value="MiLi-Telegram-Proxy"></div>
+          <div class="field"><label data-i18n="tgp_secret">\u0633\u06A9\u0631\u062A (\u06F3\u06F2 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0647\u06AF\u0632\u0627)</label><input type="text" id="tgpSecretInput" class="mono" readonly></div>
+        </div>
+        <div class="u-acts2">
+          <button class="btn" type="button" onclick="tgpGenSecret('tgpSecretInput')">${f.refresh}<span data-i18n="tgp_rnd">\u062A\u0648\u0644\u06CC\u062F \u0633\u06A9\u0631\u062A \u062A\u0635\u0627\u062F\u0641\u06CC</span></button>
+          <button class="btn btn-tg" type="button" onclick="tgpCreate()">${f.send}<span data-i18n="tgp_create">\u0633\u0627\u062E\u062A \u0648 \u0641\u0639\u0627\u0644\u200C\u0633\u0627\u0632\u06CC</span></button>
+        </div>
+      </div>
+      <div id="tgpManageView" style="display:none;flex-direction:column;gap:12px">
+        <div class="kv-card">
+          <div class="kv-row"><span class="kv-k" data-i18n="tgp_status">\u0648\u0636\u0639\u06CC\u062A \u067E\u0631\u0648\u06A9\u0633\u06CC</span><span class="pill" id="tgpStatusBadge">ACTIVE</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" type="button" onclick="tgpResetStats()">${f.refresh}<span data-i18n="tgp_reset">\u0635\u0641\u0631 \u06A9\u0631\u062F\u0646 \u0622\u0645\u0627\u0631</span></button>
+            <button class="btn sm" type="button" id="tgpToggleBtn" onclick="tgpToggle()">${f.bolt}<span id="tgpToggleTxt">\u062A\u0648\u0642\u0641 \u0645\u0648\u0642\u062A</span></button>
+            <button class="btn sm btn-danger" type="button" onclick="tgpDelete()">${f.trash}<span data-i18n="delete">\u062D\u0630\u0641</span></button>
+          </div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_traffic">\u062D\u062C\u0645 \u06A9\u0644</span>${f.db}</div><div class="kpi-val" id="tgpTraffic">0 B</div></div>
+          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_today">\u0631\u06CC\u06A9\u0648\u0626\u0633\u062A \u0627\u0645\u0631\u0648\u0632</span>${f.bolt}</div><div class="kpi-val" id="tgpReqToday">0</div></div>
+          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_total">\u06A9\u0644 \u0631\u06CC\u06A9\u0648\u0626\u0633\u062A</span>${f.activity}</div><div class="kpi-val" id="tgpReqTotal">0</div></div>
+          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_online">\u0627\u062A\u0635\u0627\u0644 \u0632\u0646\u062F\u0647</span>${f.wifi}</div><div class="kpi-val" id="tgpOnline">0</div></div>
+        </div>
+        <div class="kv-card">
+          <div class="kv-row"><span class="kv-k" data-i18n="tgp_secret">\u0633\u06A9\u0631\u062A</span><span class="kv-v" id="tgpSecretView">\u2014</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" type="button" onclick="cp(STATE.tgp.secret)">${f.copy}<span data-i18n="copy">\u06A9\u067E\u06CC</span></button>
+            <button class="btn sm" type="button" onclick="tgpToggleSecretEdit()">${f.lock}<span data-i18n="change">\u062A\u063A\u06CC\u06CC\u0631 \u0633\u06A9\u0631\u062A</span></button>
+          </div>
+          <div id="tgpSecretEdit" style="display:none;flex-direction:column;gap:8px;padding-top:8px">
+            <input type="text" id="tgpNewSecret" class="mono" readonly>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" type="button" onclick="tgpGenSecret('tgpNewSecret')">${f.refresh}</button>
+              <button class="btn sm btn-prim" type="button" onclick="tgpSaveSecret()" data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</button>
+            </div>
+          </div>
+        </div>
+        <div class="kv-card">
+          <div class="field"><label data-i18n="tgp_link">\u0644\u06CC\u0646\u06A9 \u0627\u062A\u0635\u0627\u0644 \u0631\u0633\u0645\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (t.me/webproxy)</label><input type="text" id="tgpLink" class="mono" readonly></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" type="button" onclick="cp(STATE.tgp.telegramUrl)">${f.copy}<span data-i18n="copy_link">\u06A9\u067E\u06CC \u0644\u06CC\u0646\u06A9</span></button>
+            <a class="btn sm btn-tg" id="tgpConnectLink" href="#" target="_blank" rel="noopener">${f.send}<span data-i18n="tgp_connect">\u0627\u062A\u0635\u0627\u0644 \u0645\u0633\u062A\u0642\u06CC\u0645 \u062F\u0631 \u062A\u0644\u06AF\u0631\u0627\u0645</span></a>
+            <a class="btn sm" id="tgpPublicLink" href="#" target="_blank" rel="noopener">${f.ext}<span data-i18n="tgp_page">\u0635\u0641\u062D\u0647 \u0627\u0634\u062A\u0631\u0627\u06A9</span></a>
+            <button class="btn sm" type="button" onclick="tgpCheckHealth()">${f.activity}<span data-i18n="tgp_health">\u062A\u0633\u062A \u0633\u0644\u0627\u0645\u062A</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: BACKUP EXPORT & IMPORT -->
+<div class="modal-bg" id="backupModal" onclick="bgClose(event,'backupModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.db}<span data-i18n="bkp_title">\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('backupModal')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-card">
+        <div style="font-size:12.5px;color:var(--muted)" data-i18n="bkp_exp_desc">\u062E\u0631\u0648\u062C\u06CC \u06A9\u0627\u0645\u0644 JSON \u0634\u0627\u0645\u0644 \u062A\u0645\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u0627\u0646\u060C \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0648 \u067E\u06CC\u06A9\u0631\u0628\u0646\u062F\u06CC \u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645.</div>
+        <button class="btn btn-prim" type="button" onclick="exportBackup()">${f.download}<span data-i18n="bkp_download">\u062F\u0627\u0646\u0644\u0648\u062F \u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E JSON</span></button>
+      </div>
+      <div class="kv-card">
+        <div style="font-size:12.5px;color:var(--muted)" data-i18n="bkp_imp_desc">\u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E JSON \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0645\u062D\u062A\u0648\u0627\u06CC \u0622\u0646 \u0631\u0627 \u062C\u0627\u06CC\u200C\u06AF\u0630\u0627\u0631\u06CC \u06A9\u0631\u062F\u0647 \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u0628\u0632\u0646\u06CC\u062F.</div>
+        <label class="drop-zone" for="bkpFile">
+          ${f.upload}
+          <span id="bkpFileName" data-i18n="bkp_pick">\u0627\u0646\u062A\u062E\u0627\u0628 \u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E (.json)</span>
+          <input type="file" id="bkpFile" accept=".json,application/json" style="display:none" onchange="onBackupFileSelect(event)">
+        </label>
+        <textarea id="bkpText" class="mono" rows="4" placeholder='{"users":[...],"settings":{...}}'></textarea>
+        <button class="btn btn-prim" type="button" onclick="importBackup()">${f.upload}<span data-i18n="bkp_restore">\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u0628\u06A9\u0627\u067E</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: CHANGE PASSWORD -->
+<div class="modal-bg" id="passModal" onclick="bgClose(event,'passModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.lock}<span data-i18n="opt_pass">\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('passModal')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label data-i18n="pass_new">\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u062C\u062F\u06CC\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631)</label><input type="password" id="newPassInput" class="mono"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="closeModal('passModal')" data-i18n="cancel">\u0627\u0646\u0635\u0631\u0627\u0641</button>
+      <button class="btn btn-prim" type="button" onclick="changePassword()" data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: SELF-UPDATE -->
+<div class="modal-bg" id="updateModal" onclick="bgClose(event,'updateModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${f.download}<span data-i18n="opt_upd">\u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647 \u067E\u0646\u0644</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('updateModal')">${f.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv-card">
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">\u0646\u0633\u062E\u0647 \u0641\u0639\u0644\u06CC</span><span class="kv-v" id="updCur">v6.0.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">\u0622\u062E\u0631\u06CC\u0646 \u0646\u0633\u062E\u0647</span><span class="kv-v" id="updLat">...</span></div>
+      </div>
+      <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${f.download}<span data-i18n="upd_apply">\u0627\u0639\u0645\u0627\u0644 \u0622\u067E\u062F\u06CC\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0644\u0648\u062F\u0641\u0644\u0631</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 7: APPEARANCE, THEMES, UI LAYOUT & FONT STUDIO (FIXED INSIDE DASHBOARD!) -->
 <div class="modal-bg" id="themeModal" onclick="bgClose(event,'themeModal')">
   <div class="modal-card">
     <div class="modal-head">
-      <div class="modal-title">${m.palette}<span data-i18n="opt_studio">\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('themeModal')">${m.close}</button>
+      <div class="modal-title">${f.palette}<span data-i18n="opt_studio">\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('themeModal')">${f.close}</button>
     </div>
     <div class="modal-body">
       <div class="field">
@@ -954,422 +1576,16 @@ async function doAuth(){
       <div class="form-grid">
         <div class="field">
           <label data-i18n="th_font">\u0641\u0648\u0646\u062A \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC</label>
-          <select id="fontSelect" onchange="setFontFamily(this.value)">
-            <option value="vazirmatn">Vazirmatn (Default)</option>
-            <option value="system">System UI (Fastest)</option>
-            <option value="mono">Mono Technical</option>
-          </select>
+          <div class="m3-dd" id="dd-fontSelect"></div>
         </div>
         <div class="field">
           <label data-i18n="th_fs">\u0627\u0646\u062F\u0627\u0632\u0647 \u0641\u0648\u0646\u062A</label>
-          <select id="fsSelect" onchange="setFontSize(this.value)">
-            <option value="12px">12px (Small)</option>
-            <option value="13px">13px (Compact)</option>
-            <option value="13.5px">13.5px (Default)</option>
-            <option value="14.5px">14.5px (Comfortable)</option>
-            <option value="15.5px">15.5px (Large)</option>
-          </select>
+          <div class="m3-dd" id="dd-fsSelect"></div>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-prim" type="button" onclick="closeModal('themeModal')" data-i18n="save">\u0630\u062E\u06CC\u0631\u0647 \u0648 \u0628\u0633\u062A\u0646</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-<script>
-${Wt}
-function cp(t){ navigator.clipboard.writeText(t).then(()=>{ const el=document.getElementById('toast'); el.textContent='Copied'; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }); }
-<\/script>
-</body></html>`}function Ce(e,t,n,a){let o=e.theme||"dark";return`<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${U(o)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000" id="themeMeta">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v5.0 | Edge Panel</title>
-<style>${wt}</style>
-</head>
-<body>
-
-<div class="shell">
-  <!-- Header: ZERO borders around icon buttons -->
-  <header class="topbar">
-    <div class="brand-grp">
-      <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
-      <div class="brand-txt">
-        <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v5.0.0 \xB7 EDGE</span>
-      </div>
-    </div>
-    <div class="hdr-actions">
-      <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn" title="FA / EN">EN</button>
-      <button class="hdr-ico ic-tg" type="button" onclick="openTgProxyModal(event)" title="Telegram WebProxy">${m.send}</button>
-      <button class="hdr-ico ic-backup" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${m.db}</button>
-      <button class="hdr-ico ic-theme" type="button" onclick="openModal('themeModal', event)" title="Themes & Fonts">${m.palette}</button>
-      <button class="hdr-ico ic-update" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${m.download}<span class="dot"></span></button>
-      <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event)" title="Security">${m.lock}</button>
-      <button class="hdr-ico ic-menu" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${m.menu}</button>
-      <button class="hdr-ico ic-danger" type="button" onclick="doLogout()" title="Logout">${m.logout}</button>
-    </div>
-  </header>
-
-  <!-- Navigation Dock -->
-  <nav class="dock" role="tablist">
-    <button class="dock-btn active" data-tab="dash" onclick="switchTab('dash')">${m.grid}<span data-i18n="tab_dash">\u062F\u0627\u0634\u0628\u0648\u0631\u062F</span></button>
-    <button class="dock-btn" data-tab="users" onclick="switchTab('users')">${m.users}<span data-i18n="tab_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646</span></button>
-    <button class="dock-btn" data-tab="scan" onclick="switchTab('scan')">${m.radar}<span data-i18n="tab_scan">\u0627\u0633\u06A9\u0646\u0631</span></button>
-    <button class="dock-btn" data-tab="multi" onclick="switchTab('multi')">${m.globe}<span data-i18n="tab_multi">\u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></button>
-  </nav>
-
-  <!-- WINDOW 1: DASHBOARD -->
-  <section class="win active" id="win-dash">
-    <div class="win-head">
-      <div class="win-title">${m.grid}<span data-i18n="tab_dash">\u062F\u0627\u0634\u0628\u0648\u0631\u062F</span></div>
-      <div class="win-tools">
-        <button class="btn sm" type="button" onclick="loadAll()">${m.refresh}<span data-i18n="refresh">\u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC</span></button>
-      </div>
-    </div>
-    <div class="win-body">
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646 \u0641\u0639\u0627\u0644</span>${m.users}</div>
-          <div class="kpi-val" id="kpiUsers">0</div>
-          <div class="kpi-sub"><span class="pill" id="kpiDbBadge">D1</span><span id="kpiUserSub">0 / 0</span></div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_traffic">\u062D\u062C\u0645 \u0645\u0635\u0631\u0641\u06CC</span>${m.activity}</div>
-          <div class="kpi-val" id="kpiTraffic">0 GB</div>
-          <div class="kpi-sub"><span class="pill cyan" id="kpiPing">0 ms</span><span id="kpiColo">EDGE</span></div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_pool">\u0627\u0633\u062A\u062E\u0631 \u067E\u0631\u0648\u06A9\u0633\u06CC</span>${m.globe}</div>
-          <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub" id="kpiRegions">DE \xB7 NL \xB7 FI \xB7 US</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_core">\u0647\u0633\u062A\u0647 \u0648 \u0646\u0633\u062E\u0647</span>${m.layers}</div>
-          <div class="kpi-val">v5.0</div>
-          <div class="kpi-sub"><span class="pill" id="kpiAutoUpd">OTA</span><span id="kpiProto">Dual-Core</span></div>
-        </div>
-      </div>
-
-      <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="core_storage">\u0630\u062E\u06CC\u0631\u0647\u200C\u0633\u0627\u0632\u06CC</span><span class="kv-v" id="stStorage">D1</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_panel">\u0645\u0633\u06CC\u0631 \u0645\u062F\u06CC\u0631\u06CC\u062A</span><span class="kv-v">${U(n)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_sub">\u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0631\u0627\u06A9</span><span class="kv-v">${U(a)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">\u06A9\u0627\u0646\u0627\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u06CC</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
-      </div>
-
-      <div class="kv-card">
-        <div class="kv-row" style="padding-top:0;border:none"><span class="kv-k" data-i18n="clients_title">\u062F\u0627\u0646\u0644\u0648\u062F \u06A9\u0644\u0627\u06CC\u0646\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC</span><span class="pill">@miliconfig</span></div>
-        <div class="app-grid">
-          ${vt.map(l=>`<a class="app-link" href="${U(l.url)}" target="_blank" rel="noopener"><b>${U(l.name)}</b><span>${U(l.platform)}</span></a>`).join("")}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WINDOW 2: USERS -->
-  <section class="win" id="win-users">
-    <div class="win-head">
-      <div class="win-title">${m.users}<span data-i18n="tab_users">\u06A9\u0627\u0631\u0628\u0631\u0627\u0646</span></div>
-      <div class="win-tools">
-        <button class="btn sm btn-prim" type="button" onclick="openUserModal(null, event)">${m.plus}<span data-i18n="create_user">\u0627\u06CC\u062C\u0627\u062F \u06A9\u0627\u0631\u0628\u0631</span></button>
-      </div>
-    </div>
-    <div class="win-body">
-      <button class="quick-cta" type="button" onclick="quickAutoUser()">
-        ${m.bolt}<span data-i18n="quick_user_btn">\u0633\u0627\u062E\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u06A9\u0627\u0631\u0628\u0631 \u0622\u0645\u0627\u062F\u0647 (\u06F5\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F3\u06F0 \u0631\u0648\u0632)</span>
-      </button>
-      <div class="user-grid" id="userGrid"></div>
-    </div>
-  </section>
-
-  <!-- WINDOW 3: LIVE SCANNER -->
-  <section class="win" id="win-scan">
-    <div class="win-head">
-      <div class="win-title">${m.radar}<span data-i18n="tab_scan">\u0627\u0633\u06A9\u0646\u0631 \u0632\u0646\u062F\u0647</span></div>
-      <div class="win-tools">
-        <select id="scanKind" style="width:auto;height:31px;padding:0 10px;font-size:11.5px;border-radius:99px">
-          <option value="ipv4">IPv4 Clean</option>
-          <option value="ipv6">IPv6 Clean</option>
-          <option value="domain">Edge Domains</option>
-          <option value="proxyip">ProxyIP</option>
-          <option value="socks5">SOCKS5</option>
-        </select>
-        <button class="btn sm btn-prim" type="button" onclick="runLiveScanner()">${m.radar}<span data-i18n="scan_start">\u0627\u0633\u06A9\u0646 \u0632\u0646\u062F\u0647</span></button>
-      </div>
-    </div>
-    <div class="win-body">
-      <div class="kv-row" style="padding:0 2px">
-        <span class="kv-k" data-i18n="scan_hint">\u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u0632\u0646\u062F\u0647 \u0627\u0632 \u0645\u062E\u0627\u0632\u0646 \u0631\u0633\u0645\u06CC \u062F\u0631\u06CC\u0627\u0641\u062A \u0648 \u0628\u0647 \u0635\u0648\u0631\u062A \u0644\u06CC\u0633\u062A \u062A\u0639\u0627\u0645\u0644\u06CC \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.</span>
-        <span class="pill" id="scanCount">0</span>
-      </div>
-      <div class="ui-list" id="scanList"></div>
-    </div>
-  </section>
-
-  <!-- WINDOW 4: MULTI-LOCATION -->
-  <section class="win" id="win-multi">
-    <div class="win-head">
-      <div class="win-title">${m.globe}<span data-i18n="tab_multi">\u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></div>
-      <span class="pill" id="multiCountBadge">0</span>
-    </div>
-    <div class="win-body">
-      <div style="font-size:12.5px;color:var(--muted)" data-i18n="multi_desc">\u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u062F\u0644\u062E\u0648\u0627\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F\u061B \u062A\u0645\u0627\u0645\u06CC \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u062F\u0642\u06CC\u0642 \u0648 \u0628\u062F\u0648\u0646 \u062D\u0630\u0641 \u0648\u0627\u0631\u062F \u0627\u0634\u062A\u0631\u0627\u06A9 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.</div>
-      <div class="reg-grid" id="regGrid"></div>
-      <div class="u-acts2">
-        <button class="btn btn-prim" type="button" onclick="createMultiUser()">${m.plus}<span data-i18n="multi_create">\u0633\u0627\u062E\u062A \u06A9\u0627\u0631\u0628\u0631 \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</span></button>
-        <button class="btn" type="button" onclick="saveMultiDefault()">${m.shield}<span data-i18n="multi_save">\u0630\u062E\u06CC\u0631\u0647 \u067E\u06CC\u0634\u200C\u0641\u0631\u0636 \u067E\u0646\u0644</span></button>
-      </div>
-      <div class="kv-card">
-        <div class="kv-row" style="padding-top:0"><span class="kv-k" data-i18n="multi_nodes">\u0646\u0648\u062F\u0647\u0627\u06CC \u0632\u0646\u062F\u0647 \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC</span><span class="pill" id="regNodesCnt">0</span></div>
-        <div class="ui-list" id="regNodesList"></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- MODAL 1: OLED BLACK HEADER MENU DRAWER -->
-<div class="modal-bg oled-drawer" id="ctrlDrawer" onclick="bgClose(event,'ctrlDrawer')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.sliders}<span data-i18n="menu_title">\u0645\u0631\u06A9\u0632 \u06A9\u0646\u062A\u0631\u0644 MiLiOS</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('ctrlDrawer')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <div class="ui-list" style="max-height:none">
-        <div class="ui-row">
-          <span data-i18n="opt_studio">\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A</span>
-          <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openModal('themeModal',event)">${m.palette}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="core_tg">\u06A9\u0627\u0646\u0627\u0644 \u062A\u0644\u06AF\u0631\u0627\u0645 @miliconfig</span>
-          <a class="btn sm" style="color:var(--c-chan)" href="https://t.me/miliconfig" target="_blank" rel="noopener">${m.send}<span>@miliconfig</span></a>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="opt_lang">\u0632\u0628\u0627\u0646 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC (FA / EN)</span>
-          <button class="btn sm" type="button" onclick="toggleLang()"><span id="drawerLangTxt">\u0641\u0627\u0631\u0633\u06CC</span></button>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="opt_tgproxy">\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)</span>
-          <button class="btn sm btn-tg" type="button" onclick="closeModal('ctrlDrawer');openTgProxyModal(event)">${m.send}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="opt_backup">\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633</span>
-          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('backupModal',event)">${m.db}<span data-i18n="open">\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646</span></button>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="opt_pass">\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u067E\u0646\u0644</span>
-          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('passModal',event)">${m.lock}<span data-i18n="change">\u062A\u063A\u06CC\u06CC\u0631</span></button>
-        </div>
-        <div class="ui-row">
-          <span data-i18n="opt_upd">\u0628\u0631\u0631\u0633\u06CC \u0648 \u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647</span>
-          <button class="btn sm btn-prim" type="button" onclick="closeModal('ctrlDrawer');openUpdateModal(event)">${m.download}<span data-i18n="check">\u0628\u0631\u0631\u0633\u06CC</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 2: USER EDITOR (WITH INTEGRATED CLEAN IP LIST & RANDOM PICKERS) -->
-<div class="modal-bg" id="userModal" onclick="bgClose(event,'userModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.users}<span id="userModalTitle">\u06A9\u0627\u0631\u0628\u0631 \u062C\u062F\u06CC\u062F</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('userModal')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="uUuid">
-      <div class="form-grid">
-        <div class="field"><label data-i18n="u_name">\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC</label><input type="text" id="uName" class="mono" placeholder="mili-user"></div>
-        <div class="field"><label data-i18n="u_proto">\u067E\u0631\u0648\u062A\u06A9\u0644</label>
-          <select id="uProto">
-            <option value="both">Dual (VL + TR)</option>
-            <option value="vless">Primary Core</option>
-            <option value="trojan">Secondary Core</option>
-          </select>
-        </div>
-        <div class="field"><label data-i18n="u_limit">\u062D\u062C\u0645 \u0645\u062C\u0627\u0632 (GB \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)</label><input type="number" id="uLimit" value="50" min="0"></div>
-        <div class="field"><label data-i18n="u_exp">\u0627\u0646\u0642\u0636\u0627 (\u0631\u0648\u0632 \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)</label><input type="number" id="uExp" value="30" min="0"></div>
-        <div class="field"><label data-i18n="u_country">\u06A9\u0634\u0648\u0631 / \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646</label>
-          <select id="uCountry">
-            <option value="AUTO">AUTO</option>
-            <option value="MULTI:DE,NL,FI,GB,US">MULTI (DE,NL,FI,GB,US)</option>
-            <option value="DE">DE - Germany</option>
-            <option value="NL">NL - Netherlands</option>
-            <option value="FI">FI - Finland</option>
-            <option value="GB">GB - United Kingdom</option>
-            <option value="US">US - United States</option>
-            <option value="FR">FR - France</option>
-            <option value="SG">SG - Singapore</option>
-            <option value="TR">TR - Turkey</option>
-            <option value="JP">JP - Japan</option>
-            <option value="SE">SE - Sweden</option>
-            <option value="CH">CH - Switzerland</option>
-          </select>
-        </div>
-        <div class="field"><label data-i18n="u_ports">\u067E\u0648\u0631\u062A\u200C\u0647\u0627</label><input type="text" id="uPorts" class="mono" value="443,8443,2053,2083"></div>
-      </div>
-      <div class="field">
-        <label data-i18n="u_proxyip">ProxyIP \u0627\u062E\u062A\u0635\u0627\u0635\u06CC (\u0627\u062E\u062A\u06CC\u0627\u0631\u06CC)</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="uProxyIp" class="mono" placeholder="ip:port">
-          <button class="btn sm btn-prim" type="button" onclick="pickRandomForUser('proxy')">${m.spark}<span data-i18n="rnd_proxy">\u062A\u0635\u0627\u062F\u0641\u06CC \u06A9\u0634\u0648\u0631</span></button>
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="u_cleanips">\u0644\u06CC\u0633\u062A \u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u06A9\u0627\u0631\u0628\u0631</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="uCleanInput" class="mono" placeholder="162.159.198.1:443">
-          <button class="btn sm" type="button" onclick="addCleanIpChip()">${m.plus}</button>
-          <button class="btn sm btn-prim" type="button" onclick="pickRandomForUser('clean')">${m.spark}<span data-i18n="rnd_clean">\u062A\u0635\u0627\u062F\u0641\u06CC</span></button>
-        </div>
-        <div class="ui-list" id="uCleanList" style="max-height:130px;margin-top:6px"></div>
-      </div>
-      <div class="field"><label data-i18n="u_note">\u06CC\u0627\u062F\u062F\u0627\u0634\u062A</label><input type="text" id="uNote" placeholder=""></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" type="button" onclick="closeModal('userModal')" data-i18n="cancel">\u0627\u0646\u0635\u0631\u0627\u0641</button>
-      <button class="btn btn-prim" type="button" onclick="saveUser()">${m.shield}<span data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</span></button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 3: AUTHENTIC TELEGRAM WEBPROXY (MTPROTO OVER WEBSOCKET) -->
-<div class="modal-bg" id="tgProxyModal" onclick="bgClose(event,'tgProxyModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.send}<span data-i18n="tgp_title">\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('tgProxyModal')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <div id="tgpLoading" style="text-align:center;color:var(--muted);padding:18px" data-i18n="loading">\u062F\u0631 \u062D\u0627\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A \u0648\u0636\u0639\u06CC\u062A...</div>
-
-      <!-- Create View -->
-      <div id="tgpCreateView" style="display:none;flex-direction:column;gap:12px">
-        <div style="font-size:12.5px;color:var(--muted)" data-i18n="tgp_intro">\u067E\u0631\u0648\u06A9\u0633\u06CC \u0627\u062E\u062A\u0635\u0627\u0635\u06CC MTProto \u0631\u0648\u06CC \u0647\u0645\u06CC\u0646 \u0648\u0631\u06A9\u0631 \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0647 \u062F\u06CC\u062A\u0627\u0633\u0646\u062A\u0631\u0647\u0627\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u06AF\u0631\u062F\u062F.</div>
-        <div class="form-grid">
-          <div class="field"><label data-i18n="tgp_name">\u0646\u0627\u0645 \u067E\u0631\u0648\u06A9\u0633\u06CC</label><input type="text" id="tgpName" value="MiLi-Telegram-Proxy"></div>
-          <div class="field"><label data-i18n="tgp_secret">\u0633\u06A9\u0631\u062A (\u06F3\u06F2 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0647\u06AF\u0632\u0627)</label><input type="text" id="tgpSecretInput" class="mono" readonly></div>
-        </div>
-        <div class="u-acts2">
-          <button class="btn" type="button" onclick="tgpGenSecret('tgpSecretInput')">${m.refresh}<span data-i18n="tgp_rnd">\u062A\u0648\u0644\u06CC\u062F \u0633\u06A9\u0631\u062A \u062A\u0635\u0627\u062F\u0641\u06CC</span></button>
-          <button class="btn btn-tg" type="button" onclick="tgpCreate()">${m.send}<span data-i18n="tgp_create">\u0633\u0627\u062E\u062A \u0648 \u0641\u0639\u0627\u0644\u200C\u0633\u0627\u0632\u06CC</span></button>
-        </div>
-      </div>
-
-      <!-- Manage View -->
-      <div id="tgpManageView" style="display:none;flex-direction:column;gap:12px">
-        <div class="kv-card">
-          <div class="kv-row"><span class="kv-k" data-i18n="tgp_status">\u0648\u0636\u0639\u06CC\u062A \u067E\u0631\u0648\u06A9\u0633\u06CC</span><span class="pill" id="tgpStatusBadge">ACTIVE</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm" type="button" onclick="tgpResetStats()">${m.refresh}<span data-i18n="tgp_reset">\u0635\u0641\u0631 \u06A9\u0631\u062F\u0646 \u0622\u0645\u0627\u0631</span></button>
-            <button class="btn sm" type="button" id="tgpToggleBtn" onclick="tgpToggle()">${m.bolt}<span id="tgpToggleTxt">\u062A\u0648\u0642\u0641 \u0645\u0648\u0642\u062A</span></button>
-            <button class="btn sm btn-danger" type="button" onclick="tgpDelete()">${m.trash}<span data-i18n="delete">\u062D\u0630\u0641</span></button>
-          </div>
-        </div>
-
-        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
-          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_traffic">\u062D\u062C\u0645 \u06A9\u0644</span>${m.db}</div><div class="kpi-val" id="tgpTraffic">0 B</div></div>
-          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_today">\u0631\u06CC\u06A9\u0648\u0626\u0633\u062A \u0627\u0645\u0631\u0648\u0632</span>${m.bolt}</div><div class="kpi-val" id="tgpReqToday">0</div></div>
-          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_total">\u06A9\u0644 \u0631\u06CC\u06A9\u0648\u0626\u0633\u062A</span>${m.activity}</div><div class="kpi-val" id="tgpReqTotal">0</div></div>
-          <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_online">\u0627\u062A\u0635\u0627\u0644 \u0632\u0646\u062F\u0647</span>${m.wifi}</div><div class="kpi-val" id="tgpOnline">0</div></div>
-        </div>
-
-        <div class="kv-card">
-          <div class="kv-row"><span class="kv-k" data-i18n="tgp_secret">\u0633\u06A9\u0631\u062A</span><span class="kv-v" id="tgpSecretView">\u2014</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm" type="button" onclick="cp(STATE.tgp.secret)">${m.copy}<span data-i18n="copy">\u06A9\u067E\u06CC</span></button>
-            <button class="btn sm" type="button" onclick="tgpToggleSecretEdit()">${m.lock}<span data-i18n="change">\u062A\u063A\u06CC\u06CC\u0631 \u0633\u06A9\u0631\u062A</span></button>
-          </div>
-          <div id="tgpSecretEdit" style="display:none;flex-direction:column;gap:8px;padding-top:8px">
-            <input type="text" id="tgpNewSecret" class="mono" readonly>
-            <div style="display:flex;gap:8px">
-              <button class="btn sm" type="button" onclick="tgpGenSecret('tgpNewSecret')">${m.refresh}</button>
-              <button class="btn sm btn-prim" type="button" onclick="tgpSaveSecret()" data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="kv-card">
-          <div class="field"><label data-i18n="tgp_link">\u0644\u06CC\u0646\u06A9 \u0627\u062A\u0635\u0627\u0644 \u0631\u0633\u0645\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (t.me/webproxy)</label><input type="text" id="tgpLink" class="mono" readonly></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm" type="button" onclick="cp(STATE.tgp.telegramUrl)">${m.copy}<span data-i18n="copy_link">\u06A9\u067E\u06CC \u0644\u06CC\u0646\u06A9</span></button>
-            <a class="btn sm btn-tg" id="tgpConnectLink" href="#" target="_blank" rel="noopener">${m.send}<span data-i18n="tgp_connect">\u0627\u062A\u0635\u0627\u0644 \u0645\u0633\u062A\u0642\u06CC\u0645 \u062F\u0631 \u062A\u0644\u06AF\u0631\u0627\u0645</span></a>
-            <a class="btn sm" id="tgpPublicLink" href="#" target="_blank" rel="noopener">${m.ext}<span data-i18n="tgp_page">\u0635\u0641\u062D\u0647 \u0627\u0634\u062A\u0631\u0627\u06A9</span></a>
-            <button class="btn sm" type="button" onclick="tgpCheckHealth()">${m.activity}<span data-i18n="tgp_health">\u062A\u0633\u062A \u0633\u0644\u0627\u0645\u062A</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 4: BACKUP EXPORT & IMPORT -->
-<div class="modal-bg" id="backupModal" onclick="bgClose(event,'backupModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.db}<span data-i18n="bkp_title">\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('backupModal')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <div class="kv-card">
-        <div style="font-size:12.5px;color:var(--muted)" data-i18n="bkp_exp_desc">\u062E\u0631\u0648\u062C\u06CC \u06A9\u0627\u0645\u0644 JSON \u0634\u0627\u0645\u0644 \u062A\u0645\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u0627\u0646\u060C \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0648 \u067E\u06CC\u06A9\u0631\u0628\u0646\u062F\u06CC \u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645.</div>
-        <button class="btn btn-prim" type="button" onclick="exportBackup()">${m.download}<span data-i18n="bkp_download">\u062F\u0627\u0646\u0644\u0648\u062F \u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E JSON</span></button>
-      </div>
-      <div class="kv-card">
-        <div style="font-size:12.5px;color:var(--muted)" data-i18n="bkp_imp_desc">\u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E JSON \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0645\u062D\u062A\u0648\u0627\u06CC \u0622\u0646 \u0631\u0627 \u062C\u0627\u06CC\u200C\u06AF\u0630\u0627\u0631\u06CC \u06A9\u0631\u062F\u0647 \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u0628\u0632\u0646\u06CC\u062F.</div>
-        <label class="drop-zone" for="bkpFile">
-          ${m.upload}
-          <span id="bkpFileName" data-i18n="bkp_pick">\u0627\u0646\u062A\u062E\u0627\u0628 \u0641\u0627\u06CC\u0644 \u0628\u06A9\u0627\u067E (.json)</span>
-          <input type="file" id="bkpFile" accept=".json,application/json" style="display:none" onchange="onBackupFileSelect(event)">
-        </label>
-        <textarea id="bkpText" class="mono" rows="4" placeholder='{"users":[...],"settings":{...}}'></textarea>
-        <button class="btn btn-prim" type="button" onclick="importBackup()">${m.upload}<span data-i18n="bkp_restore">\u0648\u0627\u0631\u062F \u06A9\u0631\u062F\u0646 \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u0628\u06A9\u0627\u067E</span></button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 5: CHANGE PASSWORD -->
-<div class="modal-bg" id="passModal" onclick="bgClose(event,'passModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.lock}<span data-i18n="opt_pass">\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('passModal')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <div class="field"><label data-i18n="pass_new">\u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u062C\u062F\u06CC\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F6 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631)</label><input type="password" id="newPassInput" class="mono"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" type="button" onclick="closeModal('passModal')" data-i18n="cancel">\u0627\u0646\u0635\u0631\u0627\u0641</button>
-      <button class="btn btn-prim" type="button" onclick="changePassword()" data-i18n="save">\u0630\u062E\u06CC\u0631\u0647</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 6: SELF-UPDATE -->
-<div class="modal-bg" id="updateModal" onclick="bgClose(event,'updateModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${m.download}<span data-i18n="opt_upd">\u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647 \u067E\u0646\u0644</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('updateModal')">${m.close}</button>
-    </div>
-    <div class="modal-body">
-      <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">\u0646\u0633\u062E\u0647 \u0641\u0639\u0644\u06CC</span><span class="kv-v" id="updCur">v5.0.0</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">\u0622\u062E\u0631\u06CC\u0646 \u0646\u0633\u062E\u0647</span><span class="kv-v" id="updLat">...</span></div>
-      </div>
-      <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${m.download}<span data-i18n="upd_apply">\u0627\u0639\u0645\u0627\u0644 \u0622\u067E\u062F\u06CC\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0644\u0648\u062F\u0641\u0644\u0631</span></button>
     </div>
   </div>
 </div>
@@ -1381,6 +1597,8 @@ ${Wt}
 const ORIGIN = ${JSON.stringify(t)};
 const SUB_PATH = ${JSON.stringify(a)};
 const PANEL_PATH = ${JSON.stringify(n)};
+const CHEV_SVG = ${JSON.stringify(f.chev)};
+
 const REGIONS = [
   ['DE','Germany'],['NL','Netherlands'],['FI','Finland'],['GB','UK'],['US','USA'],
   ['FR','France'],['SG','Singapore'],['JP','Japan'],['TR','Turkey'],['SE','Sweden'],
@@ -1388,20 +1606,139 @@ const REGIONS = [
   ['KR','Korea'],['AE','UAE'],['IT','Italy'],['ES','Spain'],['AT','Austria'],['BR','Brazil']
 ];
 
+const TLS_PORTS_LIST = [443, 2053, 2083, 2087, 2096, 8443];
+const HTTP_PORTS_LIST = [80, 8080, 8880, 2052, 2082, 2086, 2095];
+
+const DIAL_MODE_PRESETS = [
+  'Decoy222.auto.chatgpt.com',
+  'Decoy222.auto-ipopt.chatgpt.com',
+  'oob.0,0',
+  'oob.0,32',
+  'ttl.10',
+  'ttl.8',
+  'Decoy222.auto.kraken.com',
+  'Decoy222.auto.phantom.app',
+  'Decoy222.auto.cloudflare.com',
+  'Decoy222.auto.speedtest.net',
+  'Decoy222.auto.github.com',
+  'Decoy222.auto.discord.com',
+  'Decoy222.auto.spotify.com',
+  'Decoy222.auto.apple.com',
+  'Decoy222.auto.microsoft.com',
+  'Decoy222.auto.openai.com',
+  'Decoy222.auto.wikipedia.org',
+  'Decoy222.auto.npmjs.com',
+  'Decoy222.auto.digitalocean.com',
+  'Decoy222.auto.oracle.com'
+];
+
+/* Crisp Inline SVG Country Flags (Zero Emojis) */
+function svgFlag(cc){
+  cc = String(cc || 'AUTO').toUpperCase();
+  if (cc.startsWith('MULTI')) cc = 'MULTI';
+  const wrap = inner => '<svg class="svg-flag" viewBox="0 0 21 15" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  const h3 = (a,b,c) => wrap('<rect width="21" height="5" fill="'+a+'"/><rect y="5" width="21" height="5" fill="'+b+'"/><rect y="10" width="21" height="5" fill="'+c+'"/>');
+  const v3 = (a,b,c) => wrap('<rect width="7" height="15" fill="'+a+'"/><rect x="7" width="7" height="15" fill="'+b+'"/><rect x="14" width="7" height="15" fill="'+c+'"/>');
+  const map = {
+    DE: h3('#111','#dd0000','#ffce00'),
+    NL: h3('#ae1c28','#fff','#21468b'),
+    FI: wrap('<rect width="21" height="15" fill="#fff"/><rect x="6" width="3.5" height="15" fill="#003580"/><rect y="5.7" width="21" height="3.5" fill="#003580"/>'),
+    GB: wrap('<rect width="21" height="15" fill="#012169"/><path d="M0 0L21 15M21 0L0 15" stroke="#fff" stroke-width="2.5"/><path d="M0 0L21 15M21 0L0 15" stroke="#c8102e" stroke-width="1.1"/><path d="M10.5 0V15M0 7.5H21" stroke="#fff" stroke-width="4"/><path d="M10.5 0V15M0 7.5H21" stroke="#c8102e" stroke-width="2.2"/>'),
+    US: wrap('<rect width="21" height="15" fill="#b22234"/><rect y="2.2" width="21" height="1.5" fill="#fff"/><rect y="5.2" width="21" height="1.5" fill="#fff"/><rect y="8.2" width="21" height="1.5" fill="#fff"/><rect y="11.2" width="21" height="1.5" fill="#fff"/><rect width="9.5" height="8.2" fill="#3c3b6e"/>'),
+    FR: v3('#002395','#fff','#ed2939'),
+    SG: wrap('<rect width="21" height="7.5" fill="#ef3340"/><rect y="7.5" width="21" height="7.5" fill="#fff"/><circle cx="5" cy="3.8" r="2.2" fill="#fff"/><circle cx="5.9" cy="3.8" r="1.9" fill="#ef3340"/>'),
+    JP: wrap('<rect width="21" height="15" fill="#fff"/><circle cx="10.5" cy="7.5" r="4" fill="#bc002d"/>'),
+    TR: wrap('<rect width="21" height="15" fill="#e30a17"/><circle cx="8.8" cy="7.5" r="3.6" fill="#fff"/><circle cx="9.8" cy="7.5" r="2.9" fill="#e30a17"/><circle cx="13.5" cy="7.5" r="1.1" fill="#fff"/>'),
+    SE: wrap('<rect width="21" height="15" fill="#006aa7"/><rect x="6" width="3" height="15" fill="#fecc00"/><rect y="6" width="21" height="3" fill="#fecc00"/>'),
+    CH: wrap('<rect width="21" height="15" fill="#d52b1e"/><rect x="9" y="3" width="3" height="9" fill="#fff"/><rect x="6" y="6" width="9" height="3" fill="#fff"/>'),
+    PL: wrap('<rect width="21" height="7.5" fill="#fff"/><rect y="7.5" width="21" height="7.5" fill="#dc143c"/>'),
+    CA: wrap('<rect width="5.5" height="15" fill="#d80621"/><rect x="5.5" width="10" height="15" fill="#fff"/><rect x="15.5" width="5.5" height="15" fill="#d80621"/><circle cx="10.5" cy="7.5" r="2.5" fill="#d80621"/>'),
+    AU: wrap('<rect width="21" height="15" fill="#012169"/><rect width="9" height="6.5" fill="#012169"/><path d="M4.5 0V6.5M0 3.25H9" stroke="#fff" stroke-width="1.6"/><path d="M4.5 0V6.5M0 3.25H9" stroke="#c8102e" stroke-width=".9"/><circle cx="15.5" cy="5" r="1.2" fill="#fff"/><circle cx="15.5" cy="10.5" r="1.4" fill="#fff"/>'),
+    HK: wrap('<rect width="21" height="15" fill="#de2910"/><circle cx="10.5" cy="7.5" r="3.3" fill="none" stroke="#fff" stroke-width="1.6"/>'),
+    KR: wrap('<rect width="21" height="15" fill="#fff"/><circle cx="10.5" cy="7.5" r="3.5" fill="#cd2e3a"/><path d="M7 7.5a3.5 3.5 0 0 0 7 0z" fill="#0047a0"/>'),
+    AE: wrap('<rect x="5" width="16" height="5" fill="#00732f"/><rect x="5" y="5" width="16" height="5" fill="#fff"/><rect x="5" y="10" width="16" height="5" fill="#111"/><rect width="5.5" height="15" fill="#ff0000"/>'),
+    IT: v3('#009246','#fff','#ce2b37'),
+    ES: wrap('<rect width="21" height="3.8" fill="#aa151b"/><rect y="3.8" width="21" height="7.4" fill="#f1bf00"/><rect y="11.2" width="21" height="3.8" fill="#aa151b"/>'),
+    AT: h3('#ed2939','#fff','#ed2939'),
+    BR: wrap('<rect width="21" height="15" fill="#009c3b"/><polygon points="10.5,2 18.5,7.5 10.5,13 2.5,7.5" fill="#ffdf00"/><circle cx="10.5" cy="7.5" r="2.7" fill="#002776"/>'),
+    MULTI: wrap('<rect width="21" height="15" fill="#1e293b"/><circle cx="7" cy="7.5" r="3.2" fill="#10b981"/><circle cx="14" cy="7.5" r="3.2" fill="#38bdf8" opacity="0.85"/>'),
+    AUTO: wrap('<rect width="21" height="15" fill="#0f172a"/><circle cx="10.5" cy="7.5" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.2"/><path d="M6 7.5H15M10.5 3V12" stroke="#38bdf8" stroke-width="1"/>')
+  };
+  return map[cc] || map.AUTO;
+}
+
+/* Custom In-UI Dropdown Manager (ZERO native OS select) */
+const DDS = {};
+function mountDD(id, options, value, onChange){
+  const el = document.getElementById('dd-' + id);
+  if (!el) return;
+  DDS[id] = { options, value, onChange };
+  renderDD(id);
+}
+function renderDD(id){
+  const el = document.getElementById('dd-' + id);
+  const cfg = DDS[id];
+  if (!el || !cfg) return;
+  const cur = cfg.options.find(o => o.value === cfg.value) || cfg.options[0] || { value: '', label: '\u2014' };
+  const btnHtml = '<button type="button" class="m3-dd-btn" onclick="toggleDD(\\''+id+'\\', event)">'
+    + '<span class="m3-dd-val">' + (cur.icon || '') + '<span>' + cur.label + '</span></span>' + CHEV_SVG + '</button>';
+  const optsHtml = cfg.options.map(o => {
+    const on = o.value === cur.value ? ' on' : '';
+    const vEsc = String(o.value).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'");
+    return '<button type="button" class="m3-dd-opt'+on+'" onclick="pickDD(\\''+id+'\\', \\''+vEsc+'\\')">'
+      + '<span class="m3-dd-opt-l">' + (o.icon || '') + '<span>' + o.label + '</span></span><span class="m3-dd-dot"></span></button>';
+  }).join('');
+  el.innerHTML = btnHtml + '<div class="m3-dd-panel">' + optsHtml + '</div>';
+}
+function toggleDD(id, ev){
+  if (ev) ev.stopPropagation();
+  document.querySelectorAll('.m3-dd.open').forEach(d => { if (d.id !== 'dd-' + id) d.classList.remove('open'); });
+  const el = document.getElementById('dd-' + id);
+  if (el) el.classList.toggle('open');
+}
+function pickDD(id, val){
+  const cfg = DDS[id];
+  if (!cfg) return;
+  cfg.value = val;
+  const el = document.getElementById('dd-' + id);
+  if (el) el.classList.remove('open');
+  renderDD(id);
+  if (cfg.onChange) cfg.onChange(val);
+}
+function getDD(id){ return DDS[id] ? DDS[id].value : ''; }
+function setDD(id, val, ensureLabel){
+  const cfg = DDS[id];
+  if (!cfg) return;
+  if (!cfg.options.some(o => o.value === val)) {
+    cfg.options.push({ value: val, label: ensureLabel || val, icon: svgFlag(val) });
+  }
+  cfg.value = val;
+  renderDD(id);
+}
+document.addEventListener('click', () => {
+  document.querySelectorAll('.m3-dd.open').forEach(d => d.classList.remove('open'));
+});
+
 const I18N = {
   fa: {
     tab_dash:'\u062F\u0627\u0634\u0628\u0648\u0631\u062F', tab_users:'\u06A9\u0627\u0631\u0628\u0631\u0627\u0646', tab_scan:'\u0627\u0633\u06A9\u0646\u0631', tab_multi:'\u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646',
     refresh:'\u0628\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06CC', kpi_users:'\u06A9\u0627\u0631\u0628\u0631\u0627\u0646 \u0641\u0639\u0627\u0644', kpi_traffic:'\u062D\u062C\u0645 \u0645\u0635\u0631\u0641\u06CC', kpi_pool:'\u0627\u0633\u062A\u062E\u0631 \u067E\u0631\u0648\u06A9\u0633\u06CC', kpi_core:'\u0647\u0633\u062A\u0647 \u0648 \u0646\u0633\u062E\u0647',
-    core_storage:'\u0630\u062E\u06CC\u0631\u0647\u200C\u0633\u0627\u0632\u06CC', core_panel:'\u0645\u0633\u06CC\u0631 \u0645\u062F\u06CC\u0631\u06CC\u062A', core_sub:'\u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0631\u0627\u06A9', core_tg:'\u06A9\u0627\u0646\u0627\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u06CC', clients_title:'\u062F\u0627\u0646\u0644\u0648\u062F \u06A9\u0644\u0627\u06CC\u0646\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC', quick_user_btn:'\u0633\u0627\u062E\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u06A9\u0627\u0631\u0628\u0631 \u0622\u0645\u0627\u062F\u0647 (\u06F5\u06F0 \u06AF\u06CC\u06AF \xB7 \u06F3\u06F0 \u0631\u0648\u0632)', opt_studio:'\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A', th_palette:'\u0627\u0646\u062A\u062E\u0627\u0628 \u062A\u0645 \u0645\u062F\u0631\u0646', th_layout:'\u0633\u0628\u06A9 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', th_font:'\u0641\u0648\u0646\u062A \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', th_fs:'\u0627\u0646\u062F\u0627\u0632\u0647 \u0641\u0648\u0646\u062A',
+    core_storage:'\u0630\u062E\u06CC\u0631\u0647\u200C\u0633\u0627\u0632\u06CC', core_panel:'\u0645\u0633\u06CC\u0631 \u0645\u062F\u06CC\u0631\u06CC\u062A', core_sub:'\u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0631\u0627\u06A9', core_tg:'\u06A9\u0627\u0646\u0627\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646\u06CC',
+    clients_title:'\u062F\u0627\u0646\u0644\u0648\u062F \u06A9\u0644\u0627\u06CC\u0646\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC', orb_test:'\u062A\u0633\u062A', orb_vip:'\u0646\u0627\u0645\u062D\u062F\u0648\u062F',
+    opt_studio:'\u0638\u0627\u0647\u0631\u060C \u062A\u0645\u200C\u0647\u0627 \u0648 \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0641\u0648\u0646\u062A', th_palette:'\u0627\u0646\u062A\u062E\u0627\u0628 \u062A\u0645 \u0645\u062F\u0631\u0646', th_layout:'\u0633\u0628\u06A9 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', th_font:'\u0641\u0648\u0646\u062A \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', th_fs:'\u0627\u0646\u062F\u0627\u0632\u0647 \u0641\u0648\u0646\u062A',
     create_user:'\u0627\u06CC\u062C\u0627\u062F \u06A9\u0627\u0631\u0628\u0631', scan_start:'\u0627\u0633\u06A9\u0646 \u0645\u062E\u0627\u0632\u0646 \u0632\u0646\u062F\u0647', scan_hint:'\u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u0632\u0646\u062F\u0647 \u0627\u0632 \u0645\u062E\u0627\u0632\u0646 \u0631\u0633\u0645\u06CC \u062F\u0631\u06CC\u0627\u0641\u062A \u0648 \u0628\u0647 \u0635\u0648\u0631\u062A \u0644\u06CC\u0633\u062A \u062A\u0639\u0627\u0645\u0644\u06CC \u0646\u0645\u0627\u06CC\u0634 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.',
     multi_desc:'\u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u062F\u0644\u062E\u0648\u0627\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F\u061B \u062A\u0645\u0627\u0645\u06CC \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u062F\u0642\u06CC\u0642 \u0648 \u0628\u062F\u0648\u0646 \u062D\u0630\u0641 \u0648\u0627\u0631\u062F \u0627\u0634\u062A\u0631\u0627\u06A9 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F.',
     multi_create:'\u0633\u0627\u062E\u062A \u06A9\u0627\u0631\u0628\u0631 \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646', multi_save:'\u0630\u062E\u06CC\u0631\u0647 \u067E\u06CC\u0634\u200C\u0641\u0631\u0636 \u067E\u0646\u0644', multi_nodes:'\u0646\u0648\u062F\u0647\u0627\u06CC \u0632\u0646\u062F\u0647 \u06A9\u0634\u0648\u0631\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC',
-    menu_title:'\u0645\u0631\u06A9\u0632 \u06A9\u0646\u062A\u0631\u0644 MiLiOS', opt_theme:'\u067E\u0648\u0633\u062A\u0647 \u0631\u0648\u0634\u0646 / \u062A\u0627\u0631\u06CC\u06A9', opt_gfx:'\u067E\u0633\u200C\u0632\u0645\u06CC\u0646\u0647 \u0645\u062A\u062D\u0631\u06A9 \u0648 \u0627\u0641\u06A9\u062A \u0644\u0645\u0633\u06CC',
-    opt_lang:'\u0632\u0628\u0627\u0646 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', opt_tgproxy:'\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)', opt_backup:'\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633',
-    opt_pass:'\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u067E\u0646\u0644', opt_upd:'\u0628\u0631\u0631\u0633\u06CC \u0648 \u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647', open:'\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646', change:'\u062A\u063A\u06CC\u06CC\u0631', check:'\u0628\u0631\u0631\u0633\u06CC',
+    menu_title:'\u0645\u0631\u06A9\u0632 \u06A9\u0646\u062A\u0631\u0644 MiLiOS', opt_lang:'\u0632\u0628\u0627\u0646 \u0631\u0627\u0628\u0637 \u06A9\u0627\u0631\u0628\u0631\u06CC', opt_tgproxy:'\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)',
+    opt_backup:'\u0628\u06A9\u0627\u067E \u0648 \u0628\u0627\u0632\u06CC\u0627\u0628\u06CC \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633', opt_pass:'\u062A\u063A\u06CC\u06CC\u0631 \u0631\u0645\u0632 \u0639\u0628\u0648\u0631 \u067E\u0646\u0644', opt_upd:'\u0628\u0631\u0631\u0633\u06CC \u0648 \u0622\u067E\u062F\u06CC\u062A \u0647\u0633\u062A\u0647',
+    open:'\u0628\u0627\u0632 \u06A9\u0631\u062F\u0646', change:'\u062A\u063A\u06CC\u06CC\u0631', check:'\u0628\u0631\u0631\u0633\u06CC',
+    ut_info:'\u0645\u0634\u062E\u0635\u0627\u062A', ut_net:'\u067E\u0648\u0631\u062A \u0648 dialMode', ut_proxy:'\u067E\u0631\u0648\u06A9\u0633\u06CC \u0648 \u06A9\u0634\u0648\u0631', ut_adv:'\u067E\u06CC\u0634\u0631\u0641\u062A\u0647',
     u_name:'\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC', u_proto:'\u067E\u0631\u0648\u062A\u06A9\u0644', u_limit:'\u062D\u062C\u0645 \u0645\u062C\u0627\u0632 (GB \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)', u_exp:'\u0627\u0646\u0642\u0636\u0627 (\u0631\u0648\u0632 \xB7 0 \u0646\u0627\u0645\u062D\u062F\u0648\u062F)',
-    u_country:'\u06A9\u0634\u0648\u0631 / \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646', u_ports:'\u067E\u0648\u0631\u062A\u200C\u0647\u0627', u_proxyip:'ProxyIP \u0627\u062E\u062A\u0635\u0627\u0635\u06CC', rnd_proxy:'\u062A\u0635\u0627\u062F\u0641\u06CC \u06A9\u0634\u0648\u0631',
-    u_cleanips:'\u0644\u06CC\u0633\u062A \u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u06A9\u0627\u0631\u0628\u0631', rnd_clean:'\u062A\u0635\u0627\u062F\u0641\u06CC', u_note:'\u06CC\u0627\u062F\u062F\u0627\u0634\u062A', cancel:'\u0627\u0646\u0635\u0631\u0627\u0641', save:'\u0630\u062E\u06CC\u0631\u0647',
+    u_country:'\u06A9\u0634\u0648\u0631 / \u0686\u0646\u062F\u0644\u0648\u06A9\u06CC\u0634\u0646 \u0627\u0634\u062A\u0631\u0627\u06A9', u_ports:'\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647', u_ports_tls:'\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC TLS (\u06A9\u0644\u06CC\u06A9 \u0628\u0631\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628)',
+    u_ports_http:'\u067E\u0648\u0631\u062A\u200C\u0647\u0627\u06CC \u0628\u062F\u0648\u0646 TLS (HTTP)', u_proxyip:'ProxyIP \u0627\u062E\u062A\u0635\u0627\u0635\u06CC (\u0627\u062E\u062A\u06CC\u0627\u0631\u06CC)',
+    rnd_proxy_cc:'\u062A\u0635\u0627\u062F\u0641\u06CC \u0628\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0634\u0648\u0631', pick_cc_hint:'\u0631\u0648\u06CC \u067E\u0631\u0686\u0645 \u06A9\u0634\u0648\u0631 \u06A9\u0644\u06CC\u06A9 \u06A9\u0646\u06CC\u062F \u062A\u0627 ProxyIP \u0632\u0646\u062F\u0647 \u0647\u0645\u0627\u0646 \u06A9\u0634\u0648\u0631 \u0627\u0646\u062A\u062E\u0627\u0628 \u0634\u0648\u062F:',
+    u_cleanips:'\u0644\u06CC\u0633\u062A \u0622\u06CC\u200C\u067E\u06CC\u200C\u0647\u0627\u06CC \u062A\u0645\u06CC\u0632 \u06A9\u0627\u0631\u0628\u0631', rnd_clean:'\u062A\u0635\u0627\u062F\u0641\u06CC', u_note:'\u06CC\u0627\u062F\u062F\u0627\u0634\u062A', u_nodes_cnt:'\u062A\u0639\u062F\u0627\u062F \u0646\u0648\u062F (0 = \u062E\u0648\u062F\u06A9\u0627\u0631)',
+    cancel:'\u0627\u0646\u0635\u0631\u0627\u0641', save:'\u0630\u062E\u06CC\u0631\u0647',
     tgp_title:'\u0648\u0628\u200C\u067E\u0631\u0648\u06A9\u0633\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 (MTProto)', loading:'\u062F\u0631 \u062D\u0627\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A \u0648\u0636\u0639\u06CC\u062A...',
     tgp_intro:'\u067E\u0631\u0648\u06A9\u0633\u06CC \u0627\u062E\u062A\u0635\u0627\u0635\u06CC MTProto \u0631\u0648\u06CC \u0647\u0645\u06CC\u0646 \u0648\u0631\u06A9\u0631 \u06A9\u0644\u0648\u062F\u0641\u0644\u0631 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u0645\u0633\u062A\u0642\u06CC\u0645\u0627\u064B \u0628\u0647 \u062F\u06CC\u062A\u0627\u0633\u0646\u062A\u0631\u0647\u0627\u06CC \u062A\u0644\u06AF\u0631\u0627\u0645 \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u06AF\u0631\u062F\u062F.',
     tgp_name:'\u0646\u0627\u0645 \u067E\u0631\u0648\u06A9\u0633\u06CC', tgp_secret:'\u0633\u06A9\u0631\u062A (\u06F3\u06F2 \u06A9\u0627\u0631\u0627\u06A9\u062A\u0631 \u0647\u06AF\u0632\u0627)', tgp_rnd:'\u062A\u0648\u0644\u06CC\u062F \u0633\u06A9\u0631\u062A \u062A\u0635\u0627\u062F\u0641\u06CC', tgp_create:'\u0633\u0627\u062E\u062A \u0648 \u0641\u0639\u0627\u0644\u200C\u0633\u0627\u0632\u06CC',
@@ -1417,16 +1754,22 @@ const I18N = {
   en: {
     tab_dash:'Dashboard', tab_users:'Users', tab_scan:'Scanner', tab_multi:'Multi-Location',
     refresh:'Refresh', kpi_users:'Active Users', kpi_traffic:'Total Traffic', kpi_pool:'Proxy Pool', kpi_core:'Core & Version',
-    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel', clients_title:'Recommended Client Apps', quick_user_btn:'Quick Auto-Create Ready User (50GB \xB7 30d)', opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
+    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel',
+    clients_title:'Recommended Client Apps', orb_test:'Test', orb_vip:'Unlimited',
+    opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
     create_user:'New User', scan_start:'Scan Live Sources', scan_hint:'Live clean Cloudflare endpoints fetched from upstream sources as an interactive list.',
     multi_desc:'Select desired countries; every selected country is guaranteed dedicated nodes in subscriptions.',
     multi_create:'Create Multi-Location User', multi_save:'Save Panel Default', multi_nodes:'Live Nodes for Selected Countries',
-    menu_title:'MiLiOS Control Center', opt_theme:'Light / Dark Theme', opt_gfx:'Animated Background & FX',
-    opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)', opt_backup:'Backup & Restore DB',
-    opt_pass:'Change Admin Password', opt_upd:'Check & Update Core', open:'Open', change:'Change', check:'Check',
+    menu_title:'MiLiOS Control Center', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
+    opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
+    open:'Open', change:'Change', check:'Check',
+    ut_info:'Profile', ut_net:'Ports & dialMode', ut_proxy:'Proxy & Country', ut_adv:'Advanced',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB \xB7 0 Unlimited)', u_exp:'Expiry (Days \xB7 0 Never)',
-    u_country:'Country / Multi-Location', u_ports:'Ports', u_proxyip:'Custom ProxyIP', rnd_proxy:'Random Country',
-    u_cleanips:'User Clean IP List', rnd_clean:'Random', u_note:'Note', cancel:'Cancel', save:'Save',
+    u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
+    u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
+    rnd_proxy_cc:'Random by Country', pick_cc_hint:'Tap a country flag to fetch a live ProxyIP from that region:',
+    u_cleanips:'User Clean IP List', rnd_clean:'Random', u_note:'Note', u_nodes_cnt:'Node Count (0 = Auto)',
+    cancel:'Cancel', save:'Save',
     tgp_title:'Telegram WebProxy (MTProto)', loading:'Loading status...',
     tgp_intro:'Creates a dedicated MTProto-over-WebSocket proxy on this Worker connected directly to Telegram DCs.',
     tgp_name:'Proxy Name', tgp_secret:'Secret (32 hex chars)', tgp_rnd:'Random Secret', tgp_create:'Create & Activate',
@@ -1455,8 +1798,8 @@ function t(k){ return (I18N[STATE.lang] && I18N[STATE.lang][k]) || I18N.en[k] ||
 function applyLang(){
   document.documentElement.lang = STATE.lang;
   document.documentElement.dir = STATE.lang === 'fa' ? 'rtl' : 'ltr';
-  document.getElementById('langBtn').textContent = STATE.lang === 'fa' ? 'EN' : 'FA';
-  document.getElementById('drawerLangTxt').textContent = STATE.lang === 'fa' ? '\u0641\u0627\u0631\u0633\u06CC' : 'English';
+  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = STATE.lang === 'fa' ? 'EN' : 'FA';
+  const dl = document.getElementById('drawerLangTxt'); if (dl) dl.textContent = STATE.lang === 'fa' ? '\u0641\u0627\u0631\u0633\u06CC' : 'English';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);
@@ -1464,34 +1807,22 @@ function applyLang(){
   renderUsers();
   renderMultiGrid();
 }
-
-function toggleLang(){
-  STATE.lang = STATE.lang === 'fa' ? 'en' : 'fa';
-  localStorage.setItem('mili_lang', STATE.lang);
-  applyLang();
-}
+function toggleLang(){ STATE.lang = STATE.lang === 'fa' ? 'en' : 'fa'; localStorage.setItem('mili_lang', STATE.lang); applyLang(); }
 
 function toast(msg){
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window.__tt);
   window.__tt = setTimeout(() => el.classList.remove('show'), 2400);
 }
-
-function cp(text){
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {});
-}
+function cp(text){ if (text) navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {}); }
 
 async function api(path, opts = {}){
-  const r = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-    ...opts
-  });
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
   return r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
 }
-
 function fmtBytes(b){
   b = Number(b) || 0;
   if (b < 1024) return b + ' B';
@@ -1500,7 +1831,7 @@ function fmtBytes(b){
   return (b / 1073741824).toFixed(2) + ' GB';
 }
 
-/* Fluid Liquid-Morph Modal Open from Trigger Button -> Center */
+/* Fluid Modal Open from Trigger Button -> Center */
 function openModal(id, ev){
   const bg = document.getElementById(id);
   if (!bg) return;
@@ -1509,15 +1840,10 @@ function openModal(id, ev){
     let cx = innerWidth / 2, cy = innerHeight / 2;
     if (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) {
       const rect = ev.currentTarget.getBoundingClientRect();
-      cx = rect.left + rect.width / 2;
-      cy = rect.top + rect.height / 2;
-    } else if (window.__lastPt) {
-      cx = window.__lastPt.x; cy = window.__lastPt.y;
-    }
-    const ox = Math.round(cx - innerWidth / 2);
-    const oy = Math.round(cy - innerHeight / 2);
-    card.style.setProperty('--ox', ox + 'px');
-    card.style.setProperty('--oy', oy + 'px');
+      cx = rect.left + rect.width / 2; cy = rect.top + rect.height / 2;
+    } else if (window.__lastPt) { cx = window.__lastPt.x; cy = window.__lastPt.y; }
+    card.style.setProperty('--ox', Math.round(cx - innerWidth / 2) + 'px');
+    card.style.setProperty('--oy', Math.round(cy - innerHeight / 2) + 'px');
   }
   requestAnimationFrame(() => bg.classList.add('open'));
 }
@@ -1530,8 +1856,9 @@ function switchTab(tab){
   if (tab === 'multi') updateMultiPreview();
 }
 
-
+/* Appearance, Themes & Font Studio */
 const THEME_BG = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
+function openThemeModal(ev){ syncAppearanceUI(); openModal('themeModal', ev); }
 function syncAppearanceUI(){
   const th = document.documentElement.getAttribute('data-theme') || 'obsidian';
   const ui = document.documentElement.getAttribute('data-ui') || 'expressive';
@@ -1539,8 +1866,8 @@ function syncAppearanceUI(){
   const fs = localStorage.getItem('mili_fs') || '13.5px';
   document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('on', b.dataset.th === th));
   document.querySelectorAll('#uiModes button').forEach(b => b.classList.toggle('btn-prim', b.dataset.ui === ui));
-  const fsel = document.getElementById('fontSelect'); if (fsel) fsel.value = fn;
-  const ssel = document.getElementById('fsSelect'); if (ssel) ssel.value = fs;
+  setDD('fontSelect', fn);
+  setDD('fsSelect', fs);
 }
 function setTheme(name){
   if (!THEME_BG[name]) name = 'obsidian';
@@ -1549,45 +1876,15 @@ function setTheme(name){
   const meta = document.getElementById('themeMeta');
   if (meta) meta.content = THEME_BG[name];
   syncAppearanceUI();
+  api('/api/settings', { method: 'POST', body: JSON.stringify({ theme: name }) });
 }
-function setUiMode(mode){
-  document.documentElement.setAttribute('data-ui', mode);
-  localStorage.setItem('mili_ui', mode);
-  syncAppearanceUI();
-}
-function setFontFamily(f){
-  document.documentElement.setAttribute('data-font', f);
-  localStorage.setItem('mili_font', f);
-  syncAppearanceUI();
-}
-function setFontSize(sz){
-  document.documentElement.style.setProperty('--fs', sz);
-  localStorage.setItem('mili_fs', sz);
-  syncAppearanceUI();
-}
-
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  document.getElementById('themeMeta').setAttribute('content', next === 'dark' ? '#000000' : '#f3f7f4');
-  document.getElementById('themeTxt').textContent = next === 'dark' ? 'AMOLED' : 'LIGHT';
-  localStorage.setItem('mili_theme', next);
-  api('/api/settings', { method: 'POST', body: JSON.stringify({ theme: next }) });
-}
-function toggleGfx(){
-  const off = document.documentElement.classList.toggle('gfx-off');
-  localStorage.setItem('mili_gfx', off ? '0' : '1');
-  document.getElementById('gfxTxt').textContent = off ? 'OFF' : 'ON';
-}
+function setUiMode(mode){ document.documentElement.setAttribute('data-ui', mode); localStorage.setItem('mili_ui', mode); syncAppearanceUI(); }
+function setFontFamily(f){ document.documentElement.setAttribute('data-font', f); localStorage.setItem('mili_font', f); }
+function setFontSize(sz){ document.documentElement.style.setProperty('--fs', sz); localStorage.setItem('mili_fs', sz); }
 
 /* Dashboard & Users */
 async function loadAll(){
-  const [ov, us, pl] = await Promise.all([
-    api('/api/overview'),
-    api('/api/users'),
-    api('/api/proxy-pool?country=ALL')
-  ]);
+  const [ov, us, pl] = await Promise.all([api('/api/overview'), api('/api/users'), api('/api/proxy-pool?country=ALL')]);
   if (ov.ok) {
     document.getElementById('kpiUsers').textContent = String(ov.active_users ?? 0);
     document.getElementById('kpiUserSub').textContent = (ov.active_users ?? 0) + ' / ' + (ov.total_users ?? 0);
@@ -1596,7 +1893,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v4.0.0 \xB7 ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.0.0 \xB7 ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1604,10 +1901,7 @@ async function loadAll(){
     const regs = (pl.regions || []).slice(0, 6).join(' \xB7 ');
     if (regs) document.getElementById('kpiRegions').textContent = regs;
   }
-  if (us.ok) {
-    STATE.users = us.users || [];
-    renderUsers();
-  }
+  if (us.ok) { STATE.users = us.users || []; renderUsers(); }
   updateMultiPreview();
 }
 
@@ -1624,9 +1918,11 @@ function renderUsers(){
     const singUrl = subUrl + '?format=singbox';
     const statusUrl = ORIGIN + '/status/' + encodeURIComponent(u.username);
     const pct = u.limit_gb > 0 ? Math.min(100, Math.round((u.used_bytes / (u.limit_gb * 1073741824)) * 100)) : 6;
-    const regionLabel = (u.proxy_country || 'AUTO').startsWith('MULTI:')
-      ? 'MULTI (' + u.proxy_country.slice(6).split(',').length + ')'
-      : (u.proxy_country || 'AUTO');
+    const rawCc = u.proxy_country || 'AUTO';
+    const regionLabel = rawCc.startsWith('MULTI:') ? 'MULTI (' + rawCc.slice(6).split(',').length + ')' : rawCc;
+    let extra = {};
+    try { extra = JSON.parse(u.extra_cfg || '{}') || {}; } catch {}
+    const dmBadge = extra.dial_mode_enabled ? '<span class="pill amber">dialMode</span>' : '';
     return \`<div class="ucard">
       <div class="u-head">
         <div>
@@ -1642,7 +1938,8 @@ function renderUsers(){
       <div class="u-bar"><i style="width:\${pct}%"></i></div>
       <div class="u-tags">
         <span class="pill">\${(u.protocol || 'both').toUpperCase()}</span>
-        <span class="pill cyan">\${regionLabel}</span>
+        <span class="pill cyan">\${svgFlag(rawCc)}<span>\${regionLabel}</span></span>
+        \${dmBadge}
       </div>
       <div class="u-acts4">
         <button class="btn sm btn-prim" type="button" onclick="cp('\${subUrl}')">\${t('sub')}</button>
@@ -1666,6 +1963,81 @@ function renderUsers(){
   }).join('');
 }
 
+/* 4-Tab User Studio Helpers */
+function switchUserTab(tab){
+  document.querySelectorAll('#uTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.utab === tab));
+  document.querySelectorAll('#userModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'upane-' + tab));
+}
+function genRandomUuid(){
+  if (crypto.randomUUID) document.getElementById('uUuidField').value = crypto.randomUUID();
+}
+function toggleSwitch(swId, boxId, force){
+  const sw = document.getElementById(swId);
+  const box = document.getElementById(boxId);
+  if (!sw) return;
+  const on = typeof force === 'boolean' ? force : !sw.classList.contains('on');
+  sw.classList.toggle('on', on);
+  if (box) box.style.display = on ? (box.classList.contains('form-grid') ? 'grid' : 'flex') : 'none';
+}
+function toggleDialMode(force){
+  toggleSwitch('swDialMode', 'dmBody', force);
+}
+function renderDialPresets(){
+  const box = document.getElementById('dmPresets');
+  if (!box) return;
+  box.innerHTML = DIAL_MODE_PRESETS.map(p => \`<button type="button" class="dm-preset" data-dm="\${p}" onclick="pickDialPreset('\${p}')">\${p}</button>\`).join('');
+  highlightDialPreset();
+}
+function pickDialPreset(val){
+  document.getElementById('uDialMode').value = val;
+  highlightDialPreset();
+}
+function highlightDialPreset(){
+  const cur = (document.getElementById('uDialMode').value || '').trim();
+  document.querySelectorAll('#dmPresets .dm-preset').forEach(b => b.classList.toggle('on', b.dataset.dm === cur));
+}
+function renderPortChips(){
+  const tlsBox = document.getElementById('tlsPortsGrid');
+  const httpBox = document.getElementById('httpPortsGrid');
+  if (tlsBox) tlsBox.innerHTML = TLS_PORTS_LIST.map(p => \`<button type="button" class="port-chip" data-port="\${p}" onclick="togglePortChip(\${p})">\${p}</button>\`).join('');
+  if (httpBox) httpBox.innerHTML = HTTP_PORTS_LIST.map(p => \`<button type="button" class="port-chip" data-port="\${p}" onclick="togglePortChip(\${p})">\${p}</button>\`).join('');
+}
+function syncPortChipsFromInput(){
+  const set = new Set((document.getElementById('uPorts').value || '').split(/[\\s,]+/).map(s => Number(s.trim())).filter(Boolean));
+  document.querySelectorAll('.port-chip').forEach(b => b.classList.toggle('on', set.has(Number(b.dataset.port))));
+}
+function togglePortChip(p){
+  const cur = (document.getElementById('uPorts').value || '').split(/[\\s,]+/).map(s => Number(s.trim())).filter(Boolean);
+  const idx = cur.indexOf(p);
+  if (idx >= 0) cur.splice(idx, 1); else cur.push(p);
+  document.getElementById('uPorts').value = cur.length ? cur.join(',') : '443';
+  syncPortChipsFromInput();
+}
+
+function renderProxyCcPicker(){
+  const grid = document.getElementById('proxyCcGrid');
+  if (!grid) return;
+  grid.innerHTML = REGIONS.map(([cc, name]) => \`
+    <button type="button" class="cc-pick-btn" title="\${name}" onclick="fetchRandomProxyByCountry('\${cc}')">
+      \${svgFlag(cc)}<span>\${cc}</span>
+    </button>
+  \`).join('');
+}
+function toggleProxyCountryPicker(force){
+  const box = document.getElementById('proxyCcPicker');
+  if (!box) return;
+  const open = typeof force === 'boolean' ? force : !box.classList.contains('open');
+  box.classList.toggle('open', open);
+}
+async function fetchRandomProxyByCountry(cc){
+  toast('Fetching ' + cc + ' ProxyIP...');
+  const r = await api('/api/random-ips?kind=proxy&country=' + encodeURIComponent(cc) + '&count=1');
+  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No ProxyIP for ' + cc);
+  document.getElementById('uProxyIp').value = r.ips[0];
+  toggleProxyCountryPicker(false);
+  toast(cc + ' ProxyIP: ' + r.ips[0]);
+}
+
 function renderCleanChips(){
   const box = document.getElementById('uCleanList');
   if (!STATE.cleanChips.length) {
@@ -1675,7 +2047,7 @@ function renderCleanChips(){
   box.innerHTML = STATE.cleanChips.map((ip, i) => \`
     <div class="ui-row">
       <span class="ui-row-main">\${ip}</span>
-      <button class="hdr-ico danger" style="width:26px;height:26px" type="button" onclick="removeCleanChip(\${i})">${m.close}</button>
+      <button class="hdr-ico danger" style="width:26px;height:26px" type="button" onclick="removeCleanChip(\${i})">${f.close}</button>
     </div>
   \`).join('');
 }
@@ -1688,68 +2060,99 @@ function addCleanIpChip(){
   renderCleanChips();
 }
 function removeCleanChip(i){ STATE.cleanChips.splice(i, 1); renderCleanChips(); }
+async function pickRandomCleanForUser(){
+  const r = await api('/api/random-ips?kind=clean&country=DE&count=3');
+  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No IPs found');
+  for (const ip of r.ips) { if (!STATE.cleanChips.includes(ip)) STATE.cleanChips.push(ip); }
+  renderCleanChips();
+  toast('+' + r.ips.length + ' Clean IPs');
+}
 
 function openUserModal(uuid, ev){
   const u = uuid ? STATE.users.find(x => x.uuid === uuid) : null;
-  document.getElementById('uUuid').value = u ? u.uuid : '';
+  let extra = {};
+  if (u && u.extra_cfg) { try { extra = JSON.parse(u.extra_cfg) || {}; } catch {} }
+  switchUserTab('info');
+  toggleProxyCountryPicker(false);
+  document.getElementById('uEditUuid').value = u ? u.uuid : '';
   document.getElementById('userModalTitle').textContent = u ? (t('edit') + ': ' + u.username) : t('create_user');
   document.getElementById('uName').value = u ? u.username : 'mili-' + Math.random().toString(36).slice(2, 6);
-  document.getElementById('uProto').value = u ? u.protocol : 'both';
+  document.getElementById('uUuidField').value = u ? u.uuid : (crypto.randomUUID ? crypto.randomUUID() : '');
+  setDD('uProto', u ? u.protocol : 'both');
   document.getElementById('uLimit').value = u ? u.limit_gb : 50;
   document.getElementById('uExp').value = u && u.expiry_ts > 0 ? Math.max(1, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 30;
-  const sel = document.getElementById('uCountry');
-  const cc = u ? (u.proxy_country || 'AUTO') : 'AUTO';
-  if (![...sel.options].some(o => o.value === cc)) {
-    const opt = document.createElement('option'); opt.value = cc; opt.textContent = cc; sel.appendChild(opt);
-  }
-  sel.value = cc;
-  document.getElementById('uPorts').value = u ? (u.ports || '443,8443,2053,2083') : '443,8443,2053,2083';
+  setDD('uCountry', u ? (u.proxy_country || 'AUTO') : 'AUTO');
+  document.getElementById('uPorts').value = u ? (u.ports || '443,2053,2083,2087,2096,8443') : '443,2053,2083,2087,2096,8443';
+  syncPortChipsFromInput();
   document.getElementById('uProxyIp').value = u ? (u.custom_proxy_ip || '') : '';
   document.getElementById('uNote').value = u ? (u.note || '') : '';
   STATE.cleanChips = u && u.clean_ips ? u.clean_ips.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
   renderCleanChips();
+
+  // dialMode & Advanced
+  const isPagesHost = location.hostname.endsWith('.pages.dev');
+  const dmOn = typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost;
+  document.getElementById('uDialMode').value = extra.dial_mode || 'Decoy222.auto.chatgpt.com';
+  toggleDialMode(dmOn);
+  highlightDialPreset();
+
+  setDD('uFp', extra.fp || 'chrome');
+  setDD('uAlpn', extra.alpn || 'http/1.1');
+  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2048';
+  document.getElementById('uNodeCount').value = extra.node_count || 0;
+  document.getElementById('uSni').value = extra.sni || '';
+  toggleSwitch('swFrag', 'fragOpts', u ? u.fragment_enabled === 1 : false);
+  document.getElementById('uFragLen').value = extra.fragment_len || '10-20';
+  document.getElementById('uFragInt').value = extra.fragment_interval || '10-20';
+  toggleSwitch('swEch', 'echOpts', u ? u.ech_enabled === 1 : false);
+  document.getElementById('uEchDom').value = extra.ech_domain || '';
+  document.getElementById('uEchDoh').value = extra.ech_doh || 'https://223.5.5.5/dns-query';
+
   openModal('userModal', ev);
 }
 
-async function pickRandomForUser(kind){
-  const ccRaw = document.getElementById('uCountry').value || 'DE';
-  const cc = ccRaw.startsWith('MULTI:') ? ccRaw.slice(6).split(',')[0] : (ccRaw === 'AUTO' ? 'DE' : ccRaw);
-  const r = await api('/api/random-ips?kind=' + kind + '&country=' + encodeURIComponent(cc) + '&count=3');
-  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No IPs found');
-  if (kind === 'proxy') {
-    document.getElementById('uProxyIp').value = r.ips[0];
-    toast('ProxyIP (' + cc + '): ' + r.ips[0]);
-  } else {
-    for (const ip of r.ips) { if (!STATE.cleanChips.includes(ip)) STATE.cleanChips.push(ip); }
-    renderCleanChips();
-    toast('+' + r.ips.length + ' Clean IPs');
-  }
-}
-
 async function saveUser(){
-  const uuid = document.getElementById('uUuid').value;
+  const editUuid = document.getElementById('uEditUuid').value;
+  const extra_cfg = JSON.stringify({
+    dial_mode_enabled: document.getElementById('swDialMode').classList.contains('on'),
+    dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
+    fp: getDD('uFp') || 'chrome',
+    alpn: getDD('uAlpn') || 'http/1.1',
+    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2048',
+    node_count: Number(document.getElementById('uNodeCount').value) || 0,
+    sni: document.getElementById('uSni').value.trim(),
+    fragment_len: document.getElementById('uFragLen').value.trim() || '10-20',
+    fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
+    ech_domain: document.getElementById('uEchDom').value.trim(),
+    ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://223.5.5.5/dns-query'
+  });
   const payload = {
     username: document.getElementById('uName').value.trim(),
-    protocol: document.getElementById('uProto').value,
+    uuid: document.getElementById('uUuidField').value.trim() || undefined,
+    protocol: getDD('uProto') || 'both',
     limit_gb: Number(document.getElementById('uLimit').value) || 0,
     expiry_days: Number(document.getElementById('uExp').value) || 0,
-    proxy_country: document.getElementById('uCountry').value,
+    proxy_country: getDD('uCountry') || 'AUTO',
     ports: document.getElementById('uPorts').value.trim(),
     custom_proxy_ip: document.getElementById('uProxyIp').value.trim(),
     clean_ips: STATE.cleanChips.join('\\n'),
+    fragment_enabled: document.getElementById('swFrag').classList.contains('on') ? 1 : 0,
+    ech_enabled: document.getElementById('swEch').classList.contains('on') ? 1 : 0,
+    extra_cfg,
     note: document.getElementById('uNote').value.trim()
   };
-  const r = await api(uuid ? '/api/users/' + uuid : '/api/users', {
-    method: uuid ? 'PUT' : 'POST',
+  const r = await api(editUuid ? '/api/users/' + editUuid : '/api/users', {
+    method: editUuid ? 'PUT' : 'POST',
     body: JSON.stringify(payload)
   });
   if (r.ok) { closeModal('userModal'); toast(t('save')); loadAll(); }
   else toast(r.error || 'Error');
 }
 
-async function quickAutoUser(){
-  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({}) });
+async function quickAutoUser(preset){
+  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || '50gb' }) });
   if (r.ok) { toast(r.user.username); loadAll(); }
+  else toast(r.error || 'Error');
 }
 async function toggleUserActive(uuid, val){
   const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ is_active: val }) });
@@ -1764,11 +2167,12 @@ async function deleteUser(uuid){
   if (r.ok) { toast(t('delete')); loadAll(); }
 }
 
-/* Live Scanner (Integrated UI List) */
+/* Live Scanner */
 async function runLiveScanner(){
   const list = document.getElementById('scanList');
   list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">Scanning...</div>';
-  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ count: 30 }) });
+  const kind = getDD('scanKind') || 'ipv4';
+  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ kind, count: 30 }) });
   const ips = r.ips || [];
   document.getElementById('scanCount').textContent = String(ips.length);
   if (!ips.length) { list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">No endpoints returned</div>'; return; }
@@ -1790,14 +2194,15 @@ async function addScannedIp(ip){
   toast('Added: ' + ip);
 }
 
-/* Exact Multi-Location Builder */
+/* Exact Multi-Location Builder (SVG Flags) */
 function renderMultiGrid(){
   const grid = document.getElementById('regGrid');
   if (!grid) return;
   grid.innerHTML = REGIONS.map(([cc, name]) => {
     const on = STATE.multiSet.has(cc);
     return \`<button type="button" class="reg-chip \${on ? 'on' : ''}" onclick="toggleMultiRegion('\${cc}')">
-      <span>\${name}</span><span class="cc-code">\${cc}</span>
+      <span class="reg-chip-l">\${svgFlag(cc)}<span>\${name}</span></span>
+      <span class="cc-code">\${cc}</span>
     </button>\`;
   }).join('');
   document.getElementById('multiCountBadge').textContent = STATE.multiSet.size + ' ' + (STATE.lang === 'fa' ? '\u06A9\u0634\u0648\u0631' : 'regions');
@@ -1815,7 +2220,7 @@ function updateMultiPreview(){
   if (!matched.length) { box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:12px">Select regions above</div>'; return; }
   box.innerHTML = matched.map(e => \`
     <div class="ui-row">
-      <div class="ui-row-main"><span class="cc-code">\${e.country}</span><span>\${e.address}</span></div>
+      <div class="ui-row-main">\${svgFlag(e.country)}<span class="cc-code">\${e.country}</span><span>\${e.address}</span></div>
       <button class="btn sm" type="button" onclick="cp('\${e.address}')">\${t('copy')}</button>
     </div>
   \`).join('');
@@ -1842,12 +2247,11 @@ async function saveMultiDefault(){
   toast(t('save'));
 }
 
-/* Authentic Telegram WebProxy Modal (MTProto over WebSocket) */
+/* Authentic Telegram WebProxy Modal */
 function tgpGenSecret(inputId){
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
-  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  document.getElementById(inputId).value = hex;
+  document.getElementById(inputId).value = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 async function openTgProxyModal(ev){
   openModal('tgProxyModal', ev);
@@ -1914,7 +2318,7 @@ async function tgpCheckHealth(){
   toast(r.ok ? 'Health OK (' + r.carrier + ')' : 'Proxy inactive');
 }
 
-/* Full Working Backup Export & Import */
+/* Backup Export & Import */
 async function exportBackup(){
   const r = await api('/api/backup/export');
   if (!r.ok) return toast('Export failed');
@@ -1943,9 +2347,7 @@ async function importBackup(){
     toast('Restored: ' + (r.restored_users || 0) + ' users, ' + (r.restored_settings || 0) + ' settings');
     closeModal('backupModal');
     loadAll();
-  } else {
-    toast(r.error || 'Import failed');
-  }
+  } else toast(r.error || 'Import failed');
 }
 
 /* Password & Edge Update */
@@ -1959,8 +2361,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '4.0.0');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '4.0.0');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '6.0.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.0.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -1969,28 +2371,70 @@ async function applyEdgeUpdate(){
   if (r.ok) { toast('Updated to v' + (r.version || 'latest')); setTimeout(() => location.reload(), 1200); }
   else toast(r.error || 'Update requires CF_API_TOKEN');
 }
-async function doLogout(){
-  await api('/api/logout', { method: 'POST' });
-  location.reload();
-}
+async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
 
-/* Init */
+/* Mount All Custom Dropdowns & Initialize */
 (function init(){
-  const st = localStorage.getItem('mili_theme');
-  if (st) {
-    document.documentElement.setAttribute('data-theme', st);
-    document.getElementById('themeMeta').setAttribute('content', st === 'dark' ? '#000000' : '#f3f7f4');
-    document.getElementById('themeTxt').textContent = st === 'dark' ? 'AMOLED' : 'LIGHT';
-  }
-  if (localStorage.getItem('mili_gfx') === '0') {
-    document.documentElement.classList.add('gfx-off');
-    document.getElementById('gfxTxt').textContent = 'OFF';
-  }
+  mountDD('scanKind', [
+    { value:'ipv4', label:'IPv4 Clean' },
+    { value:'ipv6', label:'IPv6 Clean' },
+    { value:'domain', label:'Edge Domains' },
+    { value:'proxyip', label:'ProxyIP' },
+    { value:'socks5', label:'SOCKS5' }
+  ], 'ipv4');
+
+  mountDD('uProto', [
+    { value:'both', label:'Dual (VL + TR)' },
+    { value:'vless', label:'Primary Core (VL)' },
+    { value:'trojan', label:'Secondary Core (TR)' }
+  ], 'both');
+
+  mountDD('uCountry', [
+    { value:'AUTO', label:'AUTO (Smart)', icon: svgFlag('AUTO') },
+    { value:'MULTI:DE,NL,FI,GB,US', label:'MULTI (DE,NL,FI,GB,US)', icon: svgFlag('MULTI') },
+    ...REGIONS.map(([cc, name]) => ({ value: cc, label: cc + ' - ' + name, icon: svgFlag(cc) }))
+  ], 'AUTO');
+
+  mountDD('uFp', [
+    { value:'chrome', label:'Chrome (Default)' },
+    { value:'firefox', label:'Firefox' },
+    { value:'safari', label:'Safari' },
+    { value:'ios', label:'iOS' },
+    { value:'android', label:'Android' },
+    { value:'edge', label:'Edge' },
+    { value:'random', label:'Random' }
+  ], 'chrome');
+
+  mountDD('uAlpn', [
+    { value:'http/1.1', label:'http/1.1 (Recommended)' },
+    { value:'h2,http/1.1', label:'h2,http/1.1' },
+    { value:'h2', label:'h2' }
+  ], 'http/1.1');
+
+  mountDD('fontSelect', [
+    { value:'vazirmatn', label:'Vazirmatn (Default)' },
+    { value:'system', label:'System UI (Fastest)' },
+    { value:'mono', label:'Mono Technical' }
+  ], localStorage.getItem('mili_font') || 'vazirmatn', v => setFontFamily(v));
+
+  mountDD('fsSelect', [
+    { value:'12px', label:'12px (Small)' },
+    { value:'13px', label:'13px (Compact)' },
+    { value:'13.5px', label:'13.5px (Default)' },
+    { value:'14.5px', label:'14.5px (Comfortable)' },
+    { value:'15.5px', label:'15.5px (Large)' }
+  ], localStorage.getItem('mili_fs') || '13.5px', v => setFontSize(v));
+
+  renderPortChips();
+  renderDialPresets();
+  renderProxyCcPicker();
+  syncAppearanceUI();
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   applyLang();
   loadAll();
 })();
 <\/script>
-</body></html>`}function Ue(e,t){let n=(e||t).trim();return n.startsWith("/")?n.length>1&&n.endsWith("/")?n.slice(0,-1):n:"/"+n}function vn(e){let t=atob(e),n=new Uint8Array(t.length);for(let a=0;a<t.length;a++)n[a]=t.charCodeAt(a);return n}async function Pe(e,t){let n=await Q(e,t);return n||(await F(e)).find(o=>o.username.toLowerCase()===t.toLowerCase())||null}var aa={async fetch(e,t,n){try{let a=new URL(e.url),o=a.pathname,l=e.headers.get("Upgrade");if(l&&l.toLowerCase()==="websocket")return o==="/api/v1/ws"?await fe(e,t,n,a):await ee(e,t,n);if(o==="/api/v1/session")return await he(e,t,n,a);if(o==="/"||o==="/healthz"){let c=await me(e,t,a);if(c)return c}let r=await C(t),i=Ue(r.panel_path,"/mili"),s=Ue(r.sub_path,"/sub");if(o==="/robots.txt")return new Response(`User-agent: *
+</body></html>`}function De(e,t){let n=(e||t).trim();return n.startsWith("/")?n.length>1&&n.endsWith("/")?n.slice(0,-1):n:"/"+n}function _n(e){let t=atob(e),n=new Uint8Array(t.length);for(let a=0;a<t.length;a++)n[a]=t.charCodeAt(a);return n}async function Me(e,t){let n=await Q(e,t);return n||(await H(e)).find(r=>r.username.toLowerCase()===t.toLowerCase())||null}var ia={async fetch(e,t,n){try{let a=new URL(e.url),r=a.pathname,l=e.headers.get("Upgrade");if(l&&l.toLowerCase()==="websocket")return r==="/api/v1/ws"?await he(e,t,n,a):await ne(e,t,n);if(r==="/api/v1/session")return await be(e,t,n,a);if(r==="/"||r==="/healthz"){let i=await me(e,t,a);if(i)return i}let o=await C(t),c=De(o.panel_path,"/mili"),s=De(o.sub_path,"/sub");if(r==="/robots.txt")return new Response(`User-agent: *
 Disallow: /
-`,{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"public, max-age=86400"}});if(o==="/manifest.webmanifest"||o==="/manifest.json")return new Response(Ee(i),{headers:{"Content-Type":"application/manifest+json; charset=utf-8","Cache-Control":"no-cache"}});if(o==="/icon-192.png"||o==="/icon-512.png")return new Response(vn(zt).buffer,{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=604800"}});if(o==="/sw.js")return new Response(Se(),{headers:{"Content-Type":"application/javascript; charset=utf-8","Service-Worker-Allowed":"/","Cache-Control":"no-cache"}});if(o.startsWith("/api/"))return await we(e,t,a);if(o.startsWith(s+"/")){let c=decodeURIComponent(o.slice(s.length+1).split("/")[0]||""),d=await Pe(t,c);if(!d||!d.is_active)return new Response("Subscription not found or inactive",{status:404});let p=a.searchParams.get("format")||"",u=e.headers.get("User-Agent")||"";return _e(d,a.host,r,p,u)}if(o.startsWith("/status/")){let c=decodeURIComponent(o.slice(8).split("/")[0]||""),d=await Pe(t,c);return d?new Response(Te(d,a.origin,s,r.theme),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}}):new Response("User not found",{status:404})}if(o===i||o===i+"/"){let c=await $t(t),d={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"};return c?await Ft(e,t)?new Response(Ce(r,a.origin,i,s),{headers:d}):new Response(jt("login",r.theme,i),{headers:d}):new Response(jt("setup",r.theme,i),{headers:d})}return await ne(e,r)}catch{return new Response(JSON.stringify({ok:!1,error:"Edge gateway recovered from transient fault"}),{status:500,headers:{"Content-Type":"application/json; charset=utf-8"}})}},async scheduled(e,t,n){n.waitUntil((async()=>{try{await k(t),t.DB&&await t.DB.prepare("UPDATE users SET is_active = 0 WHERE expiry_ts > 0 AND expiry_ts < ? AND is_active = 1").bind(Date.now()).run()}catch{}})())}};export{aa as default};
+`,{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"public, max-age=86400"}});if(r==="/manifest.webmanifest"||r==="/manifest.json")return new Response(Pe(c),{headers:{"Content-Type":"application/manifest+json; charset=utf-8","Cache-Control":"no-cache"}});if(r==="/icon-192.png"||r==="/icon-512.png")return new Response(_n(jt).buffer,{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=604800"}});if(r==="/sw.js")return new Response(Ue(),{headers:{"Content-Type":"application/javascript; charset=utf-8","Service-Worker-Allowed":"/","Cache-Control":"no-cache"}});if(r.startsWith("/api/"))return await ke(e,t,a);if(r.startsWith(s+"/")){let i=decodeURIComponent(r.slice(s.length+1).split("/")[0]||""),d=await Me(t,i);if(!d||!d.is_active)return new Response("Subscription not found or inactive",{status:404});let p=a.searchParams.get("format")||"",u=e.headers.get("User-Agent")||"";return Ce(d,a.host,o,p,u,t.DEFAULT_DIAL_MODE||"")}if(r.startsWith("/status/")){let i=decodeURIComponent(r.slice(8).split("/")[0]||""),d=await Me(t,i);return d?new Response(Ie(d,a.origin,s,o.theme),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}}):new Response("User not found",{status:404})}if(r===c||r===c+"/"){let i=await Ft(t),d={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"};return i?await $t(e,t)?new Response(Le(o,a.origin,c,s),{headers:d}):new Response(Jt("login",o.theme,c),{headers:d}):new Response(Jt("setup",o.theme,c),{headers:d})}return await ae(e,o)}catch{return new Response(JSON.stringify({ok:!1,error:"Edge gateway recovered from transient fault"}),{status:500,headers:{"Content-Type":"application/json; charset=utf-8"}})}},async scheduled(e,t,n){n.waitUntil((async()=>{try{await _(t),t.DB&&await t.DB.prepare("UPDATE users SET is_active = 0 WHERE expiry_ts > 0 AND expiry_ts < ? AND is_active = 1").bind(Date.now()).run()}catch{}})())}};export{ia as default};

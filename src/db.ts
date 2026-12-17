@@ -49,7 +49,8 @@ const SCHEMA_STATEMENTS = [
     ech_enabled INTEGER DEFAULT 0,
     note TEXT DEFAULT '',
     created_at INTEGER DEFAULT 0,
-    last_seen INTEGER DEFAULT 0
+    last_seen INTEGER DEFAULT 0,
+    extra_cfg TEXT DEFAULT '{}'
   )`,
   `CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
@@ -101,7 +102,8 @@ export async function ensureSchema(env: Env): Promise<{ mode: 'd1' | 'kv' | 'mem
           ['ports', "TEXT DEFAULT '443,8443,2053,2083'"],
           ['fragment_enabled', 'INTEGER DEFAULT 1'],
           ['ech_enabled', 'INTEGER DEFAULT 0'],
-          ['last_seen', 'INTEGER DEFAULT 0']
+          ['last_seen', 'INTEGER DEFAULT 0'],
+          ['extra_cfg', "TEXT DEFAULT '{}'"]
         ];
         for (const [col, def] of expectedCols) {
           if (!uNames.has(col)) {

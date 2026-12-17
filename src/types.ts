@@ -37,6 +37,7 @@ export interface Env {
   WORKER_NAME?: string;
   DEFAULT_PROXY_COUNTRY?: string;
   DEFAULT_PROXY_IP?: string;
+  DEFAULT_DIAL_MODE?: string;
 }
 
 export interface UserRecord {
@@ -57,6 +58,7 @@ export interface UserRecord {
   note: string;
   created_at: number;
   last_seen: number;
+  extra_cfg?: string;
 }
 
 export interface ProxyPoolEntry {

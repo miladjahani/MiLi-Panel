@@ -1,0 +1,36 @@
+name: Update MiLi IP Lists
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update-ips:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch and refresh ProxyIP & Clean IPv4 lists
+        run: node scripts/update-ips.mjs
+
+      - name: Commit updated IP lists
+        run: |
+          git config user.name "MiLi-IP-Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No IP changes detected."
+          else
+            git commit -m "chore(ips): refresh live ProxyIP and clean IPv4 pools"
+            git push
+          fi

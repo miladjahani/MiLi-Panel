@@ -110,7 +110,7 @@ export default {
         }
         const fmt = url.searchParams.get('format') || '';
         const ua = request.headers.get('User-Agent') || '';
-        return buildSubResponse(user, url.host, settings, fmt, ua);
+        return buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
       }
 
       // 8. Client Status Page: /status/:uuid OR /status/:username

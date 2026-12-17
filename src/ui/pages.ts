@@ -33,11 +33,11 @@ const SVG = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
   palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>`,
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>',
   layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>',
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6L5.6 18.4"/></svg>',
-  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>'
+  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>',
+  chev: '<svg class="m3-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>'
 };
 
 const BG_AND_FX_SCRIPT = `
@@ -68,8 +68,8 @@ export function renderManifestJson(panelPath: string): string {
       scope: '/',
       display: 'standalone',
       orientation: 'portrait',
-      background_color: '#000000',
-      theme_color: '#000000',
+      background_color: '#0b0d12',
+      theme_color: '#0b0d12',
       icons: [
         { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
@@ -81,7 +81,7 @@ export function renderManifestJson(panelPath: string): string {
 }
 
 export function renderServiceWorkerJs(): string {
-  return `const CACHE='milios-v4';
+  return `const CACHE='milios-v6';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.pathname==='/icon-192.png'||u.pathname==='/icon-512.png'||u.pathname==='/manifest.webmanifest'){e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;}))));}});`;
@@ -90,16 +90,16 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new
 export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string): string {
   const isSetup = mode === 'setup';
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme || 'dark')}">
+<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v6.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -109,11 +109,11 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v4.0</span>
+          <span class="brand-name">MiLiOS v6.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
-      <button class="hdr-ico lang-pill" type="button" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn">EN</button>
     </div>
     <p id="authDesc" style="margin:0;color:var(--muted);font-size:13px">
       ${isSetup ? 'یک رمز عبور امن (حداقل ۶ کاراکتر) برای مدیریت پنل تنظیم کنید.' : 'برای ورود به کنسول مدیریت، رمز عبور پنل را وارد کنید.'}
@@ -170,12 +170,12 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
   const pct = user.limit_gb > 0 ? Math.min(100, Math.round((user.used_bytes / (user.limit_gb * 1024 * 1024 * 1024)) * 100)) : 8;
   const expText = user.expiry_ts > 0 ? new Date(user.expiry_ts).toISOString().split('T')[0] : 'No Expiry';
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme || 'dark')}">
+<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>${esc(user.username)} | MiLiOS Status</title>
 <style>${PANEL_STYLES}</style>
@@ -193,7 +193,7 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <span class="pill ${user.is_active ? '' : 'danger'}">${user.is_active ? 'ACTIVE' : 'DISABLED'}</span>
-        <a class="hdr-ico tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${SVG.send}</a>
+        <a class="hdr-ico ic-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${SVG.send}</a>
       </div>
     </div>
     <div class="kv-card">
@@ -214,60 +214,6 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
     </div>
   </div>
 </div>
-<!-- MODAL 7: APPEARANCE, THEMES, UI LAYOUT & FONT STUDIO -->
-<div class="modal-bg" id="themeModal" onclick="bgClose(event,'themeModal')">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">${SVG.palette}<span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span></div>
-      <button class="hdr-ico" type="button" onclick="closeModal('themeModal')">${SVG.close}</button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label data-i18n="th_palette">انتخاب تم مدرن</label>
-        <div class="swatch-grid" id="themeSwatches">
-          <button class="swatch" type="button" data-th="obsidian" onclick="setTheme('obsidian')"><span class="swatch-dot" style="background:#10b981"></span>M3E Obsidian</button>
-          <button class="swatch" type="button" data-th="oled" onclick="setTheme('oled')"><span class="swatch-dot" style="background:#000000;box-shadow:inset 0 0 0 2px #2dd4bf"></span>Pure OLED</button>
-          <button class="swatch" type="button" data-th="slate" onclick="setTheme('slate')"><span class="swatch-dot" style="background:#38bdf8"></span>Liquid Slate</button>
-          <button class="swatch" type="button" data-th="dusk" onclick="setTheme('dusk')"><span class="swatch-dot" style="background:#ff9e7d"></span>Expressive Dusk</button>
-          <button class="swatch" type="button" data-th="frost" onclick="setTheme('frost')"><span class="swatch-dot" style="background:#f4f6f9;box-shadow:inset 0 0 0 2px #059669"></span>Nordic Light</button>
-          <button class="swatch" type="button" data-th="sand" onclick="setTheme('sand')"><span class="swatch-dot" style="background:#fbf6ee;box-shadow:inset 0 0 0 2px #a8330f"></span>Warm Paper</button>
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="th_layout">سبک رابط کاربری</label>
-        <div class="u-acts4" style="grid-template-columns:repeat(3,1fr)" id="uiModes">
-          <button class="btn sm" type="button" data-ui="expressive" onclick="setUiMode('expressive')">M3E Pill</button>
-          <button class="btn sm" type="button" data-ui="minimal" onclick="setUiMode('minimal')">Minimal Flat</button>
-          <button class="btn sm" type="button" data-ui="compact" onclick="setUiMode('compact')">Compact</button>
-        </div>
-      </div>
-      <div class="form-grid">
-        <div class="field">
-          <label data-i18n="th_font">فونت رابط کاربری</label>
-          <select id="fontSelect" onchange="setFontFamily(this.value)">
-            <option value="vazirmatn">Vazirmatn (Default)</option>
-            <option value="system">System UI (Fastest)</option>
-            <option value="mono">Mono Technical</option>
-          </select>
-        </div>
-        <div class="field">
-          <label data-i18n="th_fs">اندازه فونت</label>
-          <select id="fsSelect" onchange="setFontSize(this.value)">
-            <option value="12px">12px (Small)</option>
-            <option value="13px">13px (Compact)</option>
-            <option value="13.5px">13.5px (Default)</option>
-            <option value="14.5px">14.5px (Comfortable)</option>
-            <option value="15.5px">15.5px (Large)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-prim" type="button" onclick="closeModal('themeModal')" data-i18n="save">ذخیره و بستن</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 <script>
 ${BG_AND_FX_SCRIPT}
@@ -282,38 +228,38 @@ export function renderDashboardPage(
   panelPath: string,
   subPath: string
 ): string {
-  const theme = settings.theme || 'dark';
+  const theme = settings.theme || 'obsidian';
   return `<!doctype html>
 <html lang="fa" dir="rtl" data-theme="${esc(theme)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#000000" id="themeMeta">
+<meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v5.0 | Edge Panel</title>
+<title>MiLiOS v6.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
 
 <div class="shell">
-  <!-- Header: ZERO borders around icon buttons -->
+  <!-- Header: ZERO borders around icon buttons, semantic colors -->
   <header class="topbar">
     <div class="brand-grp">
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v5.0.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v6.0.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn" title="FA / EN">EN</button>
       <button class="hdr-ico ic-tg" type="button" onclick="openTgProxyModal(event)" title="Telegram WebProxy">${SVG.send}</button>
       <button class="hdr-ico ic-backup" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${SVG.db}</button>
-      <button class="hdr-ico ic-theme" type="button" onclick="openModal('themeModal', event)" title="Themes & Fonts">${SVG.palette}</button>
+      <button class="hdr-ico ic-theme" type="button" onclick="openThemeModal(event)" title="Themes & Fonts">${SVG.palette}</button>
       <button class="hdr-ico ic-update" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${SVG.download}<span class="dot"></span></button>
       <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event)" title="Security">${SVG.lock}</button>
       <button class="hdr-ico ic-menu" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${SVG.menu}</button>
@@ -356,7 +302,7 @@ export function renderDashboardPage(
         </div>
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_core">هسته و نسخه</span>${SVG.layers}</div>
-          <div class="kpi-val">v5.0</div>
+          <div class="kpi-val">v6.0</div>
           <div class="kpi-sub"><span class="pill" id="kpiAutoUpd">OTA</span><span id="kpiProto">Dual-Core</span></div>
         </div>
       </div>
@@ -377,7 +323,7 @@ export function renderDashboardPage(
     </div>
   </section>
 
-  <!-- WINDOW 2: USERS -->
+  <!-- WINDOW 2: USERS (WITH CIRCULAR THEME-HARMONIZED QUICK-CREATE ORBS) -->
   <section class="win" id="win-users">
     <div class="win-head">
       <div class="win-title">${SVG.users}<span data-i18n="tab_users">کاربران</span></div>
@@ -386,25 +332,38 @@ export function renderDashboardPage(
       </div>
     </div>
     <div class="win-body">
-      <button class="quick-cta" type="button" onclick="quickAutoUser()">
-        ${SVG.bolt}<span data-i18n="quick_user_btn">ساخت خودکار کاربر آماده (۵۰ گیگ · ۳۰ روز)</span>
-      </button>
+      <div class="orb-strip">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('test')">
+          <span class="orb-ring" style="--orb-c:var(--c-tg)">1G<small>3d</small></span>
+          <span class="orb-lbl" data-i18n="orb_test">تست</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('10gb')">
+          <span class="orb-ring" style="--orb-c:var(--c-lang)">10G<small>30d</small></span>
+          <span class="orb-lbl">10GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('50gb')">
+          <span class="orb-ring" style="--orb-c:var(--accent)">50G<small>30d</small></span>
+          <span class="orb-lbl">50GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('100gb')">
+          <span class="orb-ring" style="--orb-c:var(--c-theme)">100G<small>30d</small></span>
+          <span class="orb-lbl">100GB</span>
+        </button>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('vip')">
+          <span class="orb-ring" style="--orb-c:var(--c-amber)">VIP<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_vip">نامحدود</span>
+        </button>
+      </div>
       <div class="user-grid" id="userGrid"></div>
     </div>
   </section>
 
-  <!-- WINDOW 3: LIVE SCANNER -->
+  <!-- WINDOW 3: LIVE SCANNER (CUSTOM IN-UI DROPDOWN) -->
   <section class="win" id="win-scan">
     <div class="win-head">
       <div class="win-title">${SVG.radar}<span data-i18n="tab_scan">اسکنر زنده</span></div>
       <div class="win-tools">
-        <select id="scanKind" style="width:auto;height:31px;padding:0 10px;font-size:11.5px;border-radius:99px">
-          <option value="ipv4">IPv4 Clean</option>
-          <option value="ipv6">IPv6 Clean</option>
-          <option value="domain">Edge Domains</option>
-          <option value="proxyip">ProxyIP</option>
-          <option value="socks5">SOCKS5</option>
-        </select>
+        <div class="m3-dd inline" id="dd-scanKind"></div>
         <button class="btn sm btn-prim" type="button" onclick="runLiveScanner()">${SVG.radar}<span data-i18n="scan_start">اسکن زنده</span></button>
       </div>
     </div>
@@ -417,7 +376,7 @@ export function renderDashboardPage(
     </div>
   </section>
 
-  <!-- WINDOW 4: MULTI-LOCATION -->
+  <!-- WINDOW 4: MULTI-LOCATION (WITH CRISP SVG FLAGS) -->
   <section class="win" id="win-multi">
     <div class="win-head">
       <div class="win-title">${SVG.globe}<span data-i18n="tab_multi">چندلوکیشن</span></div>
@@ -449,7 +408,7 @@ export function renderDashboardPage(
       <div class="ui-list" style="max-height:none">
         <div class="ui-row">
           <span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span>
-          <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openModal('themeModal',event)">${SVG.palette}<span data-i18n="open">باز کردن</span></button>
+          <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openThemeModal(event)">${SVG.palette}<span data-i18n="open">باز کردن</span></button>
         </div>
         <div class="ui-row">
           <span data-i18n="core_tg">کانال تلگرام @miliconfig</span>
@@ -480,7 +439,7 @@ export function renderDashboardPage(
   </div>
 </div>
 
-<!-- MODAL 2: USER EDITOR (WITH INTEGRATED CLEAN IP LIST & RANDOM PICKERS) -->
+<!-- MODAL 2: 4-TAB PROFESSIONAL USER STUDIO (FULL SETTINGS + dialMode + SVG FLAG RANDOM PROXYIP) -->
 <div class="modal-bg" id="userModal" onclick="bgClose(event,'userModal')">
   <div class="modal-card">
     <div class="modal-head">
@@ -488,54 +447,132 @@ export function renderDashboardPage(
       <button class="hdr-ico" type="button" onclick="closeModal('userModal')">${SVG.close}</button>
     </div>
     <div class="modal-body">
-      <input type="hidden" id="uUuid">
-      <div class="form-grid">
-        <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" placeholder="mili-user"></div>
-        <div class="field"><label data-i18n="u_proto">پروتکل</label>
-          <select id="uProto">
-            <option value="both">Dual (VL + TR)</option>
-            <option value="vless">Primary Core</option>
-            <option value="trojan">Secondary Core</option>
-          </select>
-        </div>
-        <div class="field"><label data-i18n="u_limit">حجم مجاز (GB · 0 نامحدود)</label><input type="number" id="uLimit" value="50" min="0"></div>
-        <div class="field"><label data-i18n="u_exp">انقضا (روز · 0 نامحدود)</label><input type="number" id="uExp" value="30" min="0"></div>
-        <div class="field"><label data-i18n="u_country">کشور / چندلوکیشن</label>
-          <select id="uCountry">
-            <option value="AUTO">AUTO</option>
-            <option value="MULTI:DE,NL,FI,GB,US">MULTI (DE,NL,FI,GB,US)</option>
-            <option value="DE">DE - Germany</option>
-            <option value="NL">NL - Netherlands</option>
-            <option value="FI">FI - Finland</option>
-            <option value="GB">GB - United Kingdom</option>
-            <option value="US">US - United States</option>
-            <option value="FR">FR - France</option>
-            <option value="SG">SG - Singapore</option>
-            <option value="TR">TR - Turkey</option>
-            <option value="JP">JP - Japan</option>
-            <option value="SE">SE - Sweden</option>
-            <option value="CH">CH - Switzerland</option>
-          </select>
-        </div>
-        <div class="field"><label data-i18n="u_ports">پورت‌ها</label><input type="text" id="uPorts" class="mono" value="443,8443,2053,2083"></div>
+      <input type="hidden" id="uEditUuid">
+      <div class="u-tabs" id="uTabs">
+        <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')" data-i18n="ut_info">مشخصات</button>
+        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">پورت و dialMode</button>
+        <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')" data-i18n="ut_proxy">پروکسی و کشور</button>
+        <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')" data-i18n="ut_adv">پیشرفته</button>
       </div>
-      <div class="field">
-        <label data-i18n="u_proxyip">ProxyIP اختصاصی (اختیاری)</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="uProxyIp" class="mono" placeholder="ip:port">
-          <button class="btn sm btn-prim" type="button" onclick="pickRandomForUser('proxy')">${SVG.spark}<span data-i18n="rnd_proxy">تصادفی کشور</span></button>
+
+      <!-- TAB 1: INFO -->
+      <div class="u-pane on" id="upane-info">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" placeholder="mili-user"></div>
+          <div class="field"><label data-i18n="u_proto">پروتکل</label><div class="m3-dd" id="dd-uProto"></div></div>
+          <div class="field"><label data-i18n="u_limit">حجم مجاز (GB · 0 نامحدود)</label><input type="number" id="uLimit" value="50" min="0"></div>
+          <div class="field"><label data-i18n="u_exp">انقضا (روز · 0 نامحدود)</label><input type="number" id="uExp" value="30" min="0"></div>
+        </div>
+        <div class="field">
+          <label>UUID</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uUuidField" class="mono" placeholder="auto-generated">
+            <button class="btn sm" type="button" onclick="genRandomUuid()" title="Random UUID">${SVG.refresh}</button>
+          </div>
+        </div>
+        <div class="field"><label data-i18n="u_note">یادداشت</label><input type="text" id="uNote" placeholder=""></div>
+      </div>
+
+      <!-- TAB 2: PORTS, CLEAN IP & dialMode -->
+      <div class="u-pane" id="upane-net">
+        <div class="field">
+          <label data-i18n="u_ports_tls">پورت‌های TLS (کلیک برای فعال/غیرفعال)</label>
+          <div class="port-grid" id="tlsPortsGrid"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="u_ports_http">پورت‌های بدون TLS (HTTP)</label>
+          <div class="port-grid" id="httpPortsGrid"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="u_ports">پورت‌های انتخاب‌شده</label>
+          <input type="text" id="uPorts" class="mono" value="443,2053,2083,2087,2096,8443" oninput="syncPortChipsFromInput()">
+        </div>
+
+        <!-- dialMode Studio Card -->
+        <div class="dm-card">
+          <div class="dm-head">
+            <div class="dm-title">${SVG.bolt}<span>تنظیمات dialMode</span><span class="pill amber">Pages Ready</span></div>
+            <button type="button" class="m3-sw" id="swDialMode" style="--sw-c:var(--c-amber)" onclick="toggleDialMode()" aria-label="Toggle dialMode"></button>
+          </div>
+          <div id="dmBody" style="display:none;flex-direction:column;gap:8px">
+            <div class="field">
+              <label>مقدار dialMode (قابل ویرایش)</label>
+              <input type="text" id="uDialMode" class="mono" value="Decoy222.auto.chatgpt.com" oninput="highlightDialPreset()">
+            </div>
+            <div class="field">
+              <label>مقادیر آماده (کلیک برای جایگذاری)</label>
+              <div class="dm-presets" id="dmPresets"></div>
+            </div>
+            <div class="dm-info">مزیت ویژه: با فعال کردن این قابلیت، کانفیگ‌های پنل‌های مستقر روی کلودفلر پیجز (pages.dev) نیز بدون نیاز به ست کردن دامنه شخصی به‌راحتی متصل می‌شوند.</div>
+            <div class="dm-warn">هشدار: این تنظیمات فقط روی کانفیگ‌های TLS اعمال می‌شود و روی شدوساکس و پورت‌های بدون TLS اعمال نمی‌شود.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="u_cleanips">لیست آی‌پی‌های تمیز کاربر</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uCleanInput" class="mono" placeholder="162.159.198.1:443">
+            <button class="btn sm" type="button" onclick="addCleanIpChip()">${SVG.plus}</button>
+            <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
+          </div>
+          <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:4px"></div>
         </div>
       </div>
-      <div class="field">
-        <label data-i18n="u_cleanips">لیست آی‌پی‌های تمیز کاربر</label>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="uCleanInput" class="mono" placeholder="162.159.198.1:443">
-          <button class="btn sm" type="button" onclick="addCleanIpChip()">${SVG.plus}</button>
-          <button class="btn sm btn-prim" type="button" onclick="pickRandomForUser('clean')">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
+
+      <!-- TAB 3: PROXY & COUNTRY (SVG FLAGS + COUNTRY-FLAG RANDOM PROXYIP PICKER) -->
+      <div class="u-pane" id="upane-proxy">
+        <div class="field">
+          <label data-i18n="u_country">کشور / چندلوکیشن اشتراک</label>
+          <div class="m3-dd" id="dd-uCountry"></div>
         </div>
-        <div class="ui-list" id="uCleanList" style="max-height:130px;margin-top:6px"></div>
+        <div class="field">
+          <label data-i18n="u_proxyip">ProxyIP اختصاصی (اختیاری)</label>
+          <div style="display:flex;gap:7px">
+            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port">
+            <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">تصادفی با انتخاب کشور</span></button>
+          </div>
+        </div>
+        <div class="cc-picker-box" id="proxyCcPicker">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
+            <span data-i18n="pick_cc_hint">روی پرچم کشور کلیک کنید تا ProxyIP زنده همان کشور انتخاب شود:</span>
+            <button class="hdr-ico" style="width:24px;height:24px" type="button" onclick="toggleProxyCountryPicker(false)">${SVG.close}</button>
+          </div>
+          <div class="cc-picker-grid" id="proxyCcGrid"></div>
+        </div>
       </div>
-      <div class="field"><label data-i18n="u_note">یادداشت</label><input type="text" id="uNote" placeholder=""></div>
+
+      <!-- TAB 4: ADVANCED (FP, ALPN, WS PATH, FRAGMENT, ECH, NODE COUNT) -->
+      <div class="u-pane" id="upane-adv">
+        <div class="form-grid">
+          <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
+          <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
+          <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2048"></div>
+          <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 = خودکار)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
+        </div>
+        <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">TLS Fragment</div>
+            <div style="font-size:11px;color:var(--muted)">تکه‌تکه کردن ClientHello برای عبور از فیلترینگ</div>
+          </div>
+          <button type="button" class="m3-sw" id="swFrag" onclick="toggleSwitch('swFrag','fragOpts')"></button>
+        </div>
+        <div id="fragOpts" class="form-grid" style="display:none">
+          <div class="field"><label>Fragment Length</label><input type="text" id="uFragLen" class="mono" value="10-20"></div>
+          <div class="field"><label>Fragment Interval (ms)</label><input type="text" id="uFragInt" class="mono" value="10-20"></div>
+        </div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">Encrypted Client Hello (ECH)</div>
+            <div style="font-size:11px;color:var(--muted)">رمزنگاری SNI در اتصال‌های TLS</div>
+          </div>
+          <button type="button" class="m3-sw" id="swEch" onclick="toggleSwitch('swEch','echOpts')"></button>
+        </div>
+        <div id="echOpts" class="form-grid" style="display:none">
+          <div class="field"><label>ECH Domain</label><input type="text" id="uEchDom" class="mono" placeholder="cloudflare-ech.com"></div>
+          <div class="field"><label>DoH Resolver</label><input type="text" id="uEchDoh" class="mono" value="https://223.5.5.5/dns-query"></div>
+        </div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" onclick="closeModal('userModal')" data-i18n="cancel">انصراف</button>
@@ -553,8 +590,6 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div id="tgpLoading" style="text-align:center;color:var(--muted);padding:18px" data-i18n="loading">در حال دریافت وضعیت...</div>
-
-      <!-- Create View -->
       <div id="tgpCreateView" style="display:none;flex-direction:column;gap:12px">
         <div style="font-size:12.5px;color:var(--muted)" data-i18n="tgp_intro">پروکسی اختصاصی MTProto روی همین ورکر کلودفلر ساخته می‌شود و مستقیماً به دیتاسنترهای تلگرام متصل می‌گردد.</div>
         <div class="form-grid">
@@ -566,8 +601,6 @@ export function renderDashboardPage(
           <button class="btn btn-tg" type="button" onclick="tgpCreate()">${SVG.send}<span data-i18n="tgp_create">ساخت و فعال‌سازی</span></button>
         </div>
       </div>
-
-      <!-- Manage View -->
       <div id="tgpManageView" style="display:none;flex-direction:column;gap:12px">
         <div class="kv-card">
           <div class="kv-row"><span class="kv-k" data-i18n="tgp_status">وضعیت پروکسی</span><span class="pill" id="tgpStatusBadge">ACTIVE</span></div>
@@ -577,14 +610,12 @@ export function renderDashboardPage(
             <button class="btn sm btn-danger" type="button" onclick="tgpDelete()">${SVG.trash}<span data-i18n="delete">حذف</span></button>
           </div>
         </div>
-
         <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
           <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_traffic">حجم کل</span>${SVG.db}</div><div class="kpi-val" id="tgpTraffic">0 B</div></div>
           <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_today">ریکوئست امروز</span>${SVG.bolt}</div><div class="kpi-val" id="tgpReqToday">0</div></div>
           <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_total">کل ریکوئست</span>${SVG.activity}</div><div class="kpi-val" id="tgpReqTotal">0</div></div>
           <div class="kpi"><div class="kpi-top"><span data-i18n="tgp_online">اتصال زنده</span>${SVG.wifi}</div><div class="kpi-val" id="tgpOnline">0</div></div>
         </div>
-
         <div class="kv-card">
           <div class="kv-row"><span class="kv-k" data-i18n="tgp_secret">سکرت</span><span class="kv-v" id="tgpSecretView">—</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -599,7 +630,6 @@ export function renderDashboardPage(
             </div>
           </div>
         </div>
-
         <div class="kv-card">
           <div class="field"><label data-i18n="tgp_link">لینک اتصال رسمی تلگرام (t.me/webproxy)</label><input type="text" id="tgpLink" class="mono" readonly></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -666,10 +696,54 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v5.0.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.0.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 7: APPEARANCE, THEMES, UI LAYOUT & FONT STUDIO (FIXED INSIDE DASHBOARD!) -->
+<div class="modal-bg" id="themeModal" onclick="bgClose(event,'themeModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${SVG.palette}<span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('themeModal')">${SVG.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label data-i18n="th_palette">انتخاب تم مدرن</label>
+        <div class="swatch-grid" id="themeSwatches">
+          <button class="swatch" type="button" data-th="obsidian" onclick="setTheme('obsidian')"><span class="swatch-dot" style="background:#10b981"></span>M3E Obsidian</button>
+          <button class="swatch" type="button" data-th="oled" onclick="setTheme('oled')"><span class="swatch-dot" style="background:#000000;box-shadow:inset 0 0 0 2px #2dd4bf"></span>Pure OLED</button>
+          <button class="swatch" type="button" data-th="slate" onclick="setTheme('slate')"><span class="swatch-dot" style="background:#38bdf8"></span>Liquid Slate</button>
+          <button class="swatch" type="button" data-th="dusk" onclick="setTheme('dusk')"><span class="swatch-dot" style="background:#ff9e7d"></span>Expressive Dusk</button>
+          <button class="swatch" type="button" data-th="frost" onclick="setTheme('frost')"><span class="swatch-dot" style="background:#f4f6f9;box-shadow:inset 0 0 0 2px #059669"></span>Nordic Light</button>
+          <button class="swatch" type="button" data-th="sand" onclick="setTheme('sand')"><span class="swatch-dot" style="background:#fbf6ee;box-shadow:inset 0 0 0 2px #a8330f"></span>Warm Paper</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="th_layout">سبک رابط کاربری</label>
+        <div class="u-acts4" style="grid-template-columns:repeat(3,1fr)" id="uiModes">
+          <button class="btn sm" type="button" data-ui="expressive" onclick="setUiMode('expressive')">M3E Pill</button>
+          <button class="btn sm" type="button" data-ui="minimal" onclick="setUiMode('minimal')">Minimal Flat</button>
+          <button class="btn sm" type="button" data-ui="compact" onclick="setUiMode('compact')">Compact</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="th_font">فونت رابط کاربری</label>
+          <div class="m3-dd" id="dd-fontSelect"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="th_fs">اندازه فونت</label>
+          <div class="m3-dd" id="dd-fsSelect"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-prim" type="button" onclick="closeModal('themeModal')" data-i18n="save">ذخیره و بستن</button>
     </div>
   </div>
 </div>
@@ -681,6 +755,8 @@ ${BG_AND_FX_SCRIPT}
 const ORIGIN = ${JSON.stringify(origin)};
 const SUB_PATH = ${JSON.stringify(subPath)};
 const PANEL_PATH = ${JSON.stringify(panelPath)};
+const CHEV_SVG = ${JSON.stringify(SVG.chev)};
+
 const REGIONS = [
   ['DE','Germany'],['NL','Netherlands'],['FI','Finland'],['GB','UK'],['US','USA'],
   ['FR','France'],['SG','Singapore'],['JP','Japan'],['TR','Turkey'],['SE','Sweden'],
@@ -688,20 +764,139 @@ const REGIONS = [
   ['KR','Korea'],['AE','UAE'],['IT','Italy'],['ES','Spain'],['AT','Austria'],['BR','Brazil']
 ];
 
+const TLS_PORTS_LIST = [443, 2053, 2083, 2087, 2096, 8443];
+const HTTP_PORTS_LIST = [80, 8080, 8880, 2052, 2082, 2086, 2095];
+
+const DIAL_MODE_PRESETS = [
+  'Decoy222.auto.chatgpt.com',
+  'Decoy222.auto-ipopt.chatgpt.com',
+  'oob.0,0',
+  'oob.0,32',
+  'ttl.10',
+  'ttl.8',
+  'Decoy222.auto.kraken.com',
+  'Decoy222.auto.phantom.app',
+  'Decoy222.auto.cloudflare.com',
+  'Decoy222.auto.speedtest.net',
+  'Decoy222.auto.github.com',
+  'Decoy222.auto.discord.com',
+  'Decoy222.auto.spotify.com',
+  'Decoy222.auto.apple.com',
+  'Decoy222.auto.microsoft.com',
+  'Decoy222.auto.openai.com',
+  'Decoy222.auto.wikipedia.org',
+  'Decoy222.auto.npmjs.com',
+  'Decoy222.auto.digitalocean.com',
+  'Decoy222.auto.oracle.com'
+];
+
+/* Crisp Inline SVG Country Flags (Zero Emojis) */
+function svgFlag(cc){
+  cc = String(cc || 'AUTO').toUpperCase();
+  if (cc.startsWith('MULTI')) cc = 'MULTI';
+  const wrap = inner => '<svg class="svg-flag" viewBox="0 0 21 15" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  const h3 = (a,b,c) => wrap('<rect width="21" height="5" fill="'+a+'"/><rect y="5" width="21" height="5" fill="'+b+'"/><rect y="10" width="21" height="5" fill="'+c+'"/>');
+  const v3 = (a,b,c) => wrap('<rect width="7" height="15" fill="'+a+'"/><rect x="7" width="7" height="15" fill="'+b+'"/><rect x="14" width="7" height="15" fill="'+c+'"/>');
+  const map = {
+    DE: h3('#111','#dd0000','#ffce00'),
+    NL: h3('#ae1c28','#fff','#21468b'),
+    FI: wrap('<rect width="21" height="15" fill="#fff"/><rect x="6" width="3.5" height="15" fill="#003580"/><rect y="5.7" width="21" height="3.5" fill="#003580"/>'),
+    GB: wrap('<rect width="21" height="15" fill="#012169"/><path d="M0 0L21 15M21 0L0 15" stroke="#fff" stroke-width="2.5"/><path d="M0 0L21 15M21 0L0 15" stroke="#c8102e" stroke-width="1.1"/><path d="M10.5 0V15M0 7.5H21" stroke="#fff" stroke-width="4"/><path d="M10.5 0V15M0 7.5H21" stroke="#c8102e" stroke-width="2.2"/>'),
+    US: wrap('<rect width="21" height="15" fill="#b22234"/><rect y="2.2" width="21" height="1.5" fill="#fff"/><rect y="5.2" width="21" height="1.5" fill="#fff"/><rect y="8.2" width="21" height="1.5" fill="#fff"/><rect y="11.2" width="21" height="1.5" fill="#fff"/><rect width="9.5" height="8.2" fill="#3c3b6e"/>'),
+    FR: v3('#002395','#fff','#ed2939'),
+    SG: wrap('<rect width="21" height="7.5" fill="#ef3340"/><rect y="7.5" width="21" height="7.5" fill="#fff"/><circle cx="5" cy="3.8" r="2.2" fill="#fff"/><circle cx="5.9" cy="3.8" r="1.9" fill="#ef3340"/>'),
+    JP: wrap('<rect width="21" height="15" fill="#fff"/><circle cx="10.5" cy="7.5" r="4" fill="#bc002d"/>'),
+    TR: wrap('<rect width="21" height="15" fill="#e30a17"/><circle cx="8.8" cy="7.5" r="3.6" fill="#fff"/><circle cx="9.8" cy="7.5" r="2.9" fill="#e30a17"/><circle cx="13.5" cy="7.5" r="1.1" fill="#fff"/>'),
+    SE: wrap('<rect width="21" height="15" fill="#006aa7"/><rect x="6" width="3" height="15" fill="#fecc00"/><rect y="6" width="21" height="3" fill="#fecc00"/>'),
+    CH: wrap('<rect width="21" height="15" fill="#d52b1e"/><rect x="9" y="3" width="3" height="9" fill="#fff"/><rect x="6" y="6" width="9" height="3" fill="#fff"/>'),
+    PL: wrap('<rect width="21" height="7.5" fill="#fff"/><rect y="7.5" width="21" height="7.5" fill="#dc143c"/>'),
+    CA: wrap('<rect width="5.5" height="15" fill="#d80621"/><rect x="5.5" width="10" height="15" fill="#fff"/><rect x="15.5" width="5.5" height="15" fill="#d80621"/><circle cx="10.5" cy="7.5" r="2.5" fill="#d80621"/>'),
+    AU: wrap('<rect width="21" height="15" fill="#012169"/><rect width="9" height="6.5" fill="#012169"/><path d="M4.5 0V6.5M0 3.25H9" stroke="#fff" stroke-width="1.6"/><path d="M4.5 0V6.5M0 3.25H9" stroke="#c8102e" stroke-width=".9"/><circle cx="15.5" cy="5" r="1.2" fill="#fff"/><circle cx="15.5" cy="10.5" r="1.4" fill="#fff"/>'),
+    HK: wrap('<rect width="21" height="15" fill="#de2910"/><circle cx="10.5" cy="7.5" r="3.3" fill="none" stroke="#fff" stroke-width="1.6"/>'),
+    KR: wrap('<rect width="21" height="15" fill="#fff"/><circle cx="10.5" cy="7.5" r="3.5" fill="#cd2e3a"/><path d="M7 7.5a3.5 3.5 0 0 0 7 0z" fill="#0047a0"/>'),
+    AE: wrap('<rect x="5" width="16" height="5" fill="#00732f"/><rect x="5" y="5" width="16" height="5" fill="#fff"/><rect x="5" y="10" width="16" height="5" fill="#111"/><rect width="5.5" height="15" fill="#ff0000"/>'),
+    IT: v3('#009246','#fff','#ce2b37'),
+    ES: wrap('<rect width="21" height="3.8" fill="#aa151b"/><rect y="3.8" width="21" height="7.4" fill="#f1bf00"/><rect y="11.2" width="21" height="3.8" fill="#aa151b"/>'),
+    AT: h3('#ed2939','#fff','#ed2939'),
+    BR: wrap('<rect width="21" height="15" fill="#009c3b"/><polygon points="10.5,2 18.5,7.5 10.5,13 2.5,7.5" fill="#ffdf00"/><circle cx="10.5" cy="7.5" r="2.7" fill="#002776"/>'),
+    MULTI: wrap('<rect width="21" height="15" fill="#1e293b"/><circle cx="7" cy="7.5" r="3.2" fill="#10b981"/><circle cx="14" cy="7.5" r="3.2" fill="#38bdf8" opacity="0.85"/>'),
+    AUTO: wrap('<rect width="21" height="15" fill="#0f172a"/><circle cx="10.5" cy="7.5" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.2"/><path d="M6 7.5H15M10.5 3V12" stroke="#38bdf8" stroke-width="1"/>')
+  };
+  return map[cc] || map.AUTO;
+}
+
+/* Custom In-UI Dropdown Manager (ZERO native OS select) */
+const DDS = {};
+function mountDD(id, options, value, onChange){
+  const el = document.getElementById('dd-' + id);
+  if (!el) return;
+  DDS[id] = { options, value, onChange };
+  renderDD(id);
+}
+function renderDD(id){
+  const el = document.getElementById('dd-' + id);
+  const cfg = DDS[id];
+  if (!el || !cfg) return;
+  const cur = cfg.options.find(o => o.value === cfg.value) || cfg.options[0] || { value: '', label: '—' };
+  const btnHtml = '<button type="button" class="m3-dd-btn" onclick="toggleDD(\\''+id+'\\', event)">'
+    + '<span class="m3-dd-val">' + (cur.icon || '') + '<span>' + cur.label + '</span></span>' + CHEV_SVG + '</button>';
+  const optsHtml = cfg.options.map(o => {
+    const on = o.value === cur.value ? ' on' : '';
+    const vEsc = String(o.value).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'");
+    return '<button type="button" class="m3-dd-opt'+on+'" onclick="pickDD(\\''+id+'\\', \\''+vEsc+'\\')">'
+      + '<span class="m3-dd-opt-l">' + (o.icon || '') + '<span>' + o.label + '</span></span><span class="m3-dd-dot"></span></button>';
+  }).join('');
+  el.innerHTML = btnHtml + '<div class="m3-dd-panel">' + optsHtml + '</div>';
+}
+function toggleDD(id, ev){
+  if (ev) ev.stopPropagation();
+  document.querySelectorAll('.m3-dd.open').forEach(d => { if (d.id !== 'dd-' + id) d.classList.remove('open'); });
+  const el = document.getElementById('dd-' + id);
+  if (el) el.classList.toggle('open');
+}
+function pickDD(id, val){
+  const cfg = DDS[id];
+  if (!cfg) return;
+  cfg.value = val;
+  const el = document.getElementById('dd-' + id);
+  if (el) el.classList.remove('open');
+  renderDD(id);
+  if (cfg.onChange) cfg.onChange(val);
+}
+function getDD(id){ return DDS[id] ? DDS[id].value : ''; }
+function setDD(id, val, ensureLabel){
+  const cfg = DDS[id];
+  if (!cfg) return;
+  if (!cfg.options.some(o => o.value === val)) {
+    cfg.options.push({ value: val, label: ensureLabel || val, icon: svgFlag(val) });
+  }
+  cfg.value = val;
+  renderDD(id);
+}
+document.addEventListener('click', () => {
+  document.querySelectorAll('.m3-dd.open').forEach(d => d.classList.remove('open'));
+});
+
 const I18N = {
   fa: {
     tab_dash:'داشبورد', tab_users:'کاربران', tab_scan:'اسکنر', tab_multi:'چندلوکیشن',
     refresh:'بروزرسانی', kpi_users:'کاربران فعال', kpi_traffic:'حجم مصرفی', kpi_pool:'استخر پروکسی', kpi_core:'هسته و نسخه',
-    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', core_tg:'کانال پشتیبانی', clients_title:'دانلود کلاینت‌های پیشنهادی', quick_user_btn:'ساخت خودکار کاربر آماده (۵۰ گیگ · ۳۰ روز)', opt_studio:'ظاهر، تم‌ها و تنظیمات فونت', th_palette:'انتخاب تم مدرن', th_layout:'سبک رابط کاربری', th_font:'فونت رابط کاربری', th_fs:'اندازه فونت',
+    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', core_tg:'کانال پشتیبانی',
+    clients_title:'دانلود کلاینت‌های پیشنهادی', orb_test:'تست', orb_vip:'نامحدود',
+    opt_studio:'ظاهر، تم‌ها و تنظیمات فونت', th_palette:'انتخاب تم مدرن', th_layout:'سبک رابط کاربری', th_font:'فونت رابط کاربری', th_fs:'اندازه فونت',
     create_user:'ایجاد کاربر', scan_start:'اسکن مخازن زنده', scan_hint:'آی‌پی‌های تمیز زنده از مخازن رسمی دریافت و به صورت لیست تعاملی نمایش داده می‌شوند.',
     multi_desc:'کشورهای دلخواه را انتخاب کنید؛ تمامی کشورهای انتخابی به‌صورت دقیق و بدون حذف وارد اشتراک می‌شوند.',
     multi_create:'ساخت کاربر چندلوکیشن', multi_save:'ذخیره پیش‌فرض پنل', multi_nodes:'نودهای زنده کشورهای انتخابی',
-    menu_title:'مرکز کنترل MiLiOS', opt_theme:'پوسته روشن / تاریک', opt_gfx:'پس‌زمینه متحرک و افکت لمسی',
-    opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)', opt_backup:'بکاپ و بازیابی دیتابیس',
-    opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته', open:'باز کردن', change:'تغییر', check:'بررسی',
+    menu_title:'مرکز کنترل MiLiOS', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
+    opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
+    open:'باز کردن', change:'تغییر', check:'بررسی',
+    ut_info:'مشخصات', ut_net:'پورت و dialMode', ut_proxy:'پروکسی و کشور', ut_adv:'پیشرفته',
     u_name:'نام کاربری', u_proto:'پروتکل', u_limit:'حجم مجاز (GB · 0 نامحدود)', u_exp:'انقضا (روز · 0 نامحدود)',
-    u_country:'کشور / چندلوکیشن', u_ports:'پورت‌ها', u_proxyip:'ProxyIP اختصاصی', rnd_proxy:'تصادفی کشور',
-    u_cleanips:'لیست آی‌پی‌های تمیز کاربر', rnd_clean:'تصادفی', u_note:'یادداشت', cancel:'انصراف', save:'ذخیره',
+    u_country:'کشور / چندلوکیشن اشتراک', u_ports:'پورت‌های انتخاب‌شده', u_ports_tls:'پورت‌های TLS (کلیک برای انتخاب)',
+    u_ports_http:'پورت‌های بدون TLS (HTTP)', u_proxyip:'ProxyIP اختصاصی (اختیاری)',
+    rnd_proxy_cc:'تصادفی با انتخاب کشور', pick_cc_hint:'روی پرچم کشور کلیک کنید تا ProxyIP زنده همان کشور انتخاب شود:',
+    u_cleanips:'لیست آی‌پی‌های تمیز کاربر', rnd_clean:'تصادفی', u_note:'یادداشت', u_nodes_cnt:'تعداد نود (0 = خودکار)',
+    cancel:'انصراف', save:'ذخیره',
     tgp_title:'وب‌پروکسی تلگرام (MTProto)', loading:'در حال دریافت وضعیت...',
     tgp_intro:'پروکسی اختصاصی MTProto روی همین ورکر کلودفلر ساخته می‌شود و مستقیماً به دیتاسنترهای تلگرام متصل می‌گردد.',
     tgp_name:'نام پروکسی', tgp_secret:'سکرت (۳۲ کاراکتر هگزا)', tgp_rnd:'تولید سکرت تصادفی', tgp_create:'ساخت و فعال‌سازی',
@@ -717,16 +912,22 @@ const I18N = {
   en: {
     tab_dash:'Dashboard', tab_users:'Users', tab_scan:'Scanner', tab_multi:'Multi-Location',
     refresh:'Refresh', kpi_users:'Active Users', kpi_traffic:'Total Traffic', kpi_pool:'Proxy Pool', kpi_core:'Core & Version',
-    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel', clients_title:'Recommended Client Apps', quick_user_btn:'Quick Auto-Create Ready User (50GB · 30d)', opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
+    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel',
+    clients_title:'Recommended Client Apps', orb_test:'Test', orb_vip:'Unlimited',
+    opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
     create_user:'New User', scan_start:'Scan Live Sources', scan_hint:'Live clean Cloudflare endpoints fetched from upstream sources as an interactive list.',
     multi_desc:'Select desired countries; every selected country is guaranteed dedicated nodes in subscriptions.',
     multi_create:'Create Multi-Location User', multi_save:'Save Panel Default', multi_nodes:'Live Nodes for Selected Countries',
-    menu_title:'MiLiOS Control Center', opt_theme:'Light / Dark Theme', opt_gfx:'Animated Background & FX',
-    opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)', opt_backup:'Backup & Restore DB',
-    opt_pass:'Change Admin Password', opt_upd:'Check & Update Core', open:'Open', change:'Change', check:'Check',
+    menu_title:'MiLiOS Control Center', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
+    opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
+    open:'Open', change:'Change', check:'Check',
+    ut_info:'Profile', ut_net:'Ports & dialMode', ut_proxy:'Proxy & Country', ut_adv:'Advanced',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB · 0 Unlimited)', u_exp:'Expiry (Days · 0 Never)',
-    u_country:'Country / Multi-Location', u_ports:'Ports', u_proxyip:'Custom ProxyIP', rnd_proxy:'Random Country',
-    u_cleanips:'User Clean IP List', rnd_clean:'Random', u_note:'Note', cancel:'Cancel', save:'Save',
+    u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
+    u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
+    rnd_proxy_cc:'Random by Country', pick_cc_hint:'Tap a country flag to fetch a live ProxyIP from that region:',
+    u_cleanips:'User Clean IP List', rnd_clean:'Random', u_note:'Note', u_nodes_cnt:'Node Count (0 = Auto)',
+    cancel:'Cancel', save:'Save',
     tgp_title:'Telegram WebProxy (MTProto)', loading:'Loading status...',
     tgp_intro:'Creates a dedicated MTProto-over-WebSocket proxy on this Worker connected directly to Telegram DCs.',
     tgp_name:'Proxy Name', tgp_secret:'Secret (32 hex chars)', tgp_rnd:'Random Secret', tgp_create:'Create & Activate',
@@ -755,8 +956,8 @@ function t(k){ return (I18N[STATE.lang] && I18N[STATE.lang][k]) || I18N.en[k] ||
 function applyLang(){
   document.documentElement.lang = STATE.lang;
   document.documentElement.dir = STATE.lang === 'fa' ? 'rtl' : 'ltr';
-  document.getElementById('langBtn').textContent = STATE.lang === 'fa' ? 'EN' : 'FA';
-  document.getElementById('drawerLangTxt').textContent = STATE.lang === 'fa' ? 'فارسی' : 'English';
+  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = STATE.lang === 'fa' ? 'EN' : 'FA';
+  const dl = document.getElementById('drawerLangTxt'); if (dl) dl.textContent = STATE.lang === 'fa' ? 'فارسی' : 'English';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);
@@ -764,34 +965,22 @@ function applyLang(){
   renderUsers();
   renderMultiGrid();
 }
-
-function toggleLang(){
-  STATE.lang = STATE.lang === 'fa' ? 'en' : 'fa';
-  localStorage.setItem('mili_lang', STATE.lang);
-  applyLang();
-}
+function toggleLang(){ STATE.lang = STATE.lang === 'fa' ? 'en' : 'fa'; localStorage.setItem('mili_lang', STATE.lang); applyLang(); }
 
 function toast(msg){
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window.__tt);
   window.__tt = setTimeout(() => el.classList.remove('show'), 2400);
 }
-
-function cp(text){
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {});
-}
+function cp(text){ if (text) navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {}); }
 
 async function api(path, opts = {}){
-  const r = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-    ...opts
-  });
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
   return r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
 }
-
 function fmtBytes(b){
   b = Number(b) || 0;
   if (b < 1024) return b + ' B';
@@ -800,7 +989,7 @@ function fmtBytes(b){
   return (b / 1073741824).toFixed(2) + ' GB';
 }
 
-/* Fluid Liquid-Morph Modal Open from Trigger Button -> Center */
+/* Fluid Modal Open from Trigger Button -> Center */
 function openModal(id, ev){
   const bg = document.getElementById(id);
   if (!bg) return;
@@ -809,15 +998,10 @@ function openModal(id, ev){
     let cx = innerWidth / 2, cy = innerHeight / 2;
     if (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) {
       const rect = ev.currentTarget.getBoundingClientRect();
-      cx = rect.left + rect.width / 2;
-      cy = rect.top + rect.height / 2;
-    } else if (window.__lastPt) {
-      cx = window.__lastPt.x; cy = window.__lastPt.y;
-    }
-    const ox = Math.round(cx - innerWidth / 2);
-    const oy = Math.round(cy - innerHeight / 2);
-    card.style.setProperty('--ox', ox + 'px');
-    card.style.setProperty('--oy', oy + 'px');
+      cx = rect.left + rect.width / 2; cy = rect.top + rect.height / 2;
+    } else if (window.__lastPt) { cx = window.__lastPt.x; cy = window.__lastPt.y; }
+    card.style.setProperty('--ox', Math.round(cx - innerWidth / 2) + 'px');
+    card.style.setProperty('--oy', Math.round(cy - innerHeight / 2) + 'px');
   }
   requestAnimationFrame(() => bg.classList.add('open'));
 }
@@ -830,8 +1014,9 @@ function switchTab(tab){
   if (tab === 'multi') updateMultiPreview();
 }
 
-
+/* Appearance, Themes & Font Studio */
 const THEME_BG = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
+function openThemeModal(ev){ syncAppearanceUI(); openModal('themeModal', ev); }
 function syncAppearanceUI(){
   const th = document.documentElement.getAttribute('data-theme') || 'obsidian';
   const ui = document.documentElement.getAttribute('data-ui') || 'expressive';
@@ -839,8 +1024,8 @@ function syncAppearanceUI(){
   const fs = localStorage.getItem('mili_fs') || '13.5px';
   document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('on', b.dataset.th === th));
   document.querySelectorAll('#uiModes button').forEach(b => b.classList.toggle('btn-prim', b.dataset.ui === ui));
-  const fsel = document.getElementById('fontSelect'); if (fsel) fsel.value = fn;
-  const ssel = document.getElementById('fsSelect'); if (ssel) ssel.value = fs;
+  setDD('fontSelect', fn);
+  setDD('fsSelect', fs);
 }
 function setTheme(name){
   if (!THEME_BG[name]) name = 'obsidian';
@@ -849,45 +1034,15 @@ function setTheme(name){
   const meta = document.getElementById('themeMeta');
   if (meta) meta.content = THEME_BG[name];
   syncAppearanceUI();
+  api('/api/settings', { method: 'POST', body: JSON.stringify({ theme: name }) });
 }
-function setUiMode(mode){
-  document.documentElement.setAttribute('data-ui', mode);
-  localStorage.setItem('mili_ui', mode);
-  syncAppearanceUI();
-}
-function setFontFamily(f){
-  document.documentElement.setAttribute('data-font', f);
-  localStorage.setItem('mili_font', f);
-  syncAppearanceUI();
-}
-function setFontSize(sz){
-  document.documentElement.style.setProperty('--fs', sz);
-  localStorage.setItem('mili_fs', sz);
-  syncAppearanceUI();
-}
-
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  document.getElementById('themeMeta').setAttribute('content', next === 'dark' ? '#000000' : '#f3f7f4');
-  document.getElementById('themeTxt').textContent = next === 'dark' ? 'AMOLED' : 'LIGHT';
-  localStorage.setItem('mili_theme', next);
-  api('/api/settings', { method: 'POST', body: JSON.stringify({ theme: next }) });
-}
-function toggleGfx(){
-  const off = document.documentElement.classList.toggle('gfx-off');
-  localStorage.setItem('mili_gfx', off ? '0' : '1');
-  document.getElementById('gfxTxt').textContent = off ? 'OFF' : 'ON';
-}
+function setUiMode(mode){ document.documentElement.setAttribute('data-ui', mode); localStorage.setItem('mili_ui', mode); syncAppearanceUI(); }
+function setFontFamily(f){ document.documentElement.setAttribute('data-font', f); localStorage.setItem('mili_font', f); }
+function setFontSize(sz){ document.documentElement.style.setProperty('--fs', sz); localStorage.setItem('mili_fs', sz); }
 
 /* Dashboard & Users */
 async function loadAll(){
-  const [ov, us, pl] = await Promise.all([
-    api('/api/overview'),
-    api('/api/users'),
-    api('/api/proxy-pool?country=ALL')
-  ]);
+  const [ov, us, pl] = await Promise.all([api('/api/overview'), api('/api/users'), api('/api/proxy-pool?country=ALL')]);
   if (ov.ok) {
     document.getElementById('kpiUsers').textContent = String(ov.active_users ?? 0);
     document.getElementById('kpiUserSub').textContent = (ov.active_users ?? 0) + ' / ' + (ov.total_users ?? 0);
@@ -896,7 +1051,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v4.0.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.0.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -904,10 +1059,7 @@ async function loadAll(){
     const regs = (pl.regions || []).slice(0, 6).join(' · ');
     if (regs) document.getElementById('kpiRegions').textContent = regs;
   }
-  if (us.ok) {
-    STATE.users = us.users || [];
-    renderUsers();
-  }
+  if (us.ok) { STATE.users = us.users || []; renderUsers(); }
   updateMultiPreview();
 }
 
@@ -924,9 +1076,11 @@ function renderUsers(){
     const singUrl = subUrl + '?format=singbox';
     const statusUrl = ORIGIN + '/status/' + encodeURIComponent(u.username);
     const pct = u.limit_gb > 0 ? Math.min(100, Math.round((u.used_bytes / (u.limit_gb * 1073741824)) * 100)) : 6;
-    const regionLabel = (u.proxy_country || 'AUTO').startsWith('MULTI:')
-      ? 'MULTI (' + u.proxy_country.slice(6).split(',').length + ')'
-      : (u.proxy_country || 'AUTO');
+    const rawCc = u.proxy_country || 'AUTO';
+    const regionLabel = rawCc.startsWith('MULTI:') ? 'MULTI (' + rawCc.slice(6).split(',').length + ')' : rawCc;
+    let extra = {};
+    try { extra = JSON.parse(u.extra_cfg || '{}') || {}; } catch {}
+    const dmBadge = extra.dial_mode_enabled ? '<span class="pill amber">dialMode</span>' : '';
     return \`<div class="ucard">
       <div class="u-head">
         <div>
@@ -942,7 +1096,8 @@ function renderUsers(){
       <div class="u-bar"><i style="width:\${pct}%"></i></div>
       <div class="u-tags">
         <span class="pill">\${(u.protocol || 'both').toUpperCase()}</span>
-        <span class="pill cyan">\${regionLabel}</span>
+        <span class="pill cyan">\${svgFlag(rawCc)}<span>\${regionLabel}</span></span>
+        \${dmBadge}
       </div>
       <div class="u-acts4">
         <button class="btn sm btn-prim" type="button" onclick="cp('\${subUrl}')">\${t('sub')}</button>
@@ -964,6 +1119,81 @@ function renderUsers(){
       </div>
     </div>\`;
   }).join('');
+}
+
+/* 4-Tab User Studio Helpers */
+function switchUserTab(tab){
+  document.querySelectorAll('#uTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.utab === tab));
+  document.querySelectorAll('#userModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'upane-' + tab));
+}
+function genRandomUuid(){
+  if (crypto.randomUUID) document.getElementById('uUuidField').value = crypto.randomUUID();
+}
+function toggleSwitch(swId, boxId, force){
+  const sw = document.getElementById(swId);
+  const box = document.getElementById(boxId);
+  if (!sw) return;
+  const on = typeof force === 'boolean' ? force : !sw.classList.contains('on');
+  sw.classList.toggle('on', on);
+  if (box) box.style.display = on ? (box.classList.contains('form-grid') ? 'grid' : 'flex') : 'none';
+}
+function toggleDialMode(force){
+  toggleSwitch('swDialMode', 'dmBody', force);
+}
+function renderDialPresets(){
+  const box = document.getElementById('dmPresets');
+  if (!box) return;
+  box.innerHTML = DIAL_MODE_PRESETS.map(p => \`<button type="button" class="dm-preset" data-dm="\${p}" onclick="pickDialPreset('\${p}')">\${p}</button>\`).join('');
+  highlightDialPreset();
+}
+function pickDialPreset(val){
+  document.getElementById('uDialMode').value = val;
+  highlightDialPreset();
+}
+function highlightDialPreset(){
+  const cur = (document.getElementById('uDialMode').value || '').trim();
+  document.querySelectorAll('#dmPresets .dm-preset').forEach(b => b.classList.toggle('on', b.dataset.dm === cur));
+}
+function renderPortChips(){
+  const tlsBox = document.getElementById('tlsPortsGrid');
+  const httpBox = document.getElementById('httpPortsGrid');
+  if (tlsBox) tlsBox.innerHTML = TLS_PORTS_LIST.map(p => \`<button type="button" class="port-chip" data-port="\${p}" onclick="togglePortChip(\${p})">\${p}</button>\`).join('');
+  if (httpBox) httpBox.innerHTML = HTTP_PORTS_LIST.map(p => \`<button type="button" class="port-chip" data-port="\${p}" onclick="togglePortChip(\${p})">\${p}</button>\`).join('');
+}
+function syncPortChipsFromInput(){
+  const set = new Set((document.getElementById('uPorts').value || '').split(/[\\s,]+/).map(s => Number(s.trim())).filter(Boolean));
+  document.querySelectorAll('.port-chip').forEach(b => b.classList.toggle('on', set.has(Number(b.dataset.port))));
+}
+function togglePortChip(p){
+  const cur = (document.getElementById('uPorts').value || '').split(/[\\s,]+/).map(s => Number(s.trim())).filter(Boolean);
+  const idx = cur.indexOf(p);
+  if (idx >= 0) cur.splice(idx, 1); else cur.push(p);
+  document.getElementById('uPorts').value = cur.length ? cur.join(',') : '443';
+  syncPortChipsFromInput();
+}
+
+function renderProxyCcPicker(){
+  const grid = document.getElementById('proxyCcGrid');
+  if (!grid) return;
+  grid.innerHTML = REGIONS.map(([cc, name]) => \`
+    <button type="button" class="cc-pick-btn" title="\${name}" onclick="fetchRandomProxyByCountry('\${cc}')">
+      \${svgFlag(cc)}<span>\${cc}</span>
+    </button>
+  \`).join('');
+}
+function toggleProxyCountryPicker(force){
+  const box = document.getElementById('proxyCcPicker');
+  if (!box) return;
+  const open = typeof force === 'boolean' ? force : !box.classList.contains('open');
+  box.classList.toggle('open', open);
+}
+async function fetchRandomProxyByCountry(cc){
+  toast('Fetching ' + cc + ' ProxyIP...');
+  const r = await api('/api/random-ips?kind=proxy&country=' + encodeURIComponent(cc) + '&count=1');
+  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No ProxyIP for ' + cc);
+  document.getElementById('uProxyIp').value = r.ips[0];
+  toggleProxyCountryPicker(false);
+  toast(cc + ' ProxyIP: ' + r.ips[0]);
 }
 
 function renderCleanChips(){
@@ -988,68 +1218,99 @@ function addCleanIpChip(){
   renderCleanChips();
 }
 function removeCleanChip(i){ STATE.cleanChips.splice(i, 1); renderCleanChips(); }
+async function pickRandomCleanForUser(){
+  const r = await api('/api/random-ips?kind=clean&country=DE&count=3');
+  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No IPs found');
+  for (const ip of r.ips) { if (!STATE.cleanChips.includes(ip)) STATE.cleanChips.push(ip); }
+  renderCleanChips();
+  toast('+' + r.ips.length + ' Clean IPs');
+}
 
 function openUserModal(uuid, ev){
   const u = uuid ? STATE.users.find(x => x.uuid === uuid) : null;
-  document.getElementById('uUuid').value = u ? u.uuid : '';
+  let extra = {};
+  if (u && u.extra_cfg) { try { extra = JSON.parse(u.extra_cfg) || {}; } catch {} }
+  switchUserTab('info');
+  toggleProxyCountryPicker(false);
+  document.getElementById('uEditUuid').value = u ? u.uuid : '';
   document.getElementById('userModalTitle').textContent = u ? (t('edit') + ': ' + u.username) : t('create_user');
   document.getElementById('uName').value = u ? u.username : 'mili-' + Math.random().toString(36).slice(2, 6);
-  document.getElementById('uProto').value = u ? u.protocol : 'both';
+  document.getElementById('uUuidField').value = u ? u.uuid : (crypto.randomUUID ? crypto.randomUUID() : '');
+  setDD('uProto', u ? u.protocol : 'both');
   document.getElementById('uLimit').value = u ? u.limit_gb : 50;
   document.getElementById('uExp').value = u && u.expiry_ts > 0 ? Math.max(1, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 30;
-  const sel = document.getElementById('uCountry');
-  const cc = u ? (u.proxy_country || 'AUTO') : 'AUTO';
-  if (![...sel.options].some(o => o.value === cc)) {
-    const opt = document.createElement('option'); opt.value = cc; opt.textContent = cc; sel.appendChild(opt);
-  }
-  sel.value = cc;
-  document.getElementById('uPorts').value = u ? (u.ports || '443,8443,2053,2083') : '443,8443,2053,2083';
+  setDD('uCountry', u ? (u.proxy_country || 'AUTO') : 'AUTO');
+  document.getElementById('uPorts').value = u ? (u.ports || '443,2053,2083,2087,2096,8443') : '443,2053,2083,2087,2096,8443';
+  syncPortChipsFromInput();
   document.getElementById('uProxyIp').value = u ? (u.custom_proxy_ip || '') : '';
   document.getElementById('uNote').value = u ? (u.note || '') : '';
   STATE.cleanChips = u && u.clean_ips ? u.clean_ips.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
   renderCleanChips();
+
+  // dialMode & Advanced
+  const isPagesHost = location.hostname.endsWith('.pages.dev');
+  const dmOn = typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost;
+  document.getElementById('uDialMode').value = extra.dial_mode || 'Decoy222.auto.chatgpt.com';
+  toggleDialMode(dmOn);
+  highlightDialPreset();
+
+  setDD('uFp', extra.fp || 'chrome');
+  setDD('uAlpn', extra.alpn || 'http/1.1');
+  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2048';
+  document.getElementById('uNodeCount').value = extra.node_count || 0;
+  document.getElementById('uSni').value = extra.sni || '';
+  toggleSwitch('swFrag', 'fragOpts', u ? u.fragment_enabled === 1 : false);
+  document.getElementById('uFragLen').value = extra.fragment_len || '10-20';
+  document.getElementById('uFragInt').value = extra.fragment_interval || '10-20';
+  toggleSwitch('swEch', 'echOpts', u ? u.ech_enabled === 1 : false);
+  document.getElementById('uEchDom').value = extra.ech_domain || '';
+  document.getElementById('uEchDoh').value = extra.ech_doh || 'https://223.5.5.5/dns-query';
+
   openModal('userModal', ev);
 }
 
-async function pickRandomForUser(kind){
-  const ccRaw = document.getElementById('uCountry').value || 'DE';
-  const cc = ccRaw.startsWith('MULTI:') ? ccRaw.slice(6).split(',')[0] : (ccRaw === 'AUTO' ? 'DE' : ccRaw);
-  const r = await api('/api/random-ips?kind=' + kind + '&country=' + encodeURIComponent(cc) + '&count=3');
-  if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No IPs found');
-  if (kind === 'proxy') {
-    document.getElementById('uProxyIp').value = r.ips[0];
-    toast('ProxyIP (' + cc + '): ' + r.ips[0]);
-  } else {
-    for (const ip of r.ips) { if (!STATE.cleanChips.includes(ip)) STATE.cleanChips.push(ip); }
-    renderCleanChips();
-    toast('+' + r.ips.length + ' Clean IPs');
-  }
-}
-
 async function saveUser(){
-  const uuid = document.getElementById('uUuid').value;
+  const editUuid = document.getElementById('uEditUuid').value;
+  const extra_cfg = JSON.stringify({
+    dial_mode_enabled: document.getElementById('swDialMode').classList.contains('on'),
+    dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
+    fp: getDD('uFp') || 'chrome',
+    alpn: getDD('uAlpn') || 'http/1.1',
+    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2048',
+    node_count: Number(document.getElementById('uNodeCount').value) || 0,
+    sni: document.getElementById('uSni').value.trim(),
+    fragment_len: document.getElementById('uFragLen').value.trim() || '10-20',
+    fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
+    ech_domain: document.getElementById('uEchDom').value.trim(),
+    ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://223.5.5.5/dns-query'
+  });
   const payload = {
     username: document.getElementById('uName').value.trim(),
-    protocol: document.getElementById('uProto').value,
+    uuid: document.getElementById('uUuidField').value.trim() || undefined,
+    protocol: getDD('uProto') || 'both',
     limit_gb: Number(document.getElementById('uLimit').value) || 0,
     expiry_days: Number(document.getElementById('uExp').value) || 0,
-    proxy_country: document.getElementById('uCountry').value,
+    proxy_country: getDD('uCountry') || 'AUTO',
     ports: document.getElementById('uPorts').value.trim(),
     custom_proxy_ip: document.getElementById('uProxyIp').value.trim(),
     clean_ips: STATE.cleanChips.join('\\n'),
+    fragment_enabled: document.getElementById('swFrag').classList.contains('on') ? 1 : 0,
+    ech_enabled: document.getElementById('swEch').classList.contains('on') ? 1 : 0,
+    extra_cfg,
     note: document.getElementById('uNote').value.trim()
   };
-  const r = await api(uuid ? '/api/users/' + uuid : '/api/users', {
-    method: uuid ? 'PUT' : 'POST',
+  const r = await api(editUuid ? '/api/users/' + editUuid : '/api/users', {
+    method: editUuid ? 'PUT' : 'POST',
     body: JSON.stringify(payload)
   });
   if (r.ok) { closeModal('userModal'); toast(t('save')); loadAll(); }
   else toast(r.error || 'Error');
 }
 
-async function quickAutoUser(){
-  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({}) });
+async function quickAutoUser(preset){
+  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || '50gb' }) });
   if (r.ok) { toast(r.user.username); loadAll(); }
+  else toast(r.error || 'Error');
 }
 async function toggleUserActive(uuid, val){
   const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ is_active: val }) });
@@ -1064,11 +1325,12 @@ async function deleteUser(uuid){
   if (r.ok) { toast(t('delete')); loadAll(); }
 }
 
-/* Live Scanner (Integrated UI List) */
+/* Live Scanner */
 async function runLiveScanner(){
   const list = document.getElementById('scanList');
   list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">Scanning...</div>';
-  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ count: 30 }) });
+  const kind = getDD('scanKind') || 'ipv4';
+  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ kind, count: 30 }) });
   const ips = r.ips || [];
   document.getElementById('scanCount').textContent = String(ips.length);
   if (!ips.length) { list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">No endpoints returned</div>'; return; }
@@ -1090,14 +1352,15 @@ async function addScannedIp(ip){
   toast('Added: ' + ip);
 }
 
-/* Exact Multi-Location Builder */
+/* Exact Multi-Location Builder (SVG Flags) */
 function renderMultiGrid(){
   const grid = document.getElementById('regGrid');
   if (!grid) return;
   grid.innerHTML = REGIONS.map(([cc, name]) => {
     const on = STATE.multiSet.has(cc);
     return \`<button type="button" class="reg-chip \${on ? 'on' : ''}" onclick="toggleMultiRegion('\${cc}')">
-      <span>\${name}</span><span class="cc-code">\${cc}</span>
+      <span class="reg-chip-l">\${svgFlag(cc)}<span>\${name}</span></span>
+      <span class="cc-code">\${cc}</span>
     </button>\`;
   }).join('');
   document.getElementById('multiCountBadge').textContent = STATE.multiSet.size + ' ' + (STATE.lang === 'fa' ? 'کشور' : 'regions');
@@ -1115,7 +1378,7 @@ function updateMultiPreview(){
   if (!matched.length) { box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:12px">Select regions above</div>'; return; }
   box.innerHTML = matched.map(e => \`
     <div class="ui-row">
-      <div class="ui-row-main"><span class="cc-code">\${e.country}</span><span>\${e.address}</span></div>
+      <div class="ui-row-main">\${svgFlag(e.country)}<span class="cc-code">\${e.country}</span><span>\${e.address}</span></div>
       <button class="btn sm" type="button" onclick="cp('\${e.address}')">\${t('copy')}</button>
     </div>
   \`).join('');
@@ -1142,12 +1405,11 @@ async function saveMultiDefault(){
   toast(t('save'));
 }
 
-/* Authentic Telegram WebProxy Modal (MTProto over WebSocket) */
+/* Authentic Telegram WebProxy Modal */
 function tgpGenSecret(inputId){
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
-  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  document.getElementById(inputId).value = hex;
+  document.getElementById(inputId).value = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 async function openTgProxyModal(ev){
   openModal('tgProxyModal', ev);
@@ -1214,7 +1476,7 @@ async function tgpCheckHealth(){
   toast(r.ok ? 'Health OK (' + r.carrier + ')' : 'Proxy inactive');
 }
 
-/* Full Working Backup Export & Import */
+/* Backup Export & Import */
 async function exportBackup(){
   const r = await api('/api/backup/export');
   if (!r.ok) return toast('Export failed');
@@ -1243,9 +1505,7 @@ async function importBackup(){
     toast('Restored: ' + (r.restored_users || 0) + ' users, ' + (r.restored_settings || 0) + ' settings');
     closeModal('backupModal');
     loadAll();
-  } else {
-    toast(r.error || 'Import failed');
-  }
+  } else toast(r.error || 'Import failed');
 }
 
 /* Password & Edge Update */
@@ -1259,8 +1519,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '4.0.0');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '4.0.0');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '6.0.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.0.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -1269,23 +1529,65 @@ async function applyEdgeUpdate(){
   if (r.ok) { toast('Updated to v' + (r.version || 'latest')); setTimeout(() => location.reload(), 1200); }
   else toast(r.error || 'Update requires CF_API_TOKEN');
 }
-async function doLogout(){
-  await api('/api/logout', { method: 'POST' });
-  location.reload();
-}
+async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
 
-/* Init */
+/* Mount All Custom Dropdowns & Initialize */
 (function init(){
-  const st = localStorage.getItem('mili_theme');
-  if (st) {
-    document.documentElement.setAttribute('data-theme', st);
-    document.getElementById('themeMeta').setAttribute('content', st === 'dark' ? '#000000' : '#f3f7f4');
-    document.getElementById('themeTxt').textContent = st === 'dark' ? 'AMOLED' : 'LIGHT';
-  }
-  if (localStorage.getItem('mili_gfx') === '0') {
-    document.documentElement.classList.add('gfx-off');
-    document.getElementById('gfxTxt').textContent = 'OFF';
-  }
+  mountDD('scanKind', [
+    { value:'ipv4', label:'IPv4 Clean' },
+    { value:'ipv6', label:'IPv6 Clean' },
+    { value:'domain', label:'Edge Domains' },
+    { value:'proxyip', label:'ProxyIP' },
+    { value:'socks5', label:'SOCKS5' }
+  ], 'ipv4');
+
+  mountDD('uProto', [
+    { value:'both', label:'Dual (VL + TR)' },
+    { value:'vless', label:'Primary Core (VL)' },
+    { value:'trojan', label:'Secondary Core (TR)' }
+  ], 'both');
+
+  mountDD('uCountry', [
+    { value:'AUTO', label:'AUTO (Smart)', icon: svgFlag('AUTO') },
+    { value:'MULTI:DE,NL,FI,GB,US', label:'MULTI (DE,NL,FI,GB,US)', icon: svgFlag('MULTI') },
+    ...REGIONS.map(([cc, name]) => ({ value: cc, label: cc + ' - ' + name, icon: svgFlag(cc) }))
+  ], 'AUTO');
+
+  mountDD('uFp', [
+    { value:'chrome', label:'Chrome (Default)' },
+    { value:'firefox', label:'Firefox' },
+    { value:'safari', label:'Safari' },
+    { value:'ios', label:'iOS' },
+    { value:'android', label:'Android' },
+    { value:'edge', label:'Edge' },
+    { value:'random', label:'Random' }
+  ], 'chrome');
+
+  mountDD('uAlpn', [
+    { value:'http/1.1', label:'http/1.1 (Recommended)' },
+    { value:'h2,http/1.1', label:'h2,http/1.1' },
+    { value:'h2', label:'h2' }
+  ], 'http/1.1');
+
+  mountDD('fontSelect', [
+    { value:'vazirmatn', label:'Vazirmatn (Default)' },
+    { value:'system', label:'System UI (Fastest)' },
+    { value:'mono', label:'Mono Technical' }
+  ], localStorage.getItem('mili_font') || 'vazirmatn', v => setFontFamily(v));
+
+  mountDD('fsSelect', [
+    { value:'12px', label:'12px (Small)' },
+    { value:'13px', label:'13px (Compact)' },
+    { value:'13.5px', label:'13.5px (Default)' },
+    { value:'14.5px', label:'14.5px (Comfortable)' },
+    { value:'15.5px', label:'15.5px (Large)' }
+  ], localStorage.getItem('mili_fs') || '13.5px', v => setFontSize(v));
+
+  renderPortChips();
+  renderDialPresets();
+  renderProxyCcPicker();
+  syncAppearanceUI();
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   applyLang();
   loadAll();

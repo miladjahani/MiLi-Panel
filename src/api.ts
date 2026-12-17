@@ -296,7 +296,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         ech_enabled: body.ech_enabled === true ? 1 : 0,
         note: String(body.note || '').trim(),
         created_at: Date.now(),
-        last_seen: 0
+        last_seen: 0,
+        extra_cfg: typeof body.extra_cfg === 'string' ? body.extra_cfg : JSON.stringify(body.extra_cfg || {})
       });
       return jsonResponse({ ok: true, user: created }, 201);
     } catch (e: unknown) {
@@ -349,6 +350,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       if (body.fragment_enabled !== undefined) patch.fragment_enabled = body.fragment_enabled ? 1 : 0;
       if (body.ech_enabled !== undefined) patch.ech_enabled = body.ech_enabled ? 1 : 0;
       if (body.note !== undefined) patch.note = String(body.note).trim();
+      if (body.extra_cfg !== undefined) patch.extra_cfg = typeof body.extra_cfg === 'string' ? body.extra_cfg : JSON.stringify(body.extra_cfg || {});
       if (body.is_active !== undefined) patch.is_active = body.is_active ? 1 : 0;
       const updated = await updateUser(env, id, patch);
       return jsonResponse({ ok: true, user: updated });

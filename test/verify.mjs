@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('MiLiOS v5.0'));
+assert.ok((await setupPage.text()).includes('MiLiOS v6.0'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS v5.0'));
+assert.ok((await dashRes.text()).includes('MiLiOS v6.0'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -195,5 +195,17 @@ assert.ok(tgJson.ok && tgJson.tg_link.startsWith('https://t.me/proxy?server='), 
 const subByName = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, ctx);
 assert.equal(subByName.status, 200);
 console.log('[PASS] PWA (Manifest + PNG + SW), Telegram WebProxy, and /sub/:username verified');
+
+
+// 3h. Verify v6.0 UI guarantees: #themeModal inside dashboard, zero native <select>, dialMode on .pages.dev
+const dashHtml2 = await (await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx)).text();
+assert.ok(dashHtml2.includes('id="themeModal"'), 'Missing #themeModal in dashboard');
+assert.ok(!/<select\b/i.test(dashHtml2), 'Native <select> must not exist in dashboard');
+assert.ok(dashHtml2.includes('svgFlag(') && dashHtml2.includes('DIAL_MODE_PRESETS'), 'Missing SVG flags or dialMode studio');
+const pagesSub = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`), env, ctx);
+assert.equal(pagesSub.status, 200);
+const pagesRaw = await pagesSub.text();
+assert.ok(pagesRaw.includes('dialMode=Decoy222.auto.chatgpt.com'), 'Auto dialMode on .pages.dev failed');
+console.log('[PASS] v6.0 UI (#themeModal, zero <select>, SVG flags) & auto .pages.dev dialMode verified');
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');

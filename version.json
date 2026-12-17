@@ -1,5 +1,5 @@
 {
-  "version": "5.0.0",
-  "release_date": "2026-12-17",
-  "changelog": "MiLiOS v5.0: 2026 Material 3 Expressive 6-Theme & Font Studio, zero-lag mobile engine, fixed normal sub ping (alpn=http/1.1), 42+ nodes, @miliconfig profile title, full community IP repos."
+  "version": "6.0.0",
+  "released_at": "2026-12-17",
+  "notes": "MiLiOS v6.0: Fixed Theme Studio modal, restored circular quick-create orbs, 4-tab User Studio with dialMode (auto on Pages), crisp inline SVG flags, zero native select menus, and GitHub Actions IP Auto-Updater."
 }
