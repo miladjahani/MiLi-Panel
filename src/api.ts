@@ -864,16 +864,16 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
   // Check for newer MiLi-Panel release
-  if (path === '/api/check-update' && method === 'GET') {
-    const current = '4.0.0';
+  if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
+    const current = '6.1.2';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
-    const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=');
+    const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
     try {
-      const r = await fetch(verUrl, { headers: { 'User-Agent': 'MiLi-Edge/3.1' } });
+      const r = await fetch(verUrl, { headers: { 'User-Agent': 'MiLi-Edge/6.1', 'Cache-Control': 'no-cache' } });
       if (r.ok) {
         const j = (await r.json()) as { version?: string; notes?: string };
-        const latest = j.version || current;
+        const latest = String(j.version || current).replace(/^v/i, '');
         return jsonResponse({ ok: true, current, latest, has_update: latest !== current, has_token: hasToken, notes: j.notes || '' });
       }
     } catch {}
@@ -881,7 +881,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
   // Self-update panel directly from inside MiLiOS (uses stored CF_API_TOKEN automatically!)
-  if (path === '/api/update-panel' && method === 'POST') {
+  if ((path === '/api/update/apply' || path === '/api/update-panel') && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { cf_api_token?: string; worker_name?: string; target?: string };
     const settings = await getAllSettings(env);
     const token = (
@@ -908,7 +908,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         return jsonResponse({ error: 'Account ID یا نام پروژه شناسایی نشد' }, 400);
       }
 
-      const bundleUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw==');
+      const bundleUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw==') + '?t=' + Date.now();
       const srcRes = await fetch(bundleUrl, { headers: { 'User-Agent': 'MiLi-Edge/3.1' } });
       if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه ناموفق بود' }, 502);
       const code = await srcRes.text();
@@ -932,8 +932,9 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         const nonSecretBindings = (setJson.result?.bindings || []).filter((b) => b.type !== 'secret_text');
         const metadata: Record<string, unknown> = {
           main_module: 'worker.js',
-          compatibility_date: '2025-02-01',
-          keep_bindings: ['secret_text', 'd1', 'kv_namespace', 'plain_text'],
+          compatibility_date: '2024-11-12',
+          compatibility_flags: ['nodejs_compat'],
+          keep_bindings: ['secret_text'],
           bindings: nonSecretBindings
         };
         if (setJson.result?.placement) metadata.placement = setJson.result.placement;
@@ -952,7 +953,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '6.1.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }
