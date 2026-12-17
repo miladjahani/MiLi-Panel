@@ -1,3 +1,4 @@
+import { connect } from 'cloudflare:sockets';
 import { handleTelegramProxyAdminApi, tgpLoadRow, tgpSaveRow, tgpIsValidSecret } from './telegram-proxy';
 import { Env } from './types';
 import {
@@ -30,14 +31,90 @@ import { CLIENT_APP_RELEASES, fetchLiveFromRepos, PREFERRED_EDGE_DOMAINS, READY_
 
 const COOKIE_NAME = 'mili_session';
 
-const QUICK_PRESETS: Record<string, { prefix: string; limit_gb: number; days: number; protocol: 'vless' | 'trojan' | 'both'; note: string }> = {
-  test: { prefix: 'test', limit_gb: 1, days: 1, protocol: 'vless', note: 'اکانت تست ۲۴ ساعته' },
-  '10gb': { prefix: 'mili10', limit_gb: 10, days: 30, protocol: 'both', note: 'استاندارد ۱۰ گیگ · ۱ ماه' },
-  '50gb': { prefix: 'mili50', limit_gb: 50, days: 30, protocol: 'both', note: 'پرفروش ۵۰ گیگ · ۱ ماه' },
-  '100gb': { prefix: 'mili100', limit_gb: 100, days: 60, protocol: 'both', note: 'ویژه ۱۰۰ گیگ · ۲ ماه' },
-  '200gb': { prefix: 'mili200', limit_gb: 200, days: 90, protocol: 'both', note: 'پرو ۲۰۰ گیگ · ۳ ماه' },
-  unlimited: { prefix: 'vip', limit_gb: 0, days: 0, protocol: 'both', note: 'نامحدود VIP' }
+interface QuickPresetDef {
+  prefix: string;
+  limit_gb: number;
+  days: number;
+  protocol: 'vless' | 'trojan' | 'both';
+  country: string;
+  ports: string;
+  fragment_enabled: number;
+  extra_cfg: Record<string, unknown>;
+  note: string;
+}
+
+const QUICK_PRESETS: Record<string, QuickPresetDef> = {
+  multi: {
+    prefix: 'multi',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'both',
+    country: 'MULTI:DE,NL,FI,GB,US,FR,SG,TR',
+    ports: '443,2053,2083,2087,2096,8443',
+    fragment_enabled: 0,
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', node_count: 48 },
+    note: 'نامحدود · چندلوکیشن ۸ کشور'
+  },
+  edge: {
+    prefix: 'edge',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'vless',
+    country: 'AUTO',
+    ports: '443,8443',
+    fragment_enabled: 0,
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', node_count: 30 },
+    note: 'نامحدود · اتصال مستقیم لبه کلودفلر'
+  },
+  smart: {
+    prefix: 'smart',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'both',
+    country: 'MULTI:DE,NL,FI',
+    ports: '443,2053,2083,8443',
+    fragment_enabled: 1,
+    extra_cfg: { fp: 'firefox', alpn: 'http/1.1', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36 },
+    note: 'نامحدود · پلیسمنت هوشمند + فرگمنت'
+  },
+  stealth: {
+    prefix: 'stealth',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'both',
+    country: 'MULTI:DE,NL,US',
+    ports: '443,2053,2083,2087,2096,8443',
+    fragment_enabled: 1,
+    extra_cfg: {
+      dial_mode_enabled: true,
+      dial_mode: 'Decoy222.auto.chatgpt.com',
+      fp: 'chrome',
+      alpn: 'http/1.1',
+      fragment_len: '10-20',
+      fragment_interval: '10-20',
+      node_count: 42
+    },
+    note: 'نامحدود · عبور هوشمند (MiLi Stealth)'
+  },
+  turbo: {
+    prefix: 'turbo',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'both',
+    country: 'MULTI:DE,NL,FI,SE,CH',
+    ports: '443,2053,2083,2087,2096,8443',
+    fragment_enabled: 1,
+    extra_cfg: { fp: 'random', alpn: 'h2,http/1.1', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60 },
+    note: 'نامحدود · پرقدرت دوهسته‌ای ۶۰ نود'
+  }
 };
+QUICK_PRESETS.test = QUICK_PRESETS.edge;
+QUICK_PRESETS['10gb'] = QUICK_PRESETS.edge;
+QUICK_PRESETS['50gb'] = QUICK_PRESETS.multi;
+QUICK_PRESETS['100gb'] = QUICK_PRESETS.smart;
+QUICK_PRESETS['200gb'] = QUICK_PRESETS.turbo;
+QUICK_PRESETS.vip = QUICK_PRESETS.stealth;
+QUICK_PRESETS.unlimited = QUICK_PRESETS.turbo;
 
 export function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {
@@ -185,29 +262,29 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true });
   }
 
-  // Quick 1-click Auto-User creation
+  // Quick 1-click Auto-User creation (ALL Unlimited Quota & Time, distinct technical profiles)
   if (path === '/api/users/quick' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { preset?: string; country?: string };
-    const preset = QUICK_PRESETS[String(body.preset || '50gb')] || QUICK_PRESETS['50gb'];
-    const settings = await getAllSettings(env);
-    const country = String(body.country || settings.default_proxy_country || 'AUTO').toUpperCase();
+    const key = String(body.preset || 'multi').toLowerCase();
+    const preset = QUICK_PRESETS[key] || QUICK_PRESETS.multi;
+    const country = String(body.country || preset.country || 'AUTO').toUpperCase();
     const username = `${preset.prefix}-${randomHex(3)}`;
-    const expiryTs = preset.days > 0 ? Date.now() + preset.days * 86400 * 1000 : 0;
     try {
       const created = await createUser(env, {
         username,
         uuid: generateUUID(),
         protocol: preset.protocol,
-        limit_gb: preset.limit_gb,
+        limit_gb: 0,
         used_bytes: 0,
-        expiry_ts: expiryTs,
+        expiry_ts: 0,
         is_active: 1,
         proxy_country: country,
         custom_proxy_ip: '',
         clean_ips: '',
-        ports: settings.default_ports || '443,8443,2053,2083',
-        fragment_enabled: 1,
+        ports: preset.ports,
+        fragment_enabled: preset.fragment_enabled,
         ech_enabled: 0,
+        extra_cfg: JSON.stringify(preset.extra_cfg || {}),
         note: preset.note,
         created_at: Date.now(),
         last_seen: 0
@@ -373,36 +450,120 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Unified Live Multi-Source Scanner (POST /api/sources/fetch-live)
   if (path === '/api/sources/fetch-live' && method === 'POST') {
-    const body = (await request.json().catch(() => ({}))) as { sources?: string[]; country?: string; limit?: number };
-    const sources = Array.isArray(body.sources) && body.sources.length ? body.sources : ['ipv4', 'domain', 'proxyip'];
+    const body = (await request.json().catch(() => ({}))) as {
+      kind?: string;
+      sources?: string[];
+      country?: string;
+      limit?: number;
+      count?: number;
+    };
+    const requestedKind = String(body.kind || '').trim().toLowerCase();
+    const sources = requestedKind
+      ? [requestedKind]
+      : (Array.isArray(body.sources) && body.sources.length ? body.sources : ['ipv4']);
     const cc = String(body.country || 'DE').toUpperCase();
-    const limit = Math.min(80, Math.max(10, Number(body.limit || 40)));
+    const limit = Math.min(80, Math.max(10, Number(body.limit || body.count || 35)));
     const gathered: string[] = [];
     const tasks: Promise<void>[] = [];
 
     for (const s of sources) {
       const k = s.toLowerCase();
       if (k === 'ipv4') {
-        tasks.push(fetchLiveFromRepos('ipv4', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+        tasks.push(fetchLiveFromRepos('ipv4', cc, limit).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
       } else if (k === 'ipv6') {
-        tasks.push(fetchLiveFromRepos('ipv6', cc, 20).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+        tasks.push(fetchLiveFromRepos('ipv6', cc, limit).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
       } else if (k === 'domain') {
-        tasks.push(fetchLiveFromRepos('domain', cc, 20).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
-        PREFERRED_EDGE_DOMAINS.slice(0, 8).forEach((d) => gathered.push(d));
-      } else if (k === 'proxyip') {
-        tasks.push(fetchLiveFromRepos('proxy', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(`${x.address}#${x.country}`)); }).catch(() => {}));
+        tasks.push(fetchLiveFromRepos('domain', cc, limit).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+      } else if (k === 'proxyip' || k === 'proxy') {
+        tasks.push(fetchLiveFromRepos('proxy', cc, limit).then((r) => { r.items.forEach((x) => gathered.push(`${x.address}#${x.country}`)); }).catch(() => {}));
       } else if (k === 'socks5') {
-        tasks.push(fetchLiveFromRepos('socks5', cc, 25).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
+        tasks.push(fetchLiveFromRepos('socks5', cc, limit).then((r) => { r.items.forEach((x) => gathered.push(x.address)); }).catch(() => {}));
       }
     }
     await Promise.all(tasks);
-    if (gathered.length === 0) {
+    if (gathered.length === 0 && (sources.includes('proxyip') || sources.includes('proxy'))) {
       const pool = await getProxyPool(env, cc === 'AUTO' ? 'ALL' : cc);
-      pool.slice(0, 25).forEach((p) => gathered.push(`${p.address}#${p.country}`));
-      PREFERRED_EDGE_DOMAINS.slice(0, 10).forEach((d) => gathered.push(d));
+      pool.slice(0, limit).forEach((p) => gathered.push(`${p.address}#${p.country}`));
     }
     const unique = Array.from(new Set(gathered)).slice(0, limit);
-    return jsonResponse({ ok: true, count: unique.length, ips: unique });
+    return jsonResponse({ ok: true, kind: requestedKind || sources[0], count: unique.length, ips: unique });
+  }
+
+  // Live Edge Latency / Ping Test for Scanned Endpoints (POST /api/scanner/ping)
+  if (path === '/api/scanner/ping' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { addresses?: string[] };
+    const list = (Array.isArray(body.addresses) ? body.addresses : [])
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    if (!list.length) return jsonResponse({ error: 'آدرسی برای تست ارسال نشده است' }, 400);
+
+    const probeOne = async (raw: string): Promise<{ address: string; ok: boolean; latency_ms: number }> => {
+      const bare = raw.split('#')[0].trim();
+      let host = bare;
+      let port = 443;
+      if (bare.startsWith('[')) {
+        const end = bare.indexOf(']');
+        host = bare.slice(0, end + 1);
+        const after = bare.slice(end + 2);
+        if (after) port = Number(after) || 443;
+      } else {
+        const idx = bare.lastIndexOf(':');
+        if (idx > 0) {
+          host = bare.slice(0, idx);
+          port = Number(bare.slice(idx + 1)) || 443;
+        }
+      }
+      const t0 = Date.now();
+      try {
+        const sock = connect({ hostname: host, port });
+        const opened = await Promise.race([
+          sock.opened.then(() => true),
+          new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2200))
+        ]);
+        const ms = Math.max(1, Date.now() - t0);
+        try { sock.close(); } catch {}
+        return { address: raw, ok: opened, latency_ms: opened ? ms : 9999 };
+      } catch {
+        return { address: raw, ok: false, latency_ms: 9999 };
+      }
+    };
+
+    const results = await Promise.all(list.map(probeOne));
+    results.sort((a, b) => a.latency_ms - b.latency_ms);
+    const reachable = results.filter((r) => r.ok).length;
+    return jsonResponse({ ok: true, tested: results.length, reachable, results });
+  }
+
+  // Apply Scanned Endpoints Directly to All Users (POST /api/scanner/apply-all-users)
+  if (path === '/api/scanner/apply-all-users' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as {
+      addresses?: string[];
+      mode?: 'clean_ips' | 'proxy_ip';
+    };
+    const addrs = (Array.isArray(body.addresses) ? body.addresses : [])
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .slice(0, 30);
+    if (!addrs.length) return jsonResponse({ error: 'آدرسی برای اعمال انتخاب نشده است' }, 400);
+    const mode = body.mode === 'proxy_ip' ? 'proxy_ip' : 'clean_ips';
+    const users = await listUsers(env);
+    let updated = 0;
+    const joined = addrs.join('\n');
+    for (const u of users) {
+      try {
+        if (mode === 'proxy_ip') {
+          await updateUser(env, u.id, { custom_proxy_ip: joined });
+        } else {
+          await updateUser(env, u.id, { clean_ips: joined });
+        }
+        updated++;
+      } catch {}
+    }
+    if (mode === 'clean_ips') {
+      await setSetting(env, 'default_clean_ips', joined);
+    }
+    return jsonResponse({ ok: true, mode, updated_users: updated, count: addrs.length });
   }
 
   // Random Clean IP or Country-Matched ProxyIP picker for User Editor

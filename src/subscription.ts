@@ -165,7 +165,18 @@ function buildNodePlan(
   const mergedRaw = [user.clean_ips || '', settings.default_clean_ips || ''].filter(Boolean).join('\n');
   const endpoints = parseEndpoints(mergedRaw, host);
   const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
-  const countries = resolveUserCountries(user.proxy_country);
+  let countries = resolveUserCountries(user.proxy_country);
+  if (countries.length === 1 && countries[0] === 'AUTO' && user.custom_proxy_ip) {
+    const customTags = Array.from(
+      new Set(
+        user.custom_proxy_ip
+          .split(/[\n,]+/)
+          .map((s) => (s.split('#')[1] || '').trim().toUpperCase().slice(0, 2))
+          .filter((cc) => /^[A-Z]{2}$/.test(cc))
+      )
+    );
+    if (customTags.length > 0) countries = customTags;
+  }
   const baseWsPath = (extra.ws_path || '/?ed=2048').trim() || '/?ed=2048';
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
   const slots: NodeSlot[] = [];

@@ -512,30 +512,39 @@ html, body {
 .m3-sw.on::after { transform: translateX(18px); background: #fff; }
 [dir="rtl"] .m3-sw.on::after { transform: translateX(-18px); }
 
-/* dialMode Card (Inspired by user's reference, clean M3E craft) */
-.dm-card {
-  border-radius: 16px; border: 0.5px solid rgba(245, 158, 11, 0.35);
-  background: rgba(245, 158, 11, 0.06); padding: 12px;
-  display: flex; flex-direction: column; gap: 10px;
+/* MiLi Stealth Engine Card (Compact M3E, zero giant SVG) */
+.stealth-card {
+  border-radius: 15px; border: 0.5px solid var(--border-hi);
+  background: var(--surface-2); padding: 11px 12px;
+  display: flex; flex-direction: column; gap: 9px;
+  transition: border-color var(--fx-fast);
 }
-.dm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.dm-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--c-amber); }
-.dm-presets { display: flex; flex-direction: column; gap: 4px; max-height: 165px; overflow-y: auto; }
-.dm-preset {
-  width: 100%; text-align: left; direction: ltr; font-family: var(--mono); font-size: 11.5px;
-  padding: 7px 10px; border-radius: 9px;
-  border: 0.5px solid rgba(245, 158, 11, 0.22); background: var(--bg); color: var(--text-2);
-  cursor: pointer; transition: border-color var(--fx-fast), color var(--fx-fast);
+.stealth-card.on { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft), var(--surface-2) 60%); }
+.stealth-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stealth-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); min-width: 0; }
+.stealth-ico {
+  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); border: 0.5px solid var(--border-hi);
 }
-.dm-preset:hover, .dm-preset.on { border-color: var(--c-amber); color: var(--c-amber); background: rgba(245, 158, 11, 0.09); }
-.dm-info {
-  padding: 8px 10px; border-radius: 10px; font-size: 11px; line-height: 1.5;
-  background: rgba(16, 185, 129, 0.08); border: 0.5px solid rgba(16, 185, 129, 0.25); color: var(--text-2);
+.stealth-ico svg { width: 15px; height: 15px; display: block; }
+.stealth-note {
+  font-size: 10.5px; line-height: 1.5; color: var(--muted);
+  padding: 6px 9px; border-radius: 9px; background: var(--bg); border: 0.5px solid var(--border);
 }
-.dm-warn {
-  padding: 8px 10px; border-radius: 10px; font-size: 11px; line-height: 1.5;
-  background: rgba(245, 158, 11, 0.08); border: 0.5px solid rgba(245, 158, 11, 0.28); color: var(--c-amber);
+
+/* Scanner Quick Actions & Latency Badges */
+.scan-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.scan-actions .btn { flex: 1 1 auto; justify-content: center; }
+.ping-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; padding: 2px 7px; border-radius: 99px;
+  font-family: var(--mono); font-size: 10px; font-weight: 700; flex-shrink: 0;
+  border: 0.5px solid var(--border-hi); background: var(--bg); color: var(--muted);
 }
+.ping-badge.ok { color: #10b981; border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.1); }
+.ping-badge.mid { color: #f59e0b; border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.1); }
+.ping-badge.bad { color: #ef4444; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.1); }
 
 /* Country-Flag Random ProxyIP Picker Grid */
 .cc-picker-box {

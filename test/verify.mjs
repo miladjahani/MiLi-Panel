@@ -138,12 +138,13 @@ const quickRes = await worker.fetch(
   new Request('https://mili.example.com/api/users/quick', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
-    body: JSON.stringify({ preset: '50gb' })
+    body: JSON.stringify({ preset: 'stealth' })
   }), env, ctx
 );
 assert.equal(quickRes.status, 201);
 const quickJson = await quickRes.json();
-assert.ok(quickJson.user && quickJson.user.limit_gb === 50);
+assert.ok(quickJson.user && quickJson.user.limit_gb === 0 && quickJson.user.expiry_ts === 0);
+assert.ok(quickJson.user.extra_cfg && quickJson.user.extra_cfg.includes('dial_mode_enabled'));
 
 const bulkRes = await worker.fetch(
   new Request('https://mili.example.com/api/users/bulk', {
@@ -207,5 +208,21 @@ assert.equal(pagesSub.status, 200);
 const pagesRaw = await pagesSub.text();
 assert.ok(pagesRaw.includes('dialMode=Decoy222.auto.chatgpt.com'), 'Auto dialMode on .pages.dev failed');
 console.log('[PASS] v6.0 UI (#themeModal, zero <select>, SVG flags) & auto .pages.dev dialMode verified');
+
+
+// 4. v6.1.0 checks: JS syntax in rendered dashboard, zero emojis, MiLi Stealth rename, Scanner actions, Multi-ProxyIP
+const dashHtml = await (await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx)).text();
+const scriptBlocks = [...dashHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+assert.ok(scriptBlocks.length > 0, 'Expected dashboard <script> block');
+for (const sc of scriptBlocks) {
+  new Function(sc);
+}
+const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+assert.ok(!emojiRe.test(dashHtml), 'Unicode emoji found in rendered dashboard HTML');
+assert.ok(!dashHtml.includes('تنظیمات dialMode'), 'Old dialMode UI title still present');
+assert.ok(dashHtml.includes('عبور هوشمند (MiLi Stealth)'), 'MiLi Stealth UI title missing');
+assert.ok(dashHtml.includes('تست پینگ همه'), 'Scanner Ping All button missing');
+assert.ok(dashHtml.includes('uProxyList'), 'Multi-location ProxyIP list missing');
+console.log('[PASS] v6.1.0 Dashboard JS syntax, zero emojis, MiLi Stealth, Scanner Actions & Multi-ProxyIP verified');
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');

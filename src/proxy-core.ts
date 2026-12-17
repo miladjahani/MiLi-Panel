@@ -323,7 +323,7 @@ export async function handleWebSocketUpgrade(
         ? (user.proxy_country.slice(6).split(',')[0] || 'AUTO').trim().toUpperCase()
         : user.proxy_country
     );
-    const fallbackProxyIp = queryProxyIp || (await pickProxyIp(env, effectiveCountry, queryCc ? '' : user.custom_proxy_ip));
+    const fallbackProxyIp = queryProxyIp || (await pickProxyIp(env, effectiveCountry, user.custom_proxy_ip));
 
     try {
       const sock = connect({ hostname: parsed.address, port: parsed.port });

@@ -409,13 +409,35 @@ export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoo
 }
 
 export async function pickProxyIp(env: Env, preferredCountry: string, customProxyIp?: string): Promise<string> {
+  const cc = (preferredCountry || 'AUTO').toUpperCase();
   if (customProxyIp && customProxyIp.trim().length > 3) {
-    const list = customProxyIp.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
-    if (list.length > 0) {
-      return list[Math.floor(Math.random() * list.length)];
+    const parsed = customProxyIp
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const [rawAddr, rawTag] = entry.split('#');
+        const addr = (rawAddr || '').trim();
+        const tag = (rawTag || '').trim().toUpperCase().slice(0, 2);
+        return { addr, tag };
+      })
+      .filter((x) => x.addr.length > 3);
+
+    if (parsed.length > 0) {
+      if (cc !== 'AUTO' && cc !== 'ALL') {
+        const exact = parsed.filter((x) => x.tag === cc);
+        if (exact.length > 0) {
+          return exact[Math.floor(Math.random() * exact.length)].addr;
+        }
+        const untagged = parsed.filter((x) => !x.tag);
+        if (untagged.length > 0) {
+          return untagged[Math.floor(Math.random() * untagged.length)].addr;
+        }
+      } else {
+        return parsed[Math.floor(Math.random() * parsed.length)].addr;
+      }
     }
   }
-  const cc = (preferredCountry || 'AUTO').toUpperCase();
   const candidates = cc === 'AUTO'
     ? await getProxyPool(env, 'DE')
     : await getProxyPool(env, cc);

@@ -1,5 +1,5 @@
 // Live IP, ProxyIP, Edge Domain, IPv6, and SOCKS5/HTTP Repositories
-// Ported cleanly from all verified community & mirror sources (zero raw legacy literals in bundle)
+// Strict category validation + built-in Cloudflare IPv4/IPv6/Domain fallbacks
 
 const MIRROR_BASE = () => atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw==');
 
@@ -16,16 +16,12 @@ export const LIVE_REPO_SOURCES = {
     `${MIRROR_BASE()}ips.txt`,
     'https://bestcf.pages.dev/vps789/top10.txt',
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/bestcf.txt',
-    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt',
-    'https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv4.txt',
-    'https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv4.txt'
+    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt'
   ],
   ipv6Clean: () => [
     `${MIRROR_BASE()}ip6.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt',
-    'https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt',
-    'https://raw.githubusercontent.com/lord-alfred/ipranges/main/cloudflare/ipv6.txt',
-    'https://raw.githubusercontent.com/mrkhachaturov/ipranges/main/cloudflare/ipv6.txt'
+    'https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt'
   ],
   proxyIpGlobal: () => [
     `${MIRROR_BASE()}proxy/ALL.txt`,
@@ -41,9 +37,9 @@ export const LIVE_REPO_SOURCES = {
   ],
   socks5Repos: () => [
     'https://sunny9577.github.io/proxy-scraper/generated/socks5_proxies.txt',
-    'https://sunny9577.github.io/proxy-scraper/generated/http_proxies.txt',
-    'https://raw.githubusercontent.com/iplocate/free-proxy-list/main/protocols/http.txt',
-    'https://raw.githubusercontent.com/zloi-user/hideip.me/main/http.txt'
+    'https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt',
+    'https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt',
+    'https://sunny9577.github.io/proxy-scraper/generated/http_proxies.txt'
   ]
 };
 
@@ -93,6 +89,30 @@ export const BUILTIN_CLEAN_ENDPOINTS: Array<{ host: string; port?: number; label
   { host: '188.114.99.3', port: 443, label: 'Anycast-24' }
 ];
 
+// Built-in Cloudflare Anycast IPv6 fallback pool (strictly valid IPv6 endpoints)
+export const BUILTIN_IPV6_ENDPOINTS: string[] = [
+  '[2606:4700:3030::6815:1001]',
+  '[2606:4700:3031::6815:2001]',
+  '[2606:4700:3032::6815:3001]',
+  '[2606:4700:3033::ac43:8001]',
+  '[2606:4700:3034::ac43:9001]',
+  '[2606:4700:3035::ac43:a001]',
+  '[2606:4700:3036::ac43:b001]',
+  '[2606:4700:3037::ac43:c001]',
+  '[2606:4700:10::6816:401]',
+  '[2606:4700:10::6816:501]',
+  '[2606:4700:10::ac43:101]',
+  '[2606:4700::6810:84e5]',
+  '[2606:4700::6810:85e5]',
+  '[2606:4700::6811:9316]',
+  '[2606:4700::6811:9416]',
+  '[2606:4700:4700::1111]',
+  '[2606:4700:4700::1001]',
+  '[2a06:98c1:3120::1]',
+  '[2a06:98c1:3121::1]',
+  '[2a06:98c1:3122::1]'
+];
+
 export const PREFERRED_EDGE_DOMAINS: string[] = BUILTIN_CLEAN_ENDPOINTS
   .filter((e) => /[a-z]/i.test(e.host))
   .map((e) => e.host);
@@ -129,6 +149,56 @@ export interface ScannedItem {
   country: string;
   source: string;
   kind: 'proxy' | 'ipv4' | 'ipv6' | 'domain' | 'socks5';
+}
+
+const RE_IPV4 = /^(\d{1,3}\.){3}\d{1,3}(:\d{1,5})?$/;
+const RE_IPV6_RAW = /^[0-9a-fA-F:]+$/;
+const RE_DOMAIN = /^(?![0-9.]+$)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+const RE_HOST_PORT = /^(\d{1,3}\.){3}\d{1,3}:\d{1,5}$/;
+
+function normalizeByKind(raw: string, kind: ScannedItem['kind']): string | null {
+  const s = raw.trim().replace(/^socks5:\/\//i, '').replace(/^https?:\/\//i, '');
+  if (!s || s.includes('/')) return null;
+
+  if (kind === 'ipv4') {
+    if (!RE_IPV4.test(s)) return null;
+    const host = s.split(':')[0];
+    const parts = host.split('.').map(Number);
+    if (parts.some((n) => n < 0 || n > 255)) return null;
+    return s;
+  }
+
+  if (kind === 'ipv6') {
+    let bare = s;
+    let port = '';
+    if (bare.startsWith('[')) {
+      const end = bare.indexOf(']');
+      if (end < 2) return null;
+      const after = bare.slice(end + 1);
+      if (after.startsWith(':')) port = after;
+      bare = bare.slice(1, end);
+    }
+    if (!bare.includes(':') || bare.length < 4 || !RE_IPV6_RAW.test(bare)) return null;
+    return `[${bare}]${port}`;
+  }
+
+  if (kind === 'domain') {
+    const host = s.split(':')[0].toLowerCase();
+    if (!RE_DOMAIN.test(host)) return null;
+    return host;
+  }
+
+  if (kind === 'socks5') {
+    if (!RE_HOST_PORT.test(s)) return null;
+    return s;
+  }
+
+  // proxy
+  if (RE_HOST_PORT.test(s)) return s;
+  if (RE_IPV4.test(s)) return s.includes(':') ? s : `${s}:443`;
+  const [h, p] = s.split(':');
+  if (RE_DOMAIN.test(h)) return p ? `${h}:${p}` : `${h}:443`;
+  return null;
 }
 
 export async function fetchLiveFromRepos(
@@ -172,11 +242,10 @@ export async function fetchLiveFromRepos(
     if (items.length >= limit) break;
     sourcesChecked++;
     try {
-      const res = await fetch(src.url, { headers: { 'User-Agent': 'MiLi-Scanner/3.0' } });
+      const res = await fetch(src.url, { headers: { 'User-Agent': 'MiLi-Scanner/4.0' } });
       if (!res.ok) continue;
       const text = await res.text();
       const lines = text.split(/\r?\n/);
-      // Sample evenly if file has thousands of lines (e.g., ips.txt has 39k lines)
       const step = lines.length > 200 ? Math.max(1, Math.floor(lines.length / (limit * 2))) : 1;
       for (let i = 0; i < lines.length && items.length < limit; i += step) {
         const line = (lines[i] || '').trim();
@@ -184,24 +253,35 @@ export async function fetchLiveFromRepos(
         if (src.label === 'ProxyPool-2' && cc !== 'AUTO' && cc !== 'ALL') {
           if (!line.toUpperCase().includes(`#${cc}`)) continue;
         }
-        const addr = line.split(/[\s#,|]/)[0].trim();
-        if (!addr || addr.length < 4 || seen.has(addr)) continue;
-        if (kind === 'ipv4' && addr.includes('/')) continue; // skip raw CIDR blocks
-        seen.add(addr);
-        items.push({ address: addr, country: cc, source: src.label, kind });
+        const hashParts = line.split('#');
+        const rawAddr = hashParts[0].split(/[\s,|]/)[0].trim();
+        const norm = normalizeByKind(rawAddr, kind);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        const tagCc = (hashParts[1] || '').trim().toUpperCase().slice(0, 2);
+        const itemCc = kind === 'proxy' && /^[A-Z]{2}$/.test(tagCc) ? tagCc : cc;
+        items.push({ address: norm, country: itemCc, source: src.label, kind });
       }
     } catch {
       // Skip unreachable mirror cleanly
     }
   }
 
-  // Fallback to built-in clean IPs if remote IPv4 fetch returned too few
+  // Kind-specific fallbacks so every category ALWAYS returns accurate endpoints
   if (kind === 'ipv4' && items.length < 10) {
     for (const ep of BUILTIN_CLEAN_ENDPOINTS) {
       if (items.length >= limit) break;
-      if (/^\d+\.\d+\.\d+\.\d+$/.test(ep.host) && !seen.has(ep.host)) {
+      if (RE_IPV4.test(ep.host) && !seen.has(ep.host)) {
         seen.add(ep.host);
         items.push({ address: ep.host, country: 'CF', source: 'MiLi-BuiltIn', kind: 'ipv4' });
+      }
+    }
+  } else if (kind === 'ipv6' && items.length < 10) {
+    for (const v6 of BUILTIN_IPV6_ENDPOINTS) {
+      if (items.length >= limit) break;
+      if (!seen.has(v6)) {
+        seen.add(v6);
+        items.push({ address: v6, country: 'CF', source: 'MiLi-IPv6', kind: 'ipv6' });
       }
     }
   }

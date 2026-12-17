@@ -252,7 +252,7 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v6.0.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v6.1.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -333,25 +333,25 @@ export function renderDashboardPage(
     </div>
     <div class="win-body">
       <div class="orb-strip">
-        <button class="orb-btn" type="button" onclick="quickAutoUser('test')">
-          <span class="orb-ring" style="--orb-c:var(--c-tg)">1G<small>3d</small></span>
-          <span class="orb-lbl" data-i18n="orb_test">تست</span>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('multi')" title="Unlimited Multi-Location (8 Regions)">
+          <span class="orb-ring" style="--orb-c:var(--accent)">MULTI<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_multi">چندلوکیشن</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('10gb')">
-          <span class="orb-ring" style="--orb-c:var(--c-lang)">10G<small>30d</small></span>
-          <span class="orb-lbl">10GB</span>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('edge')" title="Unlimited Direct Edge-Only">
+          <span class="orb-ring" style="--orb-c:var(--c-tg)">EDGE<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_edge">فقط لبه</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('50gb')">
-          <span class="orb-ring" style="--orb-c:var(--accent)">50G<small>30d</small></span>
-          <span class="orb-lbl">50GB</span>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('smart')" title="Unlimited Smart Placement + Fragment">
+          <span class="orb-ring" style="--orb-c:var(--c-lang)">SMART<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_smart">پلیسمنت</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('100gb')">
-          <span class="orb-ring" style="--orb-c:var(--c-theme)">100G<small>30d</small></span>
-          <span class="orb-lbl">100GB</span>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('stealth')" title="Unlimited MiLi Stealth + Fragment">
+          <span class="orb-ring" style="--orb-c:var(--c-theme)">STLH<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_stealth">عبور هوشمند</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('vip')">
-          <span class="orb-ring" style="--orb-c:var(--c-amber)">VIP<small>∞</small></span>
-          <span class="orb-lbl" data-i18n="orb_vip">نامحدود</span>
+        <button class="orb-btn" type="button" onclick="quickAutoUser('turbo')" title="Unlimited Dual-Core Turbo (60 Nodes)">
+          <span class="orb-ring" style="--orb-c:var(--c-amber)">TURBO<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_turbo">پرقدرت</span>
         </button>
       </div>
       <div class="user-grid" id="userGrid"></div>
@@ -369,8 +369,14 @@ export function renderDashboardPage(
     </div>
     <div class="win-body">
       <div class="kv-row" style="padding:0 2px">
-        <span class="kv-k" data-i18n="scan_hint">آی‌پی‌های تمیز زنده از مخازن رسمی دریافت و به صورت لیست تعاملی نمایش داده می‌شوند.</span>
+        <span class="kv-k" data-i18n="scan_hint">اسکن دقیق بر اساس نوع انتخابی، تست پینگ زنده و اعمال فوری به پنل یا کاربران</span>
         <span class="pill" id="scanCount">0</span>
+      </div>
+      <div class="scan-actions" id="scanActions">
+        <button class="btn sm btn-prim" type="button" id="btnScanPing" onclick="pingScannedIps()">${SVG.bolt}<span data-i18n="scan_ping">تست پینگ همه</span></button>
+        <button class="btn sm" type="button" onclick="applyScannedToPanel()">${SVG.shield}<span data-i18n="scan_apply_panel">اعمال ۱۰ برتر به پنل</span></button>
+        <button class="btn sm" type="button" onclick="applyScannedToUsers()">${SVG.users}<span data-i18n="scan_apply_users">اعمال به همه کاربران</span></button>
+        <button class="btn sm" type="button" onclick="copyAllScanned()">${SVG.copy}<span data-i18n="scan_copy_all">کپی همه</span></button>
       </div>
       <div class="ui-list" id="scanList"></div>
     </div>
@@ -439,7 +445,7 @@ export function renderDashboardPage(
   </div>
 </div>
 
-<!-- MODAL 2: 4-TAB PROFESSIONAL USER STUDIO (FULL SETTINGS + dialMode + SVG FLAG RANDOM PROXYIP) -->
+<!-- MODAL 2: 4-TAB PROFESSIONAL USER STUDIO (FULL SETTINGS + MILI STEALTH + MULTI-LOCATION PROXYIP) -->
 <div class="modal-bg" id="userModal" onclick="bgClose(event,'userModal')">
   <div class="modal-card">
     <div class="modal-head">
@@ -450,7 +456,7 @@ export function renderDashboardPage(
       <input type="hidden" id="uEditUuid">
       <div class="u-tabs" id="uTabs">
         <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')" data-i18n="ut_info">مشخصات</button>
-        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">پورت و dialMode</button>
+        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">پورت و عبور هوشمند</button>
         <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')" data-i18n="ut_proxy">پروکسی و کشور</button>
         <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')" data-i18n="ut_adv">پیشرفته</button>
       </div>
@@ -488,23 +494,26 @@ export function renderDashboardPage(
           <input type="text" id="uPorts" class="mono" value="443,2053,2083,2087,2096,8443" oninput="syncPortChipsFromInput()">
         </div>
 
-        <!-- dialMode Studio Card -->
-        <div class="dm-card">
-          <div class="dm-head">
-            <div class="dm-title">${SVG.bolt}<span>تنظیمات dialMode</span><span class="pill amber">Pages Ready</span></div>
-            <button type="button" class="m3-sw" id="swDialMode" style="--sw-c:var(--c-amber)" onclick="toggleDialMode()" aria-label="Toggle dialMode"></button>
+        <!-- MiLi Stealth Engine Card -->
+        <div class="stealth-card" id="stealthCard">
+          <div class="stealth-head">
+            <div class="stealth-title">
+              <span class="stealth-ico">${SVG.shield}</span>
+              <span data-i18n="stealth_title">عبور هوشمند (MiLi Stealth)</span>
+              <span class="pill">Pages</span>
+            </div>
+            <button type="button" class="m3-sw" id="swDialMode" onclick="toggleDialMode()" aria-label="Toggle MiLi Stealth"></button>
           </div>
           <div id="dmBody" style="display:none;flex-direction:column;gap:8px">
             <div class="field">
-              <label>مقدار dialMode (قابل ویرایش)</label>
-              <input type="text" id="uDialMode" class="mono" value="Decoy222.auto.chatgpt.com" oninput="highlightDialPreset()">
+              <label data-i18n="stealth_preset">پروفایل آماده عبور هوشمند</label>
+              <div class="m3-dd" id="dd-uStealthPreset"></div>
             </div>
             <div class="field">
-              <label>مقادیر آماده (کلیک برای جایگذاری)</label>
-              <div class="dm-presets" id="dmPresets"></div>
+              <label data-i18n="stealth_val">مقدار اختصاصی (قابل ویرایش)</label>
+              <input type="text" id="uDialMode" class="mono" value="Decoy222.auto.chatgpt.com" oninput="syncStealthFromInput()">
             </div>
-            <div class="dm-info">مزیت ویژه: با فعال کردن این قابلیت، کانفیگ‌های پنل‌های مستقر روی کلودفلر پیجز (pages.dev) نیز بدون نیاز به ست کردن دامنه شخصی به‌راحتی متصل می‌شوند.</div>
-            <div class="dm-warn">هشدار: این تنظیمات فقط روی کانفیگ‌های TLS اعمال می‌شود و روی شدوساکس و پورت‌های بدون TLS اعمال نمی‌شود.</div>
+            <div class="stealth-note" data-i18n="stealth_note">اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).</div>
           </div>
         </div>
 
@@ -526,15 +535,17 @@ export function renderDashboardPage(
           <div class="m3-dd" id="dd-uCountry"></div>
         </div>
         <div class="field">
-          <label data-i18n="u_proxyip">ProxyIP اختصاصی (اختیاری)</label>
-          <div style="display:flex;gap:7px">
-            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port">
-            <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">تصادفی با انتخاب کشور</span></button>
+          <label data-i18n="u_proxyip">لیست ProxyIP چندلوکیشن (انتخاب هم‌زمان چند کشور)</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port#DE">
+            <button class="btn sm" type="button" onclick="addProxyIpChip()" title="Add">${SVG.plus}</button>
+            <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">افزودن با پرچم</span></button>
           </div>
+          <div class="ui-list" id="uProxyList" style="max-height:130px;margin-top:5px"></div>
         </div>
         <div class="cc-picker-box" id="proxyCcPicker">
           <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
-            <span data-i18n="pick_cc_hint">روی پرچم کشور کلیک کنید تا ProxyIP زنده همان کشور انتخاب شود:</span>
+            <span data-i18n="pick_cc_hint">روی هر تعداد پرچم کشور کلیک کنید تا هم‌زمان به لیست ProxyIP کاربر اضافه شوند:</span>
             <button class="hdr-ico" style="width:24px;height:24px" type="button" onclick="toggleProxyCountryPicker(false)">${SVG.close}</button>
           </div>
           <div class="cc-picker-grid" id="proxyCcGrid"></div>
@@ -696,7 +707,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.0.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.1.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -890,7 +901,7 @@ const I18N = {
     menu_title:'مرکز کنترل MiLiOS', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
     opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
     open:'باز کردن', change:'تغییر', check:'بررسی',
-    ut_info:'مشخصات', ut_net:'پورت و dialMode', ut_proxy:'پروکسی و کشور', ut_adv:'پیشرفته',
+    ut_info:'مشخصات', ut_net:'پورت و عبور هوشمند', ut_proxy:'پروکسی و کشور', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
     u_name:'نام کاربری', u_proto:'پروتکل', u_limit:'حجم مجاز (GB · 0 نامحدود)', u_exp:'انقضا (روز · 0 نامحدود)',
     u_country:'کشور / چندلوکیشن اشتراک', u_ports:'پورت‌های انتخاب‌شده', u_ports_tls:'پورت‌های TLS (کلیک برای انتخاب)',
     u_ports_http:'پورت‌های بدون TLS (HTTP)', u_proxyip:'ProxyIP اختصاصی (اختیاری)',
@@ -921,7 +932,7 @@ const I18N = {
     menu_title:'MiLiOS Control Center', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
     opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
     open:'Open', change:'Change', check:'Check',
-    ut_info:'Profile', ut_net:'Ports & dialMode', ut_proxy:'Proxy & Country', ut_adv:'Advanced',
+    ut_info:'Profile', ut_net:'Ports & Stealth', ut_proxy:'Proxy & Country', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB · 0 Unlimited)', u_exp:'Expiry (Days · 0 Never)',
     u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
     u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
@@ -948,6 +959,9 @@ const STATE = {
   pool: [],
   multiSet: new Set(['DE','NL','FI','GB','US']),
   cleanChips: [],
+  proxyChips: [],
+  scannedItems: [],
+  scanKind: 'ipv4',
   tgp: {}
 };
 
@@ -1051,7 +1065,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v6.0.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.1.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1080,7 +1094,7 @@ function renderUsers(){
     const regionLabel = rawCc.startsWith('MULTI:') ? 'MULTI (' + rawCc.slice(6).split(',').length + ')' : rawCc;
     let extra = {};
     try { extra = JSON.parse(u.extra_cfg || '{}') || {}; } catch {}
-    const dmBadge = extra.dial_mode_enabled ? '<span class="pill amber">dialMode</span>' : '';
+    const dmBadge = extra.dial_mode_enabled ? '<span class="pill">Stealth</span>' : '';
     return \`<div class="ucard">
       <div class="u-head">
         <div>
@@ -1139,21 +1153,21 @@ function toggleSwitch(swId, boxId, force){
 }
 function toggleDialMode(force){
   toggleSwitch('swDialMode', 'dmBody', force);
+  const card = document.getElementById('stealthCard');
+  const sw = document.getElementById('swDialMode');
+  if (card && sw) card.classList.toggle('on', sw.classList.contains('on'));
 }
 function renderDialPresets(){
-  const box = document.getElementById('dmPresets');
-  if (!box) return;
-  box.innerHTML = DIAL_MODE_PRESETS.map(p => \`<button type="button" class="dm-preset" data-dm="\${p}" onclick="pickDialPreset('\${p}')">\${p}</button>\`).join('');
-  highlightDialPreset();
+  mountDD('uStealthPreset', DIAL_MODE_PRESETS.map(p => ({ value: p, label: p })), DIAL_MODE_PRESETS[0], val => {
+    const inp = document.getElementById('uDialMode');
+    if (inp) inp.value = val;
+  });
 }
-function pickDialPreset(val){
-  document.getElementById('uDialMode').value = val;
-  highlightDialPreset();
-}
-function highlightDialPreset(){
+function syncStealthFromInput(){
   const cur = (document.getElementById('uDialMode').value || '').trim();
-  document.querySelectorAll('#dmPresets .dm-preset').forEach(b => b.classList.toggle('on', b.dataset.dm === cur));
+  if (DIAL_MODE_PRESETS.includes(cur)) setDD('uStealthPreset', cur);
 }
+function highlightDialPreset(){ syncStealthFromInput(); }
 function renderPortChips(){
   const tlsBox = document.getElementById('tlsPortsGrid');
   const httpBox = document.getElementById('httpPortsGrid');
@@ -1187,13 +1201,42 @@ function toggleProxyCountryPicker(force){
   const open = typeof force === 'boolean' ? force : !box.classList.contains('open');
   box.classList.toggle('open', open);
 }
+function renderProxyChips(){
+  const box = document.getElementById('uProxyList');
+  if (!box) return;
+  if (!STATE.proxyChips.length) {
+    box.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:6px">Auto country pool active (tap flags below to add multi-location ProxyIPs)</div>';
+    return;
+  }
+  box.innerHTML = STATE.proxyChips.map((item, i) => {
+    const parts = item.split('#');
+    const addr = parts[0] || item;
+    const cc = (parts[1] || 'AUTO').toUpperCase().slice(0, 2);
+    const hasCc = Boolean(parts[1]);
+    return \`<div class="ui-row">
+      <span class="ui-row-main" style="display:flex;align-items:center;gap:6px">\${svgFlag(hasCc ? cc : 'AUTO')}<span>\${addr}</span>\${hasCc ? '<span class="pill">' + cc + '</span>' : ''}</span>
+      <button class="hdr-ico danger" style="width:26px;height:26px" type="button" onclick="removeProxyChip(\${i})">${SVG.close}</button>
+    </div>\`;
+  }).join('');
+}
+function addProxyIpChip(){
+  const inp = document.getElementById('uProxyIp');
+  const val = (inp.value || '').trim();
+  if (!val) return;
+  if (!STATE.proxyChips.includes(val)) STATE.proxyChips.push(val);
+  inp.value = '';
+  renderProxyChips();
+}
+function removeProxyChip(i){ STATE.proxyChips.splice(i, 1); renderProxyChips(); }
 async function fetchRandomProxyByCountry(cc){
   toast('Fetching ' + cc + ' ProxyIP...');
   const r = await api('/api/random-ips?kind=proxy&country=' + encodeURIComponent(cc) + '&count=1');
   if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No ProxyIP for ' + cc);
-  document.getElementById('uProxyIp').value = r.ips[0];
-  toggleProxyCountryPicker(false);
-  toast(cc + ' ProxyIP: ' + r.ips[0]);
+  const raw = r.ips[0].split('#')[0].trim();
+  const tagged = raw + '#' + cc.toUpperCase();
+  if (!STATE.proxyChips.includes(tagged)) STATE.proxyChips.push(tagged);
+  renderProxyChips();
+  toast('+' + cc + ': ' + raw);
 }
 
 function renderCleanChips(){
@@ -1242,7 +1285,9 @@ function openUserModal(uuid, ev){
   setDD('uCountry', u ? (u.proxy_country || 'AUTO') : 'AUTO');
   document.getElementById('uPorts').value = u ? (u.ports || '443,2053,2083,2087,2096,8443') : '443,2053,2083,2087,2096,8443';
   syncPortChipsFromInput();
-  document.getElementById('uProxyIp').value = u ? (u.custom_proxy_ip || '') : '';
+  document.getElementById('uProxyIp').value = '';
+  STATE.proxyChips = u && u.custom_proxy_ip ? u.custom_proxy_ip.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
+  renderProxyChips();
   document.getElementById('uNote').value = u ? (u.note || '') : '';
   STATE.cleanChips = u && u.clean_ips ? u.clean_ips.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
   renderCleanChips();
@@ -1292,7 +1337,7 @@ async function saveUser(){
     expiry_days: Number(document.getElementById('uExp').value) || 0,
     proxy_country: getDD('uCountry') || 'AUTO',
     ports: document.getElementById('uPorts').value.trim(),
-    custom_proxy_ip: document.getElementById('uProxyIp').value.trim(),
+    custom_proxy_ip: Array.from(new Set([...STATE.proxyChips, ...((document.getElementById('uProxyIp').value || '').split(/[\\n,]+/).map(s => s.trim()).filter(Boolean))])).join('\\n'),
     clean_ips: STATE.cleanChips.join('\\n'),
     fragment_enabled: document.getElementById('swFrag').classList.contains('on') ? 1 : 0,
     ech_enabled: document.getElementById('swEch').classList.contains('on') ? 1 : 0,
@@ -1308,8 +1353,8 @@ async function saveUser(){
 }
 
 async function quickAutoUser(preset){
-  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || '50gb' }) });
-  if (r.ok) { toast(r.user.username); loadAll(); }
+  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || 'multi' }) });
+  if (r.ok) { toast(r.user.username + ' (∞)'); loadAll(); }
   else toast(r.error || 'Error');
 }
 async function toggleUserActive(uuid, val){
@@ -1325,31 +1370,106 @@ async function deleteUser(uuid){
   if (r.ok) { toast(t('delete')); loadAll(); }
 }
 
-/* Live Scanner */
+/* Live Scanner + Live Ping Test + Ready Quick Actions */
+function renderScannedList(){
+  const list = document.getElementById('scanList');
+  document.getElementById('scanCount').textContent = String(STATE.scannedItems.length);
+  if (!STATE.scannedItems.length) {
+    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">No endpoints returned</div>';
+    return;
+  }
+  list.innerHTML = STATE.scannedItems.map(item => {
+    const ms = item.ms;
+    let badge = '<span class="ping-badge">--</span>';
+    if (typeof ms === 'number') {
+      if (item.ok && ms < 9000) {
+        const cls = ms < 130 ? 'ok' : (ms < 280 ? 'mid' : 'bad');
+        badge = \`<span class="ping-badge \${cls}">\${ms}ms</span>\`;
+      } else {
+        badge = '<span class="ping-badge bad">FAIL</span>';
+      }
+    }
+    const safeAddr = item.address.replace(/'/g, '');
+    return \`<div class="ui-row">
+      <span class="ui-row-main">\${safeAddr}</span>
+      <div class="ui-row-acts">
+        \${badge}
+        <button class="btn sm" type="button" onclick="cp('\${safeAddr}')">\${t('copy')}</button>
+        <button class="btn sm btn-prim" type="button" onclick="addScannedIp('\${safeAddr}')">+</button>
+      </div>
+    </div>\`;
+  }).join('');
+}
+
 async function runLiveScanner(){
   const list = document.getElementById('scanList');
   list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">Scanning...</div>';
   const kind = getDD('scanKind') || 'ipv4';
-  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ kind, count: 30 }) });
+  STATE.scanKind = kind;
+  const r = await api('/api/sources/fetch-live', { method: 'POST', body: JSON.stringify({ kind, count: 35 }) });
   const ips = r.ips || [];
-  document.getElementById('scanCount').textContent = String(ips.length);
-  if (!ips.length) { list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted)">No endpoints returned</div>'; return; }
-  list.innerHTML = ips.map(ip => \`
-    <div class="ui-row">
-      <span class="ui-row-main">\${ip}</span>
-      <div class="ui-row-acts">
-        <button class="btn sm" type="button" onclick="cp('\${ip}')">\${t('copy')}</button>
-        <button class="btn sm btn-prim" type="button" onclick="addScannedIp('\${ip}')">+</button>
-      </div>
-    </div>
-  \`).join('');
+  STATE.scannedItems = ips.map(address => ({ address, ok: null, ms: null }));
+  renderScannedList();
 }
+
+async function pingScannedIps(){
+  if (!STATE.scannedItems.length) { await runLiveScanner(); if (!STATE.scannedItems.length) return; }
+  const btn = document.getElementById('btnScanPing');
+  if (btn) btn.disabled = true;
+  toast('Testing latency...');
+  const sample = STATE.scannedItems.slice(0, 20).map(x => x.address);
+  const r = await api('/api/scanner/ping', { method: 'POST', body: JSON.stringify({ addresses: sample }) });
+  if (btn) btn.disabled = false;
+  if (!r.ok || !r.results) return toast(r.error || 'Ping test failed');
+  const map = new Map(r.results.map(x => [x.address, x]));
+  STATE.scannedItems = STATE.scannedItems.map(item => {
+    const m = map.get(item.address);
+    return m ? { address: item.address, ok: m.ok, ms: m.latency_ms } : item;
+  });
+  STATE.scannedItems.sort((a, b) => (a.ms ?? 99999) - (b.ms ?? 99999));
+  renderScannedList();
+  toast('Ping done: ' + (r.reachable || 0) + '/' + (r.tested || sample.length) + ' online');
+}
+
+async function applyScannedToPanel(){
+  if (!STATE.scannedItems.length) return toast('Scan first');
+  const top = STATE.scannedItems.filter(x => x.ok !== false).slice(0, 10).map(x => x.address);
+  const addrs = top.length ? top : STATE.scannedItems.slice(0, 10).map(x => x.address);
+  const isProxy = STATE.scanKind === 'proxyip';
+  const r = await api('/api/scanner/apply', {
+    method: 'POST',
+    body: JSON.stringify({ target: isProxy ? 'proxy_pool' : 'clean_ips', country: 'DE', addresses: addrs })
+  });
+  if (r.ok) { toast('Applied ' + addrs.length + ' to panel'); loadAll(); }
+  else toast(r.error || 'Apply failed');
+}
+
+async function applyScannedToUsers(){
+  if (!STATE.scannedItems.length) return toast('Scan first');
+  const top = STATE.scannedItems.filter(x => x.ok !== false).slice(0, 10).map(x => x.address);
+  const addrs = top.length ? top : STATE.scannedItems.slice(0, 10).map(x => x.address);
+  const mode = STATE.scanKind === 'proxyip' ? 'proxy_ip' : 'clean_ips';
+  const r = await api('/api/scanner/apply-all-users', {
+    method: 'POST',
+    body: JSON.stringify({ mode, addresses: addrs })
+  });
+  if (r.ok) { toast('Applied to ' + (r.updated_users || 0) + ' users'); loadAll(); }
+  else toast(r.error || 'Apply failed');
+}
+
+function copyAllScanned(){
+  if (!STATE.scannedItems.length) return toast('Scan first');
+  cp(STATE.scannedItems.map(x => x.address).join('\\n'));
+}
+
 async function addScannedIp(ip){
-  const ov = await api('/api/settings');
-  const cur = (ov.settings && ov.settings.default_clean_ips ? ov.settings.default_clean_ips : '').split(/[\\n,]+/).map(s=>s.trim()).filter(Boolean);
-  if (!cur.includes(ip)) cur.unshift(ip);
-  await api('/api/settings', { method: 'POST', body: JSON.stringify({ default_clean_ips: cur.slice(0,20).join('\\n') }) });
-  toast('Added: ' + ip);
+  const isProxy = STATE.scanKind === 'proxyip';
+  const r = await api('/api/scanner/apply', {
+    method: 'POST',
+    body: JSON.stringify({ target: isProxy ? 'proxy_pool' : 'clean_ips', country: 'DE', addresses: [ip] })
+  });
+  if (r.ok) toast('Added: ' + ip);
+  else toast(r.error || 'Error');
 }
 
 /* Exact Multi-Location Builder (SVG Flags) */
