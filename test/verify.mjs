@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('نمای کلی MiLi'));
+assert.ok((await dashRes.text()).includes('مرکز کنترل MiLi'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -131,6 +131,45 @@ assert.equal(poolRes.status, 200);
 const poolJson = await poolRes.json();
 assert.ok(poolJson.count >= 15, 'Expected DE proxy pool entries');
 console.log(`[PASS] ProxyIP pool verified (${poolJson.regions.length} regions, DE count: ${poolJson.count})`);
+
+
+// 3g. Quick auto-user, bulk create, renew, backup, telegram-proxy
+const quickRes = await worker.fetch(
+  new Request('https://mili.example.com/api/users/quick', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ preset: '50gb' })
+  }), env, ctx
+);
+assert.equal(quickRes.status, 201);
+const quickJson = await quickRes.json();
+assert.ok(quickJson.user && quickJson.user.limit_gb === 50);
+
+const bulkRes = await worker.fetch(
+  new Request('https://mili.example.com/api/users/bulk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ count: 3, prefix: 'auto' })
+  }), env, ctx
+);
+assert.equal(bulkRes.status, 201);
+assert.equal((await bulkRes.json()).count, 3);
+
+const renewRes = await worker.fetch(
+  new Request(`https://mili.example.com/api/users/${quickJson.user.id}/renew`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ days: 30 })
+  }), env, ctx
+);
+assert.equal(renewRes.status, 200);
+
+const backupRes = await worker.fetch(
+  new Request('https://mili.example.com/api/backup', { headers: { Cookie: cookieHeader } }), env, ctx
+);
+assert.equal(backupRes.status, 200);
+assert.ok((await backupRes.json()).users.length >= 5);
+console.log('[PASS] Quick Auto-User + Bulk Create + Renew + JSON Backup verified');
 
 fs.unlinkSync(testablePath);
 console.log('\nALL MILI-PANEL TESTS PASSED.');

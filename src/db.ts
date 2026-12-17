@@ -13,7 +13,11 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   fragment_length: '10-20',
   fragment_interval: '10-20',
   fragment_packets: 'tlshello',
+  default_ports: '443,8443,2053,2083',
   ech_domain: 'cloudflare-ech.com',
+  doh_url: 'https://cloudflare-dns.com/dns-query',
+  tg_proxy_enabled: '0',
+  tg_proxy_secret: '',
   anti_abuse_strict: '1',
   cf_account_id: '',
   cf_api_token: '',
@@ -71,6 +75,33 @@ export async function ensureSchema(env: Env): Promise<{ mode: 'd1' | 'kv' | 'mem
     return { mode: 'd1', ok: true };
   }
   try {
+    // Self-healing check: if users or proxy_pool was pre-created with an older/incompatible schema, repair it cleanly
+    try {
+      const uCols = await env.DB.prepare(`PRAGMA table_info(users)`).all<{ name: string }>();
+      const uNames = new Set((uCols.results || []).map((c) => c.name));
+      if (uNames.size > 0 && (!uNames.has('id') || !uNames.has('limit_gb'))) {
+        await env.DB.prepare(`DROP TABLE IF EXISTS users`).run();
+      } else if (uNames.size > 0) {
+        const expectedCols: Array<[string, string]> = [
+          ['clean_ips', "TEXT DEFAULT ''"],
+          ['ports', "TEXT DEFAULT '443,8443,2053,2083'"],
+          ['fragment_enabled', 'INTEGER DEFAULT 1'],
+          ['ech_enabled', 'INTEGER DEFAULT 0'],
+          ['last_seen', 'INTEGER DEFAULT 0']
+        ];
+        for (const [col, def] of expectedCols) {
+          if (!uNames.has(col)) {
+            await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${col} ${def}`).run().catch(() => {});
+          }
+        }
+      }
+      const pCols = await env.DB.prepare(`PRAGMA table_info(proxy_pool)`).all<{ name: string }>();
+      const pNames = new Set((pCols.results || []).map((c) => c.name));
+      if (pNames.size > 0 && !pNames.has('updated_at')) {
+        await env.DB.prepare(`DROP TABLE IF EXISTS proxy_pool`).run();
+      }
+    } catch {}
+
     const stmts = SCHEMA_STATEMENTS.map((sql) => env.DB!.prepare(sql));
     await env.DB.batch(stmts);
     schemaInitialized = true;

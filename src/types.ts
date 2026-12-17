@@ -68,18 +68,22 @@ export interface ProxyPoolEntry {
 }
 
 export interface PanelSettings {
-  theme: 'crimson' | 'graphite' | 'emerald' | 'cobalt' | 'warm-light' | 'pure-light';
+  theme: 'crimson' | 'midnight' | 'emerald' | 'violet' | 'amber' | 'light';
   camouflage_mode: 'status' | 'blog' | 'nginx' | 'proxy';
   camouflage_url: string;
   panel_path: string;
   sub_path: string;
   default_proxy_country: string;
   default_clean_ips: string;
+  default_ports: string;
   fragment_length: string;
   fragment_interval: string;
   fragment_packets: string;
   ech_domain: string;
+  doh_url: string;
   anti_abuse_strict: string; // '1' | '0'
+  tg_proxy_enabled: string; // '1' | '0'
+  tg_proxy_secret: string;
   cf_account_id: string;
   cf_api_token: string;
   worker_name: string;

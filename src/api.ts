@@ -18,13 +18,24 @@ import {
   generateUUID,
   getCookie,
   hashPassword,
+  randomHex,
   signSessionToken,
   verifyPassword,
   verifySessionToken
 } from './crypto';
 import { DEFAULT_PROXY_POOL } from './proxy-data';
+import { CLIENT_APP_RELEASES, fetchLiveFromRepos, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
+
+const QUICK_PRESETS: Record<string, { prefix: string; limit_gb: number; days: number; protocol: 'vless' | 'trojan' | 'both'; note: string }> = {
+  test: { prefix: 'test', limit_gb: 1, days: 1, protocol: 'vless', note: 'اکانت تست ۲۴ ساعته' },
+  '10gb': { prefix: 'mili10', limit_gb: 10, days: 30, protocol: 'both', note: 'استاندارد ۱۰ گیگ · ۱ ماه' },
+  '50gb': { prefix: 'mili50', limit_gb: 50, days: 30, protocol: 'both', note: 'پرفروش ۵۰ گیگ · ۱ ماه' },
+  '100gb': { prefix: 'mili100', limit_gb: 100, days: 60, protocol: 'both', note: 'ویژه ۱۰۰ گیگ · ۲ ماه' },
+  '200gb': { prefix: 'mili200', limit_gb: 200, days: 90, protocol: 'both', note: 'پرو ۲۰۰ گیگ · ۳ ماه' },
+  unlimited: { prefix: 'vip', limit_gb: 0, days: 0, protocol: 'both', note: 'نامحدود VIP' }
+};
 
 export function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {
@@ -51,7 +62,7 @@ export async function isAuthenticated(request: Request, env: Env): Promise<boole
 }
 
 function buildSessionCookie(token: string, maxAge = 604800): string {
-  return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+  return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 export async function handleApiRequest(request: Request, env: Env, url: URL): Promise<Response> {
@@ -86,7 +97,6 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     const hashed = await hashPassword(pass);
     await setSetting(env, '__admin_password', hashed);
-    // Seed initial proxy pool atomically on first setup
     await atomicSeedProxyPool(env);
     const secret = await getSessionSecret(env);
     const token = await signSessionToken({ role: 'admin' }, secret);
@@ -150,7 +160,9 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       settings: {
         ...settings,
         cf_api_token: settings.cf_api_token ? '••••••••' : ''
-      }
+      },
+      apps: CLIENT_APP_RELEASES,
+      ready_proxy_domains: READY_PROXY_DOMAINS
     });
   }
 
@@ -169,6 +181,85 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true });
   }
 
+  // Quick 1-click Auto-User creation
+  if (path === '/api/users/quick' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { preset?: string; country?: string };
+    const preset = QUICK_PRESETS[String(body.preset || '50gb')] || QUICK_PRESETS['50gb'];
+    const settings = await getAllSettings(env);
+    const country = String(body.country || settings.default_proxy_country || 'AUTO').toUpperCase();
+    const username = `${preset.prefix}-${randomHex(3)}`;
+    const expiryTs = preset.days > 0 ? Date.now() + preset.days * 86400 * 1000 : 0;
+    try {
+      const created = await createUser(env, {
+        username,
+        uuid: generateUUID(),
+        protocol: preset.protocol,
+        limit_gb: preset.limit_gb,
+        used_bytes: 0,
+        expiry_ts: expiryTs,
+        is_active: 1,
+        proxy_country: country,
+        custom_proxy_ip: '',
+        clean_ips: '',
+        ports: settings.default_ports || '443,8443,2053,2083',
+        fragment_enabled: 1,
+        ech_enabled: 0,
+        note: preset.note,
+        created_at: Date.now(),
+        last_seen: 0
+      });
+      return jsonResponse({ ok: true, user: created }, 201);
+    } catch (e: unknown) {
+      const detail = e instanceof Error ? e.message : 'خطا در ذخیره کاربر';
+      return jsonResponse({ error: `خطا در ساخت خودکار کاربر: ${detail}` }, 500);
+    }
+  }
+
+  // Bulk Auto-User creation (2..20 users in 1 click)
+  if (path === '/api/users/bulk' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as {
+      count?: number;
+      prefix?: string;
+      limit_gb?: number;
+      expiry_days?: number;
+      country?: string;
+      protocol?: 'vless' | 'trojan' | 'both';
+    };
+    const count = Math.min(20, Math.max(1, Number(body.count || 3)));
+    const prefix = String(body.prefix || 'mili').replace(/[^a-zA-Z0-9_-]/g, '') || 'mili';
+    const limitGb = Math.max(0, Number(body.limit_gb ?? 50));
+    const days = Math.max(0, Number(body.expiry_days ?? 30));
+    const settings = await getAllSettings(env);
+    const country = String(body.country || settings.default_proxy_country || 'AUTO').toUpperCase();
+    const protocol = (['vless', 'trojan', 'both'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'both';
+
+    const created = [];
+    for (let i = 0; i < count; i++) {
+      try {
+        const u = await createUser(env, {
+          username: `${prefix}-${randomHex(3)}`,
+          uuid: generateUUID(),
+          protocol,
+          limit_gb: limitGb,
+          used_bytes: 0,
+          expiry_ts: days > 0 ? Date.now() + days * 86400 * 1000 : 0,
+          is_active: 1,
+          proxy_country: country,
+          custom_proxy_ip: '',
+          clean_ips: '',
+          ports: settings.default_ports || '443,8443,2053,2083',
+          fragment_enabled: 1,
+          ech_enabled: 0,
+          note: `ساخت دسته‌ای (${count} تایی)`,
+          created_at: Date.now(),
+          last_seen: 0
+        });
+        created.push(u);
+      } catch {}
+    }
+    return jsonResponse({ ok: true, count: created.length, users: created }, 201);
+  }
+
   // Users: GET list / POST create
   if (path === '/api/users' && method === 'GET') {
     const users = await listUsers(env);
@@ -177,10 +268,11 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   if (path === '/api/users' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    const username = String(body.username || '').trim();
-    if (!username || username.length < 2) {
-      return jsonResponse({ error: 'نام کاربری معتبر وارد کنید' }, 400);
+    const username = String(body.username || '').trim() || `user-${randomHex(3)}`;
+    if (username.length < 2) {
+      return jsonResponse({ error: 'نام کاربری باید حداقل ۲ کاراکتر باشد' }, 400);
     }
+    const settings = await getAllSettings(env);
     const expiryDays = Number(body.expiry_days || 0);
     const expiryTs = expiryDays > 0 ? Date.now() + expiryDays * 86400 * 1000 : 0;
     try {
@@ -192,10 +284,10 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         used_bytes: 0,
         expiry_ts: expiryTs,
         is_active: 1,
-        proxy_country: String(body.proxy_country || 'AUTO').toUpperCase(),
+        proxy_country: String(body.proxy_country || settings.default_proxy_country || 'AUTO').toUpperCase(),
         custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
         clean_ips: String(body.clean_ips || '').trim(),
-        ports: String(body.ports || '443,8443,2053,2083').trim(),
+        ports: String(body.ports || settings.default_ports || '443,8443,2053,2083').trim(),
         fragment_enabled: body.fragment_enabled === false ? 0 : 1,
         ech_enabled: body.ech_enabled === true ? 1 : 0,
         note: String(body.note || '').trim(),
@@ -204,12 +296,17 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       });
       return jsonResponse({ ok: true, user: created }, 201);
     } catch (e: unknown) {
-      return jsonResponse({ error: 'نام کاربری تکراری است یا خطا در ذخیره رخ داد' }, 409);
+      const msg = e instanceof Error ? e.message : '';
+      const isDup = /UNIQUE|constraint/i.test(msg);
+      return jsonResponse(
+        { error: isDup ? 'نام کاربری یا UUID تکراری است' : `خطا در ذخیره کاربر: ${msg || 'D1 error'}` },
+        isDup ? 409 : 500
+      );
     }
   }
 
   // Single user routes: /api/users/:id
-  const userMatch = path.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle))?$/);
+  const userMatch = path.match(/^\/api\/users\/(\d+)(?:\/(reset-traffic|toggle|renew))?$/);
   if (userMatch) {
     const id = Number(userMatch[1]);
     const action = userMatch[2];
@@ -222,6 +319,13 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     if (action === 'toggle' && method === 'POST') {
       const updated = await updateUser(env, id, { is_active: existing.is_active ? 0 : 1 });
+      return jsonResponse({ ok: true, user: updated });
+    }
+    if (action === 'renew' && method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as { days?: number };
+      const days = Math.max(1, Number(body.days || 30));
+      const base = existing.expiry_ts && existing.expiry_ts > Date.now() ? existing.expiry_ts : Date.now();
+      const updated = await updateUser(env, id, { expiry_ts: base + days * 86400 * 1000, is_active: 1 });
       return jsonResponse({ ok: true, user: updated });
     }
     if (method === 'PUT' || method === 'PATCH') {
@@ -249,6 +353,114 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       await deleteUser(env, id);
       return jsonResponse({ ok: true });
     }
+  }
+
+  // Live GitHub Scanner (ProxyIP / Clean IPv4 / Clean IPv6 / Edge Domains)
+  if (path === '/api/scanner/fetch' && method === 'GET') {
+    const rawKind = (url.searchParams.get('kind') || 'proxy').toLowerCase();
+    const kind = (['proxy', 'ipv4', 'ipv6', 'domain'].includes(rawKind) ? rawKind : 'proxy') as 'proxy' | 'ipv4' | 'ipv6' | 'domain';
+    const country = (url.searchParams.get('country') || 'DE').toUpperCase();
+    const limit = Math.min(80, Math.max(5, Number(url.searchParams.get('limit') || 30)));
+    const result = await fetchLiveFromRepos(kind, country, limit);
+    return jsonResponse({ ok: true, kind, country, count: result.items.length, ...result });
+  }
+
+  // Apply scanned IPs/domains directly to Panel Clean IPs or D1 Proxy Pool
+  if (path === '/api/scanner/apply' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as {
+      target?: 'clean_ips' | 'proxy_pool';
+      country?: string;
+      addresses?: string[];
+    };
+    const addrs = (body.addresses || []).map((a) => String(a).trim()).filter(Boolean);
+    if (addrs.length === 0) return jsonResponse({ error: 'آدرسی برای اعمال انتخاب نشده است' }, 400);
+
+    if (body.target === 'proxy_pool') {
+      const cc = String(body.country || 'CUSTOM').toUpperCase();
+      const entries = addrs.map((a) => ({ address: a.includes(':') ? a : `${a}:443`, country: cc }));
+      const seeded = await atomicSeedProxyPool(env, entries);
+      return jsonResponse({ ok: true, target: 'proxy_pool', ...seeded });
+    } else {
+      const settings = await getAllSettings(env);
+      const existing = settings.default_clean_ips.split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+      const merged = Array.from(new Set([...addrs, ...existing])).slice(0, 60).join('\n');
+      await setSetting(env, 'default_clean_ips', merged);
+      return jsonResponse({ ok: true, target: 'clean_ips', count: addrs.length });
+    }
+  }
+
+  // Quick add default CF domains
+  if (path === '/api/scanner/add-defaults' && method === 'POST') {
+    const settings = await getAllSettings(env);
+    const existing = settings.default_clean_ips.split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+    const merged = Array.from(new Set([...PREFERRED_EDGE_DOMAINS, ...existing])).slice(0, 60).join('\n');
+    await setSetting(env, 'default_clean_ips', merged);
+    return jsonResponse({ ok: true, count: PREFERRED_EDGE_DOMAINS.length });
+  }
+
+  // Telegram WebProxy settings
+  if (path === '/api/telegram-proxy' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { enabled?: boolean; secret?: string };
+    const updates: Record<string, string> = {};
+    if (typeof body.enabled === 'boolean') updates.tg_proxy_enabled = body.enabled ? '1' : '0';
+    if (typeof body.secret === 'string') {
+      updates.tg_proxy_secret = body.secret.trim() || `ee${randomHex(16)}636c6f7564666c6172652e636f6d`;
+    }
+    await setSettingsBulk(env, updates);
+    return jsonResponse({ ok: true, ...updates });
+  }
+
+  // Backup & Restore JSON
+  if (path === '/api/backup' && method === 'GET') {
+    const [users, settings] = await Promise.all([listUsers(env), getAllSettings(env)]);
+    return jsonResponse({
+      ok: true,
+      exported_at: new Date().toISOString(),
+      version: '2.0.0',
+      users,
+      settings: { ...settings, cf_api_token: '' }
+    });
+  }
+
+  if (path === '/api/restore' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as {
+      users?: Array<Record<string, unknown>>;
+      settings?: Record<string, string>;
+    };
+    let restoredUsers = 0;
+    if (Array.isArray(body.users)) {
+      for (const u of body.users) {
+        try {
+          await createUser(env, {
+            username: String(u.username || `restored-${randomHex(2)}`),
+            uuid: String(u.uuid || generateUUID()),
+            protocol: (['vless', 'trojan', 'both'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'both',
+            limit_gb: Number(u.limit_gb ?? 50),
+            used_bytes: Number(u.used_bytes ?? 0),
+            expiry_ts: Number(u.expiry_ts ?? 0),
+            is_active: Number(u.is_active ?? 1),
+            proxy_country: String(u.proxy_country || 'AUTO'),
+            custom_proxy_ip: String(u.custom_proxy_ip || ''),
+            clean_ips: String(u.clean_ips || ''),
+            ports: String(u.ports || '443,8443,2053,2083'),
+            fragment_enabled: Number(u.fragment_enabled ?? 1),
+            ech_enabled: Number(u.ech_enabled ?? 0),
+            note: String(u.note || ''),
+            created_at: Number(u.created_at || Date.now()),
+            last_seen: Number(u.last_seen || 0)
+          });
+          restoredUsers++;
+        } catch {}
+      }
+    }
+    if (body.settings && typeof body.settings === 'object') {
+      const clean: Record<string, string> = {};
+      for (const [k, v] of Object.entries(body.settings)) {
+        if (typeof v === 'string' && k !== 'cf_api_token') clean[k] = v;
+      }
+      await setSettingsBulk(env, clean);
+    }
+    return jsonResponse({ ok: true, restored_users: restoredUsers });
   }
 
   // ProxyIP pool endpoints
@@ -311,9 +523,9 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const body = (await request.json().catch(() => ({}))) as Record<string, string>;
     const allowed = [
       'theme', 'camouflage_mode', 'camouflage_url', 'panel_path', 'sub_path',
-      'default_proxy_country', 'default_clean_ips', 'fragment_length',
-      'fragment_interval', 'fragment_packets', 'ech_domain', 'anti_abuse_strict',
-      'cf_account_id', 'cf_api_token', 'worker_name'
+      'default_proxy_country', 'default_clean_ips', 'default_ports', 'fragment_length',
+      'fragment_interval', 'fragment_packets', 'ech_domain', 'doh_url', 'anti_abuse_strict',
+      'tg_proxy_enabled', 'tg_proxy_secret', 'cf_account_id', 'cf_api_token', 'worker_name'
     ];
     const clean: Record<string, string> = {};
     for (const k of allowed) {
