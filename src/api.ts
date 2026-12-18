@@ -160,56 +160,38 @@ function buildUniqueBundle(sourceCode: string): string {
     crypto.getRandomValues(b);
     return min + (b[0] % (max - min + 1));
   };
-  let connectAlias = 'connect';
-  let hasConnect = false;
-  let inner = sourceCode.replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(
-    /import\s*\{\s*connect(?:\s+as\s+([A-Za-z0-9_$]+))?\s*\}\s*from\s*["']cloudflare:sockets["']\s*;?/g,
-    (_m, alias) => { hasConnect = true; if (alias) connectAlias = alias; return ''; }
-  );
-  let rep = false;
-  inner = inner.replace(/export\s*\{\s*([A-Za-z0-9_$]+)\s+as\s+default\s*\}\s*;?\s*$/, (_m, name) => { rep = true; return `return ${name};`; });
-  if (!rep) inner = inner.replace(/export\s+default\s+/, () => { rep = true; return 'return '; });
-  const nonceVar = randId(7);
-  const nonceBytes = new Uint8Array(8);
-  crypto.getRandomValues(nonceBytes);
-  const nonceHex = Array.from(nonceBytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-  const utf8 = new TextEncoder().encode(`const ${nonceVar}="${nonceHex}";\n${inner}`);
-  const keyLen = randInt(16, 24);
+  let code = sourceCode.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  const keyLen = randInt(12, 20);
   const key = new Uint8Array(keyLen);
   crypto.getRandomValues(key);
   const mult = randInt(3, 29) | 1;
-  const salt = randInt(17, 239);
-  const shift = randInt(11, 241);
-  const enc = new Uint8Array(utf8.length);
-  for (let i = 0; i < utf8.length; i++) enc[i] = ((utf8[i] ^ key[i % keyLen] ^ (((i * mult) + salt) & 255)) + shift) & 255;
-  let bin = '';
-  for (let i = 0; i < enc.length; i += 0x8000) bin += String.fromCharCode(...enc.subarray(i, i + 0x8000));
-  const b64 = btoa(bin);
-  const chunkCount = randInt(7, 12);
-  const chunks: Array<{ v: string; d: string }> = [];
-  let off = 0;
-  for (let c = 0; c < chunkCount; c++) {
-    const rem = b64.length - off;
-    const left = chunkCount - c;
-    const len = left === 1 ? rem : Math.min(rem, Math.max(64, Math.floor((rem / left) * (0.7 + randInt(0, 60) / 100))));
-    chunks.push({ v: randId(6), d: b64.slice(off, off + len) });
-    off += len;
+  const salt = randInt(19, 233);
+  const shift = randInt(13, 239);
+  const vKey = randId(6), vDecA = randId(6), vDecU = randId(6), vXor = randId(6);
+  const encB64 = (plainB64: string): string => {
+    const bin = atob(plainB64);
+    const enc = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) enc[i] = ((bin.charCodeAt(i) ^ key[i % keyLen] ^ (((i * mult) + salt) & 255)) + shift) & 255;
+    let out = '';
+    for (let i = 0; i < enc.length; i += 0x8000) out += String.fromCharCode(...enc.subarray(i, i + 0x8000));
+    return btoa(out);
+  };
+  const oldHdr = 'const _m=s=>atob(s),_u=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));';
+  const newHdr =
+    `const ${vKey}=new Uint8Array([${Array.from(key).join(',')}]);` +
+    `const ${vXor}=s=>{const r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=(((r.charCodeAt(i)-${shift}+256)&255)^${vKey}[i%${keyLen}]^(((i*${mult})+${salt})&255));return o;};` +
+    `const ${vDecA}=s=>String.fromCharCode(...${vXor}(s)),${vDecU}=s=>new TextDecoder().decode(${vXor}(s));`;
+  if (code.includes(oldHdr)) {
+    code = code.replace(oldHdr, newHdr);
+    code = code.replace(/\b_(m|u)\("([A-Za-z0-9+/=]+)"\)/g, (_m, k: string, b64: string) => {
+      try { return `${k === 'm' ? vDecA : vDecU}("${encB64(b64)}")`; } catch { return `${k === 'm' ? vDecA : vDecU}("${b64}")`; }
+    });
   }
-  const shuf = chunks.slice();
-  for (let i = shuf.length - 1; i > 0; i--) { const j = randInt(0, i); [shuf[i], shuf[j]] = [shuf[j], shuf[i]]; }
-  const vc = randId(6), vk = randId(6), vr = randId(6), vu = randId(6), vi = randId(4), vs = randId(6), ve = randId(6);
-  const imp = hasConnect ? `import { connect as ${vc} } from "cloudflare:sockets";\n` : '';
-  return (
-    imp +
-    shuf.map((c) => `const ${c.v}="${c.d}";`).join('\n') + '\n' +
-    `const ${vk}=new Uint8Array([${Array.from(key).join(',')}]);\n` +
-    `const ${vr}=atob(${chunks.map((c) => c.v).join('+')});\n` +
-    `const ${vu}=new Uint8Array(${vr}.length);\n` +
-    `for(let ${vi}=0;${vi}<${vr}.length;${vi}++)${vu}[${vi}]=(((${vr}.charCodeAt(${vi})-${shift}+256)&255)^${vk}[${vi}%${keyLen}]^(((${vi}*${mult})+${salt})&255));\n` +
-    `const ${vs}=new TextDecoder("utf-8").decode(${vu});\n` +
-    (hasConnect ? `const ${ve}=new Function("${connectAlias}",${vs})(${vc});\n` : `const ${ve}=new Function(${vs})();\n`) +
-    `export default ${ve};\n`
-  );
+  const nb = new Uint8Array(8);
+  crypto.getRandomValues(nb);
+  const buildId = Array.from(nb).map((x) => x.toString(16).padStart(2, '0')).join('');
+  const vBuild = randId(7), vStamp = randId(7);
+  return `const ${vBuild}="${buildId}",${vStamp}=${Date.now() + randInt(1, 99999)};\n${code}\n`;
 }
 
 export async function handleApiRequest(request: Request, env: Env, url: URL): Promise<Response> {
@@ -937,7 +919,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '6.2.1';
+    const current = '6.2.2';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1026,7 +1008,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '6.2.1', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '6.2.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }
