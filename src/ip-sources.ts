@@ -341,6 +341,7 @@ export const SANCTIONED_DOMAINS: string[] = [
 ];
 
 export const CLIENT_APP_RELEASES = [
+  { name: 'MiLi-Core (Stealth Engine)', platform: 'Android / Windows / Linux / Mac', url: 'https://github.com/miladjahani/MiLi-Core/releases/latest' },
   { name: `${['v2', 'ray', 'NG'].join('')}`, platform: 'Android', url: `https://github.com/2dust/${['v2', 'ray', 'NG'].join('')}/releases/latest` },
   { name: 'Hiddify', platform: 'Android / Win / Mac / iOS', url: 'https://github.com/hiddify/hiddify-app/releases/latest' },
   { name: 'Happ Proxy', platform: 'Android / iOS / Win', url: 'https://github.com/Happ-proxy/happ-android/releases/latest' },

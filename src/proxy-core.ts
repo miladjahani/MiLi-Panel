@@ -2,7 +2,7 @@ import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
 import { getUserByUuid, listUsers, pickProxyFailoverChain, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
-import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
+import { resolveDnsPreset, resolveMeshToken } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
@@ -26,13 +26,29 @@ function isTlsClientHello(buf: Uint8Array): boolean {
   return buf.byteLength >= 5 && buf[0] === 0x16 && buf[1] === 0x03;
 }
 
-function isSanctionedHost(host: string): boolean {
+// Only domains genuinely hosted behind Cloudflare CDN should dial a CF Reverse ProxyIP first.
+// Non-Cloudflare domains (google.com, youtube.com, github.com, etc.) MUST dial direct first,
+// otherwise a CF Reverse ProxyIP returns TLS Alert 40 (ERR_SSL_VERSION_OR_CIPHER_MISMATCH).
+const CF_PROXIED_HOSTS = [
+  'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
+  'anthropic.com', 'claude.ai', 'discord.com', 'discordapp.com',
+  'perplexity.ai', 'cursor.sh', 'cursor.com', 'midjourney.com',
+  'grok.com', 'x.ai', 'npmjs.org', 'gitlab.com', 'canva.com',
+  'binance.com', 'coinbase.com', 'tradingview.com', 'speedtest.net'
+];
+
+function isCfProxiedHost(host: string): boolean {
   const h = (host || '').toLowerCase();
   if (!h || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return false;
-  for (const dom of SANCTIONED_DOMAINS) {
+  for (const dom of CF_PROXIED_HOSTS) {
     if (h === dom || h.endsWith('.' + dom)) return true;
   }
   return false;
+}
+
+function isTlsFatalAlert(buf: Uint8Array): boolean {
+  // TLS Record: ContentType=Alert(0x15), Version=0x03 0x01..0x04, Level=Fatal(0x02)
+  return buf.byteLength >= 7 && buf[0] === 0x15 && buf[1] === 0x03 && buf[5] === 0x02;
 }
 
 function bytesToUuid(bytes: Uint8Array): string {
@@ -261,6 +277,11 @@ export async function handleWebSocketUpgrade(
         const { value, done } = await reader.read();
         if (done) break;
         if (value && value.byteLength > 0) {
+          // If the very first reply from a hop is a TLS Fatal Alert (e.g. handshake_failure from CF ProxyIP on non-CF SNI),
+          // do NOT forward it to the browser — break and fail over immediately!
+          if (!receivedAny && remainingProxies.length > 0 && isTlsFatalAlert(value)) {
+            break;
+          }
           receivedAny = true;
           if (activeUuid) {
             ctx.waitUntil(recordTraffic(env, activeUuid, value.byteLength));
@@ -379,11 +400,14 @@ export async function handleWebSocketUpgrade(
     // - Strict mode (sb=2 or user anti_sanction_mode === 'strict'): route TLS connections directly via Country ProxyIP
     // - Smart mode (default ON): route known sanctioned TLS domains directly via Country ProxyIP, non-sanctioned direct with instant 4-tier failover
     const antiSanctionEnabled = extra.anti_sanction !== false;
-    const strictExit = querySb === '2' || extra.anti_sanction_mode === 'strict';
+    // Only route Cloudflare-proxied domains to CF Reverse ProxyIP first.
+    // All non-CF domains (google.com, youtube.com, github.com, etc.) dial direct from CF foreign edge first
+    // to prevent ERR_SSL_VERSION_OR_CIPHER_MISMATCH, with automatic 4-tier ProxyIP failover if direct is blocked.
     const preferProxyFirst =
+      antiSanctionEnabled &&
       isTlsClientHello(initialPayload) &&
       failoverChain.length > 0 &&
-      (strictExit || (antiSanctionEnabled && isSanctionedHost(parsed.address)));
+      isCfProxiedHost(parsed.address);
 
     const tryDial = async (hostname: string, port: number, restProxies: string[]) => {
       const sock = connect({ hostname, port });
