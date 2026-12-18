@@ -8,7 +8,7 @@ const P_TR = () => atob('dHJvamFu');
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
 const SUB_PROFILE_NAME = '@miliconfig';
 const DEFAULT_DOH_URL = 'https://cloudflare-dns.com/dns-query';
-const FALLBACK_DIAL_MODE = 'mili.auto.smart';
+const FALLBACK_DIAL_MODE = 'Decoy222.auto.chatgpt.com';
 
 export interface UserExtraConfig {
   dial_mode_enabled?: boolean;
