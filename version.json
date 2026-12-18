@@ -1,6 +1,6 @@
 {
-  "version": "6.3.4",
+  "version": "6.3.5",
   "released_at": "2026-12-18",
-  "notes": "MiLiOS v6.3.4: Dual-scanner verified ultra-fast ProxyIP & Clean IP pool, anonymized multi-provider dynamic ProxyIP mesh with 4-tier failover, true Anti-Sanction engine (Smart & Strict Exit) + 13 Iranian/Global Anti-Sanction DNS presets in User Studio, full Xray JSON/Clash/Sing-Box anti-sanction routing & leak protection.",
-  "released": "2026-12-18"
+  "released": "2026-12-18",
+  "notes": "MiLiOS v6.3.5: Added MiLiNoVPN client release link, merged mili.* + Decoy222.* Stealth SNI-Spoofing presets, dual-scanner verified ultra-fast ProxyIP & Clean IP pool, anonymized 4-tier ProxyIP mesh, and true Anti-Sanction engine with 13 Iranian/Global DNS presets."
 }
