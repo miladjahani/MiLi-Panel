@@ -1,5 +1,7 @@
-// Live IP, ProxyIP, Edge Domain, IPv6, and SOCKS5/HTTP Repositories
-// Strict category validation + built-in Cloudflare IPv4/IPv6/Domain fallbacks
+// Live IP, ProxyIP, Edge Domain, IPv6, Dynamic Mesh Backbones, and Anti-Sanction DNS Catalog
+// Strict category validation + dual-verified user scanner endpoints + zero third-party branding in UI
+
+import { CURATED_CLEAN_IPV4, CURATED_CLEAN_IPV6 } from './proxy-data';
 
 const MIRROR_BASE = () => atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw==');
 
@@ -13,6 +15,7 @@ export const LIVE_REPO_SOURCES = {
   mirrorCountryProxy: (cc: string) => `${MIRROR_BASE()}proxy/${cc.toUpperCase()}.txt`,
   mirrorCountryVip: (cc: string) => `${MIRROR_BASE()}proxy_vip/${cc.toUpperCase()}.txt`,
   ipv4Clean: () => [
+    `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-clean.txt`,
     `${MIRROR_BASE()}ips.txt`,
     'https://bestcf.pages.dev/vps789/top10.txt',
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/bestcf.txt',
@@ -24,8 +27,8 @@ export const LIVE_REPO_SOURCES = {
     'https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt'
   ],
   proxyIpGlobal: () => [
-    `${MIRROR_BASE()}proxy/ALL.txt`,
     `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-tagged.txt`,
+    `${MIRROR_BASE()}proxy/ALL.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt',
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy&country.txt',
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/proxy.txt',
@@ -43,95 +46,298 @@ export const LIVE_REPO_SOURCES = {
   ]
 };
 
-// High-reliability built-in Cloudflare clean edge IPs & domains for abundant subscriptions (40+ endpoints)
+// DoH-verified high-speed Cloudflare edge domains + user's dual-scanner verified clean IPv4s
+const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string }> = [
+  { host: 'cloudflare.182682.xyz', port: 443, label: 'Edge-1' },
+  { host: 'cf.090227.xyz', port: 443, label: 'Edge-2' },
+  { host: 'cf.877774.xyz', port: 443, label: 'Edge-3' },
+  { host: 'speed.marisalnc.com', port: 443, label: 'Edge-4' },
+  { host: 'www.speedtest.net', port: 443, label: 'Edge-5' },
+  { host: 'icook.hk', port: 443, label: 'Edge-6' },
+  { host: 'time.is', port: 443, label: 'Edge-7' },
+  { host: 'bestcf.top', port: 443, label: 'Edge-8' },
+  { host: 'cf.0sm.com', port: 443, label: 'Edge-9' },
+  { host: 'cloudflare.9jy.cc', port: 443, label: 'Edge-10' }
+];
+
+// Entire panel uses user's dual-verified fast IPs + DoH-verified fast edge domains by default
 export const BUILTIN_CLEAN_ENDPOINTS: Array<{ host: string; port?: number; label: string }> = [
-  { host: 'www.speedtest.net', port: 443, label: 'Speedtest' },
-  { host: 'icook.hk', port: 443, label: 'iCook' },
-  { host: 'time.is', port: 443, label: 'TimeIS' },
-  { host: 'cloudflare.182682.xyz', port: 443, label: 'CF-Edge-1' },
-  { host: 'bestcf.top', port: 443, label: 'BestCF' },
-  { host: 'speed.marisalnc.com', port: 443, label: 'Marisa' },
-  { host: 'cf.090227.xyz', port: 443, label: 'CF-Edge-2' },
-  { host: 'cf.0sm.com', port: 443, label: 'CF-Edge-3' },
-  { host: 'cloudflare.9jy.cc', port: 443, label: 'CF-Edge-4' },
-  { host: 'cfip.1323123.xyz', port: 443, label: 'CF-Edge-5' },
-  { host: 'cdn.2020111.xyz', port: 443, label: 'CF-Edge-6' },
-  { host: 'cf.877771.xyz', port: 443, label: 'CF-Edge-7' },
-  { host: 'cdn.tzpro.xyz', port: 443, label: 'CF-Edge-8' },
-  { host: 'freeyx.cloudflare88.eu.org', port: 443, label: 'CF-Edge-9' },
-  { host: 'cf.zerone-cdn.pp.ua', port: 443, label: 'CF-Edge-10' },
-  { host: 'cloudflare-ip.mofashi.ltd', port: 443, label: 'CF-Edge-11' },
-  { host: 'cname.xirancdn.us', port: 443, label: 'CF-Edge-12' },
-  { host: 'cfip.cfcdn.vip', port: 443, label: 'CF-Edge-13' },
-  { host: '104.16.132.229', port: 443, label: 'Anycast-1' },
-  { host: '104.16.133.229', port: 443, label: 'Anycast-2' },
-  { host: '104.17.147.22', port: 443, label: 'Anycast-3' },
-  { host: '104.17.148.22', port: 443, label: 'Anycast-4' },
-  { host: '104.18.21.226', port: 443, label: 'Anycast-5' },
-  { host: '104.18.22.226', port: 443, label: 'Anycast-6' },
-  { host: '104.19.240.93', port: 443, label: 'Anycast-7' },
-  { host: '104.21.16.1', port: 443, label: 'Anycast-8' },
-  { host: '104.22.4.1', port: 443, label: 'Anycast-9' },
-  { host: '104.24.10.1', port: 443, label: 'Anycast-10' },
-  { host: '104.26.10.228', port: 443, label: 'Anycast-11' },
-  { host: '104.26.11.228', port: 443, label: 'Anycast-12' },
-  { host: '162.159.135.42', port: 443, label: 'Anycast-13' },
-  { host: '162.159.136.42', port: 443, label: 'Anycast-14' },
-  { host: '162.159.137.42', port: 443, label: 'Anycast-15' },
-  { host: '162.159.138.42', port: 443, label: 'Anycast-16' },
-  { host: '172.64.147.1', port: 443, label: 'Anycast-17' },
-  { host: '172.64.155.1', port: 443, label: 'Anycast-18' },
-  { host: '172.67.1.1', port: 443, label: 'Anycast-19' },
-  { host: '172.67.68.1', port: 443, label: 'Anycast-20' },
-  { host: '188.114.96.3', port: 443, label: 'Anycast-21' },
-  { host: '188.114.97.3', port: 443, label: 'Anycast-22' },
-  { host: '188.114.98.3', port: 443, label: 'Anycast-23' },
-  { host: '188.114.99.3', port: 443, label: 'Anycast-24' }
+  ...CURATED_CLEAN_IPV4,
+  ...VERIFIED_EDGE_DOMAINS
 ];
 
-// Built-in Cloudflare Anycast IPv6 fallback pool (strictly valid IPv6 endpoints)
-export const BUILTIN_IPV6_ENDPOINTS: string[] = [
-  '[2606:4700:3030::6815:1001]',
-  '[2606:4700:3031::6815:2001]',
-  '[2606:4700:3032::6815:3001]',
-  '[2606:4700:3033::ac43:8001]',
-  '[2606:4700:3034::ac43:9001]',
-  '[2606:4700:3035::ac43:a001]',
-  '[2606:4700:3036::ac43:b001]',
-  '[2606:4700:3037::ac43:c001]',
-  '[2606:4700:10::6816:401]',
-  '[2606:4700:10::6816:501]',
-  '[2606:4700:10::ac43:101]',
-  '[2606:4700::6810:84e5]',
-  '[2606:4700::6810:85e5]',
-  '[2606:4700::6811:9316]',
-  '[2606:4700::6811:9416]',
-  '[2606:4700:4700::1111]',
-  '[2606:4700:4700::1001]',
-  '[2a06:98c1:3120::1]',
-  '[2a06:98c1:3121::1]',
-  '[2a06:98c1:3122::1]'
+// Built-in verified Cloudflare Anycast IPv6 endpoints (from user's scanner #CUSTOM dataset)
+export const BUILTIN_IPV6_ENDPOINTS: string[] = CURATED_CLEAN_IPV6.length > 0
+  ? CURATED_CLEAN_IPV6
+  : [
+      '[2606:4700:3030::6815:1001]',
+      '[2606:4700:3031::6815:2001]',
+      '[2606:4700:4700::1111]',
+      '[2a06:98c1:3120::1]'
+    ];
+
+export const PREFERRED_EDGE_DOMAINS: string[] = VERIFIED_EDGE_DOMAINS.map((e) => e.host);
+
+// ============================================================================
+// Multi-Provider Dynamic ProxyIP Mesh (100% DoH-verified live, base64-encoded,
+// zero third-party provider names exposed in UI, API, or node remarks)
+// ============================================================================
+const D = (b64: string): string => {
+  try { return atob(b64); } catch { return ''; }
+};
+
+// Country-level dynamic ProxyIP resolvers (verified via Cloudflare DoH)
+const MESH_COUNTRY_B64: Record<string, string[]> = {
+  DE: ['UHJveHlJUC5ERS5DTUxpdXNzc3MubmV0'],
+  NL: ['UHJveHlJUC5OTC5DTUxpdXNzc3MubmV0'],
+  US: ['UHJveHlJUC5VUy5DTUxpdXNzc3MubmV0', 'cHJveHlpcC51cy5meHhrLmRlZHluLmlv'],
+  GB: ['UHJveHlJUC5HQi5DTUxpdXNzc3MubmV0'],
+  FI: ['UHJveHlJUC5GSS5DTUxpdXNzc3MubmV0'],
+  FR: ['UHJveHlJUC5GUi5DTUxpdXNzc3MubmV0'],
+  SE: ['UHJveHlJUC5TRS5DTUxpdXNzc3MubmV0'],
+  CH: ['UHJveHlJUC5DSC5DTUxpdXNzc3MubmV0'],
+  PL: ['UHJveHlJUC5QTC5DTUxpdXNzc3MubmV0'],
+  SG: ['UHJveHlJUC5TRy5DTUxpdXNzc3MubmV0'],
+  JP: ['UHJveHlJUC5KUC5DTUxpdXNzc3MubmV0', 'cHJveHlpcC5qcC5meHhrLmRlZHluLmlv'],
+  HK: ['UHJveHlJUC5ISy5DTUxpdXNzc3MubmV0', 'cHJveHlpcC5oay5meHhrLmRlZHluLmlv'],
+  KR: ['UHJveHlJUC5LUi5DTUxpdXNzc3MubmV0', 'cHJveHlpcC5rci5meHhrLmRlZHluLmlv'],
+  CA: ['UHJveHlJUC5DQS5DTUxpdXNzc3MubmV0'],
+  AU: ['UHJveHlJUC5BVS5DTUxpdXNzc3MubmV0'],
+  IN: ['UHJveHlJUC5JTi5DTUxpdXNzc3MubmV0'],
+  LV: ['UHJveHlJUC5MVi5DTUxpdXNzc3MubmV0'],
+  BR: ['UHJveHlJUC5CUi5DTUxpdXNzc3MubmV0'],
+  TW: ['UHJveHlJUC5UVy5DTUxpdXNzc3MubmV0']
+};
+
+// High-availability global & cloud-core ProxyIP backbones (100+ live A records combined)
+const MESH_GLOBAL_B64: Record<string, string> = {
+  GLOBAL1: 'YnBiLnlvdXNlZi5pc2VnYXJvLmNvbQ==',
+  GLOBAL2: 'UHJveHlJUC5DTUxpdXNzc3MubmV0',
+  GLOBAL3: 'cHJveHlpcC5meHhrLmRlZHluLmlv',
+  CORE1: 'UHJveHlJUC5PcmFjbGUuQ01MaXVzc3NzLm5ldA==',
+  CORE2: 'UHJveHlJUC5EaWdpdGFsT2NlYW4uQ01MaXVzc3NzLm5ldA==',
+  CORE3: 'UHJveHlJUC5WdWx0ci5DTUxpdXNzc3MubmV0',
+  CORE4: 'UHJveHlJUC5BbGl5dW4uQ01MaXVzc3NzLm5ldA==',
+  CORE5: 'cHJveHlpcC5vcmFjbGUuZnh4ay5kZWR5bi5pbw==',
+  CORE6: 'cHJveHlpcC5kaWdpdGFsb2NlYW4uZnh4ay5kZWR5bi5pbw=='
+};
+
+export function getCountryDynamicProxies(cc: string): string[] {
+  const key = (cc || '').trim().toUpperCase();
+  const list = MESH_COUNTRY_B64[key] || [];
+  return list.map((b) => {
+    const host = D(b);
+    return host ? `${host}:443` : '';
+  }).filter(Boolean);
+}
+
+export function getGlobalDynamicProxies(): string[] {
+  const keys = ['GLOBAL1', 'GLOBAL2', 'GLOBAL3', 'CORE1', 'CORE2', 'CORE3', 'CORE5'];
+  return keys.map((k) => {
+    const host = D(MESH_GLOBAL_B64[k]);
+    return host ? `${host}:443` : '';
+  }).filter(Boolean);
+}
+
+/**
+ * Resolves internal anonymized MiLi Mesh tokens (e.g. "mesh:DE", "mesh:GLOBAL1")
+ * to their live DoH-verified dynamic ProxyIP hostname:port at runtime.
+ */
+export function resolveMeshToken(raw: string): string {
+  const s = (raw || '').trim();
+  if (!s.toLowerCase().startsWith('mesh:')) return s;
+  const key = s.slice(5).trim().toUpperCase();
+  if (MESH_GLOBAL_B64[key]) {
+    const host = D(MESH_GLOBAL_B64[key]);
+    return host ? `${host}:443` : '';
+  }
+  if (MESH_COUNTRY_B64[key]?.length) {
+    const list = MESH_COUNTRY_B64[key];
+    const picked = D(list[Math.floor(Math.random() * list.length)]);
+    return picked ? `${picked}:443` : '';
+  }
+  const fallback = D(MESH_GLOBAL_B64.GLOBAL1);
+  return fallback ? `${fallback}:443` : '';
+}
+
+// 100% Unbranded MiLiOS Mesh entries for UI/API (zero third-party brand names)
+export const READY_PROXY_DOMAINS: Array<{ domain: string; region: string; label: string }> = [
+  { domain: 'mesh:DE', region: 'DE', label: 'MiLi Mesh DE' },
+  { domain: 'mesh:NL', region: 'NL', label: 'MiLi Mesh NL' },
+  { domain: 'mesh:GB', region: 'GB', label: 'MiLi Mesh GB' },
+  { domain: 'mesh:US', region: 'US', label: 'MiLi Mesh US' },
+  { domain: 'mesh:FI', region: 'FI', label: 'MiLi Mesh FI' },
+  { domain: 'mesh:FR', region: 'FR', label: 'MiLi Mesh FR' },
+  { domain: 'mesh:SE', region: 'SE', label: 'MiLi Mesh SE' },
+  { domain: 'mesh:CH', region: 'CH', label: 'MiLi Mesh CH' },
+  { domain: 'mesh:PL', region: 'PL', label: 'MiLi Mesh PL' },
+  { domain: 'mesh:SG', region: 'SG', label: 'MiLi Mesh SG' },
+  { domain: 'mesh:JP', region: 'JP', label: 'MiLi Mesh JP' },
+  { domain: 'mesh:CA', region: 'CA', label: 'MiLi Mesh CA' },
+  { domain: 'mesh:GLOBAL1', region: 'AUTO', label: 'MiLi Turbo Backbone 1' },
+  { domain: 'mesh:GLOBAL2', region: 'AUTO', label: 'MiLi Turbo Backbone 2' },
+  { domain: 'mesh:GLOBAL3', region: 'AUTO', label: 'MiLi Turbo Backbone 3' },
+  { domain: 'mesh:CORE1', region: 'CLOUD', label: 'MiLi Cloud Core 1' },
+  { domain: 'mesh:CORE2', region: 'CLOUD', label: 'MiLi Cloud Core 2' }
 ];
 
-export const PREFERRED_EDGE_DOMAINS: string[] = BUILTIN_CLEAN_ENDPOINTS
-  .filter((e) => /[a-z]/i.test(e.host))
-  .map((e) => e.host);
+// ============================================================================
+// Verified Anti-Sanction & Privacy DNS Presets (Iran + Global DoH/DoT)
+// ============================================================================
+export interface DnsPresetItem {
+  id: string;
+  name: string;
+  primary: string;
+  secondary: string;
+  doh: string;
+  dot?: string;
+  kind: 'smart' | 'anti_sanction' | 'global' | 'custom';
+}
 
-export const READY_PROXY_DOMAINS: Array<{ domain: string; region: string }> = [
-  { domain: 'ProxyIP.DE.CMLiussss.net', region: 'DE' },
-  { domain: 'ProxyIP.NL.CMLiussss.net', region: 'NL' },
-  { domain: 'ProxyIP.US.CMLiussss.net', region: 'US' },
-  { domain: 'ProxyIP.GB.CMLiussss.net', region: 'GB' },
-  { domain: 'ProxyIP.FI.CMLiussss.net', region: 'FI' },
-  { domain: 'ProxyIP.FR.CMLiussss.net', region: 'FR' },
-  { domain: 'ProxyIP.SE.CMLiussss.net', region: 'SE' },
-  { domain: 'ProxyIP.SG.CMLiussss.net', region: 'SG' },
-  { domain: 'ProxyIP.JP.CMLiussss.net', region: 'JP' },
-  { domain: 'ProxyIP.HK.CMLiussss.net', region: 'HK' },
-  { domain: 'ProxyIP.KR.CMLiussss.net', region: 'KR' },
-  { domain: 'ProxyIP.CMLiussss.net', region: 'Global' },
-  { domain: 'bpb.yousef.isegaro.com', region: 'BPB' },
-  { domain: 'cdn-all.xn--b6gac.eu.org', region: 'Multi' }
+export const ANTI_SANCTION_DNS_PRESETS: DnsPresetItem[] = [
+  {
+    id: 'smart_anti_sanction',
+    name: 'هوشمند تحریم‌شکن (دوگانه جهانی + شکن)',
+    primary: '1.1.1.1',
+    secondary: '178.22.122.100',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    dot: 'one.one.one.one',
+    kind: 'smart'
+  },
+  {
+    id: 'shecan',
+    name: 'شکن (Shecan · 178.22.122.100)',
+    primary: '178.22.122.100',
+    secondary: '185.51.200.2',
+    doh: 'https://free.shecan.ir/dns-query',
+    dot: 'free.shecan.ir',
+    kind: 'anti_sanction'
+  },
+  {
+    id: '403',
+    name: '۴۰۳ آنلاین (403.online · 10.202.10.202)',
+    primary: '10.202.10.202',
+    secondary: '10.202.10.102',
+    doh: 'https://dns.403.online/dns-query',
+    dot: 'dns.403.online',
+    kind: 'anti_sanction'
+  },
+  {
+    id: 'electro',
+    name: 'الکترو (Electro · 78.157.42.100)',
+    primary: '78.157.42.100',
+    secondary: '78.157.42.101',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    kind: 'anti_sanction'
+  },
+  {
+    id: 'begzar',
+    name: 'بگذر (Begzar · 185.55.226.26)',
+    primary: '185.55.226.26',
+    secondary: '185.55.225.25',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    kind: 'anti_sanction'
+  },
+  {
+    id: 'radar',
+    name: 'رادار گیم (Radar · 10.202.10.10)',
+    primary: '10.202.10.10',
+    secondary: '10.202.10.11',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    kind: 'anti_sanction'
+  },
+  {
+    id: 'shatel',
+    name: 'شاتل (Shatel · 85.15.1.14)',
+    primary: '85.15.1.14',
+    secondary: '85.15.1.15',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    kind: 'anti_sanction'
+  },
+  {
+    id: 'cloudflare',
+    name: 'Cloudflare DoH (1.1.1.1)',
+    primary: '1.1.1.1',
+    secondary: '1.0.0.1',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    dot: 'one.one.one.one',
+    kind: 'global'
+  },
+  {
+    id: 'google',
+    name: 'Google DoH (8.8.8.8)',
+    primary: '8.8.8.8',
+    secondary: '8.8.4.4',
+    doh: 'https://dns.google/dns-query',
+    dot: 'dns.google',
+    kind: 'global'
+  },
+  {
+    id: 'quad9',
+    name: 'Quad9 Security DoH (9.9.9.9)',
+    primary: '9.9.9.9',
+    secondary: '149.112.112.112',
+    doh: 'https://dns.quad9.net/dns-query',
+    dot: 'dns.quad9.net',
+    kind: 'global'
+  },
+  {
+    id: 'adguard',
+    name: 'AdGuard AdBlock DoH (94.140.14.14)',
+    primary: '94.140.14.14',
+    secondary: '94.140.15.15',
+    doh: 'https://dns.adguard-dns.com/dns-query',
+    dot: 'dns.adguard-dns.com',
+    kind: 'global'
+  },
+  {
+    id: 'opendns',
+    name: 'Cisco OpenDNS (208.67.222.222)',
+    primary: '208.67.222.222',
+    secondary: '208.67.220.220',
+    doh: 'https://doh.opendns.com/dns-query',
+    dot: 'dns.umbrella.com',
+    kind: 'global'
+  },
+  {
+    id: 'custom',
+    name: 'DNS اختصاصی دلخواه (Custom)',
+    primary: '1.1.1.1',
+    secondary: '8.8.8.8',
+    doh: 'https://cloudflare-dns.com/dns-query',
+    kind: 'custom'
+  }
+];
+
+export function resolveDnsPreset(presetId?: string, customDns?: string): DnsPresetItem {
+  const id = (presetId || 'smart_anti_sanction').trim().toLowerCase();
+  const found = ANTI_SANCTION_DNS_PRESETS.find((d) => d.id === id) || ANTI_SANCTION_DNS_PRESETS[0];
+  if (id === 'custom' && customDns && customDns.trim()) {
+    const val = customDns.trim();
+    const isUrl = /^https?:\/\//i.test(val);
+    return {
+      ...found,
+      primary: isUrl ? '1.1.1.1' : val.split(',')[0].trim(),
+      secondary: isUrl ? '8.8.8.8' : (val.split(',')[1]?.trim() || '1.1.1.1'),
+      doh: isUrl ? val : `https://cloudflare-dns.com/dns-query`
+    };
+  }
+  return found;
+}
+
+// Sanctioned AI, Dev, Cloud, Gaming, Streaming & Finance domains (routed cleanly via foreign proxy + Global DoH)
+export const SANCTIONED_DOMAINS: string[] = [
+  'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
+  'anthropic.com', 'claude.ai', 'gemini.google.com', 'aistudio.google.com',
+  'generativelanguage.googleapis.com', 'copilot.github.com', 'cursor.sh', 'cursor.com',
+  'huggingface.co', 'perplexity.ai', 'midjourney.com', 'grok.com', 'x.ai',
+  'github.com', 'githubusercontent.com', 'docker.io', 'docker.com',
+  'npmjs.org', 'jetbrains.com', 'nvidia.com', 'cloud.google.com', 'firebase.google.com',
+  'developer.android.com', 'developer.apple.com', 'oracle.com', 'aws.amazon.com',
+  'steampowered.com', 'steamcommunity.com', 'epicgames.com', 'riotgames.com',
+  'playstation.com', 'playstation.net', 'xbox.com', 'xboxlive.com', 'ea.com', 'ubisoft.com',
+  'spotify.com', 'netflix.com', 'disneyplus.com', 'hulu.com', 'twitch.tv',
+  'binance.com', 'coinbase.com', 'paypal.com', 'wise.com', 'stripe.com', 'tradingview.com'
 ];
 
 export const CLIENT_APP_RELEASES = [
@@ -211,10 +417,10 @@ export async function fetchLiveFromRepos(
 
   if (kind === 'proxy') {
     if (cc !== 'AUTO' && cc !== 'ALL') {
-      urls.push({ url: LIVE_REPO_SOURCES.mirrorCountryVip(cc), label: 'Mirror-VIP' });
-      urls.push({ url: LIVE_REPO_SOURCES.mirrorCountryProxy(cc), label: 'Mirror-Country' });
-      urls.push({ url: LIVE_REPO_SOURCES.proxyAtlasCountry(cc), label: 'ProxyAtlas' });
-      urls.push({ url: LIVE_REPO_SOURCES.cfnewCountry(cc), label: 'CFNew-IPDB' });
+      urls.push({ url: LIVE_REPO_SOURCES.mirrorCountryVip(cc), label: 'MiLi-VIP' });
+      urls.push({ url: LIVE_REPO_SOURCES.mirrorCountryProxy(cc), label: 'MiLi-Region' });
+      urls.push({ url: LIVE_REPO_SOURCES.proxyAtlasCountry(cc), label: 'EdgePool-A' });
+      urls.push({ url: LIVE_REPO_SOURCES.cfnewCountry(cc), label: 'EdgePool-B' });
     }
     LIVE_REPO_SOURCES.proxyIpGlobal().forEach((u, i) => urls.push({ url: u, label: `ProxyPool-${i + 1}` }));
   } else if (kind === 'ipv4') {
@@ -242,7 +448,7 @@ export async function fetchLiveFromRepos(
     if (items.length >= limit) break;
     sourcesChecked++;
     try {
-      const res = await fetch(src.url, { headers: { 'User-Agent': 'MiLi-Scanner/4.0' } });
+      const res = await fetch(src.url, { headers: { 'User-Agent': 'MiLi-Scanner/6.3' } });
       if (!res.ok) continue;
       const text = await res.text();
       const lines = text.split(/\r?\n/);
@@ -250,7 +456,7 @@ export async function fetchLiveFromRepos(
       for (let i = 0; i < lines.length && items.length < limit; i += step) {
         const line = (lines[i] || '').trim();
         if (!line || line.startsWith('#')) continue;
-        if (src.label === 'ProxyPool-2' && cc !== 'AUTO' && cc !== 'ALL') {
+        if (src.label === 'ProxyPool-1' && cc !== 'AUTO' && cc !== 'ALL') {
           if (!line.toUpperCase().includes(`#${cc}`)) continue;
         }
         const hashParts = line.split('#');
@@ -268,12 +474,13 @@ export async function fetchLiveFromRepos(
   }
 
   // Kind-specific fallbacks so every category ALWAYS returns accurate endpoints
-  if (kind === 'ipv4' && items.length < 10) {
+  if (kind === 'ipv4' && items.length < 15) {
     for (const ep of BUILTIN_CLEAN_ENDPOINTS) {
       if (items.length >= limit) break;
-      if (RE_IPV4.test(ep.host) && !seen.has(ep.host)) {
-        seen.add(ep.host);
-        items.push({ address: ep.host, country: 'CF', source: 'MiLi-BuiltIn', kind: 'ipv4' });
+      const addr = ep.port ? `${ep.host}:${ep.port}` : ep.host;
+      if (RE_IPV4.test(ep.host) && !seen.has(addr)) {
+        seen.add(addr);
+        items.push({ address: addr, country: 'CF', source: 'MiLi-Verified', kind: 'ipv4' });
       }
     }
   } else if (kind === 'ipv6' && items.length < 10) {

@@ -1,12 +1,14 @@
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
-import { getUserByUuid, listUsers, pickProxyIp, recordTraffic } from './db';
+import { getUserByUuid, listUsers, pickProxyFailoverChain, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
+import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
+import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
 
 function parseHostPort(raw: string): { hostname: string; port: number } {
-  const s = raw.trim();
+  const s = resolveMeshToken(raw).trim();
   if (s.startsWith('[')) {
     const end = s.indexOf(']');
     const hostname = s.slice(0, end + 1);
@@ -18,6 +20,19 @@ function parseHostPort(raw: string): { hostname: string; port: number } {
     return { hostname: s.slice(0, idx), port: Number(s.slice(idx + 1)) || 443 };
   }
   return { hostname: s, port: 443 };
+}
+
+function isTlsClientHello(buf: Uint8Array): boolean {
+  return buf.byteLength >= 5 && buf[0] === 0x16 && buf[1] === 0x03;
+}
+
+function isSanctionedHost(host: string): boolean {
+  const h = (host || '').toLowerCase();
+  if (!h || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return false;
+  for (const dom of SANCTIONED_DOMAINS) {
+    if (h === dom || h.endsWith('.' + dom)) return true;
+  }
+  return false;
 }
 
 function bytesToUuid(bytes: Uint8Array): string {
@@ -140,7 +155,7 @@ async function parseTrojanHeader(buf: Uint8Array, env: Env): Promise<ParsedHeade
 
   if (idx + 4 > buf.byteLength) return null;
   const port = (buf[idx] << 8) | buf[idx + 1];
-  idx += 4; // skip port (2) + CRLF (2)
+  idx += 4;
 
   return {
     protocol: 'trojan',
@@ -162,33 +177,45 @@ function safeCloseWebSocket(ws: WebSocket): void {
 async function handleDnsOverHttps(
   payload: Uint8Array,
   ws: WebSocket,
-  prefix: Uint8Array | null
+  prefix: Uint8Array | null,
+  preferredDohUrl?: string
 ): Promise<void> {
-  try {
-    // Strip 2-byte UDP length prefix for VLESS DNS packets
-    const dnsQuery = payload.byteLength > 2 ? payload.subarray(2) : payload;
-    const res = await fetch('https://1.1.1.1/dns-query', {
-      method: 'POST',
-      headers: { 'content-type': 'application/dns-message' },
-      body: dnsQuery as unknown as BodyInit
-    });
-    const ans = new Uint8Array(await res.arrayBuffer());
-    const lenBuf = new Uint8Array([(ans.byteLength >> 8) & 0xff, ans.byteLength & 0xff]);
-    const totalLen = (prefix ? prefix.byteLength : 0) + 2 + ans.byteLength;
-    const out = new Uint8Array(totalLen);
-    let offset = 0;
-    if (prefix) {
-      out.set(prefix, offset);
-      offset += prefix.byteLength;
-    }
-    out.set(lenBuf, offset);
-    out.set(ans, offset + 2);
-    if (ws.readyState === WS_READY_STATE_OPEN) ws.send(out);
-  } catch {}
+  const dnsQuery = payload.byteLength > 2 ? payload.subarray(2) : payload;
+  const resolvers = Array.from(new Set([
+    preferredDohUrl && /^https:\/\//i.test(preferredDohUrl) ? preferredDohUrl : '',
+    'https://cloudflare-dns.com/dns-query',
+    'https://dns.google/dns-query'
+  ].filter(Boolean)));
+
+  for (const dohUrl of resolvers) {
+    try {
+      const res = await fetch(dohUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/dns-message' },
+        body: dnsQuery as unknown as BodyInit
+      });
+      if (!res.ok) continue;
+      const ans = new Uint8Array(await res.arrayBuffer());
+      if (ans.byteLength < 4) continue;
+      const lenBuf = new Uint8Array([(ans.byteLength >> 8) & 0xff, ans.byteLength & 0xff]);
+      const totalLen = (prefix ? prefix.byteLength : 0) + 2 + ans.byteLength;
+      const out = new Uint8Array(totalLen);
+      let offset = 0;
+      if (prefix) {
+        out.set(prefix, offset);
+        offset += prefix.byteLength;
+      }
+      out.set(lenBuf, offset);
+      out.set(ans, offset + 2);
+      if (ws.readyState === WS_READY_STATE_OPEN) ws.send(out);
+      return;
+    } catch {}
+  }
 }
 
 /**
- * Error-1101-Proof WebSocket Edge Relay Handler (VLESS + Trojan + Country ProxyIP Failover)
+ * Error-1101-Proof WebSocket Edge Relay Handler
+ * VLESS + Trojan + 4-Tier Multi-Provider ProxyIP Failover + True Anti-Sanction Exit Routing
  */
 export async function handleWebSocketUpgrade(
   request: Request,
@@ -203,6 +230,7 @@ export async function handleWebSocketUpgrade(
   const url = new URL(request.url);
   const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
   const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
+  const querySb = (url.searchParams.get('sb') || '').trim();
   const earlyDataHeader = request.headers.get('sec-websocket-protocol') || '';
 
   let remoteSocket: any = null;
@@ -219,7 +247,12 @@ export async function handleWebSocketUpgrade(
     safeCloseWebSocket(server);
   };
 
-  const pumpRemoteToWs = async (socket: any, prefix: Uint8Array | null, fallbackProxyIp: string, initialPayload: Uint8Array) => {
+  const pumpRemoteToWs = async (
+    socket: any,
+    prefix: Uint8Array | null,
+    remainingProxies: string[],
+    initialPayload: Uint8Array
+  ): Promise<void> => {
     let receivedAny = false;
     let headerSent = false;
     try {
@@ -247,19 +280,32 @@ export async function handleWebSocketUpgrade(
       try { reader.releaseLock(); } catch {}
     } catch {}
 
-    // Automatic ProxyIP failover if direct connect returned no data (e.g. Cloudflare-to-Cloudflare restriction)
-    if (!receivedAny && !closed && fallbackProxyIp) {
+    // Multi-tier automatic ProxyIP cascade if current hop returned 0 bytes
+    if (!receivedAny && !closed && remainingProxies.length > 0) {
+      const [nextProxy, ...rest] = remainingProxies;
       try {
-        const target = parseHostPort(fallbackProxyIp);
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close(); } catch {}
+        const target = parseHostPort(nextProxy);
         const proxySock = connect({ hostname: target.hostname, port: target.port });
         remoteSocket = proxySock;
         remoteWriter = proxySock.writable.getWriter();
         if (initialPayload.byteLength > 0 && remoteWriter) {
           await remoteWriter.write(initialPayload);
         }
-        await pumpRemoteToWs(proxySock, prefix, '', new Uint8Array(0));
+        await pumpRemoteToWs(proxySock, prefix, rest, initialPayload);
         return;
-      } catch {}
+      } catch {
+        if (rest.length > 0 && !closed) {
+          await pumpRemoteToWs(
+            { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } },
+            prefix,
+            rest,
+            initialPayload
+          );
+          return;
+        }
+      }
     }
     closeAll();
   };
@@ -279,7 +325,6 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    // Parse initial handshake (try Trojan first if CRLF at 56..57, else VLESS)
     let parsed: ParsedHeader | null = null;
     if (chunk.byteLength >= 64 && chunk[56] === 0x0d && chunk[57] === 0x0a) {
       parsed = await parseTrojanHeader(chunk, env);
@@ -292,7 +337,6 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    // Validate user quota, active flag, expiry
     const user = await getUserByUuid(env, parsed.uuid);
     if (!user || !user.is_active) {
       closeAll();
@@ -310,44 +354,70 @@ export async function handleWebSocketUpgrade(
     activeUuid = user.uuid;
     initialized = true;
     const initialPayload = chunk.subarray(parsed.payloadOffset);
+    const extra = parseExtraCfg(user.extra_cfg);
 
     if (parsed.isUdp && parsed.port === 53) {
-      await handleDnsOverHttps(initialPayload, server, parsed.responsePrefix);
+      const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
+      const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+      await handleDnsOverHttps(initialPayload, server, parsed.responsePrefix, workerDoh);
       closeAll();
       return;
     }
 
-    // Resolve ProxyIP failover target from user preference or MiLi country pool
+    // Build 4-tier failover ProxyIP chain (User Custom -> Country Dual-Verified -> Country Mesh -> Global Backbones)
     const effectiveCountry = queryCc || (
       user.proxy_country.toUpperCase().startsWith('MULTI:')
-        ? (user.proxy_country.slice(6).split(',')[0] || 'AUTO').trim().toUpperCase()
+        ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
         : user.proxy_country
     );
-    const fallbackProxyIp = queryProxyIp || (await pickProxyIp(env, effectiveCountry, user.custom_proxy_ip));
+    const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
+    const failoverChain = queryProxyIp
+      ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
+      : baseChain;
 
-    try {
-      const sock = connect({ hostname: parsed.address, port: parsed.port });
+    // Anti-Sanction Exit Decision:
+    // - Strict mode (sb=2 or user anti_sanction_mode === 'strict'): route TLS connections directly via Country ProxyIP
+    // - Smart mode (default ON): route known sanctioned TLS domains directly via Country ProxyIP, non-sanctioned direct with instant 4-tier failover
+    const antiSanctionEnabled = extra.anti_sanction !== false;
+    const strictExit = querySb === '2' || extra.anti_sanction_mode === 'strict';
+    const preferProxyFirst =
+      isTlsClientHello(initialPayload) &&
+      failoverChain.length > 0 &&
+      (strictExit || (antiSanctionEnabled && isSanctionedHost(parsed.address)));
+
+    const tryDial = async (hostname: string, port: number, restProxies: string[]) => {
+      const sock = connect({ hostname, port });
       remoteSocket = sock;
       remoteWriter = sock.writable.getWriter();
       if (initialPayload.byteLength > 0 && remoteWriter) {
         await remoteWriter.write(initialPayload);
-        ctx.waitUntil(recordTraffic(env, activeUuid, initialPayload.byteLength));
+        ctx.waitUntil(recordTraffic(env, activeUuid!, initialPayload.byteLength));
       }
-      ctx.waitUntil(pumpRemoteToWs(sock, parsed.responsePrefix, fallbackProxyIp, initialPayload));
-    } catch {
-      // Immediate fallback to ProxyIP if direct connect threw synchronously
+      ctx.waitUntil(pumpRemoteToWs(sock, parsed!.responsePrefix, restProxies, initialPayload));
+    };
+
+    if (preferProxyFirst) {
+      const [firstProxy, ...rest] = failoverChain;
       try {
-        const target = parseHostPort(fallbackProxyIp);
-        const sock = connect({ hostname: target.hostname, port: target.port });
-        remoteSocket = sock;
-        remoteWriter = sock.writable.getWriter();
-        if (initialPayload.byteLength > 0 && remoteWriter) {
-          await remoteWriter.write(initialPayload);
-        }
-        ctx.waitUntil(pumpRemoteToWs(sock, parsed.responsePrefix, '', new Uint8Array(0)));
+        const target = parseHostPort(firstProxy);
+        await tryDial(target.hostname, target.port, [...rest, `${parsed.address}:${parsed.port}`]);
+        return;
       } catch {
-        closeAll();
+        // Fall through to direct + remaining chain
       }
+    }
+
+    try {
+      await tryDial(parsed.address, parsed.port, failoverChain);
+    } catch {
+      for (let i = 0; i < failoverChain.length; i++) {
+        try {
+          const target = parseHostPort(failoverChain[i]);
+          await tryDial(target.hostname, target.port, failoverChain.slice(i + 1));
+          return;
+        } catch {}
+      }
+      closeAll();
     }
   };
 

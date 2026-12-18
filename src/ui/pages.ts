@@ -100,7 +100,7 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.2.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v6.3.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -110,7 +110,7 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v6.2.2</span>
+          <span class="brand-name">MiLiOS v6.3.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -166,6 +166,7 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
   const subBase = `${origin}${subPath}/${encodeURIComponent(user.username)}`;
   const subClash = `${subBase}?format=clash`;
   const subSing = `${subBase}?format=singbox`;
+  const subXray = `${subBase}?format=xray`;
   const usedGb = (user.used_bytes / (1024 * 1024 * 1024)).toFixed(2);
   const limitLabel = user.limit_gb > 0 ? `${user.limit_gb} GB` : 'Unlimited';
   const pct = user.limit_gb > 0 ? Math.min(100, Math.round((user.used_bytes / (user.limit_gb * 1024 * 1024 * 1024)) * 100)) : 8;
@@ -241,7 +242,7 @@ export function renderDashboardPage(
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.2.2 | Edge Panel</title>
+<title>MiLiOS v6.3.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -253,7 +254,7 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v6.2.2 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v6.3.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -529,18 +530,52 @@ export function renderDashboardPage(
         </div>
       </div>
 
-      <!-- TAB 3: PROXY & COUNTRY (SVG FLAGS + COUNTRY-FLAG RANDOM PROXYIP PICKER) -->
+      <!-- TAB 3: PROXY, COUNTRY & ANTI-SANCTION DNS -->
       <div class="u-pane" id="upane-proxy">
         <div class="field">
           <label data-i18n="u_country">کشور / چندلوکیشن اشتراک</label>
           <div class="m3-dd" id="dd-uCountry"></div>
         </div>
+        <div class="stealth-card" id="sanctionCard">
+          <div class="stealth-head">
+            <div class="stealth-title">
+              <span class="stealth-ico">${SVG.shield}</span>
+              <span data-i18n="sanction_title">موتور تحریم‌شکن (Anti-Sanction)</span>
+              <span class="stealth-tag">DNS + Mesh</span>
+            </div>
+            <button type="button" class="m3-sw on" id="swAntiSanction" onclick="toggleSwitch('swAntiSanction','sanctionBody')" aria-label="Toggle Anti-Sanction"></button>
+          </div>
+          <div class="stealth-body on" id="sanctionBody" style="display:flex;flex-direction:column;gap:9px;margin-top:8px">
+            <div class="form-grid">
+              <div class="field">
+                <label data-i18n="sanction_mode">حالت خروج تحریم‌شکن</label>
+                <div class="m3-dd" id="dd-uSanctionMode"></div>
+              </div>
+              <div class="field">
+                <label data-i18n="u_dns_preset">DNS تحریم‌شکن کاربر</label>
+                <div class="m3-dd" id="dd-uDnsPreset"></div>
+              </div>
+            </div>
+            <div class="field" id="uCustomDnsWrap" style="display:none">
+              <label data-i18n="u_custom_dns">آدرس DNS یا DoH اختصاصی</label>
+              <input type="text" id="uCustomDns" class="mono" placeholder="https://dns.403.online/dns-query or 178.22.122.100">
+            </div>
+            <div class="sw-row" style="margin:0;padding:7px 10px">
+              <div>
+                <div style="font-size:12px;font-weight:600" data-i18n="bypass_ir_title">بایپس سایت‌های ایرانی (Direct IR)</div>
+                <div style="font-size:10.5px;color:var(--muted)" data-i18n="bypass_ir_desc">سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swBypassIr" onclick="toggleSwitch('swBypassIr')"></button>
+            </div>
+          </div>
+        </div>
         <div class="field">
           <label data-i18n="u_proxyip">لیست ProxyIP چندلوکیشن (انتخاب هم‌زمان چند کشور)</label>
-          <div style="display:flex;gap:6px">
-            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port#DE">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port#DE or mesh:DE" style="flex:1;min-width:140px">
             <button class="btn sm" type="button" onclick="addProxyIpChip()" title="Add">${SVG.plus}</button>
             <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">افزودن با پرچم</span></button>
+            <button class="btn sm" type="button" onclick="addSmartMeshProxy()" title="Auto-Mesh">${SVG.globe}<span>Auto-Mesh</span></button>
           </div>
           <div class="ui-list" id="uProxyList" style="max-height:130px;margin-top:5px"></div>
         </div>
@@ -558,7 +593,7 @@ export function renderDashboardPage(
         <div class="form-grid">
           <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
           <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
-          <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2048"></div>
+          <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2560"></div>
           <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 = خودکار)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
         </div>
         <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
@@ -708,7 +743,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.2.2</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.3.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -902,7 +937,7 @@ const I18N = {
     menu_title:'مرکز کنترل MiLiOS', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
     opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
     open:'باز کردن', change:'تغییر', check:'بررسی',
-    ut_info:'مشخصات', ut_net:'پورت و عبور هوشمند', ut_proxy:'پروکسی و کشور', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
+    ut_info:'مشخصات', ut_net:'پورت و عبور هوشمند', ut_proxy:'پروکسی و تحریم‌شکن', sanction_title:'موتور تحریم‌شکن (Anti-Sanction)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
     u_name:'نام کاربری', u_proto:'پروتکل', u_limit:'حجم مجاز (GB · 0 نامحدود)', u_exp:'انقضا (روز · 0 نامحدود)',
     u_country:'کشور / چندلوکیشن اشتراک', u_ports:'پورت‌های انتخاب‌شده', u_ports_tls:'پورت‌های TLS (کلیک برای انتخاب)',
     u_ports_http:'پورت‌های بدون TLS (HTTP)', u_proxyip:'ProxyIP اختصاصی (اختیاری)',
@@ -933,7 +968,7 @@ const I18N = {
     menu_title:'MiLiOS Control Center', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
     opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
     open:'Open', change:'Change', check:'Check',
-    ut_info:'Profile', ut_net:'Ports & Stealth', ut_proxy:'Proxy & Country', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
+    ut_info:'Profile', ut_net:'Ports & Stealth', ut_proxy:'Proxy & Anti-Sanction', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB · 0 Unlimited)', u_exp:'Expiry (Days · 0 Never)',
     u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
     u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
@@ -1066,7 +1101,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v6.2.2 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.3.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1270,6 +1305,15 @@ async function pickRandomCleanForUser(){
   toast('+' + r.ips.length + ' Clean IPs');
 }
 
+function addSmartMeshProxy(){
+  const cc = (getDD('uCountry') || 'DE').replace(/^MULTI:/,'').split(',')[0] || 'DE';
+  const tok = (cc === 'AUTO' || cc === 'ALL') ? 'mesh:GLOBAL1' : ('mesh:' + cc);
+  if (!STATE.proxyChips.includes(tok)) { STATE.proxyChips.push(tok); renderProxyChips(); toast('+ ' + tok); }
+  else {
+    const fb = 'mesh:GLOBAL1';
+    if (!STATE.proxyChips.includes(fb)) { STATE.proxyChips.push(fb); renderProxyChips(); toast('+ ' + fb); }
+  }
+}
 function openUserModal(uuid, ev){
   const u = uuid ? STATE.users.find(x => x.uuid === uuid) : null;
   let extra = {};
@@ -1302,7 +1346,13 @@ function openUserModal(uuid, ev){
 
   setDD('uFp', extra.fp || 'chrome');
   setDD('uAlpn', extra.alpn || 'http/1.1');
-  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2048';
+  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2560';
+  toggleSwitch('swAntiSanction', 'sanctionBody', extra.anti_sanction !== false);
+  setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
+  setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
+  document.getElementById('uCustomDns').value = extra.custom_dns || '';
+  document.getElementById('uCustomDnsWrap').style.display = (extra.dns_preset === 'custom') ? '' : 'none';
+  toggleSwitch('swBypassIr', null, extra.bypass_ir !== false);
   document.getElementById('uNodeCount').value = extra.node_count || 0;
   document.getElementById('uSni').value = extra.sni || '';
   toggleSwitch('swFrag', 'fragOpts', u ? u.fragment_enabled === 1 : false);
@@ -1322,7 +1372,12 @@ async function saveUser(){
     dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
     fp: getDD('uFp') || 'chrome',
     alpn: getDD('uAlpn') || 'http/1.1',
-    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2048',
+    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2560',
+    anti_sanction: document.getElementById('swAntiSanction').classList.contains('on'),
+    anti_sanction_mode: getDD('uSanctionMode') || 'smart',
+    dns_preset: getDD('uDnsPreset') || 'smart_anti_sanction',
+    custom_dns: document.getElementById('uCustomDns').value.trim(),
+    bypass_ir: document.getElementById('swBypassIr').classList.contains('on'),
     node_count: Number(document.getElementById('uNodeCount').value) || 0,
     sni: document.getElementById('uSni').value.trim(),
     fragment_len: document.getElementById('uFragLen').value.trim() || '10-20',
@@ -1640,8 +1695,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '6.2.2');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.2.2');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '6.3.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.3.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -1673,6 +1728,30 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
     { value:'MULTI:DE,NL,FI,GB,US', label:'MULTI (DE,NL,FI,GB,US)', icon: svgFlag('MULTI') },
     ...REGIONS.map(([cc, name]) => ({ value: cc, label: cc + ' - ' + name, icon: svgFlag(cc) }))
   ], 'AUTO');
+
+  mountDD('uSanctionMode', [
+    { value:'smart', label:'هوشمند و پرسرعت (Smart Anti-Sanction)' },
+    { value:'strict', label:'خروج اجباری از کشور انتخابی (Strict Exit)' }
+  ], 'smart');
+
+  mountDD('uDnsPreset', [
+    { value:'smart_anti_sanction', label:'هوشمند تحریم‌شکن (دوگانه جهانی + شکن)' },
+    { value:'shecan', label:'شکن (Shecan · 178.22.122.100)' },
+    { value:'403', label:'۴۰۳ آنلاین (403.online · 10.202.10.202)' },
+    { value:'electro', label:'الکترو (Electro · 78.157.42.100)' },
+    { value:'begzar', label:'بگذر (Begzar · 185.55.226.26)' },
+    { value:'radar', label:'رادار گیم (Radar · 10.202.10.10)' },
+    { value:'shatel', label:'شاتل (Shatel · 85.15.1.14)' },
+    { value:'cloudflare', label:'Cloudflare DoH (1.1.1.1)' },
+    { value:'google', label:'Google DoH (8.8.8.8)' },
+    { value:'quad9', label:'Quad9 Security DoH (9.9.9.9)' },
+    { value:'adguard', label:'AdGuard AdBlock DoH (94.140.14.14)' },
+    { value:'opendns', label:'Cisco OpenDNS (208.67.222.222)' },
+    { value:'custom', label:'DNS اختصاصی دلخواه (Custom)' }
+  ], 'smart_anti_sanction', v => {
+    const w = document.getElementById('uCustomDnsWrap');
+    if (w) w.style.display = v === 'custom' ? '' : 'none';
+  });
 
   mountDD('uFp', [
     { value:'chrome', label:'Chrome (Default)' },

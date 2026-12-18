@@ -1,5 +1,6 @@
 import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
-import { DEFAULT_PROXY_POOL } from './proxy-data';
+import { CURATED_CLEAN_IPV4, DEFAULT_PROXY_POOL } from './proxy-data';
+import { getCountryDynamicProxies, getGlobalDynamicProxies, resolveMeshToken } from './ip-sources';
 import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
@@ -9,7 +10,7 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   panel_path: '/mili',
   sub_path: '/sub',
   default_proxy_country: 'AUTO',
-  default_clean_ips: 'www.speedtest.net\nicook.hk\ntime.is\n104.16.132.229\n104.17.148.22',
+  default_clean_ips: [...CURATED_CLEAN_IPV4.slice(0, 6).map((x) => `${x.host}:${x.port}`), 'cloudflare.182682.xyz', 'cf.090227.xyz', 'www.speedtest.net'].join('\n'),
   fragment_length: '10-20',
   fragment_interval: '10-20',
   fragment_packets: 'tlshello',
@@ -304,13 +305,13 @@ export async function createUser(env: Env, user: Omit<UserRecord, 'id'>): Promis
   await ensureSchema(env);
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen, extra_cfg)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       user.username, user.uuid, user.protocol, user.limit_gb, user.used_bytes,
       user.expiry_ts, user.is_active, user.proxy_country, user.custom_proxy_ip,
       user.clean_ips, user.ports, user.fragment_enabled, user.ech_enabled,
-      user.note, user.created_at, user.last_seen
+      user.note, user.created_at, user.last_seen, user.extra_cfg || '{}'
     ).run();
     const created = await getUserByUuid(env, user.uuid);
     if (created) return created;
@@ -327,12 +328,12 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
   const merged: UserRecord = { ...existing, ...patch, id };
   if (env.DB) {
     await env.DB.prepare(
-      `UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=? WHERE id=?`
+      `UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=?, extra_cfg=? WHERE id=?`
     ).bind(
       merged.username, merged.protocol, merged.limit_gb, merged.used_bytes,
       merged.expiry_ts, merged.is_active, merged.proxy_country, merged.custom_proxy_ip,
       merged.clean_ips, merged.ports, merged.fragment_enabled, merged.ech_enabled,
-      merged.note, id
+      merged.note, merged.extra_cfg || '{}', id
     ).run();
   } else {
     memUsers.set(merged.uuid, merged);
@@ -408,6 +409,86 @@ export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoo
   return out;
 }
 
+
+export async function pickProxyFailoverChain(
+  env: Env,
+  preferredCountry: string,
+  customProxyIp?: string,
+  maxCandidates = 5
+): Promise<string[]> {
+  const ccRaw = (preferredCountry || 'AUTO').toUpperCase();
+  const cc = ccRaw.startsWith('MULTI:') ? (ccRaw.slice(6).split(',')[0] || 'DE').trim().toUpperCase() : ccRaw;
+  const effectiveCc = (cc === 'AUTO' || cc === 'ALL' || cc === 'MULTI') ? 'DE' : cc;
+  const chain: string[] = [];
+  const pushUnique = (raw: string) => {
+    const resolved = resolveMeshToken(raw);
+    if (!resolved || resolved.length < 4 || chain.includes(resolved)) return;
+    chain.push(resolved);
+  };
+
+  // Tier 1: Explicit user custom ProxyIP (supports ip:port#CC and mesh:XX tokens)
+  if (customProxyIp && customProxyIp.trim().length > 3) {
+    const parsed = customProxyIp
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const [rawAddr, rawTag] = entry.split('#');
+        return {
+          addr: (rawAddr || '').trim(),
+          tag: (rawTag || '').trim().toUpperCase().slice(0, 2)
+        };
+      })
+      .filter((x) => x.addr.length > 3);
+
+    const exact = parsed.filter((x) => x.tag === effectiveCc);
+    const untagged = parsed.filter((x) => !x.tag);
+    const chosen = exact.length > 0 ? exact : untagged.length > 0 ? untagged : parsed;
+    if (chosen.length > 0) {
+      const start = Math.floor(Math.random() * chosen.length);
+      pushUnique(chosen[start].addr);
+      if (chosen.length > 1) pushUnique(chosen[(start + 1) % chosen.length].addr);
+    }
+  }
+
+  // Tier 2: Dual-verified fast ProxyIPs for the selected country (top-ranked slice)
+  const pool = await getProxyPool(env, effectiveCc);
+  if (pool.length > 0) {
+    // Prefer the top 10 fastest/highest-ranked entries for low latency & jitter
+    const topSlice = pool.slice(0, Math.min(10, pool.length));
+    const idx1 = Math.floor(Math.random() * topSlice.length);
+    pushUnique(topSlice[idx1].address);
+    if (topSlice.length > 1) {
+      pushUnique(topSlice[(idx1 + 1) % topSlice.length].address);
+    }
+  } else if (DEFAULT_PROXY_POOL[effectiveCc]?.length) {
+    const arr = DEFAULT_PROXY_POOL[effectiveCc];
+    pushUnique(arr[Math.floor(Math.random() * Math.min(8, arr.length))]);
+  }
+
+  // Tier 3: Live DoH-verified per-country dynamic ProxyIP mesh
+  const countryDynamic = getCountryDynamicProxies(effectiveCc);
+  for (const dyn of countryDynamic) {
+    if (chain.length >= maxCandidates) break;
+    pushUnique(dyn);
+  }
+
+  // Tier 4: High-availability Global Dynamic Mesh Backbones (rotated)
+  const globalDynamic = getGlobalDynamicProxies();
+  if (globalDynamic.length > 0) {
+    const offset = Math.floor(Math.random() * globalDynamic.length);
+    for (let i = 0; i < globalDynamic.length && chain.length < maxCandidates; i++) {
+      pushUnique(globalDynamic[(offset + i) % globalDynamic.length]);
+    }
+  }
+
+  if (chain.length === 0) {
+    const fb = DEFAULT_PROXY_POOL.DE || DEFAULT_PROXY_POOL.NL || ['89.117.1.150:443'];
+    pushUnique(fb[0]);
+  }
+  return chain.slice(0, maxCandidates);
+}
+
 export async function pickProxyIp(env: Env, preferredCountry: string, customProxyIp?: string): Promise<string> {
   const cc = (preferredCountry || 'AUTO').toUpperCase();
   if (customProxyIp && customProxyIp.trim().length > 3) {
@@ -470,7 +551,8 @@ export async function upsertUser(
       ports: input.ports,
       fragment_enabled: input.fragment_enabled,
       ech_enabled: input.ech_enabled,
-      note: input.note
+      note: input.note,
+      extra_cfg: input.extra_cfg || '{}'
     });
     return 'updated';
   }
@@ -489,7 +571,8 @@ export async function upsertUser(
       ports: input.ports,
       fragment_enabled: input.fragment_enabled,
       ech_enabled: input.ech_enabled,
-      note: input.note
+      note: input.note,
+      extra_cfg: input.extra_cfg || '{}'
     });
     return 'updated';
   }

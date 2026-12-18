@@ -28,7 +28,7 @@ import {
   verifySessionToken
 } from './crypto';
 import { DEFAULT_PROXY_POOL } from './proxy-data';
-import { CLIENT_APP_RELEASES, fetchLiveFromRepos, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
+import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
 
@@ -53,7 +53,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI,GB,US,FR,SG,TR',
     ports: '443,2053,2083,2087,2096,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', node_count: 48 },
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', node_count: 48, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · چندلوکیشن ۸ کشور'
   },
   edge: {
@@ -64,7 +64,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'AUTO',
     ports: '443,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', node_count: 30 },
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', node_count: 30, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · اتصال مستقیم لبه کلودفلر'
   },
   smart: {
@@ -75,7 +75,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI',
     ports: '443,2053,2083,8443',
     fragment_enabled: 1,
-    extra_cfg: { fp: 'firefox', alpn: 'http/1.1', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36 },
+    extra_cfg: { fp: 'firefox', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پلیسمنت هوشمند + فرگمنت'
   },
   stealth: {
@@ -93,7 +93,12 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
       alpn: 'http/1.1',
       fragment_len: '10-20',
       fragment_interval: '10-20',
-      node_count: 42
+      ws_path: '/?ed=2560',
+      node_count: 42,
+      anti_sanction: true,
+      anti_sanction_mode: 'strict',
+      dns_preset: 'smart_anti_sanction',
+      bypass_ir: true
     },
     note: 'نامحدود · عبور هوشمند (MiLi Stealth)'
   },
@@ -105,7 +110,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI,SE,CH',
     ports: '443,2053,2083,2087,2096,8443',
     fragment_enabled: 1,
-    extra_cfg: { fp: 'random', alpn: 'h2,http/1.1', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60 },
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پرقدرت دوهسته‌ای ۶۰ نود'
   }
 };
@@ -293,7 +298,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         cf_api_token: (settings.cf_api_token || env.CF_API_TOKEN) ? '••••••••' : ''
       },
       apps: CLIENT_APP_RELEASES,
-      ready_proxy_domains: READY_PROXY_DOMAINS
+      ready_proxy_domains: READY_PROXY_DOMAINS,
+      dns_presets: ANTI_SANCTION_DNS_PRESETS
     });
   }
 
@@ -919,7 +925,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '6.2.2';
+    const current = '6.3.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1016,7 +1022,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '6.2.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '6.3.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

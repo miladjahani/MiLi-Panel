@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('MiLiOS v6.2'));
+assert.ok((await setupPage.text()).includes('MiLiOS v6.3'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS v6.2'));
+assert.ok((await dashRes.text()).includes('MiLiOS v6.3'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -240,5 +240,41 @@ assert.equal(ovRes.status, 200);
 const ucRes = await worker.fetch(new Request('https://mili.example.com/api/update/check', { headers: { Cookie: cookieHeader } }), env, ctx);
 assert.equal(ucRes.status, 200);
 console.log('[PASS] v6.1.3 PUT /api/users/:uuid, /api/overview & /api/update/check verified');
+
+
+// v6.3.0 Anti-Sanction Engine, Xray JSON, 13 DNS Presets & Anonymized Mesh Verification
+const asCreate = await worker.fetch(new Request('https://panel.example.com/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({
+    username: 'anti-sanction-v63',
+    protocol: 'both',
+    proxy_country: 'MULTI:DE,NL,FI',
+    extra_cfg: { anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: '403', bypass_ir: true, ws_path: '/?ed=2560' }
+  })
+}), env, ctx);
+const asUser = (await asCreate.json()).user;
+assert.ok(asUser && asUser.uuid, 'v6.3.0 anti-sanction user created');
+assert.ok(String(asUser.extra_cfg || '').includes('"dns_preset":"403"'), 'extra_cfg persisted');
+
+const xrayRes = await worker.fetch(new Request(`https://panel.example.com/sub/${asUser.uuid}?format=xray`), env, ctx);
+const xrayArr = await xrayRes.json();
+assert.ok(Array.isArray(xrayArr) && xrayArr.length > 0, 'Xray JSON returned');
+const xrayStr = JSON.stringify(xrayArr[0]);
+assert.ok(xrayStr.includes('10.202.10.202') && xrayStr.includes('openai.com') && xrayStr.includes('3478-3479') && xrayStr.includes('sb=2'), 'Xray JSON anti-sanction DNS + leak block + strict exit verified');
+
+const clashAs = await (await worker.fetch(new Request(`https://panel.example.com/sub/${asUser.uuid}?format=clash`), env, ctx)).text();
+assert.ok(clashAs.includes('10.202.10.202') && clashAs.includes('DOMAIN-SUFFIX,openai.com') && clashAs.includes('GEOIP,IR,DIRECT'), 'Clash YAML anti-sanction rules verified');
+
+const sbAs = await (await worker.fetch(new Request(`https://panel.example.com/sub/${asUser.uuid}?format=singbox`), env, ctx)).json();
+assert.ok(sbAs.dns && sbAs.route && JSON.stringify(sbAs.dns).includes('10.202.10.202') && JSON.stringify(sbAs.route).includes('openai.com'), 'Sing-Box anti-sanction DNS & route verified');
+
+const ov63 = await (await worker.fetch(new Request('https://panel.example.com/api/session', { headers: { Cookie: cookieHeader } }), env, ctx)).json();
+assert.equal(ov63.dns_presets.length, 13, '13 Anti-Sanction DNS presets exposed');
+assert.ok(ov63.ready_proxy_domains.every((x) => x.domain.startsWith('mesh:')), 'Anonymized mesh tokens verified');
+for (const forb of ['cmliussss', 'yousef.isegaro', 'fxxk.dedyn']) {
+  assert.ok(!fs.readFileSync("dist/worker.js","utf8").toLowerCase().includes(forb), 'Zero third-party ProxyIP names in worker bundle: ' + forb);
+}
+console.log('[PASS] v6.3.0 Anti-Sanction Engine, Xray/Clash/Sing-Box DNS, Leak Block & Anonymized Mesh verified');
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');
