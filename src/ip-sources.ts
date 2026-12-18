@@ -62,6 +62,7 @@ const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string 
 
 // Entire panel uses user's dual-verified fast IPs + DoH-verified fast edge domains by default
 export const BUILTIN_CLEAN_ENDPOINTS: Array<{ host: string; port?: number; label: string }> = [
+  { host: '188.114.99.0', port: 443, label: 'CF-Whitelist-1' },
   ...CURATED_CLEAN_IPV4,
   ...VERIFIED_EDGE_DOMAINS
 ];

@@ -206,7 +206,7 @@ assert.ok(dashHtml2.includes('svgFlag(') && dashHtml2.includes('DIAL_MODE_PRESET
 const pagesSub = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`), env, ctx);
 assert.equal(pagesSub.status, 200);
 const pagesRaw = await pagesSub.text();
-assert.ok(pagesRaw.includes('dialMode=MiLiStealth.embed.auto.smart'), 'Auto dialMode on .pages.dev failed');
+assert.ok(pagesRaw.includes('dialMode=mili.auto.smart'), 'Auto dialMode on .pages.dev failed');
 console.log('[PASS] v6.0 UI (#themeModal, zero <select>, SVG flags) & auto .pages.dev dialMode verified');
 
 

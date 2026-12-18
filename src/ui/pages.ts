@@ -100,7 +100,7 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.3.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v6.3.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -110,7 +110,7 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v6.3.1</span>
+          <span class="brand-name">MiLiOS v6.3.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -242,7 +242,7 @@ export function renderDashboardPage(
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.3.1 | Edge Panel</title>
+<title>MiLiOS v6.3.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -254,7 +254,7 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v6.3.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v6.3.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -513,7 +513,7 @@ export function renderDashboardPage(
             </div>
             <div class="field">
               <label data-i18n="stealth_val">مقدار اختصاصی (قابل ویرایش)</label>
-              <input type="text" id="uDialMode" class="mono" value="MiLiStealth.embed.auto.smart" oninput="syncStealthFromInput()">
+              <input type="text" id="uDialMode" class="mono" value="mili.auto.smart" oninput="syncStealthFromInput()">
             </div>
             <div class="stealth-note" data-i18n="stealth_note">اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).</div>
           </div>
@@ -743,7 +743,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.3.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.3.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -815,26 +815,22 @@ const TLS_PORTS_LIST = [443, 2053, 2083, 2087, 2096, 8443];
 const HTTP_PORTS_LIST = [80, 8080, 8880, 2052, 2082, 2086, 2095];
 
 const DIAL_MODE_PRESETS = [
-  'MiLiStealth.embed.auto.smart',
-  'Decoy222.auto-ipopt.chatgpt.com',
+  'mili.auto.smart',
+  'mili.auto.cf',
+  'mili.auto.ir',
+  'mili.auto.global',
+  'mili.dns.cf',
+  'mili.dns.smart',
+  'mili.swap.auto.smart',
+  'mili.get.smart',
+  'mili.post.smart',
+  'mili.ipopt.smart',
+  'mili.md5.smart',
+  'mili.embed.auto.smart',
   'oob.0,0',
   'oob.0,32',
   'ttl.10',
-  'ttl.8',
-  'Decoy222.auto.kraken.com',
-  'Decoy222.auto.phantom.app',
-  'Decoy222.auto.cloudflare.com',
-  'Decoy222.auto.speedtest.net',
-  'Decoy222.auto.github.com',
-  'Decoy222.auto.discord.com',
-  'Decoy222.auto.spotify.com',
-  'Decoy222.auto.apple.com',
-  'Decoy222.auto.microsoft.com',
-  'Decoy222.auto.openai.com',
-  'Decoy222.auto.wikipedia.org',
-  'Decoy222.auto.npmjs.com',
-  'Decoy222.auto.digitalocean.com',
-  'Decoy222.auto.oracle.com'
+  'ttl.8'
 ];
 
 /* Crisp Inline SVG Country Flags (Zero Emojis) */
@@ -1101,7 +1097,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v6.3.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v6.3.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1340,7 +1336,7 @@ function openUserModal(uuid, ev){
   // dialMode & Advanced
   const isPagesHost = location.hostname.endsWith('.pages.dev');
   const dmOn = typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost;
-  document.getElementById('uDialMode').value = extra.dial_mode || 'MiLiStealth.embed.auto.smart';
+  document.getElementById('uDialMode').value = extra.dial_mode || 'mili.auto.smart';
   toggleDialMode(dmOn);
   highlightDialPreset();
 
@@ -1369,7 +1365,7 @@ async function saveUser(){
   const editUuid = document.getElementById('uEditUuid').value;
   const extra_cfg = JSON.stringify({
     dial_mode_enabled: document.getElementById('swDialMode').classList.contains('on'),
-    dial_mode: document.getElementById('uDialMode').value.trim() || 'MiLiStealth.embed.auto.smart',
+    dial_mode: document.getElementById('uDialMode').value.trim() || 'mili.auto.smart',
     fp: getDD('uFp') || 'chrome',
     alpn: getDD('uAlpn') || 'http/1.1',
     ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2560',
@@ -1695,8 +1691,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '6.3.1');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.3.1');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '6.3.2');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.3.2');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
