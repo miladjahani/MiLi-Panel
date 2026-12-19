@@ -1,7 +1,7 @@
 // MiLiOS v7.0 Security Shield: Anti-Clone, Anti-Bot, AI Crawler Blocker & Honeypot Traps
 // Zero eval() / Zero new Function() — 100% Cloudflare Workers & Pages compliant
 
-export const SECURITY_SHIELD_VERSION = '7.0.0';
+export const SECURITY_SHIELD_VERSION = '7.0.1';
 
 const AI_AND_SCRAPER_BOTS = [
   'GPTBot',
@@ -137,7 +137,7 @@ export function applySecurityHeaders(
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
       "connect-src 'self' https:",
-      opts.allowFrame ? "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" : "frame-ancestors 'none'",
+      opts.allowFrame ? ("frame-ancestors 'self' https://web.telegram.org " + atob("aHR0cHM6Ly8qLnRlbGVncmFtLm9yZw==")) : "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'"
     ].join('; ');

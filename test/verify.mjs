@@ -328,4 +328,14 @@ const v7Sb = await (await worker.fetch(new Request(`https://panel.example.com/su
 assert.ok(v7Sb.includes('"type": "shadowsocks"') && v7Sb.includes('"tcp_fast_open": true'), 'Sing-Box SS + TFO verification failed');
 console.log('[PASS] v7.0.0 Security Shield, AI Honeypots, XHTTP stream-one, Shadowsocks WS+TLS, ALPN=none & Iran Speed Opts verified');
 
+
+// 6. v7.0.1 Regression: simulate legacy v6.3.5 buildUniqueBundle comment-stripper on dist/worker.js
+const legacyStripped = fs.readFileSync('dist/worker.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+const legacyPath = 'dist/.test-legacy-update.mjs';
+fs.writeFileSync(legacyPath, legacyStripped.replace(/from\s*["']cloudflare:sockets["']/g, 'from "data:text/javascript,export function connect(){throw new Error(\'mock\')}"'));
+const legacyMod = await import(pathToFileURL(path.resolve(legacyPath)).href);
+assert.ok(legacyMod.default && typeof legacyMod.default.fetch === 'function', 'Legacy v6.3.5 self-update bundle failed to parse!');
+fs.unlinkSync(legacyPath);
+console.log('[PASS] v7.0.1 Legacy v6.3.5 1-Click Self-Update compatibility verified (zero SyntaxError)');
+
 console.log('\nALL MILI-PANEL TESTS PASSED.');
