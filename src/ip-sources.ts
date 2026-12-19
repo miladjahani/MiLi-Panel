@@ -327,10 +327,17 @@ export function resolveDnsPreset(presetId?: string, customDns?: string): DnsPres
 }
 
 // Sanctioned AI, Dev, Cloud, Gaming, Streaming & Finance domains (routed cleanly via foreign proxy + Global DoH)
+
+// AI/Gemini-restricted regions excluded from AUTO & default MULTI pools (prevents Gemini Error 1060)
+export const AI_RESTRICTED_COUNTRIES = new Set(['HK', 'CN', 'RU', 'BY', 'IR', 'KP', 'SY', 'CU', 'MO']);
+export const AI_SAFE_AUTO_COUNTRIES = ['US', 'DE', 'NL', 'FI', 'GB', 'FR', 'SE', 'SG', 'JP'] as const;
+
 export const SANCTIONED_DOMAINS: string[] = [
   'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
-  'anthropic.com', 'claude.ai', 'gemini.google.com', 'aistudio.google.com',
-  'generativelanguage.googleapis.com', 'copilot.github.com', 'cursor.sh', 'cursor.com',
+  'anthropic.com', 'claude.ai', 'gemini.google.com', 'bard.google.com', 'aistudio.google.com',
+  'makersuite.google.com', 'generativelanguage.googleapis.com', 'proactivebackend-pa.googleapis.com',
+  'geller-pa.googleapis.com', 'alkalimakersuite-pa.clients6.google.com', 'robinfrontend-pa.googleapis.com',
+  'assistant-s3-pa.googleapis.com', 'deepmind.google', 'labs.google', 'notebooklm.google.com', 'ai.google.dev', 'copilot.github.com', 'cursor.sh', 'cursor.com',
   'huggingface.co', 'perplexity.ai', 'midjourney.com', 'grok.com', 'x.ai',
   'github.com', 'githubusercontent.com', 'docker.io', 'docker.com',
   'npmjs.org', 'jetbrains.com', 'nvidia.com', 'cloud.google.com', 'firebase.google.com',
@@ -469,6 +476,7 @@ export async function fetchLiveFromRepos(
         seen.add(norm);
         const tagCc = (hashParts[1] || '').trim().toUpperCase().slice(0, 2);
         const itemCc = kind === 'proxy' && /^[A-Z]{2}$/.test(tagCc) ? tagCc : cc;
+        if (kind === 'proxy' && (cc === 'AUTO' || cc === 'ALL') && AI_RESTRICTED_COUNTRIES.has(itemCc)) continue;
         items.push({ address: norm, country: itemCc, source: src.label, kind });
       }
     } catch {

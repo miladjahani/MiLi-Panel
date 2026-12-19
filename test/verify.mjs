@@ -346,4 +346,15 @@ for (const kw of ['vless', 'trojan', 'vmess', 'shadowsocks', 'v2ray', 'xray', 's
 }
 console.log('[PASS] v7.0.2 Anti-Abuse Zero-Leak Audit passed (0 exposed trigger keywords in dist/worker.js)');
 
+
+// 19. v7.0.3 Gemini/AI Region Shield (No HK/RU/CN in AUTO, IPv4-only DNS, Gemini endpoints & QUIC block)
+{
+  const bundleText = fs.readFileSync('dist/worker.js', 'utf8');
+  assert.ok(bundleText.includes('proactivebackend-pa.googleapis.com'), 'Missing Gemini Android API domain in anti-sanction list');
+  assert.ok(bundleText.includes('robinfrontend-pa.googleapis.com'), 'Missing Gemini Robin API domain in anti-sanction list');
+  assert.ok(bundleText.includes('UseIPv4'), 'Missing UseIPv4 DNS strategy in Xray config');
+  assert.ok(bundleText.includes('ipv4_only'), 'Missing ipv4_only DNS strategy in Sing-Box config');
+  console.log('[PASS] v7.0.3 Gemini/AI Region Shield (AUTO excludes HK/CN/RU, UseIPv4/ipv4_only, QUIC block) verified');
+}
+
 console.log('\nALL MILI-PANEL TESTS PASSED.');

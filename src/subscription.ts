@@ -173,7 +173,7 @@ function parsePorts(raw: string): number[] {
 
 export function resolveUserCountries(rawCountry: string): string[] {
   const s = (rawCountry || 'AUTO').trim().toUpperCase();
-  if (s === 'MULTI') return ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR', 'SE', 'JP'];
+  if (s === 'MULTI') return ['US', 'DE', 'NL', 'FI', 'GB', 'FR', 'SE', 'SG', 'JP'];
   if (s.startsWith('MULTI:')) {
     const list = Array.from(new Set(s.slice(6).split(',').map((c) => c.trim()).filter(Boolean)));
     return list.length > 0 ? list : ['DE', 'NL', 'FI', 'US'];
@@ -557,6 +557,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
       log: { loglevel: 'warning' },
       dns: {
         tag: 'dns-module',
+        queryStrategy: 'UseIPv4',
         hosts: {
           'geosite:phishing': '127.0.0.1',
           'geosite:malware': '127.0.0.1',
@@ -670,7 +671,12 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     ? `    - ${dnsPreset.doh}\n    - https://cloudflare-dns.com/dns-query\n    - https://dns.google/dns-query`
     : `    - https://cloudflare-dns.com/dns-query\n    - https://dns.google/dns-query\n    - https://dns.quad9.net/dns-query`;
 
-  const sanctionRules = SANCTIONED_DOMAINS.map((d) => `  - DOMAIN-SUFFIX,${d},${SUB_PROFILE_NAME}`).join('\n');
+  const sanctionRules = [
+    ...SANCTIONED_DOMAINS.map((d) => `  - DOMAIN-SUFFIX,${d},${SUB_PROFILE_NAME}`),
+    `  - DOMAIN-KEYWORD,gemini,${SUB_PROFILE_NAME}`,
+    `  - DOMAIN-KEYWORD,alkalimakersuite,${SUB_PROFILE_NAME}`,
+    `  - DOMAIN-KEYWORD,proactivebackend,${SUB_PROFILE_NAME}`
+  ].join('\n');
   const irRules = bypassIr
     ? `  - DOMAIN-SUFFIX,ir,DIRECT\n  - GEOIP,IR,DIRECT\n`
     : '';
@@ -802,6 +808,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
 
   const routeRules: Record<string, unknown>[] = [
     { protocol: 'dns', outbound: 'dns-out' },
+    { protocol: 'quic', outbound: 'block' },
     { network: 'udp', port: [443, 3478, 3479, 5349, 5350, 19302], outbound: 'block' },
     { domain_suffix: SANCTIONED_DOMAINS, outbound: SUB_PROFILE_NAME },
     { ip_is_private: true, outbound: 'direct' }
@@ -823,7 +830,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
           { domain_suffix: SANCTIONED_DOMAINS, server: 'dns-remote' }
         ],
         final: 'dns-remote',
-        strategy: 'prefer_ipv4',
+        strategy: 'ipv4_only',
         independent_cache: true
       },
       outbounds: [

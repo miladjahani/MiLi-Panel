@@ -1,6 +1,6 @@
 {
-  "version": "7.0.2",
+  "version": "7.0.3",
   "released_at": "2026-12-18",
   "released": "2026-12-18",
-  "notes": "v7.0.2: Zero-Leak Anti-Abuse bundle hardening (zero plaintext proxy/scanner keywords), D1 self-healing on user save/edit & full v7.0 protocol suite"
+  "notes": "v7.0.3: Zero-Leak Anti-Abuse bundle hardening (zero plaintext proxy/scanner keywords), D1 self-healing on user save/edit & full v7.0 protocol suite"
 }

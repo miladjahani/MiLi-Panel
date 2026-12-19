@@ -1,6 +1,6 @@
 import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
 import { CURATED_CLEAN_IPV4, DEFAULT_PROXY_POOL } from './proxy-data';
-import { getCountryDynamicProxies, getGlobalDynamicProxies, resolveMeshToken } from './ip-sources';
+import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, getCountryDynamicProxies, getGlobalDynamicProxies, resolveMeshToken } from './ip-sources';
 import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
@@ -439,8 +439,13 @@ export async function pickProxyFailoverChain(
   maxCandidates = 5
 ): Promise<string[]> {
   const ccRaw = (preferredCountry || 'AUTO').toUpperCase();
-  const cc = ccRaw.startsWith('MULTI:') ? (ccRaw.slice(6).split(',')[0] || 'DE').trim().toUpperCase() : ccRaw;
-  const effectiveCc = (cc === 'AUTO' || cc === 'ALL' || cc === 'MULTI') ? 'DE' : cc;
+  const isAutoMode = ccRaw === 'AUTO' || ccRaw === 'ALL' || ccRaw === 'MULTI';
+  const multiSafeFirst = ccRaw.startsWith('MULTI:')
+    ? (ccRaw.slice(6).split(',').map((x) => x.trim().toUpperCase()).find((x) => x && !AI_RESTRICTED_COUNTRIES.has(x)) || 'DE')
+    : ccRaw;
+  const cc = ccRaw.startsWith('MULTI:') ? multiSafeFirst : ccRaw;
+  const autoCandidates = AI_SAFE_AUTO_COUNTRIES.slice(0, 5); // US, DE, NL, FI, GB
+  const effectiveCc = isAutoMode ? autoCandidates[Math.floor(Math.random() * autoCandidates.length)] : cc;
   const chain: string[] = [];
   const pushUnique = (raw: string) => {
     const resolved = resolveMeshToken(raw);
@@ -463,9 +468,10 @@ export async function pickProxyFailoverChain(
       })
       .filter((x) => x.addr.length > 3);
 
-    const exact = parsed.filter((x) => x.tag === effectiveCc);
-    const untagged = parsed.filter((x) => !x.tag);
-    const chosen = exact.length > 0 ? exact : untagged.length > 0 ? untagged : parsed;
+    const safeParsed = isAutoMode ? parsed.filter((x) => !x.tag || !AI_RESTRICTED_COUNTRIES.has(x.tag)) : parsed;
+    const exact = safeParsed.filter((x) => x.tag === effectiveCc);
+    const untagged = safeParsed.filter((x) => !x.tag);
+    const chosen = exact.length > 0 ? exact : untagged.length > 0 ? untagged : safeParsed;
     if (chosen.length > 0) {
       const start = Math.floor(Math.random() * chosen.length);
       pushUnique(chosen[start].addr);
@@ -495,7 +501,15 @@ export async function pickProxyFailoverChain(
     pushUnique(dyn);
   }
 
-  // Tier 4: High-availability Global Dynamic Mesh Backbones (rotated)
+  // Tier 4: AI-safe European/US backup dynamic mesh (prevents HK/restricted fallback on AUTO)
+  for (const safeCc of ['US', 'DE', 'NL']) {
+    if (chain.length >= maxCandidates) break;
+    if (safeCc === effectiveCc) continue;
+    for (const dyn of getCountryDynamicProxies(safeCc)) {
+      if (chain.length >= maxCandidates) break;
+      pushUnique(dyn);
+    }
+  }
   const globalDynamic = getGlobalDynamicProxies();
   if (globalDynamic.length > 0) {
     const offset = Math.floor(Math.random() * globalDynamic.length);
@@ -537,7 +551,9 @@ export async function pickProxyIp(env: Env, preferredCountry: string, customProx
           return untagged[Math.floor(Math.random() * untagged.length)].addr;
         }
       } else {
-        return parsed[Math.floor(Math.random() * parsed.length)].addr;
+        const aiSafe = parsed.filter((x) => !x.tag || !AI_RESTRICTED_COUNTRIES.has(x.tag));
+        const src = aiSafe.length > 0 ? aiSafe : parsed;
+        return src[Math.floor(Math.random() * src.length)].addr;
       }
     }
   }
