@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('MiLiOS v7.0'));
+assert.ok((await setupPage.text()).includes('MiLiOS v7.'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS v7.0'));
+assert.ok((await dashRes.text()).includes('MiLiOS v7.'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -361,10 +361,11 @@ console.log('[PASS] v7.0.2 Anti-Abuse Zero-Leak Audit passed (0 exposed trigger 
 // 20. v7.0.4 XHTTP (h2 ALPN + octet-stream non-blocking) & Shadowsocks AES-128-GCM (SIP004 + clean path)
 {
   const bundleText = fs.readFileSync('dist/worker.js', 'utf8');
-  assert.ok(bundleText.includes('aes-128-gcm'), 'Missing aes-128-gcm cipher in Shadowsocks links/configs');
+  assert.ok(bundleText.includes('aes-256-gcm'), 'Missing aes-256-gcm cipher in Shadowsocks');
   assert.ok(bundleText.includes('ss-subkey'), 'Missing SIP004 HKDF ss-subkey in Shadowsocks AEAD engine');
-  assert.ok(bundleText.includes('application/octet-stream'), 'Missing application/octet-stream for XHTTP stream-one');
-  console.log('[PASS] v7.0.4 XHTTP (h2 + non-blocking octet-stream) & Shadowsocks AES-128-GCM (SIP004) verified');
+  assert.ok(bundleText.includes('application/grpc'), 'Missing application/grpc for XHTTP stream-one');
+  assert.ok(bundleText.includes('Proxy-Authorization: Basic'), 'Missing HTTP/HTTPS CONNECT residential proxy chain');
+  console.log('[PASS] v7.1.0 XHTTP (ReadableStream + h2), Shadowsocks (AES-256-GCM + /?plugin=) & Residential Proxy Chain verified');
 }
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');

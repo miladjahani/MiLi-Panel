@@ -46,6 +46,8 @@ export interface UserExtraConfig {
   anti_sanction?: boolean;
   anti_sanction_mode?: 'smart' | 'strict';
   bypass_ir?: boolean;
+  proxy_chain?: string;
+  proxy_chain_mode?: 'off' | 'ai' | 'fallback' | 'global';
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -206,11 +208,12 @@ function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): stri
   return appendQueryParams(clean, cc, extra);
 }
 
-function buildXhPath(basePath: string, cc: string, extra: UserExtraConfig): string {
-  let clean = (basePath || '/xhttp/').trim() || '/xhttp/';
+function buildXhPath(basePath: string, cc: string, _extra: UserExtraConfig): string {
+  let clean = (basePath || '/xhttp/').trim().split('?')[0] || '/xhttp/';
   if (!clean.startsWith('/')) clean = '/' + clean;
-  if (!clean.includes('?') && !clean.endsWith('/')) clean += '/';
-  return appendQueryParams(clean, cc, extra);
+  clean = clean.replace(/\/+$/, '');
+  const cleanCc = (cc && cc !== 'AUTO' && /^[A-Z]{2}$/.test(cc)) ? '/' + cc : '';
+  return clean + cleanCc + '/';
 }
 
 function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig): string {
@@ -397,9 +400,9 @@ export function buildUserLinks(
     }
 
     if (wantSs && slot.isTls) {
-      const userInfo = utf8ToBase64(`aes-128-gcm:${user.uuid}`).replace(/=+$/g, '');
-      const pluginOpts = `v2ray-plugin;mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`;
-      links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
+      const userInfo = utf8ToBase64(`aes-256-gcm:${user.uuid}`);
+      const pluginOpts = `v2ray-plugin;mode=websocket;mux=0;host=${host};path=${slot.ssPathRaw};tls`;
+      links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
   return links;
@@ -648,7 +651,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     type: ${ss}
     server: ${serverHost}
     port: ${slot.port}
-    cipher: aes-128-gcm
+    cipher: aes-256-gcm
     password: "${user.uuid}"
     udp: true
     tfo: true
@@ -791,10 +794,10 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         tag: ssTag,
         server: serverHost,
         server_port: slot.port,
-        method: 'aes-128-gcm',
+        method: 'aes-256-gcm',
         password: user.uuid,
         plugin: 'v2ray-plugin',
-        plugin_opts: `mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`
+        plugin_opts: `mode=websocket;mux=0;tls;host=${host};path=${slot.ssPathRaw}`
       });
     }
   }

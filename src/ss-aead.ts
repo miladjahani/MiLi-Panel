@@ -1,10 +1,11 @@
-// Standard Shadowsocks AEAD (aes-128-gcm, SIP004) using native Web Crypto API
+// Standard Shadowsocks AEAD (aes-256-gcm & aes-128-gcm, SIP004) using native Web Crypto API
 // Zero external dependencies — hardware-accelerated on Cloudflare Workers & Pages
+
+export type SsCipher = 'aes-256-gcm' | 'aes-128-gcm';
 
 const SUBKEY_INFO = new TextEncoder().encode('ss-subkey');
 const MAX_CHUNK_SIZE = 0x3fff; // 16383 bytes per SIP004 spec
 const TAG_LEN = 16;
-const SALT_LEN = 16;
 const NONCE_LEN = 12;
 
 // Minimal RFC 1321 MD5 (used solely for Shadowsocks EVP_BytesToKey password->masterKey derivation)
@@ -79,16 +80,26 @@ function md5Bytes(input: Uint8Array): Uint8Array {
   return out;
 }
 
-export function evpBytesToKey16(password: string): Uint8Array {
-  return md5Bytes(new TextEncoder().encode(password));
+export function evpBytesToKey(password: string, keyLen: 16 | 32): Uint8Array {
+  const pw = new TextEncoder().encode(password);
+  const k1 = md5Bytes(pw);
+  if (keyLen === 16) return k1;
+  const combined = new Uint8Array(16 + pw.length);
+  combined.set(k1, 0);
+  combined.set(pw, 16);
+  const k2 = md5Bytes(combined);
+  const out = new Uint8Array(32);
+  out.set(k1, 0);
+  out.set(k2, 16);
+  return out;
 }
 
-async function deriveSubkey(masterKey: Uint8Array, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveSubkey(masterKey: Uint8Array, salt: Uint8Array, bits: 128 | 256): Promise<CryptoKey> {
   const hkdfKey = await crypto.subtle.importKey('raw', masterKey as BufferSource, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'HKDF', hash: 'SHA-1', salt: salt as BufferSource, info: SUBKEY_INFO as BufferSource },
     hkdfKey,
-    { name: 'AES-GCM', length: 128 },
+    { name: 'AES-GCM', length: bits },
     false,
     ['encrypt', 'decrypt']
   );
@@ -102,14 +113,18 @@ function incrementNonce(nonce: Uint8Array): void {
 }
 
 export class SsAeadDecoder {
+  readonly cipher: SsCipher;
+  private keyLen: 16 | 32;
   private masterKey: Uint8Array;
   private subkey: CryptoKey | null = null;
   private nonce = new Uint8Array(NONCE_LEN);
   private buf = new Uint8Array(0);
   private pendingPayloadLen = -1;
 
-  constructor(password: string) {
-    this.masterKey = evpBytesToKey16(password);
+  constructor(password: string, cipher: SsCipher = 'aes-256-gcm') {
+    this.cipher = cipher;
+    this.keyLen = cipher === 'aes-256-gcm' ? 32 : 16;
+    this.masterKey = evpBytesToKey(password, this.keyLen);
   }
 
   async push(chunk: Uint8Array): Promise<Uint8Array> {
@@ -121,10 +136,10 @@ export class SsAeadDecoder {
     }
 
     if (!this.subkey) {
-      if (this.buf.byteLength < SALT_LEN) return new Uint8Array(0);
-      const salt = this.buf.subarray(0, SALT_LEN);
-      this.subkey = await deriveSubkey(this.masterKey, salt);
-      this.buf = this.buf.subarray(SALT_LEN);
+      if (this.buf.byteLength < this.keyLen) return new Uint8Array(0);
+      const salt = this.buf.subarray(0, this.keyLen);
+      this.subkey = await deriveSubkey(this.masterKey, salt, this.keyLen === 32 ? 256 : 128);
+      this.buf = this.buf.subarray(this.keyLen);
     }
 
     const parts: Uint8Array[] = [];
@@ -174,21 +189,25 @@ export class SsAeadDecoder {
 }
 
 export class SsAeadEncoder {
+  readonly cipher: SsCipher;
+  private keyLen: 16 | 32;
   private masterKey: Uint8Array;
   private subkey: CryptoKey | null = null;
   private salt: Uint8Array | null = null;
   private saltSent = false;
   private nonce = new Uint8Array(NONCE_LEN);
 
-  constructor(password: string) {
-    this.masterKey = evpBytesToKey16(password);
+  constructor(password: string, cipher: SsCipher = 'aes-256-gcm') {
+    this.cipher = cipher;
+    this.keyLen = cipher === 'aes-256-gcm' ? 32 : 16;
+    this.masterKey = evpBytesToKey(password, this.keyLen);
   }
 
   async encode(plain: Uint8Array): Promise<Uint8Array> {
     if (!this.subkey) {
-      this.salt = new Uint8Array(SALT_LEN);
+      this.salt = new Uint8Array(this.keyLen);
       crypto.getRandomValues(this.salt);
-      this.subkey = await deriveSubkey(this.masterKey, this.salt);
+      this.subkey = await deriveSubkey(this.masterKey, this.salt, this.keyLen === 32 ? 256 : 128);
     }
 
     const parts: Uint8Array[] = [];
@@ -204,11 +223,19 @@ export class SsAeadEncoder {
       const slice = plain.subarray(offset, Math.min(plain.byteLength, offset + MAX_CHUNK_SIZE));
       const lenBytes = new Uint8Array([(slice.byteLength >> 8) & 0x3f, slice.byteLength & 0xff]);
       const encLen = new Uint8Array(
-        await crypto.subtle.encrypt({ name: 'AES-GCM', iv: this.nonce as BufferSource }, this.subkey, lenBytes as BufferSource)
+        await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: this.nonce as BufferSource },
+          this.subkey,
+          lenBytes as BufferSource
+        )
       );
       incrementNonce(this.nonce);
       const encPayload = new Uint8Array(
-        await crypto.subtle.encrypt({ name: 'AES-GCM', iv: this.nonce as BufferSource }, this.subkey, slice as BufferSource)
+        await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: this.nonce as BufferSource },
+          this.subkey,
+          slice as BufferSource
+        )
       );
       incrementNonce(this.nonce);
       parts.push(encLen, encPayload);

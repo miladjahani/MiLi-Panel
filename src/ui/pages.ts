@@ -102,7 +102,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.4 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.1.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -112,7 +112,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.0.4</span>
+          <span class="brand-name">MiLiOS v7.1.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -250,7 +250,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.4 | Edge Panel</title>
+<title>MiLiOS v7.1.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -262,7 +262,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.0.4 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.1.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -594,6 +594,14 @@ ${AI_TRAP_HTML_HEAD}
           </div>
           <div class="cc-picker-grid" id="proxyCcGrid"></div>
         </div>
+        <div class="dm-box" style="margin-top:8px">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">زنجیره پروکسی خانگی (Residential SOCKS5 / HTTP)</div>
+          <div class="form-grid">
+            <div class="field"><label>حالت زنجیره خروجی</label><div class="m3-dd" id="dd-uChainMode"></div></div>
+            <div class="field"><label>آدرس پروکسی خانگی (SOCKS5 / HTTP / HTTPS)</label><input type="text" id="uProxyChain" class="mono" placeholder="socks5://user:pass@ip:port"></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:3px">برای رفع کامل تحریم Gemini/ChatGPT/بانکی می‌توانید پروکسی خانگی یا VPS را با فرمت socks5:// یا http:// یا https:// وارد کنید (چند آدرس با کاما پشتیبانی می‌شود).</div>
+        </div>
       </div>
 
       <!-- TAB 4: ADVANCED (FP, ALPN, WS PATH, FRAGMENT, ECH, NODE COUNT) -->
@@ -759,7 +767,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.4</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.1.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1133,7 +1141,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.0.4 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.1.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1387,6 +1395,8 @@ function openUserModal(uuid, ev){
   document.getElementById('uCustomDns').value = extra.custom_dns || '';
   document.getElementById('uCustomDnsWrap').style.display = (extra.dns_preset === 'custom') ? '' : 'none';
   toggleSwitch('swBypassIr', null, extra.bypass_ir !== false);
+  setDD('uChainMode', extra.proxy_chain_mode || 'off');
+  document.getElementById('uProxyChain').value = extra.proxy_chain || '';
   document.getElementById('uNodeCount').value = extra.node_count || 0;
   document.getElementById('uSni').value = extra.sni || '';
   toggleSwitch('swFrag', 'fragOpts', u ? u.fragment_enabled === 1 : false);
@@ -1415,6 +1425,8 @@ async function saveUser(){
     dns_preset: getDD('uDnsPreset') || 'smart_anti_sanction',
     custom_dns: document.getElementById('uCustomDns').value.trim(),
     bypass_ir: document.getElementById('swBypassIr').classList.contains('on'),
+    proxy_chain_mode: getDD('uChainMode') || 'off',
+    proxy_chain: document.getElementById('uProxyChain').value.trim(),
     node_count: Number(document.getElementById('uNodeCount').value) || 0,
     sni: document.getElementById('uSni').value.trim(),
     fragment_len: document.getElementById('uFragLen').value.trim() || '10-20',
@@ -1732,8 +1744,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.4');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.4');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.1.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.1.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -1768,6 +1780,13 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
     { value:'MULTI:DE,NL,FI,GB,US', label:'MULTI (DE,NL,FI,GB,US)', icon: svgFlag('MULTI') },
     ...REGIONS.map(([cc, name]) => ({ value: cc, label: cc + ' - ' + name, icon: svgFlag(cc) }))
   ], 'AUTO');
+
+  mountDD('uChainMode', [
+    { value:'off', label:'خاموش (عادی)' },
+    { value:'ai', label:'فقط هوش مصنوعی و تحریم (AI)' },
+    { value:'fallback', label:'پشتیبان خودکار (Fallback)' },
+    { value:'global', label:'کل ترافیک از پروکسی خانگی (Global)' }
+  ], 'off');
 
   mountDD('uSanctionMode', [
     { value:'smart', label:'هوشمند و پرسرعت (Smart Anti-Sanction)' },
