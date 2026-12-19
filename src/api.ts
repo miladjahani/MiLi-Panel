@@ -36,7 +36,7 @@ interface QuickPresetDef {
   prefix: string;
   limit_gb: number;
   days: number;
-  protocol: 'vless' | 'trojan' | 'both';
+  protocol: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
   country: string;
   ports: string;
   fragment_enabled: number;
@@ -360,7 +360,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       limit_gb?: number;
       expiry_days?: number;
       country?: string;
-      protocol?: 'vless' | 'trojan' | 'both';
+      protocol?: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
     };
     const count = Math.min(20, Math.max(1, Number(body.count || 3)));
     const prefix = String(body.prefix || 'mili').replace(/[^a-zA-Z0-9_-]/g, '') || 'mili';
@@ -368,7 +368,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const days = Math.max(0, Number(body.expiry_days ?? 30));
     const settings = await getAllSettings(env);
     const country = String(body.country || settings.default_proxy_country || 'AUTO').toUpperCase();
-    const protocol = (['vless', 'trojan', 'both'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'both';
+    const protocol = (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
 
     const created = [];
     for (let i = 0; i < count; i++) {
@@ -416,7 +416,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       const created = await createUser(env, {
         username,
         uuid: String(body.uuid || '').trim() || generateUUID(),
-        protocol: (['vless', 'trojan', 'both'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'both',
+        protocol: (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all',
         limit_gb: Math.max(0, Number(body.limit_gb ?? 50)),
         used_bytes: 0,
         expiry_ts: expiryTs,
@@ -739,7 +739,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           const res = await upsertUser(env, {
             username: String(u.username || `restored-${randomHex(2)}`),
             uuid: String(u.uuid || generateUUID()),
-            protocol: (['vless', 'trojan', 'both'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'both',
+            protocol: (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all',
             limit_gb: Number(u.limit_gb ?? 50),
             used_bytes: Number(u.used_bytes ?? 0),
             expiry_ts: Number(u.expiry_ts ?? 0),
@@ -925,7 +925,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '6.3.5';
+    const current = '7.0.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1022,7 +1022,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '6.3.5', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.0.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

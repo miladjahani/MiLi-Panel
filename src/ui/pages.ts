@@ -1,4 +1,5 @@
 import { PanelSettings, UserRecord } from '../types';
+import { AI_TRAP_HTML_HEAD, AI_TRAP_BODY_DECOY, CLIENT_ANTI_CLONE_SCRIPT } from '../security-shield';
 import { PANEL_STYLES } from './styles';
 import { CLIENT_APP_RELEASES } from '../ip-sources';
 
@@ -94,13 +95,14 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
 <html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
 <head>
 <meta charset="utf-8">
+${AI_TRAP_HTML_HEAD}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0d12" id="themeMeta">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.3.5 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.0.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -110,7 +112,7 @@ export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v6.3.5</span>
+          <span class="brand-name">MiLiOS v7.0.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -159,6 +161,8 @@ async function doAuth(){
   else err.textContent = j.error || (LANG === 'fa' ? 'خطا در احراز هویت' : 'Authentication failed');
 }
 </script>
+${AI_TRAP_BODY_DECOY}
+<script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;
 }
 
@@ -175,6 +179,7 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
 <html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
 <head>
 <meta charset="utf-8">
+${AI_TRAP_HTML_HEAD}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0d12" id="themeMeta">
@@ -221,6 +226,8 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
 ${BG_AND_FX_SCRIPT}
 function cp(t){ navigator.clipboard.writeText(t).then(()=>{ const el=document.getElementById('toast'); el.textContent='Copied'; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }); }
 </script>
+${AI_TRAP_BODY_DECOY}
+<script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;
 }
 
@@ -235,6 +242,7 @@ export function renderDashboardPage(
 <html lang="fa" dir="rtl" data-theme="${esc(theme)}">
 <head>
 <meta charset="utf-8">
+${AI_TRAP_HTML_HEAD}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0d12" id="themeMeta">
@@ -242,7 +250,7 @@ export function renderDashboardPage(
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v6.3.5 | Edge Panel</title>
+<title>MiLiOS v7.0.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -254,7 +262,7 @@ export function renderDashboardPage(
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v6.3.5 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.0.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -594,9 +602,17 @@ export function renderDashboardPage(
           <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
           <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
           <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2560"></div>
+          <div class="field"><label>XHTTP Path (stream-one)</label><input type="text" id="uXhttpPath" class="mono" value="/xhttp/"></div>
           <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 = خودکار)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
         </div>
         <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">TCP Fast Open + Keep-Alive</div>
+            <div style="font-size:11px;color:var(--muted)">شتاب‌دهنده آپلود/دانلود و پایداری اتصال در شبکه‌های ایران</div>
+          </div>
+          <button type="button" class="m3-sw on" id="swTfo" onclick="toggleSwitch('swTfo')"></button>
+        </div>
         <div class="sw-row">
           <div>
             <div style="font-size:12.5px;font-weight:600">TLS Fragment</div>
@@ -743,7 +759,7 @@ export function renderDashboardPage(
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v6.3.5</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1109,7 +1125,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v6.3.5 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.0.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1355,6 +1371,8 @@ function openUserModal(uuid, ev){
   setDD('uFp', extra.fp || 'chrome');
   setDD('uAlpn', extra.alpn || 'http/1.1');
   document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2560';
+  document.getElementById('uXhttpPath').value = extra.xhttp_path || '/xhttp/';
+  toggleSwitch('swTfo', null, extra.tcp_fast_open !== false);
   toggleSwitch('swAntiSanction', 'sanctionBody', extra.anti_sanction !== false);
   setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
   setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
@@ -1381,6 +1399,9 @@ async function saveUser(){
     fp: getDD('uFp') || 'chrome',
     alpn: getDD('uAlpn') || 'http/1.1',
     ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2560',
+    xhttp_path: document.getElementById('uXhttpPath').value.trim() || '/xhttp/',
+    xhttp_mode: 'stream-one',
+    tcp_fast_open: document.getElementById('swTfo').classList.contains('on'),
     anti_sanction: document.getElementById('swAntiSanction').classList.contains('on'),
     anti_sanction_mode: getDD('uSanctionMode') || 'smart',
     dns_preset: getDD('uDnsPreset') || 'smart_anti_sanction',
@@ -1703,8 +1724,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '6.3.5');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '6.3.5');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -1726,9 +1747,12 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
   ], 'ipv4');
 
   mountDD('uProto', [
+    { value:'all', label:'All Cores (VL + TR + XHTTP + SS)' },
     { value:'both', label:'Dual (VL + TR)' },
-    { value:'vless', label:'Primary Core (VL)' },
-    { value:'trojan', label:'Secondary Core (TR)' }
+    { value:'xhttp', label:'VLESS XHTTP (Stream-One Anti-DPI)' },
+    { value:'ss', label:'Shadowsocks (WS+TLS Fast)' },
+    { value:'vless', label:'Primary Core (VL WS)' },
+    { value:'trojan', label:'Secondary Core (TR WS)' }
   ], 'both');
 
   mountDD('uCountry', [
@@ -1772,9 +1796,14 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
   ], 'chrome');
 
   mountDD('uAlpn', [
-    { value:'http/1.1', label:'http/1.1 (Recommended)' },
+    { value:'http/1.1', label:'http/1.1 (Recommended WS)' },
+    { value:'none', label:'none (No ALPN - Iran Anti-DPI)' },
+    { value:'h2', label:'h2 (Recommended XHTTP)' },
     { value:'h2,http/1.1', label:'h2,http/1.1' },
-    { value:'h2', label:'h2' }
+    { value:'h3', label:'h3 (QUIC/HTTP3)' },
+    { value:'h3,h2', label:'h3,h2' },
+    { value:'h3,h2,http/1.1', label:'h3,h2,http/1.1' },
+    { value:'default', label:'default (Auto Client)' }
   ], 'http/1.1');
 
   mountDD('fontSelect', [
@@ -1801,5 +1830,7 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
   loadAll();
 })();
 </script>
+${AI_TRAP_BODY_DECOY}
+<script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;
 }

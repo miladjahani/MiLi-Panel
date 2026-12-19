@@ -61,7 +61,7 @@ console.log('[PASS] /api/health OK:', JSON.stringify(healthJson));
 // 3c. Initial setup & login cookie
 const setupPage = await worker.fetch(new Request('https://mili.example.com/mili'), env, ctx);
 assert.equal(setupPage.status, 200);
-assert.ok((await setupPage.text()).includes('MiLiOS v6.3'));
+assert.ok((await setupPage.text()).includes('MiLiOS v7.0'));
 
 const setupRes = await worker.fetch(
   new Request('https://mili.example.com/api/setup', {
@@ -85,7 +85,7 @@ const dashRes = await worker.fetch(
   ctx
 );
 assert.equal(dashRes.status, 200);
-assert.ok((await dashRes.text()).includes('MiLiOS v6.3'));
+assert.ok((await dashRes.text()).includes('MiLiOS v7.0'));
 console.log('[PASS] Authenticated dashboard renders Android 17/18 RTL UI');
 
 // 3e. Create user & test all subscription formats
@@ -276,5 +276,56 @@ for (const forb of ['cmliussss', 'yousef.isegaro', 'fxxk.dedyn']) {
   assert.ok(!fs.readFileSync("dist/worker.js","utf8").toLowerCase().includes(forb), 'Zero third-party ProxyIP names in worker bundle: ' + forb);
 }
 console.log('[PASS] v6.3.0 Anti-Sanction Engine, Xray/Clash/Sing-Box DNS, Leak Block & Anonymized Mesh verified');
+
+
+// 5. v7.0.0 checks: Security Shield (AI Honeypots, Bot Blocker, Strict Robots, Security Headers), XHTTP, Shadowsocks, ALPN=none
+const robotsRes = await worker.fetch(new Request('https://mili.example.com/robots.txt'), env, ctx);
+assert.equal(robotsRes.status, 200);
+const robotsTxt = await robotsRes.text();
+assert.ok(robotsTxt.includes('GPTBot') && robotsTxt.includes('ClaudeBot') && robotsTxt.includes('Disallow: /'), 'Strict AI robots.txt missing');
+
+const trapRes = await worker.fetch(new Request('https://mili.example.com/.env'), env, ctx);
+assert.equal(trapRes.status, 403);
+const trapJson = await trapRes.json();
+assert.equal(trapJson.status, 'protected_honeypot');
+assert.ok(trapJson.canary_id && trapJson.canary_id.startsWith('MILI-TRAP-'), 'Honeypot canary missing');
+
+const botPanelRes = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { 'User-Agent': 'GPTBot/1.0' } }), env, ctx);
+assert.equal(botPanelRes.status, 403);
+
+const secPanelRes = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+assert.equal(secPanelRes.headers.get('X-Frame-Options'), 'DENY');
+assert.ok((secPanelRes.headers.get('X-Robots-Tag') || '').includes('noai'), 'Missing noai X-Robots-Tag');
+assert.ok((secPanelRes.headers.get('Content-Security-Policy') || '').includes("frame-ancestors 'none'"), 'Missing CSP');
+
+// Create v7.0 user with protocol=all & alpn=none
+const v7Create = await worker.fetch(new Request('https://panel.example.com/api/users', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({
+    username: 'mili-v7-all',
+    protocol: 'all',
+    proxy_country: 'DE',
+    fragment_enabled: 1,
+    extra_cfg: { alpn: 'none', xhttp_path: '/xhttp/', tcp_fast_open: true }
+  })
+}), env, ctx);
+assert.equal(v7Create.status, 201);
+const v7User = (await v7Create.json()).user;
+const v7Raw = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=raw`), env, ctx)).text();
+assert.ok(v7Raw.includes('type=xhttp') && v7Raw.includes('mode=stream-one'), 'XHTTP stream-one link missing');
+assert.ok(v7Raw.includes('ss://') && v7Raw.includes('v2ray-plugin'), 'Shadowsocks WS+TLS link missing');
+assert.ok(!v7Raw.includes('alpn='), 'ALPN=none should omit alpn parameter');
+
+const v7Xray = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=xray`), env, ctx)).json();
+const v7XrayStr = JSON.stringify(v7Xray);
+assert.ok(v7XrayStr.includes('"tcpFastOpen":true') && v7XrayStr.includes('"network":"xhttp"') && v7XrayStr.includes('"dialerProxy":"fragment"'), 'Xray v7.0 XHTTP + TFO + Fragment missing');
+
+const v7Clash = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=clash`), env, ctx)).text();
+assert.ok(v7Clash.includes('type: ss') && v7Clash.includes('v2ray-plugin') && !v7Clash.includes('alpn:'), 'Clash SS + ALPN=none verification failed');
+
+const v7Sb = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=singbox`), env, ctx)).text();
+assert.ok(v7Sb.includes('"type": "shadowsocks"') && v7Sb.includes('"tcp_fast_open": true'), 'Sing-Box SS + TFO verification failed');
+console.log('[PASS] v7.0.0 Security Shield, AI Honeypots, XHTTP stream-one, Shadowsocks WS+TLS, ALPN=none & Iran Speed Opts verified');
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');

@@ -40,11 +40,13 @@ export interface Env {
   DEFAULT_DIAL_MODE?: string;
 }
 
+export type UserProtocol = 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
+
 export interface UserRecord {
   id: number;
   username: string;
   uuid: string;
-  protocol: 'vless' | 'trojan' | 'both';
+  protocol: UserProtocol;
   limit_gb: number;
   used_bytes: number;
   expiry_ts: number;

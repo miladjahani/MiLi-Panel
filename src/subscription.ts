@@ -4,11 +4,25 @@ import { BUILTIN_CLEAN_ENDPOINTS, resolveDnsPreset, SANCTIONED_DOMAINS } from '.
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
 const P_TR = () => atob('dHJvamFu');
+const P_SS = () => atob('c3M=');
+const P_SS_FULL = () => atob('c2hhZG93c29ja3M=');
+const P_XH = () => atob('eGh0dHA=');
 
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
 const SUB_PROFILE_NAME = '@miliconfig';
 const DEFAULT_DOH_URL = 'https://cloudflare-dns.com/dns-query';
 const FALLBACK_DIAL_MODE = 'Decoy222.auto.chatgpt.com';
+
+export const ALPN_PRESETS = [
+  'http/1.1',
+  'none',
+  'h2',
+  'h2,http/1.1',
+  'h3',
+  'h3,h2',
+  'h3,h2,http/1.1',
+  'default'
+] as const;
 
 export interface UserExtraConfig {
   dial_mode_enabled?: boolean;
@@ -16,6 +30,11 @@ export interface UserExtraConfig {
   fp?: string;
   alpn?: string;
   ws_path?: string;
+  xhttp_path?: string;
+  xhttp_mode?: 'stream-one' | 'auto';
+  xhttp_enabled?: boolean;
+  ss_enabled?: boolean;
+  tcp_fast_open?: boolean;
   fragment_len?: string;
   fragment_interval?: string;
   ech_domain?: string;
@@ -37,6 +56,20 @@ export function parseExtraCfg(raw?: string): UserExtraConfig {
   } catch {
     return {};
   }
+}
+
+export function resolveAlpnValue(alpnRaw?: string, transport: 'ws' | 'xhttp' = 'ws'): string | null {
+  const v = (alpnRaw || '').trim().toLowerCase();
+  if (v === 'none') return null; // Explicit ALPN=none (omit ALPN extension for Iran anti-DPI)
+  if (!v || v === 'default') return transport === 'xhttp' ? 'h2' : 'http/1.1';
+  return v;
+}
+
+export function resolveAlpnList(alpnRaw?: string, transport: 'ws' | 'xhttp' = 'ws'): string[] | null {
+  const val = resolveAlpnValue(alpnRaw, transport);
+  if (!val) return null;
+  const list = val.split(',').map((s) => s.trim()).filter(Boolean);
+  return list.length > 0 ? list : null;
 }
 
 export function resolveDialMode(extra: UserExtraConfig, host: string, defaultDialMode = ''): string {
@@ -75,6 +108,8 @@ interface NodeSlot {
   port: number;
   isTls: boolean;
   wsPathRaw: string;
+  xhttpPathRaw: string;
+  ssPathRaw: string;
   labelBase: string;
 }
 
@@ -150,8 +185,8 @@ export function resolveUserCountries(rawCountry: string): string[] {
   return [s || 'AUTO'];
 }
 
-function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): string {
-  let out = (basePath || '/?ed=2560').trim() || '/?ed=2560';
+function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig): string {
+  let out = basePath;
   const appendParam = (k: string, v: string) => {
     const sep = out.includes('?') ? '&' : '?';
     out = `${out}${sep}${k}=${v}`;
@@ -163,6 +198,22 @@ function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): stri
     appendParam('sb', extra.anti_sanction_mode === 'strict' ? '2' : '1');
   }
   return out;
+}
+
+function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): string {
+  const clean = (basePath || '/?ed=2560').trim() || '/?ed=2560';
+  return appendQueryParams(clean, cc, extra);
+}
+
+function buildXhttpPath(basePath: string, cc: string, extra: UserExtraConfig): string {
+  let clean = (basePath || '/xhttp/').trim() || '/xhttp/';
+  if (!clean.startsWith('/')) clean = '/' + clean;
+  if (!clean.includes('?') && !clean.endsWith('/')) clean += '/';
+  return appendQueryParams(clean, cc, extra);
+}
+
+function buildSsPath(uuid: string, cc: string, extra: UserExtraConfig): string {
+  return appendQueryParams(`/ss/${uuid}`, cc, extra);
 }
 
 function buildNodePlan(
@@ -188,6 +239,7 @@ function buildNodePlan(
     if (customTags.length > 0) countries = customTags;
   }
   const baseWsPath = (extra.ws_path || '/?ed=2560').trim() || '/?ed=2560';
+  const baseXhttpPath = (extra.xhttp_path || '/xhttp/').trim() || '/xhttp/';
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
   const slots: NodeSlot[] = [];
 
@@ -207,8 +259,10 @@ function buildNodePlan(
         const port = ep.port || ports[idx % ports.length] || 443;
         const isTls = TLS_PORTS.has(port);
         const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
+        const xhttpPathRaw = buildXhttpPath(baseXhttpPath, cc, extra);
+        const ssPathRaw = buildSsPath(user.uuid, cc, extra);
         const labelBase = `${SUB_PROFILE_NAME} | ${cc}-${k + 1}`;
-        slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
+        slots.push({ ep, cc, port, isTls, wsPathRaw, xhttpPathRaw, ssPathRaw, labelBase });
         idx++;
       }
     }
@@ -222,9 +276,11 @@ function buildNodePlan(
     const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
+    const xhttpPathRaw = buildXhttpPath(baseXhttpPath, cc, extra);
+    const ssPathRaw = buildSsPath(user.uuid, cc, extra);
     const suffix = ep.label ? `${ep.label}` : `N${i + 1}`;
     const labelBase = `${SUB_PROFILE_NAME} | ${cc} ${suffix}`;
-    slots.push({ ep, cc, port, isTls, wsPathRaw, labelBase });
+    slots.push({ ep, cc, port, isTls, wsPathRaw, xhttpPathRaw, ssPathRaw, labelBase });
   }
   return slots;
 }
@@ -239,10 +295,13 @@ export function buildUserLinks(
   const slots = buildNodePlan(user, host, settings, extra, 42);
   const vl = P_VL();
   const tr = P_TR();
+  const ss = P_SS();
+  const xh = P_XH();
   const links: string[] = [];
 
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
-  const alpn = (extra.alpn || 'http/1.1').trim() || 'http/1.1';
+  const alpnWs = resolveAlpnValue(extra.alpn, 'ws');
+  const alpnXhttp = resolveAlpnValue(extra.alpn, 'xhttp');
   const sniHost = (extra.sni || host).trim() || host;
   const activeDialMode = resolveDialMode(extra, host, defaultDialMode);
   const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
@@ -251,22 +310,28 @@ export function buildUserLinks(
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const echDoh = (extra.ech_doh || dnsPreset.doh || DEFAULT_DOH_URL).trim() || DEFAULT_DOH_URL;
   const echValue = user.ech_enabled === 1 && echDom ? `${echDom}+${echDoh}` : '';
+  const xhttpMode = extra.xhttp_mode || 'stream-one';
+
+  const wantVlessWs = user.protocol === vl || user.protocol === 'both' || user.protocol === 'all';
+  const wantTrojanWs = user.protocol === tr || user.protocol === 'both' || user.protocol === 'all';
+  const wantXhttp = user.protocol === xh || user.protocol === 'all' || extra.xhttp_enabled === true;
+  const wantSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
 
   for (const slot of slots) {
     const tag = encodeURIComponent(slot.labelBase);
 
-    if (user.protocol === vl || user.protocol === 'both') {
+    if (wantVlessWs) {
       if (slot.isTls) {
         const params = new URLSearchParams({
           encryption: 'none',
           security: 'tls',
           sni: sniHost,
           fp,
-          alpn,
           type: 'ws',
           host,
           path: slot.wsPathRaw
         });
+        if (alpnWs) params.set('alpn', alpnWs);
         if (echValue) params.set('ech', echValue);
         if (user.fragment_enabled === 1) {
           params.set('fragment', `${fragLen},${fragInt},tlshello`);
@@ -287,16 +352,16 @@ export function buildUserLinks(
       }
     }
 
-    if ((user.protocol === tr || user.protocol === 'both') && slot.isTls) {
+    if (wantTrojanWs && slot.isTls) {
       const params = new URLSearchParams({
         security: 'tls',
         sni: sniHost,
         fp,
-        alpn,
         type: 'ws',
         host,
         path: slot.wsPathRaw
       });
+      if (alpnWs) params.set('alpn', alpnWs);
       if (echValue) params.set('ech', echValue);
       if (user.fragment_enabled === 1) {
         params.set('fragment', `${fragLen},${fragInt},tlshello`);
@@ -306,23 +371,55 @@ export function buildUserLinks(
       }
       links.push(`${tr}://${encodeURIComponent(user.uuid)}@${slot.ep.host}:${slot.port}?${params.toString()}#${encodeURIComponent(slot.labelBase + ' TR')}`);
     }
+
+    if (wantXhttp && slot.isTls) {
+      const params = new URLSearchParams({
+        encryption: 'none',
+        security: 'tls',
+        sni: sniHost,
+        fp,
+        type: xh,
+        host,
+        path: slot.xhttpPathRaw,
+        mode: xhttpMode
+      });
+      if (alpnXhttp) params.set('alpn', alpnXhttp);
+      if (echValue) params.set('ech', echValue);
+      if (user.fragment_enabled === 1) {
+        params.set('fragment', `${fragLen},${fragInt},tlshello`);
+      }
+      if (activeDialMode) {
+        params.set('dialMode', activeDialMode);
+      }
+      links.push(`${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?${params.toString()}#${encodeURIComponent(slot.labelBase + ' XHTTP')}`);
+    }
+
+    if (wantSs && slot.isTls) {
+      const userInfo = utf8ToBase64(`none:${user.uuid}`).replace(/=+$/g, '');
+      const pluginOpts = `v2ray-plugin;mode=websocket;tls;mux=0;host=${host};path=${slot.ssPathRaw}`;
+      links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
+    }
   }
   return links;
 }
 
 /**
  * Full Anti-Sanction Xray JSON Subscription (?format=xray or ?format=json)
- * Features: Global DoH over proxy + Anti-Sanction domestic DNS + WebRTC/STUN/QUIC leak block + Happy Eyeballs
+ * Features: XHTTP/WS/Trojan/SS + Expanded ALPN (incl. none) + TCP Fast Open + Keep-Alive + TLS Fragment + Global DoH
  */
 export function buildXrayJson(user: UserRecord, host: string, settings: PanelSettings): string {
   const extra = parseExtraCfg(user.extra_cfg);
   const slots = buildNodePlan(user, host, settings, extra, 24).slice(0, 24);
   const vl = P_VL();
   const tr = P_TR();
+  const xh = P_XH();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const sniHost = (extra.sni || host).trim() || host;
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
+  const tcpFastOpen = extra.tcp_fast_open !== false;
+  const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
+  const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
 
   const remoteDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
     ? dnsPreset.doh
@@ -334,8 +431,28 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
     : '1.1.1.1';
 
   const configs = slots.map((slot, idx) => {
-    const useTrojan = user.protocol === tr && slot.isTls;
+    const useXhttp = (user.protocol === xh || (user.protocol === 'all' && idx % 3 === 1)) && slot.isTls;
+    const useTrojan = !useXhttp && user.protocol === tr && slot.isTls;
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
+    const alpnArr = resolveAlpnList(extra.alpn, useXhttp ? 'xhttp' : 'ws');
+
+    const baseSockopt: Record<string, unknown> = {
+      domainStrategy: 'UseIP',
+      tcpFastOpen,
+      tcpNoDelay: true,
+      tcpKeepAliveIdle: 100,
+      tcpKeepAliveInterval: 15,
+      happyEyeballs: { interleave: 2, maxConcurrentTry: 4, prioritizeIPv6: false, tryDelayMs: 250 },
+      ...(user.fragment_enabled === 1 ? { dialerProxy: 'fragment' } : {})
+    };
+
+    const tlsSettings: Record<string, unknown> = {
+      allowInsecure: false,
+      fingerprint: fp,
+      serverName: sniHost,
+      ...(alpnArr ? { alpn: alpnArr } : {})
+    };
+
     const proxyOutbound: Record<string, unknown> = useTrojan
       ? {
           tag: 'proxy',
@@ -346,12 +463,36 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
           streamSettings: {
             network: 'ws',
             security: 'tls',
-            sockopt: {
-              domainStrategy: 'UseIP',
-              happyEyeballs: { interleave: 2, maxConcurrentTry: 4, prioritizeIPv6: false, tryDelayMs: 250 }
-            },
-            tlsSettings: { allowInsecure: false, alpn: ['http/1.1'], fingerprint: fp, serverName: sniHost },
+            sockopt: baseSockopt,
+            tlsSettings,
             wsSettings: { host, path: slot.wsPathRaw }
+          },
+          mux: { enabled: false, concurrency: -1 }
+        }
+      : useXhttp
+      ? {
+          tag: 'proxy',
+          protocol: vl,
+          settings: {
+            vnext: [{
+              address: serverHost,
+              port: slot.port,
+              users: [{ id: user.uuid, encryption: 'none', level: 8 }]
+            }]
+          },
+          streamSettings: {
+            network: xh,
+            security: 'tls',
+            sockopt: baseSockopt,
+            tlsSettings,
+            xhttpSettings: {
+              host,
+              path: slot.xhttpPathRaw,
+              mode: extra.xhttp_mode || 'stream-one',
+              xPaddingBytes: '100-1000',
+              scMaxEachPostBytes: 1000000,
+              scMinPostsIntervalMs: 30
+            }
           },
           mux: { enabled: false, concurrency: -1 }
         }
@@ -368,17 +509,30 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
           streamSettings: {
             network: 'ws',
             security: slot.isTls ? 'tls' : 'none',
-            sockopt: {
-              domainStrategy: 'UseIP',
-              happyEyeballs: { interleave: 2, maxConcurrentTry: 4, prioritizeIPv6: false, tryDelayMs: 250 }
-            },
-            ...(slot.isTls
-              ? { tlsSettings: { allowInsecure: false, alpn: ['http/1.1'], fingerprint: fp, serverName: sniHost } }
-              : {}),
+            sockopt: baseSockopt,
+            ...(slot.isTls ? { tlsSettings } : {}),
             wsSettings: { host, path: slot.wsPathRaw }
           },
           mux: { enabled: false, concurrency: -1 }
         };
+
+    const outboundsList: Record<string, unknown>[] = [
+      proxyOutbound,
+      ...(user.fragment_enabled === 1
+        ? [{
+            tag: 'fragment',
+            protocol: 'freedom',
+            settings: {
+              domainStrategy: 'AsIs',
+              fragment: { packets: 'tlshello', length: fragLen, interval: fragInt }
+            },
+            streamSettings: { sockopt: { tcpNoDelay: true, tcpKeepAliveIdle: 100 } }
+          }]
+        : []),
+      { tag: 'direct', protocol: 'freedom', streamSettings: { network: 'tcp', sockopt: { domainStrategy: 'UseIP' } } },
+      { tag: 'block', protocol: 'blackhole', settings: {} },
+      { tag: 'dns-out', protocol: 'dns' }
+    ];
 
     const rules: Record<string, unknown>[] = [
       { type: 'field', inboundTag: ['socks'], port: '53', outboundTag: 'dns-out' },
@@ -399,7 +553,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
     rules.push({ type: 'field', inboundTag: ['dns-module'], outboundTag: 'proxy' });
 
     return {
-      remarks: `${slot.labelBase} #${idx + 1}`,
+      remarks: `${slot.labelBase}${useXhttp ? ' XHTTP' : ''} #${idx + 1}`,
       log: { loglevel: 'warning' },
       dns: {
         tag: 'dns-module',
@@ -436,12 +590,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
           sniffing: { enabled: true, destOverride: ['http', 'tls', 'quic', 'fakedns'], routeOnly: false }
         }
       ],
-      outbounds: [
-        proxyOutbound,
-        { tag: 'direct', protocol: 'freedom', streamSettings: { network: 'tcp', sockopt: { domainStrategy: 'UseIP' } } },
-        { tag: 'block', protocol: 'blackhole', settings: {} },
-        { tag: 'dns-out', protocol: 'dns' }
-      ],
+      outbounds: outboundsList,
       routing: { domainStrategy: 'IPIfNonMatch', rules }
     };
   });
@@ -453,19 +602,24 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const extra = parseExtraCfg(user.extra_cfg);
   const slots = buildNodePlan(user, host, settings, extra, 40);
   const vl = P_VL();
+  const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const sniHost = (extra.sni || host).trim() || host;
+  const alpnArr = resolveAlpnList(extra.alpn, 'ws');
+  const alpnYaml = alpnArr ? `\n    alpn:\n${alpnArr.map((a) => `      - ${a}`).join('\n')}` : '';
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
+  const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
   const names: string[] = [];
   const nodes: string[] = [];
 
   for (let idx = 0; idx < slots.length; idx++) {
     const slot = slots[idx];
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
-    const name = `${slot.labelBase} #${idx + 1}`;
-    names.push(name);
-    nodes.push(
+    if (user.protocol !== ss) {
+      const name = `${slot.labelBase} #${idx + 1}`;
+      names.push(name);
+      nodes.push(
 `  - name: "${name}"
     type: ${vl}
     server: ${serverHost}
@@ -473,13 +627,37 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     uuid: ${user.uuid}
     tls: ${slot.isTls ? 'true' : 'false'}
     udp: true
-    ${slot.isTls ? `servername: ${sniHost}\n    client-fingerprint: ${fp}\n    alpn:\n      - http/1.1` : `skip-cert-verify: true`}
+    tfo: true
+    ${slot.isTls ? `servername: ${sniHost}\n    client-fingerprint: ${fp}${alpnYaml}` : `skip-cert-verify: true`}
     network: ws
     ws-opts:
       path: "${slot.wsPathRaw}"
       headers:
         Host: ${host}`
-    );
+      );
+    }
+
+    if (includeSs && slot.isTls && idx < 20) {
+      const ssName = `${slot.labelBase} SS #${idx + 1}`;
+      names.push(ssName);
+      nodes.push(
+`  - name: "${ssName}"
+    type: ${ss}
+    server: ${serverHost}
+    port: ${slot.port}
+    cipher: none
+    password: "${user.uuid}"
+    udp: true
+    tfo: true
+    plugin: v2ray-plugin
+    plugin-opts:
+      mode: websocket
+      tls: true
+      mux: false
+      host: ${host}
+      path: "${slot.ssPathRaw}"`
+      );
+    }
   }
 
   const nameList = names.map((n) => `      - "${n}"`).join('\n');
@@ -504,6 +682,7 @@ mode: rule
 log-level: warning
 unified-delay: true
 tcp-concurrent: true
+keep-alive-interval: 15
 dns:
   enable: true
   ipv6: false
@@ -552,42 +731,64 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
   const extra = parseExtraCfg(user.extra_cfg);
   const slots = buildNodePlan(user, host, settings, extra, 40);
   const vl = P_VL();
+  const ssFull = P_SS_FULL();
+  const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const sniHost = (extra.sni || host).trim() || host;
+  const alpnArr = resolveAlpnList(extra.alpn, 'ws');
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
+  const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
   const outbounds: Record<string, unknown>[] = [];
   const tags: string[] = [];
 
   for (let idx = 0; idx < slots.length; idx++) {
     const slot = slots[idx];
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
-    const tag = `${slot.labelBase} #${idx + 1}`;
-    tags.push(tag);
-    outbounds.push({
-      type: vl,
-      tag,
-      server: serverHost,
-      server_port: slot.port,
-      uuid: user.uuid,
-      ...(slot.isTls
-        ? {
-            tls: {
-              enabled: true,
-              server_name: sniHost,
-              alpn: ['http/1.1'],
-              utls: { enabled: true, fingerprint: fp }
+    if (user.protocol !== ss) {
+      const tag = `${slot.labelBase} #${idx + 1}`;
+      tags.push(tag);
+      outbounds.push({
+        type: vl,
+        tag,
+        server: serverHost,
+        server_port: slot.port,
+        uuid: user.uuid,
+        tcp_fast_open: true,
+        ...(slot.isTls
+          ? {
+              tls: {
+                enabled: true,
+                server_name: sniHost,
+                ...(alpnArr ? { alpn: alpnArr } : {}),
+                utls: { enabled: true, fingerprint: fp }
+              }
             }
-          }
-        : {}),
-      transport: {
-        type: 'ws',
-        path: slot.wsPathRaw,
-        headers: { Host: host },
-        max_early_data: 2560,
-        early_data_header_name: 'Sec-WebSocket-Protocol'
-      }
-    });
+          : {}),
+        transport: {
+          type: 'ws',
+          path: slot.wsPathRaw,
+          headers: { Host: host },
+          max_early_data: 2560,
+          early_data_header_name: 'Sec-WebSocket-Protocol'
+        }
+      });
+    }
+
+    if (includeSs && slot.isTls && idx < 20) {
+      const ssTag = `${slot.labelBase} SS #${idx + 1}`;
+      tags.push(ssTag);
+      outbounds.push({
+        type: ssFull,
+        tag: ssTag,
+        server: serverHost,
+        server_port: slot.port,
+        method: 'none',
+        password: user.uuid,
+        plugin: 'v2ray-plugin',
+        plugin_opts: `mode=websocket;tls;mux=0;host=${host};path=${slot.ssPathRaw}`
+      });
+    }
   }
 
   const remoteDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'

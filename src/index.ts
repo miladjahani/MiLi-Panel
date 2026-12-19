@@ -1,10 +1,17 @@
 import { Env, ExecutionContext } from './types';
 import { ensureSchema, getAllSettings, getUserByUuid, listUsers } from './db';
-import { handleWebSocketUpgrade } from './proxy-core';
+import { handleWebSocketUpgrade, handleXhttpRequest } from './proxy-core';
 import { serveCamouflage } from './camouflage';
 import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
 import { buildSubResponse } from './subscription';
 import { MILI_LOGO_PNG_B64 } from './logo';
+import {
+  applySecurityHeaders,
+  buildBotBlockedResponse,
+  buildStrictRobotsTxt,
+  checkHoneypotTrap,
+  isBlockedBotOrAiUa
+} from './security-shield';
 import {
   handleTelegramProxyGenericRequest,
   handleTelegramProxySessionRequest,
@@ -43,14 +50,25 @@ export default {
     try {
       const url = new URL(request.url);
       const pathname = url.pathname;
+      const ua = request.headers.get('User-Agent') || '';
 
-      // 1. WebSocket Upgrade: Telegram WebProxy (/api/v1/ws) vs Edge Relay
+      // 1. WebSocket Upgrade: Telegram WebProxy (/api/v1/ws) vs Edge Relay (VLESS / Trojan / Shadowsocks)
       const upgradeHeader = request.headers.get('Upgrade');
       if (upgradeHeader && upgradeHeader.toLowerCase() === 'websocket') {
         if (pathname === '/api/v1/ws') {
           return await handleTelegramProxyWs(request, env, ctx, url);
         }
         return await handleWebSocketUpgrade(request, env, ctx);
+      }
+
+      // 1b. Native VLESS XHTTP (stream-one) over HTTP/2 Streaming POST
+      if (
+        request.method === 'POST' &&
+        !pathname.startsWith('/api/') &&
+        (pathname.startsWith('/xhttp') ||
+          (request.headers.get('Content-Type') || '').toLowerCase().includes('application/grpc'))
+      ) {
+        return await handleXhttpRequest(request, env, ctx);
       }
 
       // 2. Official Telegram WebProxy Session Endpoint (/api/v1/session)
@@ -64,21 +82,31 @@ export default {
         if (tgRes) return tgRes;
       }
 
+      // 3b. AI & Scraper Honeypot Trap (Decoy endpoints for source/config stealers)
+      const trapRes = checkHoneypotTrap(request, pathname);
+      if (trapRes) return trapRes;
+
+      // 4. Strict Anti-AI & Anti-Crawler robots.txt
+      if (pathname === '/robots.txt') {
+        return new Response(buildStrictRobotsTxt(), {
+          headers: applySecurityHeaders({
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=86400'
+          })
+        });
+      }
+
       const settings = await getAllSettings(env);
       const panelPath = normalizePath(settings.panel_path, '/mili');
       const subPath = normalizePath(settings.sub_path, '/sub');
 
-      // 4. Anti-crawler robots.txt
-      if (pathname === '/robots.txt') {
-        return new Response('User-agent: *\nDisallow: /\n', {
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
-        });
-      }
-
       // 5. Real Installable PWA Assets (Manifest + PNG Icons + Service Worker)
       if (pathname === '/manifest.webmanifest' || pathname === '/manifest.json') {
         return new Response(renderManifestJson(panelPath), {
-          headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' }
+          headers: applySecurityHeaders({
+            'Content-Type': 'application/manifest+json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          })
         });
       }
       if (pathname === '/icon-192.png' || pathname === '/icon-512.png') {
@@ -88,20 +116,23 @@ export default {
       }
       if (pathname === '/sw.js') {
         return new Response(renderServiceWorkerJs(), {
-          headers: {
+          headers: applySecurityHeaders({
             'Content-Type': 'application/javascript; charset=utf-8',
             'Service-Worker-Allowed': '/',
             'Cache-Control': 'no-cache'
-          }
+          })
         });
       }
 
-      // 6. REST API
+      // 6. REST API (Block AI scrapers & automated crawlers while keeping normal browsers & panel intact)
       if (pathname.startsWith('/api/')) {
+        if (pathname !== '/api/health' && isBlockedBotOrAiUa(ua)) {
+          return buildBotBlockedResponse(ua);
+        }
         return await handleApiRequest(request, env, url);
       }
 
-      // 7. Subscription Endpoint: /sub/:uuid OR /sub/:username
+      // 7. Subscription Endpoint: /sub/:uuid OR /sub/:username (Always allow VPN clients!)
       if (pathname.startsWith(subPath + '/')) {
         const ident = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
@@ -109,30 +140,33 @@ export default {
           return new Response('Subscription not found or inactive', { status: 404 });
         }
         const fmt = url.searchParams.get('format') || '';
-        const ua = request.headers.get('User-Agent') || '';
         return buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
       }
 
       // 8. Client Status Page: /status/:uuid OR /status/:username
       if (pathname.startsWith('/status/')) {
+        if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const ident = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
         if (!user) {
           return new Response('User not found', { status: 404 });
         }
         return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+          headers: applySecurityHeaders(
+            { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+            { isHtml: true }
+          )
         });
       }
 
-      // 9. MiLiOS Panel UI (Secret Panel Path)
+      // 9. MiLiOS Panel UI (Secret Panel Path — Hardened against AI bots, scrapers & cloning)
       if (pathname === panelPath || pathname === panelPath + '/') {
+        if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const configured = await isPasswordConfigured(env);
-        const secHeaders = {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store',
-          'X-Robots-Tag': 'noindex, nofollow'
-        };
+        const secHeaders = applySecurityHeaders(
+          { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+          { isHtml: true }
+        );
         if (!configured) {
           return new Response(renderAuthPage('setup', settings.theme, panelPath), { headers: secHeaders });
         }

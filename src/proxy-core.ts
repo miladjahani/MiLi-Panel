@@ -6,6 +6,8 @@ import { resolveDnsPreset, resolveMeshToken } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
+const TRAFFIC_FLUSH_BYTES = 262144; // 256 KB batch threshold for high-throughput upload/download
+const TRAFFIC_FLUSH_MS = 5000;
 
 function parseHostPort(raw: string): { hostname: string; port: number } {
   const s = resolveMeshToken(raw).trim();
@@ -69,8 +71,40 @@ function base64ToUint8Array(b64: string): Uint8Array | null {
   }
 }
 
+function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
+  let uuid: string | null = null;
+  let pending = 0;
+  let lastFlush = Date.now();
+
+  const flush = (force = false) => {
+    if (!uuid || pending <= 0) return;
+    const now = Date.now();
+    if (!force && pending < TRAFFIC_FLUSH_BYTES && now - lastFlush < TRAFFIC_FLUSH_MS) return;
+    const toWrite = pending;
+    pending = 0;
+    lastFlush = now;
+    ctx.waitUntil(recordTraffic(env, uuid, toWrite));
+  };
+
+  return {
+    setUuid(u: string) {
+      uuid = u;
+    },
+    add(bytes: number) {
+      if (bytes <= 0) return;
+      pending += bytes;
+      if (pending >= TRAFFIC_FLUSH_BYTES || Date.now() - lastFlush >= TRAFFIC_FLUSH_MS) {
+        flush(true);
+      }
+    },
+    flushFinal() {
+      flush(true);
+    }
+  };
+}
+
 interface ParsedHeader {
-  protocol: 'vless' | 'trojan';
+  protocol: 'vless' | 'trojan' | 'ss';
   uuid: string;
   isUdp: boolean;
   address: string;
@@ -99,6 +133,7 @@ function parseVlessHeader(buf: Uint8Array): ParsedHeader | null {
     address = `${buf[idx]}.${buf[idx + 1]}.${buf[idx + 2]}.${buf[idx + 3]}`;
     idx += 4;
   } else if (addrType === 2) {
+    if (idx + 1 > buf.byteLength) return null;
     const len = buf[idx++];
     if (idx + len > buf.byteLength) return null;
     address = new TextDecoder().decode(buf.subarray(idx, idx + len));
@@ -133,7 +168,7 @@ async function parseTrojanHeader(buf: Uint8Array, env: Env): Promise<ParsedHeade
   const users = await listUsers(env);
   let matchedUuid: string | null = null;
   for (const u of users) {
-    if (u.protocol === 'vless') continue;
+    if (u.protocol === 'vless' || u.protocol === 'xhttp' || u.protocol === 'ss') continue;
     const h = await sha224Hex(u.uuid);
     if (h === hashStr) {
       matchedUuid = u.uuid;
@@ -153,6 +188,7 @@ async function parseTrojanHeader(buf: Uint8Array, env: Env): Promise<ParsedHeade
     address = `${buf[idx]}.${buf[idx + 1]}.${buf[idx + 2]}.${buf[idx + 3]}`;
     idx += 4;
   } else if (atyp === 3) {
+    if (idx + 1 > buf.byteLength) return null;
     const len = buf[idx++];
     if (idx + len > buf.byteLength) return null;
     address = new TextDecoder().decode(buf.subarray(idx, idx + len));
@@ -184,18 +220,68 @@ async function parseTrojanHeader(buf: Uint8Array, env: Env): Promise<ParsedHeade
   };
 }
 
+/**
+ * Shadowsocks over TLS+WebSocket (v2ray-plugin, cipher=none) parser.
+ * Authenticated via UUID in path (/ss/<uuid>) or query (?ss=<uuid> | ?id=<uuid>).
+ * Frame starts directly with SOCKS5 address header: [ATYP][ADDR][PORT_HI][PORT_LO][PAYLOAD...]
+ */
+function parseShadowsocksHeader(buf: Uint8Array, ssUuid: string): ParsedHeader | null {
+  if (!ssUuid || buf.byteLength < 7) return null;
+  const atyp = buf[0];
+  let idx = 1;
+  let address = '';
+
+  if (atyp === 1) {
+    if (idx + 4 + 2 > buf.byteLength) return null;
+    address = `${buf[idx]}.${buf[idx + 1]}.${buf[idx + 2]}.${buf[idx + 3]}`;
+    idx += 4;
+  } else if (atyp === 3) {
+    if (idx + 1 > buf.byteLength) return null;
+    const len = buf[idx++];
+    if (len === 0 || idx + len + 2 > buf.byteLength) return null;
+    address = new TextDecoder().decode(buf.subarray(idx, idx + len));
+    idx += len;
+  } else if (atyp === 4) {
+    if (idx + 16 + 2 > buf.byteLength) return null;
+    const parts: string[] = [];
+    for (let i = 0; i < 16; i += 2) {
+      parts.push(((buf[idx + i] << 8) | buf[idx + i + 1]).toString(16));
+    }
+    address = `[${parts.join(':')}]`;
+    idx += 16;
+  } else {
+    return null;
+  }
+
+  const port = (buf[idx] << 8) | buf[idx + 1];
+  if (port <= 0 || port > 65535) return null;
+  idx += 2;
+
+  return {
+    protocol: 'ss',
+    uuid: ssUuid,
+    isUdp: false,
+    address,
+    port,
+    payloadOffset: idx,
+    responsePrefix: null
+  };
+}
+
+function extractSsUuidFromUrl(url: URL): string {
+  const q = (url.searchParams.get('ss') || url.searchParams.get('id') || '').trim();
+  if (q && q.length >= 16) return q;
+  const m = url.pathname.match(/^\/ss\/([0-9a-fA-F-]{16,64})/);
+  return m ? m[1] : '';
+}
+
 function safeCloseWebSocket(ws: WebSocket): void {
   try {
     if (ws.readyState === WS_READY_STATE_OPEN) ws.close(1000, 'closed');
   } catch {}
 }
 
-async function handleDnsOverHttps(
-  payload: Uint8Array,
-  ws: WebSocket,
-  prefix: Uint8Array | null,
-  preferredDohUrl?: string
-): Promise<void> {
+async function resolveDohBytes(payload: Uint8Array, preferredDohUrl?: string): Promise<Uint8Array | null> {
   const dnsQuery = payload.byteLength > 2 ? payload.subarray(2) : payload;
   const resolvers = Array.from(new Set([
     preferredDohUrl && /^https:\/\//i.test(preferredDohUrl) ? preferredDohUrl : '',
@@ -213,25 +299,36 @@ async function handleDnsOverHttps(
       if (!res.ok) continue;
       const ans = new Uint8Array(await res.arrayBuffer());
       if (ans.byteLength < 4) continue;
-      const lenBuf = new Uint8Array([(ans.byteLength >> 8) & 0xff, ans.byteLength & 0xff]);
-      const totalLen = (prefix ? prefix.byteLength : 0) + 2 + ans.byteLength;
-      const out = new Uint8Array(totalLen);
-      let offset = 0;
-      if (prefix) {
-        out.set(prefix, offset);
-        offset += prefix.byteLength;
-      }
-      out.set(lenBuf, offset);
-      out.set(ans, offset + 2);
-      if (ws.readyState === WS_READY_STATE_OPEN) ws.send(out);
-      return;
+      return ans;
     } catch {}
   }
+  return null;
+}
+
+async function handleDnsOverHttps(
+  payload: Uint8Array,
+  ws: WebSocket,
+  prefix: Uint8Array | null,
+  preferredDohUrl?: string
+): Promise<void> {
+  const ans = await resolveDohBytes(payload, preferredDohUrl);
+  if (!ans) return;
+  const lenBuf = new Uint8Array([(ans.byteLength >> 8) & 0xff, ans.byteLength & 0xff]);
+  const totalLen = (prefix ? prefix.byteLength : 0) + 2 + ans.byteLength;
+  const out = new Uint8Array(totalLen);
+  let offset = 0;
+  if (prefix) {
+    out.set(prefix, offset);
+    offset += prefix.byteLength;
+  }
+  out.set(lenBuf, offset);
+  out.set(ans, offset + 2);
+  if (ws.readyState === WS_READY_STATE_OPEN) ws.send(out);
 }
 
 /**
- * Error-1101-Proof WebSocket Edge Relay Handler
- * VLESS + Trojan + 4-Tier Multi-Provider ProxyIP Failover + True Anti-Sanction Exit Routing
+ * Error-1101-Proof High-Throughput WebSocket Edge Relay Handler
+ * VLESS + Trojan + Shadowsocks (WS+TLS) + Batched Traffic Accounting + 4-Tier ProxyIP Failover
  */
 export async function handleWebSocketUpgrade(
   request: Request,
@@ -246,18 +343,19 @@ export async function handleWebSocketUpgrade(
   const url = new URL(request.url);
   const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
   const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
-  const querySb = (url.searchParams.get('sb') || '').trim();
+  const ssUuidFromUrl = extractSsUuidFromUrl(url);
   const earlyDataHeader = request.headers.get('sec-websocket-protocol') || '';
 
+  const traffic = createTrafficBatcher(env, ctx);
   let remoteSocket: any = null;
   let remoteWriter: WritableStreamDefaultWriter<Uint8Array> | null = null;
-  let activeUuid: string | null = null;
   let initialized = false;
   let closed = false;
 
   const closeAll = () => {
     if (closed) return;
     closed = true;
+    traffic.flushFinal();
     try { remoteWriter?.releaseLock(); } catch {}
     try { remoteSocket?.close(); } catch {}
     safeCloseWebSocket(server);
@@ -277,15 +375,11 @@ export async function handleWebSocketUpgrade(
         const { value, done } = await reader.read();
         if (done) break;
         if (value && value.byteLength > 0) {
-          // If the very first reply from a hop is a TLS Fatal Alert (e.g. handshake_failure from CF ProxyIP on non-CF SNI),
-          // do NOT forward it to the browser — break and fail over immediately!
           if (!receivedAny && remainingProxies.length > 0 && isTlsFatalAlert(value)) {
             break;
           }
           receivedAny = true;
-          if (activeUuid) {
-            ctx.waitUntil(recordTraffic(env, activeUuid, value.byteLength));
-          }
+          traffic.add(value.byteLength);
           if (server.readyState !== WS_READY_STATE_OPEN) break;
           if (!headerSent && prefix) {
             const combined = new Uint8Array(prefix.byteLength + value.byteLength);
@@ -301,7 +395,6 @@ export async function handleWebSocketUpgrade(
       try { reader.releaseLock(); } catch {}
     } catch {}
 
-    // Multi-tier automatic ProxyIP cascade if current hop returned 0 bytes
     if (!receivedAny && !closed && remainingProxies.length > 0) {
       const [nextProxy, ...rest] = remainingProxies;
       try {
@@ -338,7 +431,7 @@ export async function handleWebSocketUpgrade(
       if (remoteWriter) {
         try {
           await remoteWriter.write(chunk);
-          if (activeUuid) ctx.waitUntil(recordTraffic(env, activeUuid, chunk.byteLength));
+          traffic.add(chunk.byteLength);
         } catch {
           closeAll();
         }
@@ -347,7 +440,10 @@ export async function handleWebSocketUpgrade(
     }
 
     let parsed: ParsedHeader | null = null;
-    if (chunk.byteLength >= 64 && chunk[56] === 0x0d && chunk[57] === 0x0a) {
+    if (ssUuidFromUrl) {
+      parsed = parseShadowsocksHeader(chunk, ssUuidFromUrl);
+    }
+    if (!parsed && chunk.byteLength >= 64 && chunk[56] === 0x0d && chunk[57] === 0x0a) {
       parsed = await parseTrojanHeader(chunk, env);
     }
     if (!parsed) {
@@ -372,7 +468,7 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    activeUuid = user.uuid;
+    traffic.setUuid(user.uuid);
     initialized = true;
     const initialPayload = chunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
@@ -385,7 +481,6 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    // Build 4-tier failover ProxyIP chain (User Custom -> Country Dual-Verified -> Country Mesh -> Global Backbones)
     const effectiveCountry = queryCc || (
       user.proxy_country.toUpperCase().startsWith('MULTI:')
         ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
@@ -396,13 +491,7 @@ export async function handleWebSocketUpgrade(
       ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
       : baseChain;
 
-    // Anti-Sanction Exit Decision:
-    // - Strict mode (sb=2 or user anti_sanction_mode === 'strict'): route TLS connections directly via Country ProxyIP
-    // - Smart mode (default ON): route known sanctioned TLS domains directly via Country ProxyIP, non-sanctioned direct with instant 4-tier failover
     const antiSanctionEnabled = extra.anti_sanction !== false;
-    // Only route Cloudflare-proxied domains to CF Reverse ProxyIP first.
-    // All non-CF domains (google.com, youtube.com, github.com, etc.) dial direct from CF foreign edge first
-    // to prevent ERR_SSL_VERSION_OR_CIPHER_MISMATCH, with automatic 4-tier ProxyIP failover if direct is blocked.
     const preferProxyFirst =
       antiSanctionEnabled &&
       isTlsClientHello(initialPayload) &&
@@ -415,7 +504,7 @@ export async function handleWebSocketUpgrade(
       remoteWriter = sock.writable.getWriter();
       if (initialPayload.byteLength > 0 && remoteWriter) {
         await remoteWriter.write(initialPayload);
-        ctx.waitUntil(recordTraffic(env, activeUuid!, initialPayload.byteLength));
+        traffic.add(initialPayload.byteLength);
       }
       ctx.waitUntil(pumpRemoteToWs(sock, parsed!.responsePrefix, restProxies, initialPayload));
     };
@@ -426,9 +515,7 @@ export async function handleWebSocketUpgrade(
         const target = parseHostPort(firstProxy);
         await tryDial(target.hostname, target.port, [...rest, `${parsed.address}:${parsed.port}`]);
         return;
-      } catch {
-        // Fall through to direct + remaining chain
-      }
+      } catch {}
     }
 
     try {
@@ -466,4 +553,216 @@ export async function handleWebSocketUpgrade(
   }
 
   return new Response(null, { status: 101, webSocket: client } as ResponseInit & { webSocket: WebSocket });
+}
+
+/**
+ * Native VLESS XHTTP (stream-one) Handler over HTTP/2 Streaming POST
+ * Works on Cloudflare Workers & Pages WITHOUT Durable Objects.
+ * Full-duplex streaming with batched traffic accounting + 4-tier ProxyIP failover.
+ */
+export async function handleXhttpRequest(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext
+): Promise<Response> {
+  if (!request.body) {
+    return new Response('Bad Request', { status: 400 });
+  }
+
+  const url = new URL(request.url);
+  const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
+  const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
+
+  const bodyReader = request.body.getReader();
+  const traffic = createTrafficBatcher(env, ctx);
+
+  // Buffer initial bytes until VLESS header can be parsed
+  let headBuf = new Uint8Array(0);
+  let parsed: ParsedHeader | null = null;
+  try {
+    while (headBuf.byteLength < 512) {
+      const { value, done } = await bodyReader.read();
+      if (value && value.byteLength > 0) {
+        const merged = new Uint8Array(headBuf.byteLength + value.byteLength);
+        merged.set(headBuf, 0);
+        merged.set(value, headBuf.byteLength);
+        headBuf = merged;
+        parsed = parseVlessHeader(headBuf);
+        if (parsed) break;
+      }
+      if (done) break;
+    }
+  } catch {
+    try { bodyReader.releaseLock(); } catch {}
+    return new Response('Stream Error', { status: 400 });
+  }
+
+  if (!parsed) {
+    try { bodyReader.releaseLock(); } catch {}
+    return new Response('Unauthorized', { status: 403 });
+  }
+
+  const user = await getUserByUuid(env, parsed.uuid);
+  if (!user || !user.is_active) {
+    try { bodyReader.releaseLock(); } catch {}
+    return new Response('Forbidden', { status: 403 });
+  }
+  if (user.expiry_ts > 0 && Date.now() > user.expiry_ts) {
+    try { bodyReader.releaseLock(); } catch {}
+    return new Response('Expired', { status: 403 });
+  }
+  if (user.limit_gb > 0 && user.used_bytes >= user.limit_gb * 1024 * 1024 * 1024) {
+    try { bodyReader.releaseLock(); } catch {}
+    return new Response('Quota Exceeded', { status: 403 });
+  }
+
+  traffic.setUuid(user.uuid);
+  const initialPayload = headBuf.subarray(parsed.payloadOffset);
+  const extra = parseExtraCfg(user.extra_cfg);
+
+  // UDP:53 DoH over XHTTP
+  if (parsed.isUdp && parsed.port === 53) {
+    try { bodyReader.releaseLock(); } catch {}
+    const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
+    const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+    const ans = await resolveDohBytes(initialPayload, workerDoh);
+    if (!ans) return new Response(null, { status: 502 });
+    const prefix = parsed.responsePrefix || new Uint8Array([0, 0]);
+    const out = new Uint8Array(prefix.byteLength + 2 + ans.byteLength);
+    out.set(prefix, 0);
+    out[prefix.byteLength] = (ans.byteLength >> 8) & 0xff;
+    out[prefix.byteLength + 1] = ans.byteLength & 0xff;
+    out.set(ans, prefix.byteLength + 2);
+    traffic.add(initialPayload.byteLength + out.byteLength);
+    traffic.flushFinal();
+    return new Response(out, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/grpc',
+        'Cache-Control': 'no-store',
+        'X-Accel-Buffering': 'no'
+      }
+    });
+  }
+
+  const effectiveCountry = queryCc || (
+    user.proxy_country.toUpperCase().startsWith('MULTI:')
+      ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
+      : user.proxy_country
+  );
+  const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
+  const failoverChain = queryProxyIp
+    ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
+    : baseChain;
+
+  const antiSanctionEnabled = extra.anti_sanction !== false;
+  const preferProxyFirst =
+    antiSanctionEnabled &&
+    isTlsClientHello(initialPayload) &&
+    failoverChain.length > 0 &&
+    isCfProxiedHost(parsed.address);
+
+  const dialTargets: Array<{ hostname: string; port: number }> = [];
+  if (preferProxyFirst) {
+    for (const p of failoverChain) dialTargets.push(parseHostPort(p));
+    dialTargets.push({ hostname: parsed.address, port: parsed.port });
+  } else {
+    dialTargets.push({ hostname: parsed.address, port: parsed.port });
+    for (const p of failoverChain) dialTargets.push(parseHostPort(p));
+  }
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const downWriter = writable.getWriter();
+  const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);
+
+  ctx.waitUntil(
+    (async () => {
+      let remoteSocket: any = null;
+      let remoteWriter: WritableStreamDefaultWriter<Uint8Array> | null = null;
+      let closed = false;
+
+      const closeAll = async () => {
+        if (closed) return;
+        closed = true;
+        traffic.flushFinal();
+        try { bodyReader.releaseLock(); } catch {}
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close(); } catch {}
+        try { await downWriter.close(); } catch {}
+      };
+
+      const startUplink = () => {
+        ctx.waitUntil(
+          (async () => {
+            try {
+              while (!closed) {
+                const { value, done } = await bodyReader.read();
+                if (done) break;
+                if (value && value.byteLength > 0 && remoteWriter) {
+                  await remoteWriter.write(value);
+                  traffic.add(value.byteLength);
+                }
+              }
+            } catch {}
+          })()
+        );
+      };
+
+      let uplinkStarted = false;
+      for (let i = 0; i < dialTargets.length && !closed; i++) {
+        const tgt = dialTargets[i];
+        try {
+          const sock = connect({ hostname: tgt.hostname, port: tgt.port });
+          remoteSocket = sock;
+          remoteWriter = sock.writable.getWriter();
+          if (initialPayload.byteLength > 0) {
+            await remoteWriter.write(initialPayload);
+            traffic.add(initialPayload.byteLength);
+          }
+          if (!uplinkStarted) {
+            uplinkStarted = true;
+            startUplink();
+          }
+
+          let receivedAny = false;
+          let headerSent = false;
+          const reader = sock.readable.getReader();
+          while (!closed) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value && value.byteLength > 0) {
+              if (!receivedAny && i < dialTargets.length - 1 && isTlsFatalAlert(value)) {
+                break;
+              }
+              receivedAny = true;
+              traffic.add(value.byteLength);
+              if (!headerSent) {
+                const combined = new Uint8Array(responsePrefix.byteLength + value.byteLength);
+                combined.set(responsePrefix, 0);
+                combined.set(value, responsePrefix.byteLength);
+                await downWriter.write(combined);
+                headerSent = true;
+              } else {
+                await downWriter.write(value);
+              }
+            }
+          }
+          try { reader.releaseLock(); } catch {}
+          if (receivedAny) break;
+        } catch {}
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close(); } catch {}
+      }
+      await closeAll();
+    })()
+  );
+
+  return new Response(readable, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/grpc',
+      'Cache-Control': 'no-store',
+      'X-Accel-Buffering': 'no'
+    }
+  });
 }

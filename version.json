@@ -1,6 +1,6 @@
 {
-  "version": "6.3.5",
+  "version": "7.0.0",
   "released_at": "2026-12-18",
   "released": "2026-12-18",
-  "notes": "MiLiOS v6.3.5: Added MiLiNoVPN client release link, merged mili.* + Decoy222.* Stealth SNI-Spoofing presets, dual-scanner verified ultra-fast ProxyIP & Clean IP pool, anonymized 4-tier ProxyIP mesh, and true Anti-Sanction engine with 13 Iranian/Global DNS presets."
+  "notes": "v7.0.0: Anti-Clone & AI Honeypot Security Shield, VLESS XHTTP stream-one, Shadowsocks WS+TLS, Expanded ALPN (incl. none), Batched Traffic Speed Boost & Audited ProxyIP Pool"
 }
