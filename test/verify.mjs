@@ -357,4 +357,14 @@ console.log('[PASS] v7.0.2 Anti-Abuse Zero-Leak Audit passed (0 exposed trigger 
   console.log('[PASS] v7.0.3 Gemini/AI Region Shield (AUTO excludes HK/CN/RU, UseIPv4/ipv4_only, QUIC block) verified');
 }
 
+
+// 20. v7.0.4 XHTTP (h2 ALPN + octet-stream non-blocking) & Shadowsocks AES-128-GCM (SIP004 + clean path)
+{
+  const bundleText = fs.readFileSync('dist/worker.js', 'utf8');
+  assert.ok(bundleText.includes('aes-128-gcm'), 'Missing aes-128-gcm cipher in Shadowsocks links/configs');
+  assert.ok(bundleText.includes('ss-subkey'), 'Missing SIP004 HKDF ss-subkey in Shadowsocks AEAD engine');
+  assert.ok(bundleText.includes('application/octet-stream'), 'Missing application/octet-stream for XHTTP stream-one');
+  console.log('[PASS] v7.0.4 XHTTP (h2 + non-blocking octet-stream) & Shadowsocks AES-128-GCM (SIP004) verified');
+}
+
 console.log('\nALL MILI-PANEL TESTS PASSED.');

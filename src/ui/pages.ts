@@ -102,7 +102,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.3 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.0.4 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -112,7 +112,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.0.3</span>
+          <span class="brand-name">MiLiOS v7.0.4</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -250,7 +250,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.3 | Edge Panel</title>
+<title>MiLiOS v7.0.4 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -262,7 +262,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.0.3 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.0.4 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -759,7 +759,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.3</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.4</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1133,7 +1133,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.0.3 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.0.4 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1732,8 +1732,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.3');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.3');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.4');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.4');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

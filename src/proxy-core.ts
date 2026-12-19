@@ -3,6 +3,7 @@ import { Env, ExecutionContext } from './types';
 import { getUserByUuid, listUsers, pickProxyFailoverChain, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken } from './ip-sources';
+import { SsAeadDecoder, SsAeadEncoder } from './ss-aead';
 import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
@@ -268,11 +269,11 @@ function parseShadowsocksHeader(buf: Uint8Array, ssUuid: string): ParsedHeader |
   };
 }
 
-function extractSsUuidFromUrl(url: URL): string {
+function extractSsFromUrl(url: URL): { uuid: string; cc: string } {
   const q = (url.searchParams.get('ss') || url.searchParams.get('id') || '').trim();
-  if (q && q.length >= 16) return q;
-  const m = url.pathname.match(/^\/ss\/([0-9a-fA-F-]{16,64})/);
-  return m ? m[1] : '';
+  if (q && q.length >= 16) return { uuid: q, cc: '' };
+  const m = url.pathname.match(/^\/ss\/([0-9a-fA-F-]{16,64})(?:\/([A-Za-z]{2}))?/);
+  return m ? { uuid: m[1], cc: (m[2] || '').toUpperCase() } : { uuid: '', cc: '' };
 }
 
 function safeCloseWebSocket(ws: WebSocket): void {
@@ -342,8 +343,9 @@ export async function handleWebSocketUpgrade(
 
   const url = new URL(request.url);
   const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
-  const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
-  const ssUuidFromUrl = extractSsUuidFromUrl(url);
+  const ssFromUrl = extractSsFromUrl(url);
+  const queryCc = (url.searchParams.get('cc') || ssFromUrl.cc || '').trim().toUpperCase();
+  const ssUuidFromUrl = ssFromUrl.uuid;
   const earlyDataHeader = request.headers.get('sec-websocket-protocol') || '';
 
   const traffic = createTrafficBatcher(env, ctx);
@@ -351,6 +353,9 @@ export async function handleWebSocketUpgrade(
   let remoteWriter: WritableStreamDefaultWriter<Uint8Array> | null = null;
   let initialized = false;
   let closed = false;
+  let ssDecoder: SsAeadDecoder | null = null;
+  let ssEncoder: SsAeadEncoder | null = null;
+  let wsQueue: Promise<void> = Promise.resolve();
 
   const closeAll = () => {
     if (closed) return;
@@ -381,7 +386,11 @@ export async function handleWebSocketUpgrade(
           receivedAny = true;
           traffic.add(value.byteLength);
           if (server.readyState !== WS_READY_STATE_OPEN) break;
-          if (!headerSent && prefix) {
+          if (ssEncoder) {
+            const enc = await ssEncoder.encode(value);
+            if (server.readyState !== WS_READY_STATE_OPEN) break;
+            server.send(enc);
+          } else if (!headerSent && prefix) {
             const combined = new Uint8Array(prefix.byteLength + value.byteLength);
             combined.set(prefix, 0);
             combined.set(value, prefix.byteLength);
@@ -430,8 +439,11 @@ export async function handleWebSocketUpgrade(
     if (initialized) {
       if (remoteWriter) {
         try {
-          await remoteWriter.write(chunk);
-          traffic.add(chunk.byteLength);
+          const outChunk = ssDecoder ? await ssDecoder.push(chunk) : chunk;
+          if (outChunk.byteLength > 0) {
+            await remoteWriter.write(outChunk);
+            traffic.add(outChunk.byteLength);
+          }
         } catch {
           closeAll();
         }
@@ -440,8 +452,30 @@ export async function handleWebSocketUpgrade(
     }
 
     let parsed: ParsedHeader | null = null;
+    let effectiveChunk = chunk;
     if (ssUuidFromUrl) {
-      parsed = parseShadowsocksHeader(chunk, ssUuidFromUrl);
+      // Standard Shadowsocks AEAD (aes-128-gcm) first; fallback to cipher=none if legacy client
+      try {
+        if (!ssDecoder) ssDecoder = new SsAeadDecoder(ssUuidFromUrl);
+        const plain = await ssDecoder.push(chunk);
+        if (plain.byteLength === 0) {
+          // Wait for next WS frame if AEAD salt/length chunk was split
+          return;
+        }
+        const aeadParsed = parseShadowsocksHeader(plain, ssUuidFromUrl);
+        if (aeadParsed) {
+          parsed = aeadParsed;
+          effectiveChunk = plain;
+          ssEncoder = new SsAeadEncoder(ssUuidFromUrl);
+        } else {
+          ssDecoder = null;
+        }
+      } catch {
+        ssDecoder = null;
+      }
+      if (!parsed) {
+        parsed = parseShadowsocksHeader(chunk, ssUuidFromUrl);
+      }
     }
     if (!parsed && chunk.byteLength >= 64 && chunk[56] === 0x0d && chunk[57] === 0x0a) {
       parsed = await parseTrojanHeader(chunk, env);
@@ -470,7 +504,7 @@ export async function handleWebSocketUpgrade(
 
     traffic.setUuid(user.uuid);
     initialized = true;
-    const initialPayload = chunk.subarray(parsed.payloadOffset);
+    const initialPayload = effectiveChunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
 
     if (parsed.isUdp && parsed.port === 53) {
@@ -536,7 +570,8 @@ export async function handleWebSocketUpgrade(
     try {
       const data = event.data;
       const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new TextEncoder().encode(String(data));
-      ctx.waitUntil(processChunk(bytes));
+      wsQueue = wsQueue.then(() => processChunk(bytes)).catch(() => closeAll());
+      ctx.waitUntil(wsQueue);
     } catch {
       closeAll();
     }
@@ -548,7 +583,8 @@ export async function handleWebSocketUpgrade(
   if (earlyDataHeader) {
     const earlyBytes = base64ToUint8Array(earlyDataHeader);
     if (earlyBytes && earlyBytes.byteLength > 0) {
-      ctx.waitUntil(processChunk(earlyBytes));
+      wsQueue = wsQueue.then(() => processChunk(earlyBytes)).catch(() => closeAll());
+      ctx.waitUntil(wsQueue);
     }
   }
 
@@ -573,108 +609,12 @@ export async function handleXhttpRequest(
   const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
   const queryCc = (url.searchParams.get('cc') || '').trim().toUpperCase();
 
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const downWriter = writable.getWriter();
   const bodyReader = request.body.getReader();
   const traffic = createTrafficBatcher(env, ctx);
 
-  // Buffer initial bytes until VLESS header can be parsed
-  let headBuf = new Uint8Array(0);
-  let parsed: ParsedHeader | null = null;
-  try {
-    while (headBuf.byteLength < 512) {
-      const { value, done } = await bodyReader.read();
-      if (value && value.byteLength > 0) {
-        const merged = new Uint8Array(headBuf.byteLength + value.byteLength);
-        merged.set(headBuf, 0);
-        merged.set(value, headBuf.byteLength);
-        headBuf = merged;
-        parsed = parseVlessHeader(headBuf);
-        if (parsed) break;
-      }
-      if (done) break;
-    }
-  } catch {
-    try { bodyReader.releaseLock(); } catch {}
-    return new Response('Stream Error', { status: 400 });
-  }
-
-  if (!parsed) {
-    try { bodyReader.releaseLock(); } catch {}
-    return new Response('Unauthorized', { status: 403 });
-  }
-
-  const user = await getUserByUuid(env, parsed.uuid);
-  if (!user || !user.is_active) {
-    try { bodyReader.releaseLock(); } catch {}
-    return new Response('Forbidden', { status: 403 });
-  }
-  if (user.expiry_ts > 0 && Date.now() > user.expiry_ts) {
-    try { bodyReader.releaseLock(); } catch {}
-    return new Response('Expired', { status: 403 });
-  }
-  if (user.limit_gb > 0 && user.used_bytes >= user.limit_gb * 1024 * 1024 * 1024) {
-    try { bodyReader.releaseLock(); } catch {}
-    return new Response('Quota Exceeded', { status: 403 });
-  }
-
-  traffic.setUuid(user.uuid);
-  const initialPayload = headBuf.subarray(parsed.payloadOffset);
-  const extra = parseExtraCfg(user.extra_cfg);
-
-  // UDP:53 DoH over XHTTP
-  if (parsed.isUdp && parsed.port === 53) {
-    try { bodyReader.releaseLock(); } catch {}
-    const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
-    const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
-    const ans = await resolveDohBytes(initialPayload, workerDoh);
-    if (!ans) return new Response(null, { status: 502 });
-    const prefix = parsed.responsePrefix || new Uint8Array([0, 0]);
-    const out = new Uint8Array(prefix.byteLength + 2 + ans.byteLength);
-    out.set(prefix, 0);
-    out[prefix.byteLength] = (ans.byteLength >> 8) & 0xff;
-    out[prefix.byteLength + 1] = ans.byteLength & 0xff;
-    out.set(ans, prefix.byteLength + 2);
-    traffic.add(initialPayload.byteLength + out.byteLength);
-    traffic.flushFinal();
-    return new Response(out, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/grpc',
-        'Cache-Control': 'no-store',
-        'X-Accel-Buffering': 'no'
-      }
-    });
-  }
-
-  const effectiveCountry = queryCc || (
-    user.proxy_country.toUpperCase().startsWith('MULTI:')
-      ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
-      : user.proxy_country
-  );
-  const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
-  const failoverChain = queryProxyIp
-    ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
-    : baseChain;
-
-  const antiSanctionEnabled = extra.anti_sanction !== false;
-  const preferProxyFirst =
-    antiSanctionEnabled &&
-    isTlsClientHello(initialPayload) &&
-    failoverChain.length > 0 &&
-    isCfProxiedHost(parsed.address);
-
-  const dialTargets: Array<{ hostname: string; port: number }> = [];
-  if (preferProxyFirst) {
-    for (const p of failoverChain) dialTargets.push(parseHostPort(p));
-    dialTargets.push({ hostname: parsed.address, port: parsed.port });
-  } else {
-    dialTargets.push({ hostname: parsed.address, port: parsed.port });
-    for (const p of failoverChain) dialTargets.push(parseHostPort(p));
-  }
-
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-  const downWriter = writable.getWriter();
-  const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);
-
+  // Return 200 OK streaming response immediately so Xray XHTTP (stream-one) over HTTP/2 never deadlocks waiting for headers
   ctx.waitUntil(
     (async () => {
       let remoteSocket: any = null;
@@ -691,68 +631,155 @@ export async function handleXhttpRequest(
         try { await downWriter.close(); } catch {}
       };
 
-      const startUplink = () => {
-        ctx.waitUntil(
-          (async () => {
-            try {
-              while (!closed) {
-                const { value, done } = await bodyReader.read();
-                if (done) break;
-                if (value && value.byteLength > 0 && remoteWriter) {
-                  await remoteWriter.write(value);
-                  traffic.add(value.byteLength);
+      try {
+        // 1. Read initial bytes from HTTP/2 streaming body until VLESS header parses
+        let headBuf = new Uint8Array(0);
+        let parsed: ParsedHeader | null = null;
+        while (headBuf.byteLength < 1024) {
+          const { value, done } = await bodyReader.read();
+          if (value && value.byteLength > 0) {
+            const merged = new Uint8Array(headBuf.byteLength + value.byteLength);
+            merged.set(headBuf, 0);
+            merged.set(value, headBuf.byteLength);
+            headBuf = merged;
+            parsed = parseVlessHeader(headBuf);
+            if (parsed) break;
+          }
+          if (done) break;
+        }
+
+        if (!parsed) {
+          await closeAll();
+          return;
+        }
+
+        const user = await getUserByUuid(env, parsed.uuid);
+        if (!user || !user.is_active) {
+          await closeAll();
+          return;
+        }
+        if (user.expiry_ts > 0 && Date.now() > user.expiry_ts) {
+          await closeAll();
+          return;
+        }
+        if (user.limit_gb > 0 && user.used_bytes >= user.limit_gb * 1024 * 1024 * 1024) {
+          await closeAll();
+          return;
+        }
+
+        traffic.setUuid(user.uuid);
+        const initialPayload = headBuf.subarray(parsed.payloadOffset);
+        const extra = parseExtraCfg(user.extra_cfg);
+        const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);
+
+        // 2. UDP:53 DoH over XHTTP
+        if (parsed.isUdp && parsed.port === 53) {
+          const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
+          const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+          const ans = await resolveDohBytes(initialPayload, workerDoh);
+          if (ans) {
+            const out = new Uint8Array(responsePrefix.byteLength + 2 + ans.byteLength);
+            out.set(responsePrefix, 0);
+            out[responsePrefix.byteLength] = (ans.byteLength >> 8) & 0xff;
+            out[responsePrefix.byteLength + 1] = ans.byteLength & 0xff;
+            out.set(ans, responsePrefix.byteLength + 2);
+            await downWriter.write(out);
+            traffic.add(initialPayload.byteLength + out.byteLength);
+          }
+          await closeAll();
+          return;
+        }
+
+        // 3. Build 4-tier failover chain
+        const effectiveCountry = queryCc || (
+          user.proxy_country.toUpperCase().startsWith('MULTI:')
+            ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
+            : user.proxy_country
+        );
+        const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
+        const failoverChain = queryProxyIp
+          ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
+          : baseChain;
+
+        const antiSanctionEnabled = extra.anti_sanction !== false;
+        const preferProxyFirst =
+          antiSanctionEnabled &&
+          isTlsClientHello(initialPayload) &&
+          failoverChain.length > 0 &&
+          isCfProxiedHost(parsed.address);
+
+        const dialTargets: Array<{ hostname: string; port: number }> = [];
+        if (preferProxyFirst) {
+          for (const p of failoverChain) dialTargets.push(parseHostPort(p));
+          dialTargets.push({ hostname: parsed.address, port: parsed.port });
+        } else {
+          dialTargets.push({ hostname: parsed.address, port: parsed.port });
+          for (const p of failoverChain) dialTargets.push(parseHostPort(p));
+        }
+
+        const startUplink = () => {
+          ctx.waitUntil(
+            (async () => {
+              try {
+                while (!closed) {
+                  const { value, done } = await bodyReader.read();
+                  if (done) break;
+                  if (value && value.byteLength > 0 && remoteWriter) {
+                    await remoteWriter.write(value);
+                    traffic.add(value.byteLength);
+                  }
+                }
+              } catch {}
+            })()
+          );
+        };
+
+        let uplinkStarted = false;
+        for (let i = 0; i < dialTargets.length && !closed; i++) {
+          const tgt = dialTargets[i];
+          try {
+            const sock = connect({ hostname: tgt.hostname, port: tgt.port });
+            remoteSocket = sock;
+            remoteWriter = sock.writable.getWriter();
+            if (initialPayload.byteLength > 0) {
+              await remoteWriter.write(initialPayload);
+              traffic.add(initialPayload.byteLength);
+            }
+            if (!uplinkStarted) {
+              uplinkStarted = true;
+              startUplink();
+            }
+
+            let receivedAny = false;
+            let headerSent = false;
+            const reader = sock.readable.getReader();
+            while (!closed) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              if (value && value.byteLength > 0) {
+                if (!receivedAny && i < dialTargets.length - 1 && isTlsFatalAlert(value)) {
+                  break;
+                }
+                receivedAny = true;
+                traffic.add(value.byteLength);
+                if (!headerSent) {
+                  const combined = new Uint8Array(responsePrefix.byteLength + value.byteLength);
+                  combined.set(responsePrefix, 0);
+                  combined.set(value, responsePrefix.byteLength);
+                  await downWriter.write(combined);
+                  headerSent = true;
+                } else {
+                  await downWriter.write(value);
                 }
               }
-            } catch {}
-          })()
-        );
-      };
-
-      let uplinkStarted = false;
-      for (let i = 0; i < dialTargets.length && !closed; i++) {
-        const tgt = dialTargets[i];
-        try {
-          const sock = connect({ hostname: tgt.hostname, port: tgt.port });
-          remoteSocket = sock;
-          remoteWriter = sock.writable.getWriter();
-          if (initialPayload.byteLength > 0) {
-            await remoteWriter.write(initialPayload);
-            traffic.add(initialPayload.byteLength);
-          }
-          if (!uplinkStarted) {
-            uplinkStarted = true;
-            startUplink();
-          }
-
-          let receivedAny = false;
-          let headerSent = false;
-          const reader = sock.readable.getReader();
-          while (!closed) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (value && value.byteLength > 0) {
-              if (!receivedAny && i < dialTargets.length - 1 && isTlsFatalAlert(value)) {
-                break;
-              }
-              receivedAny = true;
-              traffic.add(value.byteLength);
-              if (!headerSent) {
-                const combined = new Uint8Array(responsePrefix.byteLength + value.byteLength);
-                combined.set(responsePrefix, 0);
-                combined.set(value, responsePrefix.byteLength);
-                await downWriter.write(combined);
-                headerSent = true;
-              } else {
-                await downWriter.write(value);
-              }
             }
-          }
-          try { reader.releaseLock(); } catch {}
-          if (receivedAny) break;
-        } catch {}
-        try { remoteWriter?.releaseLock(); } catch {}
-        try { remoteSocket?.close(); } catch {}
-      }
+            try { reader.releaseLock(); } catch {}
+            if (receivedAny) break;
+          } catch {}
+          try { remoteWriter?.releaseLock(); } catch {}
+          try { remoteSocket?.close(); } catch {}
+        }
+      } catch {}
       await closeAll();
     })()
   );
@@ -760,7 +787,7 @@ export async function handleXhttpRequest(
   return new Response(readable, {
     status: 200,
     headers: {
-      'Content-Type': 'application/grpc',
+      'Content-Type': 'application/octet-stream',
       'Cache-Control': 'no-store',
       'X-Accel-Buffering': 'no'
     }

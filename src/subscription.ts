@@ -62,6 +62,7 @@ export function resolveAlpnValue(alpnRaw?: string, transport: 'ws' | 'xh' = 'ws'
   const v = (alpnRaw || '').trim().toLowerCase();
   if (v === 'none') return null; // Explicit ALPN=none (omit ALPN extension for Iran anti-DPI)
   if (!v || v === 'default') return transport === 'xh' ? 'h2' : 'http/1.1';
+  if (transport === 'xh' && v === 'http/1.1') return 'h2';
   return v;
 }
 
@@ -212,8 +213,9 @@ function buildXhPath(basePath: string, cc: string, extra: UserExtraConfig): stri
   return appendQueryParams(clean, cc, extra);
 }
 
-function buildSsPath(uuid: string, cc: string, extra: UserExtraConfig): string {
-  return appendQueryParams(`/ss/${uuid}`, cc, extra);
+function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig): string {
+  const cleanCc = (cc && cc !== 'AUTO' && /^[A-Z]{2}$/.test(cc)) ? '/' + cc : '';
+  return `/ss/${uuid}${cleanCc}`;
 }
 
 function buildNodePlan(
@@ -395,8 +397,8 @@ export function buildUserLinks(
     }
 
     if (wantSs && slot.isTls) {
-      const userInfo = utf8ToBase64(`none:${user.uuid}`).replace(/=+$/g, '');
-      const pluginOpts = `v2ray-plugin;mode=websocket;tls;mux=0;host=${host};path=${slot.ssPathRaw}`;
+      const userInfo = utf8ToBase64(`aes-128-gcm:${user.uuid}`).replace(/=+$/g, '');
+      const pluginOpts = `v2ray-plugin;mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`;
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
@@ -646,7 +648,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     type: ${ss}
     server: ${serverHost}
     port: ${slot.port}
-    cipher: none
+    cipher: aes-128-gcm
     password: "${user.uuid}"
     udp: true
     tfo: true
@@ -789,10 +791,10 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         tag: ssTag,
         server: serverHost,
         server_port: slot.port,
-        method: 'none',
+        method: 'aes-128-gcm',
         password: user.uuid,
         plugin: 'v2ray-plugin',
-        plugin_opts: `mode=websocket;tls;mux=0;host=${host};path=${slot.ssPathRaw}`
+        plugin_opts: `mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`
       });
     }
   }
