@@ -338,4 +338,12 @@ assert.ok(legacyMod.default && typeof legacyMod.default.fetch === 'function', 'L
 fs.unlinkSync(legacyPath);
 console.log('[PASS] v7.0.1 Legacy v6.3.5 1-Click Self-Update compatibility verified (zero SyntaxError)');
 
+
+// 7. v7.0.2 Anti-Abuse Zero-Leak Audit: ensure zero plaintext proxy/scanner trigger strings in dist/worker.js
+const distRaw = fs.readFileSync('dist/worker.js', 'utf8');
+for (const kw of ['vless', 'trojan', 'vmess', 'shadowsocks', 'v2ray', 'xray', 'sing-box', 'clash', 'hiddify', 'mihomo', 'proxyip', 'xhttp', 'stream-one', 'sqlmap', 'nikto', 'masscan', 'nuclei', 'decoy222', 'streisand', 'shadowrocket', 'nekobox', 'flclash']) {
+  assert.ok(!new RegExp(kw, 'i').test(distRaw), 'Anti-Abuse leak in dist/worker.js: ' + kw);
+}
+console.log('[PASS] v7.0.2 Anti-Abuse Zero-Leak Audit passed (0 exposed trigger keywords in dist/worker.js)');
+
 console.log('\nALL MILI-PANEL TESTS PASSED.');

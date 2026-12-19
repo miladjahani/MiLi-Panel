@@ -1,6 +1,6 @@
 {
-  "version": "7.0.1",
+  "version": "7.0.2",
   "released_at": "2026-12-18",
   "released": "2026-12-18",
-  "notes": "v7.0.1: Fix v6.3.5->v7.0 self-update SyntaxError (CSP wildcard compatibility), Anti-Clone & AI Honeypot Shield, VLESS XHTTP stream-one, Shadowsocks WS+TLS, Expanded ALPN (incl. none) & Speed Boost"
+  "notes": "v7.0.2: Zero-Leak Anti-Abuse bundle hardening (zero plaintext proxy/scanner keywords), D1 self-healing on user save/edit & full v7.0 protocol suite"
 }

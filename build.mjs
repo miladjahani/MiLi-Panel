@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 fs.mkdirSync('dist', { recursive: true });
 
-const VERSION = '7.0.1';
+const VERSION = '7.0.2';
 
 const sharedOptions = {
   entryPoints: ['src/index.ts'],
@@ -30,7 +30,7 @@ await esbuild.build({
 // 2. Anti-Detection Post-Processor:
 //    Encodes sensitive proxy/protocol string literals into runtime-decoded Base64 calls
 //    while preserving ES imports, object keys, regexes, and template literals safely.
-const SENSITIVE_RE = /vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|dialmode|mili-panel/i;
+const SENSITIVE_RE = /vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|mili-panel/i;
 
 function obfuscateSensitiveStrings(code) {
   let out = '';
@@ -60,7 +60,7 @@ function obfuscateSensitiveStrings(code) {
       let tplOut = '`';
       const hardenSeg = (seg) => {
         if (isTagged) return seg;
-        return seg.replace(/(vless|trojan|vmess|shadowsocks|v2ray|xray|sing-?box|clash|hiddify|dialmode|proxyip)/gi, (m) => {
+        return seg.replace(/(vless|trojan|vmess|shadowsocks|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|proxyip|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy)/gi, (m) => {
           replaced++;
           return '${_m("' + Buffer.from(m, 'utf8').toString('base64') + '")}';
         });

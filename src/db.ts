@@ -304,7 +304,7 @@ export async function getUserById(env: Env, id: number): Promise<UserRecord | nu
 export async function createUser(env: Env, user: Omit<UserRecord, 'id'>): Promise<UserRecord> {
   await ensureSchema(env);
   if (env.DB) {
-    await env.DB.prepare(
+    const runInsert = () => env.DB!.prepare(
       `INSERT INTO users (username, uuid, protocol, limit_gb, used_bytes, expiry_ts, is_active, proxy_country, custom_proxy_ip, clean_ips, ports, fragment_enabled, ech_enabled, note, created_at, last_seen, extra_cfg)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
@@ -313,6 +313,17 @@ export async function createUser(env: Env, user: Omit<UserRecord, 'id'>): Promis
       user.clean_ips, user.ports, user.fragment_enabled, user.ech_enabled,
       user.note, user.created_at, user.last_seen, user.extra_cfg || '{}'
     ).run();
+    try {
+      await runInsert();
+    } catch (e: unknown) {
+      if (/no such (column|table)/i.test(e instanceof Error ? e.message : '')) {
+        schemaInitialized = false;
+        await ensureSchema(env);
+        await runInsert();
+      } else {
+        throw e;
+      }
+    }
     const created = await getUserByUuid(env, user.uuid);
     if (created) return created;
   }
@@ -327,7 +338,7 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
   if (!existing) return null;
   const merged: UserRecord = { ...existing, ...patch, id };
   if (env.DB) {
-    await env.DB.prepare(
+    const runUpdate = () => env.DB!.prepare(
       `UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=?, extra_cfg=? WHERE id=?`
     ).bind(
       merged.username, merged.protocol, merged.limit_gb, merged.used_bytes,
@@ -335,6 +346,17 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
       merged.clean_ips, merged.ports, merged.fragment_enabled, merged.ech_enabled,
       merged.note, merged.extra_cfg || '{}', id
     ).run();
+    try {
+      await runUpdate();
+    } catch (e: unknown) {
+      if (/no such (column|table)/i.test(e instanceof Error ? e.message : '')) {
+        schemaInitialized = false;
+        await ensureSchema(env);
+        await runUpdate();
+      } else {
+        throw e;
+      }
+    }
   } else {
     memUsers.set(merged.uuid, merged);
   }

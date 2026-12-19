@@ -102,7 +102,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.0.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -112,7 +112,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.0.1</span>
+          <span class="brand-name">MiLiOS v7.0.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -250,7 +250,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.0.1 | Edge Panel</title>
+<title>MiLiOS v7.0.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -262,7 +262,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.0.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.0.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -602,7 +602,7 @@ ${AI_TRAP_HTML_HEAD}
           <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
           <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
           <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2560"></div>
-          <div class="field"><label>XHTTP Path (stream-one)</label><input type="text" id="uXhttpPath" class="mono" value="/xhttp/"></div>
+          <div class="field"><label>XHTTP Path (stream-one)</label><input type="text" id="uXhPath" class="mono" value="/xhttp/"></div>
           <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 = خودکار)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
         </div>
         <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
@@ -759,7 +759,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.0.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1053,7 +1053,15 @@ function cp(text){ if (text) navigator.clipboard.writeText(text).then(() => toas
 
 async function api(path, opts = {}){
   const r = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
-  return r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+  const raw = await r.text().catch(() => '');
+  try {
+    const j = JSON.parse(raw);
+    if (!r.ok && !j.error) j.error = 'HTTP ' + r.status;
+    return j;
+  } catch {
+    const clean = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    return { ok: false, error: 'HTTP ' + r.status + (clean ? ' — ' + clean : '') };
+  }
 }
 function fmtBytes(b){
   b = Number(b) || 0;
@@ -1125,7 +1133,7 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.0.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.0.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1371,7 +1379,7 @@ function openUserModal(uuid, ev){
   setDD('uFp', extra.fp || 'chrome');
   setDD('uAlpn', extra.alpn || 'http/1.1');
   document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2560';
-  document.getElementById('uXhttpPath').value = extra.xhttp_path || '/xhttp/';
+  document.getElementById('uXhPath').value = (extra.xh_path || extra.xhttp_path) || '/xhttp/';
   toggleSwitch('swTfo', null, extra.tcp_fast_open !== false);
   toggleSwitch('swAntiSanction', 'sanctionBody', extra.anti_sanction !== false);
   setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
@@ -1399,8 +1407,8 @@ async function saveUser(){
     fp: getDD('uFp') || 'chrome',
     alpn: getDD('uAlpn') || 'http/1.1',
     ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2560',
-    xhttp_path: document.getElementById('uXhttpPath').value.trim() || '/xhttp/',
-    xhttp_mode: 'stream-one',
+    xh_path: document.getElementById('uXhPath').value.trim() || '/xhttp/',
+    xh_mode: 'stream-one',
     tcp_fast_open: document.getElementById('swTfo').classList.contains('on'),
     anti_sanction: document.getElementById('swAntiSanction').classList.contains('on'),
     anti_sanction_mode: getDD('uSanctionMode') || 'smart',
@@ -1724,8 +1732,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.1');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.1');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.0.2');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.0.2');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

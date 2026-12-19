@@ -425,8 +425,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
         clean_ips: String(body.clean_ips || '').trim(),
         ports: String(body.ports || settings.default_ports || '443,8443,2053,2083').trim(),
-        fragment_enabled: body.fragment_enabled === false ? 0 : 1,
-        ech_enabled: body.ech_enabled === true ? 1 : 0,
+        fragment_enabled: (body.fragment_enabled === false || body.fragment_enabled === 0) ? 0 : 1,
+        ech_enabled: (body.ech_enabled === true || body.ech_enabled === 1) ? 1 : 0,
         note: String(body.note || '').trim(),
         created_at: Date.now(),
         last_seen: 0,
@@ -489,8 +489,17 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       if (body.extra_cfg !== undefined) patch.extra_cfg = typeof body.extra_cfg === 'string' ? body.extra_cfg : JSON.stringify(body.extra_cfg || {});
       if (body.used_bytes !== undefined) patch.used_bytes = Math.max(0, Number(body.used_bytes) || 0);
       if (body.is_active !== undefined) patch.is_active = body.is_active ? 1 : 0;
-      const updated = await updateUser(env, id, patch);
-      return jsonResponse({ ok: true, user: updated });
+      try {
+        const updated = await updateUser(env, id, patch);
+        return jsonResponse({ ok: true, user: updated });
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : '';
+        const isDup = /UNIQUE|constraint/i.test(msg);
+        return jsonResponse(
+          { error: isDup ? 'نام کاربری یا UUID تکراری است' : `خطا در ویرایش کاربر: ${msg || 'D1 error'}` },
+          isDup ? 409 : 500
+        );
+      }
     }
     if (method === 'DELETE') {
       await deleteUser(env, id);
@@ -925,7 +934,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.0.1';
+    const current = '7.0.2';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1022,7 +1031,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.0.1', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.0.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

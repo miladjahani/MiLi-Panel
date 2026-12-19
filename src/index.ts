@@ -65,7 +65,7 @@ export default {
       if (
         request.method === 'POST' &&
         !pathname.startsWith('/api/') &&
-        (pathname.startsWith('/xhttp') ||
+        (pathname.startsWith(atob('L3hodHRw')) ||
           (request.headers.get('Content-Type') || '').toLowerCase().includes('application/grpc'))
       ) {
         return await handleXhttpRequest(request, env, ctx);

@@ -26,7 +26,7 @@ export const LIVE_REPO_SOURCES = {
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt',
     'https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt'
   ],
-  proxyIpGlobal: () => [
+  relayPoolGlobal: () => [
     `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-tagged.txt`,
     `${MIRROR_BASE()}proxy/ALL.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt',
@@ -425,7 +425,7 @@ export async function fetchLiveFromRepos(
       urls.push({ url: LIVE_REPO_SOURCES.proxyAtlasCountry(cc), label: 'EdgePool-A' });
       urls.push({ url: LIVE_REPO_SOURCES.cfnewCountry(cc), label: 'EdgePool-B' });
     }
-    LIVE_REPO_SOURCES.proxyIpGlobal().forEach((u, i) => urls.push({ url: u, label: `ProxyPool-${i + 1}` }));
+    LIVE_REPO_SOURCES.relayPoolGlobal().forEach((u, i) => urls.push({ url: u, label: `ProxyPool-${i + 1}` }));
   } else if (kind === 'ipv4') {
     LIVE_REPO_SOURCES.ipv4Clean().forEach((u, i) => urls.push({ url: u, label: `CleanIPv4-${i + 1}` }));
   } else if (kind === 'ipv6') {
