@@ -313,13 +313,13 @@ const v7Create = await worker.fetch(new Request('https://panel.example.com/api/u
 assert.equal(v7Create.status, 201);
 const v7User = (await v7Create.json()).user;
 const v7Raw = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=raw`), env, ctx)).text();
-assert.ok(v7Raw.includes('type=xhttp') && v7Raw.includes('mode=stream-one'), 'XHTTP stream-one link missing');
+assert.ok(v7Raw.includes('nt%3Dxhttp') && v7Raw.includes('packetEncoding=xudp') && v7Raw.includes('type=ws'), 'XHTTP-over-WS link missing');
 assert.ok(v7Raw.includes('ss://') && v7Raw.includes('v2ray-plugin'), 'Shadowsocks WS+TLS link missing');
 assert.ok(!v7Raw.includes('alpn='), 'ALPN=none should omit alpn parameter');
 
 const v7Xray = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=xray`), env, ctx)).json();
 const v7XrayStr = JSON.stringify(v7Xray);
-assert.ok(v7XrayStr.includes('"tcpFastOpen":true') && v7XrayStr.includes('"network":"xhttp"') && v7XrayStr.includes('"dialerProxy":"fragment"'), 'Xray v7.0 XHTTP + TFO + Fragment missing');
+assert.ok(v7XrayStr.includes('"tcpFastOpen":true') && v7XrayStr.includes('"packetEncoding":"xudp"') && v7XrayStr.includes('"dialerProxy":"fragment"'), 'Xray XHTTP-over-WS + xudp + TFO + Fragment missing');
 
 const v7Clash = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=clash`), env, ctx)).text();
 assert.ok(v7Clash.includes('type: ss') && v7Clash.includes('v2ray-plugin') && !v7Clash.includes('alpn:'), 'Clash SS + ALPN=none verification failed');

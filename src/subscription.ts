@@ -208,12 +208,10 @@ function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): stri
   return appendQueryParams(clean, cc, extra);
 }
 
-function buildXhPath(basePath: string, cc: string, _extra: UserExtraConfig): string {
-  let clean = (basePath || '/xhttp/').trim().split('?')[0] || '/xhttp/';
-  if (!clean.startsWith('/')) clean = '/' + clean;
-  clean = clean.replace(/\/+$/, '');
-  const cleanCc = (cc && cc !== 'AUTO' && /^[A-Z]{2}$/.test(cc)) ? '/' + cc : '';
-  return clean + cleanCc + '/';
+function buildXhPath(uuid: string, cc: string, extra: UserExtraConfig): string {
+  const prefix = (uuid || '').replace(/-/g, '').slice(0, 8) || 'edge';
+  const base = `/${prefix}?nt=${P_XH()}`;
+  return appendQueryParams(base, cc, extra);
 }
 
 function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig): string {
@@ -264,7 +262,7 @@ function buildNodePlan(
         const port = ep.port || ports[idx % ports.length] || 443;
         const isTls = TLS_PORTS.has(port);
         const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
-        const xhPathRaw = buildXhPath(baseXhPath, cc, extra);
+        const xhPathRaw = buildXhPath(user.uuid, cc, extra);
         const ssPathRaw = buildSsPath(user.uuid, cc, extra);
         const labelBase = `${SUB_PROFILE_NAME} | ${cc}-${k + 1}`;
         slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
@@ -281,7 +279,7 @@ function buildNodePlan(
     const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
-    const xhPathRaw = buildXhPath(baseXhPath, cc, extra);
+    const xhPathRaw = buildXhPath(user.uuid, cc, extra);
     const ssPathRaw = buildSsPath(user.uuid, cc, extra);
     const suffix = ep.label ? `${ep.label}` : `N${i + 1}`;
     const labelBase = `${SUB_PROFILE_NAME} | ${cc} ${suffix}`;
@@ -383,12 +381,12 @@ export function buildUserLinks(
         security: 'tls',
         sni: sniHost,
         fp,
-        type: xh,
+        type: 'ws',
         host,
         path: slot.xhPathRaw,
-        mode: xhttpMode
+        packetEncoding: 'xudp'
       });
-      if (alpnXh) params.set('alpn', alpnXh);
+      if (alpnWs) params.set('alpn', alpnWs);
       if (echValue) params.set('ech', echValue);
       if (user.fragment_enabled === 1) {
         params.set('fragment', `${fragLen},${fragInt},tlshello`);
@@ -401,7 +399,7 @@ export function buildUserLinks(
 
     if (wantSs && slot.isTls) {
       const userInfo = utf8ToBase64(`aes-256-gcm:${user.uuid}`);
-      const pluginOpts = `v2ray-plugin;mode=websocket;mux=0;host=${host};path=${slot.ssPathRaw};tls`;
+      const pluginOpts = `v2ray-plugin;mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`;
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
@@ -439,7 +437,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
     const useXh = (user.protocol === xh || (user.protocol === 'all' && idx % 3 === 1)) && slot.isTls;
     const useTrojan = !useXh && user.protocol === tr && slot.isTls;
     const serverHost = slot.ep.host.replace(/^\[|\]$/g, '');
-    const alpnArr = resolveAlpnList(extra.alpn, useXh ? 'xh' : 'ws');
+    const alpnArr = resolveAlpnList(extra.alpn, 'ws');
 
     const baseSockopt: Record<string, unknown> = {
       domainStrategy: 'UseIP',
@@ -479,6 +477,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
           tag: 'proxy',
           protocol: vl,
           settings: {
+            packetEncoding: 'xudp',
             vnext: [{
               address: serverHost,
               port: slot.port,
@@ -486,17 +485,16 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
             }]
           },
           streamSettings: {
-            network: xh,
+            network: 'ws',
             security: 'tls',
             sockopt: baseSockopt,
             tlsSettings,
-            [xh + 'Settings']: {
+            wsSettings: {
               host,
+              headers: { Host: host },
               path: slot.xhPathRaw,
-              mode: extra.xh_mode || 'stream-one',
-              xPaddingBytes: '100-1000',
-              scMaxEachPostBytes: 1000000,
-              scMinPostsIntervalMs: 30
+              maxEarlyData: 2560,
+              earlyDataHeaderName: 'Sec-WebSocket-Protocol'
             }
           },
           mux: { enabled: false, concurrency: -1 }

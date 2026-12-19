@@ -365,6 +365,7 @@ export async function handleWebSocketUpgrade(
   let closed = false;
   let ssDecoder: SsAeadDecoder | null = null;
   let ssEncoder: SsAeadEncoder | null = null;
+  let ssInitBuf = new Uint8Array(0);
   let wsQueue: Promise<void> = Promise.resolve();
 
   const closeAll = () => {
@@ -464,25 +465,46 @@ export async function handleWebSocketUpgrade(
     let parsed: ParsedHeader | null = null;
     let effectiveChunk = chunk;
     if (ssUuidFromUrl) {
-      // Try standard Shadowsocks AEAD aes-256-gcm first (universal), then aes-128-gcm, then legacy none
+      // Accumulate initial WS frames (clients often send 32-byte AEAD salt in frame #1 and header+payload in frame #2)
+      const mergedSs = new Uint8Array(ssInitBuf.byteLength + chunk.byteLength);
+      mergedSs.set(ssInitBuf, 0);
+      mergedSs.set(chunk, ssInitBuf.byteLength);
+      ssInitBuf = mergedSs;
+
+      let needMoreData = false;
       for (const cipher of ['aes-256-gcm', 'aes-128-gcm'] as SsCipher[]) {
+        const minFirstChunk = (cipher === 'aes-256-gcm' ? 32 : 16) + 2 + 16 + 7 + 16;
+        if (ssInitBuf.byteLength < minFirstChunk) {
+          needMoreData = true;
+          continue;
+        }
         try {
           const dec = new SsAeadDecoder(ssUuidFromUrl, cipher);
-          const plain = await dec.push(chunk);
-          if (plain.byteLength > 0) {
-            const aeadParsed = parseShadowsocksHeader(plain, ssUuidFromUrl);
-            if (aeadParsed) {
-              parsed = aeadParsed;
-              effectiveChunk = plain;
-              ssDecoder = dec;
-              ssEncoder = new SsAeadEncoder(ssUuidFromUrl, cipher);
-              break;
-            }
+          const plain = await dec.push(ssInitBuf);
+          if (plain.byteLength === 0) {
+            needMoreData = true;
+            continue;
+          }
+          const aeadParsed = parseShadowsocksHeader(plain, ssUuidFromUrl);
+          if (aeadParsed) {
+            parsed = aeadParsed;
+            effectiveChunk = plain;
+            ssDecoder = dec;
+            ssEncoder = new SsAeadEncoder(ssUuidFromUrl, cipher);
+            ssInitBuf = new Uint8Array(0);
+            break;
           }
         } catch {}
       }
+      if (!parsed && needMoreData && ssInitBuf.byteLength < 512) {
+        return; // Wait for next WebSocket frame instead of closing prematurely!
+      }
       if (!parsed) {
-        parsed = parseShadowsocksHeader(chunk, ssUuidFromUrl);
+        parsed = parseShadowsocksHeader(ssInitBuf, ssUuidFromUrl);
+        if (parsed) {
+          effectiveChunk = ssInitBuf;
+          ssInitBuf = new Uint8Array(0);
+        }
       }
     }
     if (!parsed && chunk.byteLength >= 64 && chunk[56] === 0x0d && chunk[57] === 0x0a) {
