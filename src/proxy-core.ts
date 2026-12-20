@@ -82,10 +82,17 @@ function base64ToUint8Array(b64: string): Uint8Array | null {
   }
 }
 
+const FREE_CPU_MAX_BYTES = 393216; // 384 KiB combined budget per connection
+const FREE_CPU_MAX_CHUNKS = 96;
+
 function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
   let uuid: string | null = null;
   let pending = 0;
   let lastFlush = Date.now();
+  let freeCpu = false;
+  let totalBytes = 0;
+  let totalChunks = 0;
+  let onLimit: (() => void) | null = null;
 
   const flush = (force = false) => {
     if (!uuid || pending <= 0) return;
@@ -101,11 +108,21 @@ function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
     setUuid(u: string) {
       uuid = u;
     },
+    enableFreeCpu(cb: () => void) {
+      freeCpu = true;
+      onLimit = cb;
+    },
     add(bytes: number) {
       if (bytes <= 0) return;
       pending += bytes;
+      totalBytes += bytes;
+      totalChunks++;
       if (pending >= TRAFFIC_FLUSH_BYTES || Date.now() - lastFlush >= TRAFFIC_FLUSH_MS) {
         flush(true);
+      }
+      if (freeCpu && (totalBytes >= FREE_CPU_MAX_BYTES || totalChunks >= FREE_CPU_MAX_CHUNKS)) {
+        flush(true);
+        if (onLimit) onLimit();
       }
     },
     flushFinal() {
@@ -537,6 +554,7 @@ export async function handleWebSocketUpgrade(
     initialized = true;
     const initialPayload = effectiveChunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
+    if (extra.free_cpu === true) traffic.enableFreeCpu(closeAll);
 
     if (parsed.isUdp && parsed.port === 53) {
       const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
@@ -546,7 +564,8 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    const effectiveCountry = queryCc || (
+    const wkRegion = extra.worker_region_enabled && extra.worker_region && extra.worker_region !== 'AUTO' ? extra.worker_region.toUpperCase() : '';
+    const effectiveCountry = queryCc || wkRegion || (
       user.proxy_country.toUpperCase().startsWith('MULTI:')
         ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
         : user.proxy_country
@@ -736,6 +755,7 @@ export async function handleXhttpRequest(
             ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
             const initialPayload = headBuf.subarray(parsed.payloadOffset);
             const extra = parseExtraCfg(user.extra_cfg);
+            if (extra.free_cpu === true) traffic.enableFreeCpu(closeAll);
             const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);
 
             // 2. UDP:53 DoH over XHTTP
@@ -832,7 +852,8 @@ export async function handleXhttpRequest(
               }
             }
 
-            const effectiveCountry = queryCc || (
+            const wkRegion = extra.worker_region_enabled && extra.worker_region && extra.worker_region !== 'AUTO' ? extra.worker_region.toUpperCase() : '';
+            const effectiveCountry = queryCc || wkRegion || (
               user.proxy_country.toUpperCase().startsWith('MULTI:')
                 ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
                 : user.proxy_country

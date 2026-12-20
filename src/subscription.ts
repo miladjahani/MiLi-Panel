@@ -1,5 +1,5 @@
 import { PanelSettings, UserRecord } from './types';
-import { BUILTIN_CLEAN_ENDPOINTS, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
+import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
@@ -49,6 +49,18 @@ export interface UserExtraConfig {
   proxy_chain?: string;
   proxy_chain_mode?: 'off' | 'ai' | 'fallback' | 'global';
   api_enabled?: boolean;
+  free_cpu?: boolean;
+  online_ip_enabled?: boolean;
+  online_ip_preset?: string;
+  online_ip_url?: string;
+  sub_include_domains?: boolean;
+  sub_include_ips?: boolean;
+  sub_include_online?: boolean;
+  xpadding_enabled?: boolean;
+  xpadding_bytes?: string;
+  meta_ech_template?: boolean;
+  worker_region_enabled?: boolean;
+  worker_region?: string;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -117,7 +129,16 @@ interface NodeSlot {
   labelBase: string;
 }
 
-function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
+function isIpEndpointHost(h: string): boolean {
+  const s = (h || '').replace(/^\[|\]$/g, '');
+  return /^\d+\.\d+\.\d+\.\d+$/.test(s) || s.includes(':');
+}
+
+function parseEndpoints(
+  raw: string,
+  fallbackHost: string,
+  opts: { includeDomains?: boolean; includeIps?: boolean; includeBuiltin?: boolean } = {}
+): ParsedEndpoint[] {
   const items = (raw || '')
     .split(/[\n,]+/)
     .map((s) => s.trim())
@@ -159,12 +180,25 @@ function parseEndpoints(raw: string, fallbackHost: string): ParsedEndpoint[] {
     pushUnique(host, port, labelPart ? labelPart.trim() : undefined);
   }
 
-  for (const ep of BUILTIN_CLEAN_ENDPOINTS) {
-    pushUnique(ep.host, ep.port, ep.label);
+  if (opts.includeBuiltin !== false) {
+    for (const ep of BUILTIN_CLEAN_ENDPOINTS) {
+      pushUnique(ep.host, ep.port, ep.label);
+    }
   }
-  pushUnique(fallbackHost, 443, 'Direct');
-
-  return out;
+  const incDom = opts.includeDomains !== false;
+  const incIps = opts.includeIps !== false;
+  const filtered = out.filter((ep) => {
+    const isIp = isIpEndpointHost(ep.host);
+    if (isIp && !incIps) return false;
+    if (!isIp && !incDom) return false;
+    return true;
+  });
+  if (filtered.length === 0) {
+    filtered.push({ host: fallbackHost, port: 443, label: 'Direct' });
+  } else if (incDom && !filtered.some((e) => e.host === fallbackHost)) {
+    filtered.push({ host: fallbackHost, port: 443, label: 'Direct' });
+  }
+  return filtered;
 }
 
 function parsePorts(raw: string): number[] {
@@ -225,10 +259,24 @@ function buildNodePlan(
   host: string,
   settings: PanelSettings,
   extra: UserExtraConfig,
-  targetCount = 42
+  targetCount = 42,
+  onlineEndpoints: string[] = []
 ): NodeSlot[] {
-  const mergedRaw = [user.clean_ips || '', settings.default_clean_ips || ''].filter(Boolean).join('\n');
-  const endpoints = parseEndpoints(mergedRaw, host);
+  const incDom = extra.sub_include_domains !== false;
+  const incIps = extra.sub_include_ips !== false;
+  const incOnline = extra.sub_include_online !== false;
+  const baseParts: string[] = [];
+  if (incOnline && onlineEndpoints.length > 0) baseParts.push(onlineEndpoints.join('\n'));
+  if (incIps || incDom) {
+    if (user.clean_ips) baseParts.push(user.clean_ips);
+    if (settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
+  }
+  const mergedRaw = baseParts.filter(Boolean).join('\n');
+  const endpoints = parseEndpoints(mergedRaw, host, {
+    includeDomains: incDom,
+    includeIps: incIps,
+    includeBuiltin: incIps || incDom
+  });
   const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
   let countries = resolveUserCountries(user.proxy_country);
   if (countries.length === 1 && countries[0] === 'AUTO' && user.custom_proxy_ip) {
@@ -293,10 +341,11 @@ export function buildUserLinks(
   user: UserRecord,
   host: string,
   settings: PanelSettings,
-  defaultDialMode = ''
+  defaultDialMode = '',
+  onlineEndpoints: string[] = []
 ): string[] {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 42);
+  const slots = buildNodePlan(user, host, settings, extra, 42, onlineEndpoints);
   const vl = P_VL();
   const tr = P_TR();
   const ss = P_SS();
@@ -392,6 +441,9 @@ export function buildUserLinks(
       if (user.fragment_enabled === 1) {
         params.set('fragment', `${fragLen},${fragInt},tlshello`);
       }
+      if (extra.xpadding_enabled === true) {
+        params.set('xPaddingBytes', (extra.xpadding_bytes || '100-1000').trim() || '100-1000');
+      }
       if (activeDialMode) {
         params.set('dialMode', activeDialMode);
       }
@@ -411,9 +463,9 @@ export function buildUserLinks(
  * Full Anti-Sanction Xray JSON Subscription (?format=xray or ?format=json)
  * Features: XHTTP/WS/Trojan/SS + Expanded ALPN (incl. none) + TCP Fast Open + Keep-Alive + TLS Fragment + Global DoH
  */
-export function buildXrayJson(user: UserRecord, host: string, settings: PanelSettings): string {
+export function buildXrayJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 24).slice(0, 24);
+  const slots = buildNodePlan(user, host, settings, extra, 24, onlineEndpoints).slice(0, 24);
   const vl = P_VL();
   const tr = P_TR();
   const xh = P_XH();
@@ -603,9 +655,9 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
   return JSON.stringify(configs, null, 2);
 }
 
-export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings): string {
+export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 40);
+  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints);
   const vl = P_VL();
   const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
@@ -615,6 +667,9 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
   const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
+  const useMetaEch = user.ech_enabled === 1 || extra.meta_ech_template === true;
+  const echDomMeta = (extra.ech_domain || settings.ech_domain || 'cloudflare-ech.com').trim() || 'cloudflare-ech.com';
+  const echYaml = useMetaEch ? `\n    ech-opts:\n      enable: true\n      query-server-name: ${echDomMeta}` : '';
   const names: string[] = [];
   const nodes: string[] = [];
 
@@ -633,7 +688,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     tls: ${slot.isTls ? 'true' : 'false'}
     udp: true
     tfo: true
-    ${slot.isTls ? `servername: ${sniHost}\n    client-fingerprint: ${fp}${alpnYaml}` : `skip-cert-verify: true`}
+    ${slot.isTls ? `servername: ${sniHost}\n    client-fingerprint: ${fp}${alpnYaml}${echYaml}` : `skip-cert-verify: true`}
     network: ws
     ws-opts:
       path: "${slot.wsPathRaw}"
@@ -737,9 +792,9 @@ ${irRules}  - GEOIP,PRIVATE,DIRECT,no-resolve
 `;
 }
 
-export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings): string {
+export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 40);
+  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints);
   const vl = P_VL();
   const ssFull = P_SS_FULL();
   const ss = P_SS();
@@ -856,14 +911,18 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
   );
 }
 
-export function buildSubResponse(
+export async function buildSubResponse(
   user: UserRecord,
   host: string,
   settings: PanelSettings,
   format: string,
   userAgent = '',
   defaultDialMode = ''
-): Response {
+): Promise<Response> {
+  const extraSub = parseExtraCfg(user.extra_cfg);
+  const onlineEndpoints = extraSub.online_ip_enabled === true
+    ? await fetchOnlineIpPreset(extraSub.online_ip_preset || 'auto_fast', extraSub.online_ip_url || '', 24)
+    : [];
   const totalBytes = user.limit_gb > 0 ? Math.floor(user.limit_gb * 1024 * 1024 * 1024) : 0;
   const expireSec = user.expiry_ts > 0 ? Math.floor(user.expiry_ts / 1000) : 0;
   const userInfoHeader = `upload=0; download=${user.used_bytes}; total=${totalBytes}; expire=${expireSec}`;
@@ -881,7 +940,7 @@ export function buildSubResponse(
   };
 
   if (fmt === 'xray' || fmt === 'json') {
-    return new Response(buildXrayJson(user, host, settings), {
+    return new Response(buildXrayJson(user, host, settings, onlineEndpoints), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'application/json; charset=utf-8',
@@ -891,7 +950,7 @@ export function buildSubResponse(
   }
 
   if (fmt === 'clash' || (!fmt && (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash')))) {
-    return new Response(buildClashYaml(user, host, settings), {
+    return new Response(buildClashYaml(user, host, settings, onlineEndpoints), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'text/yaml; charset=utf-8',
@@ -901,7 +960,7 @@ export function buildSubResponse(
   }
 
   if (fmt === 'singbox' || fmt === 'sfa' || fmt === 'sfi' || (!fmt && (ua.includes('sing-box') || ua.includes('sfa') || ua.includes('sfi') || ua.includes('karing')))) {
-    return new Response(buildSingBoxJson(user, host, settings), {
+    return new Response(buildSingBoxJson(user, host, settings, onlineEndpoints), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'application/json; charset=utf-8',
@@ -910,7 +969,7 @@ export function buildSubResponse(
     });
   }
 
-  const links = buildUserLinks(user, host, settings, defaultDialMode);
+  const links = buildUserLinks(user, host, settings, defaultDialMode, onlineEndpoints);
   const raw = links.join('\n');
 
   if (fmt === 'raw' || fmt === 'text') {

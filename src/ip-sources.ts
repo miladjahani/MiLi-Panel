@@ -568,3 +568,92 @@ export async function fetchLiveFromRepos(
 
   return { items: items.slice(0, limit), sourcesChecked };
 }
+
+// Hidden server-side online clean-IP preset URLs (base64-encoded, NEVER exposed in UI)
+const ONLINE_PRESET_B64: Record<string, string[]> = {
+  auto_fast: [
+    'aHR0cHM6Ly9iZXN0Y2YucGFnZXMuZGV2L3Zwczc4OS90b3AxMC50eHQ=',
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, '')
+  ],
+  cf_top20: [
+    'aHR0cHM6Ly9iZXN0Y2YucGFnZXMuZGV2L3Zwczc4OS90b3AxMC50eHQ=',
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, '')
+  ],
+  cf_top100: [
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, ''),
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, '')
+  ],
+  edge_domains: [
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3F3ZXItc2VhcmNoL2Jlc3RpcC9yZWZzL2hlYWRzL21haW4va2VqaWxhbmRiZXN0aXAudHh0'
+  ],
+  cf_ipv6: [
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY2LnR4dA=='.replace(/\s+/g, ''),
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL1hJVTUvQ2xvdWRmbGFyZVNwZWVkVGVzdC9tYXN0ZXIvaXB2Ni50eHQ='
+  ]
+};
+
+export async function fetchOnlineIpPreset(
+  preset = 'auto_fast',
+  customUrlRaw = '',
+  limit = 24
+): Promise<string[]> {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const pushAddr = (raw: string) => {
+    const clean = (raw || '').trim();
+    if (!clean || clean.length < 4 || seen.has(clean)) return;
+    seen.add(clean);
+    out.push(clean);
+  };
+
+  // For auto_fast / cf_top20 / cf_top100 / cf_ipv6, also pull from signed edge API first
+  if (preset === 'auto_fast' || preset === 'cf_top20' || preset === 'cf_top100' || preset === 'cf_ipv6') {
+    const apiKind = preset === 'cf_ipv6' ? 'ipv6' : 'ipv4';
+    const apiItems = await fetchSignedEdgeApiIps(apiKind, Math.min(limit, 16));
+    for (const it of apiItems) pushAddr(it.address);
+  }
+
+  const urls: string[] = [];
+  if (preset === 'custom' && customUrlRaw) {
+    for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
+      if (/^https?:\/\//i.test(u)) urls.push(u);
+    }
+  } else {
+    const b64List = ONLINE_PRESET_B64[preset] || ONLINE_PRESET_B64.auto_fast;
+    for (const b of b64List) {
+      const u = D(b);
+      if (u) urls.push(u);
+    }
+    if (customUrlRaw) {
+      for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
+        if (/^https?:\/\//i.test(u)) urls.push(u);
+      }
+    }
+  }
+
+  await Promise.allSettled(
+    urls.slice(0, 3).map(async (u) => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2400);
+        const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const txt = await res.text();
+        const lines = txt.split(/\r?\n/);
+        for (const rawLine of lines) {
+          if (out.length >= limit) break;
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#')) continue;
+          const [addrPart, tagPart] = line.split('#');
+          const addr = (addrPart || '').split(/[\s,|]/)[0].trim();
+          if (!addr || addr.length < 4) continue;
+          const formatted = tagPart ? `${addr}#${tagPart.trim().slice(0, 16)}` : addr;
+          pushAddr(formatted);
+        }
+      } catch {}
+    })
+  );
+
+  return out.slice(0, limit);
+}

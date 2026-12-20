@@ -397,7 +397,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.3.0');
+  assert.equal(ovJson.version, '7.4.0');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('ArasClient') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -444,4 +444,43 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.equal(delJson.removed, 1);
 
   console.log('[PASS] v7.3.0 Preferred-IP REST API (403 gate + per-user POST/GET/DELETE + signed online API source) verified');
+}
+
+// 3zzz. v7.4.0 Advanced Toggle Suite (Free CPU, Hidden-URL Online List, Sub Filter, xPadding, Clash ECH, Worker Region)
+{
+  const advRes = await worker.fetch(new Request(`https://mili.example.com/api/users/${user.uuid}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({
+      protocol: 'all',
+      ech_enabled: 1,
+      extra_cfg: JSON.stringify({
+        free_cpu: true,
+        online_ip_enabled: false,
+        online_ip_preset: 'auto_fast',
+        sub_include_domains: true,
+        sub_include_ips: true,
+        xpadding_enabled: true,
+        xpadding_bytes: '100-1000',
+        meta_ech_template: true,
+        worker_region_enabled: true,
+        worker_region: 'DE'
+      })
+    })
+  }), env, ctx);
+  assert.equal(advRes.status, 200);
+
+  const xhSub = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, ctx);
+  const xhDec = Buffer.from(await xhSub.text(), 'base64').toString('utf8');
+  assert.ok(xhDec.includes('xPaddingBytes=100-1000'), 'Missing xPaddingBytes in XHTTP subscription link');
+
+  const clEch = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}?format=clash`), env, ctx);
+  const clTxt = await clEch.text();
+  assert.ok(clTxt.includes('ech-opts:') && clTxt.includes('query-server-name:'), 'Missing Clash ECH template options');
+
+  const dashCheck = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+  const dashHtml = await dashCheck.text();
+  assert.ok(dashHtml.includes('swFreeCpu') && dashHtml.includes('swOnlineIp') && dashHtml.includes('swSubFilter') && dashHtml.includes('swXpad') && dashHtml.includes('swMetaEch') && dashHtml.includes('swWkRegion'), 'Missing v7.4.0 switches in dashboard');
+  assert.ok(!dashHtml.includes('bestcf.pages.dev') && !dashHtml.includes('ymyuuu'), 'Online preset URLs must remain hidden in UI HTML');
+  console.log('[PASS] v7.4.0 Advanced Toggle Suite (Free CPU, Hidden-URL Online List, Sub Filter, xPadding, Clash ECH, Worker Region) verified');
 }

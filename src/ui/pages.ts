@@ -104,7 +104,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.3.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.4.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -114,7 +114,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.3.0</span>
+          <span class="brand-name">MiLiOS v7.4.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -651,7 +651,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.3.0 | Edge Panel</title>
+<title>MiLiOS v7.4.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -663,7 +663,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.3.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.4.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -715,7 +715,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.3.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.4.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1077,6 +1077,84 @@ ${AI_TRAP_HTML_HEAD}
           <div class="field"><label>ECH Domain</label><input type="text" id="uEchDom" class="mono" placeholder="cloudflare-ech.com"></div>
           <div class="field"><label>DoH Resolver</label><input type="text" id="uEchDoh" class="mono" value="https://223.5.5.5/dns-query"></div>
         </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">محافظت Free CPU کلودفلر</div>
+            <div style="font-size:11px;color:var(--muted)">جلوگیری از خطای 1102 در پلن رایگان (بودجه ۳۸۴ کیلوبایت / ۹۶ چانک)</div>
+          </div>
+          <button type="button" class="m3-sw" id="swFreeCpu" onclick="toggleSwitch('swFreeCpu')"></button>
+        </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">لیست آنلاین آی‌پی تمیز (زنده)</div>
+            <div style="font-size:11px;color:var(--muted)">دریافت خودکار آی‌پی‌های تمیز از استخر آنلاین هنگام ساخت لینک ساب</div>
+          </div>
+          <button type="button" class="m3-sw" id="swOnlineIp" onclick="toggleSwitch('swOnlineIp','onlineIpOpts')"></button>
+        </div>
+        <div id="onlineIpOpts" class="form-grid" style="display:none">
+          <div class="field" style="grid-column:1/-1">
+            <label>پروفایل آماده استخر آنلاین (آدرس‌های منبع مخفی و امن)</label>
+            <div class="m3-dd" id="dd-uOnlinePreset"></div>
+          </div>
+          <div class="field" id="uOnlineCustomWrap" style="display:none;grid-column:1/-1">
+            <label>لینک متنی دلخواه (اختیاری — چند لینک با کاما)</label>
+            <input type="text" id="uOnlineUrl" class="mono" placeholder="https://example.com/ips.txt">
+          </div>
+        </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">تفکیک منابع لینک ساب</div>
+            <div style="font-size:11px;color:var(--muted)">کنترل جداگانه دامنه‌های تمیز، آی‌پی‌های دستی و لیست آنلاین در ساب</div>
+          </div>
+          <button type="button" class="m3-sw" id="swSubFilter" onclick="toggleSwitch('swSubFilter','subFilterOpts')"></button>
+        </div>
+        <div id="subFilterOpts" style="display:none;flex-direction:column;gap:6px;padding:4px 6px">
+          <div class="sw-row" style="margin:0">
+            <div style="font-size:12px">شامل دامنه‌های تمیز لبه</div>
+            <button type="button" class="m3-sw on" id="swSubDom" onclick="toggleSwitch('swSubDom')"></button>
+          </div>
+          <div class="sw-row" style="margin:0">
+            <div style="font-size:12px">شامل آی‌پی‌های تمیز دستی و پایه</div>
+            <button type="button" class="m3-sw on" id="swSubIps" onclick="toggleSwitch('swSubIps')"></button>
+          </div>
+          <div class="sw-row" style="margin:0">
+            <div style="font-size:12px">شامل لیست آنلاین زنده</div>
+            <button type="button" class="m3-sw on" id="swSubOnl" onclick="toggleSwitch('swSubOnl')"></button>
+          </div>
+        </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">پدینگ ضد‌فینگرپرینت XHTTP (xPadding)</div>
+            <div style="font-size:11px;color:var(--muted)">افزودن پدینگ تصادفی برای عبور بهتر XHTTP از DPI</div>
+          </div>
+          <button type="button" class="m3-sw" id="swXpad" onclick="toggleSwitch('swXpad','xpadOpts')"></button>
+        </div>
+        <div id="xpadOpts" class="form-grid" style="display:none">
+          <div class="field" style="grid-column:1/-1"><label>بازه بایت پدینگ (xPaddingBytes)</label><input type="text" id="uXpadBytes" class="mono" value="100-1000"></div>
+        </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">تمپلیت Clash / Mihomo با ECH</div>
+            <div style="font-size:11px;color:var(--muted)">تولید نودهای Clash با تنظیمات بومی ech-opts برای هسته‌های جدید</div>
+          </div>
+          <button type="button" class="m3-sw" id="swMetaEch" onclick="toggleSwitch('swMetaEch')"></button>
+        </div>
+
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">انتخاب منطقه خروج ورکر</div>
+            <div style="font-size:11px;color:var(--muted)">اولویت‌دهی مسیر خروجی ورکر به دیتاسنتر/کشور دلخواه</div>
+          </div>
+          <button type="button" class="m3-sw" id="swWkRegion" onclick="toggleSwitch('swWkRegion','wkRegionOpts')"></button>
+        </div>
+        <div id="wkRegionOpts" class="form-grid" style="display:none">
+          <div class="field" style="grid-column:1/-1"><label>منطقه ترجیحی خروجی</label><div class="m3-dd" id="dd-uWkRegion"></div></div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1201,7 +1279,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.3.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.4.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1601,7 +1679,7 @@ async function loadAll(){
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
-    document.getElementById('hdrSub').textContent = 'v7.3.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.4.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1898,6 +1976,21 @@ function openUserModal(uuid, ev){
   toggleSwitch('swEch', 'echOpts', u ? u.ech_enabled === 1 : false);
   document.getElementById('uEchDom').value = extra.ech_domain || '';
   document.getElementById('uEchDoh').value = extra.ech_doh || 'https://223.5.5.5/dns-query';
+  toggleSwitch('swFreeCpu', null, extra.free_cpu === true);
+  toggleSwitch('swOnlineIp', 'onlineIpOpts', extra.online_ip_enabled === true);
+  setDD('uOnlinePreset', extra.online_ip_preset || 'auto_fast');
+  document.getElementById('uOnlineUrl').value = extra.online_ip_url || '';
+  document.getElementById('uOnlineCustomWrap').style.display = (extra.online_ip_preset === 'custom') ? '' : 'none';
+  const hasCustomFilter = extra.sub_include_domains === false || extra.sub_include_ips === false || extra.sub_include_online === false;
+  toggleSwitch('swSubFilter', 'subFilterOpts', hasCustomFilter);
+  toggleSwitch('swSubDom', null, extra.sub_include_domains !== false);
+  toggleSwitch('swSubIps', null, extra.sub_include_ips !== false);
+  toggleSwitch('swSubOnl', null, extra.sub_include_online !== false);
+  toggleSwitch('swXpad', 'xpadOpts', extra.xpadding_enabled === true);
+  document.getElementById('uXpadBytes').value = extra.xpadding_bytes || '100-1000';
+  toggleSwitch('swMetaEch', null, extra.meta_ech_template === true);
+  toggleSwitch('swWkRegion', 'wkRegionOpts', extra.worker_region_enabled === true);
+  setDD('uWkRegion', extra.worker_region || 'AUTO');
 
   openModal('userModal', ev);
 }
@@ -1926,7 +2019,19 @@ async function saveUser(){
     fragment_len: document.getElementById('uFragLen').value.trim() || '10-20',
     fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
     ech_domain: document.getElementById('uEchDom').value.trim(),
-    ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://223.5.5.5/dns-query'
+    ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://223.5.5.5/dns-query',
+    free_cpu: document.getElementById('swFreeCpu').classList.contains('on'),
+    online_ip_enabled: document.getElementById('swOnlineIp').classList.contains('on'),
+    online_ip_preset: getDD('uOnlinePreset') || 'auto_fast',
+    online_ip_url: document.getElementById('uOnlineUrl').value.trim(),
+    sub_include_domains: document.getElementById('swSubDom').classList.contains('on'),
+    sub_include_ips: document.getElementById('swSubIps').classList.contains('on'),
+    sub_include_online: document.getElementById('swSubOnl').classList.contains('on'),
+    xpadding_enabled: document.getElementById('swXpad').classList.contains('on'),
+    xpadding_bytes: document.getElementById('uXpadBytes').value.trim() || '100-1000',
+    meta_ech_template: document.getElementById('swMetaEch').classList.contains('on'),
+    worker_region_enabled: document.getElementById('swWkRegion').classList.contains('on'),
+    worker_region: getDD('uWkRegion') || 'AUTO'
   });
   const payload = {
     username: document.getElementById('uName').value.trim(),
@@ -2238,8 +2343,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.3.0');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.3.0');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.4.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.4.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
@@ -2332,7 +2437,32 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
     { value:'random', label:'Random' }
   ], 'chrome');
 
-  mountDD('uAlpn', [
+  mountDD('uOnlinePreset', [
+    { value:'auto_fast', label:'هوشمند پرسرعت میلی (ترکیبی IPv4 + Edge)' },
+    { value:'cf_top20', label:'برترین ۲۰ آی‌پی پرسرعت (زنده)' },
+    { value:'cf_top100', label:'استخر گسترده ۱۰۰ آی‌پی (زنده)' },
+    { value:'edge_domains', label:'دامنه‌های تمیز پرسرعت لبه' },
+    { value:'cf_ipv6', label:'استخر IPv6 تمیز (زنده)' },
+    { value:'custom', label:'لینک اختصاصی دلخواه (Custom URL)' }
+  ], 'auto_fast', v => {
+    const w = document.getElementById('uOnlineCustomWrap');
+    if (w) w.style.display = v === 'custom' ? '' : 'none';
+  });
+
+  mountDD('uWkRegion', [
+    { value:'AUTO', label:'خودکار هوشمند (AUTO)' },
+    { value:'DE', label:'آلمان (DE)' },
+    { value:'NL', label:'هلند (NL)' },
+    { value:'FI', label:'فنلاند (FI)' },
+    { value:'GB', label:'انگلیس (GB)' },
+    { value:'US', label:'آمریکا (US)' },
+    { value:'FR', label:'فرانسه (FR)' },
+    { value:'SE', label:'سوئد (SE)' },
+    { value:'SG', label:'سنگاپور (SG)' },
+    { value:'JP', label:'ژاپن (JP)' }
+  ], 'AUTO');
+
+    mountDD('uAlpn', [
     { value:'http/1.1', label:'http/1.1 (Recommended WS)' },
     { value:'none', label:'none (No ALPN - Iran Anti-DPI)' },
     { value:'h2', label:'h2 (Recommended XHTTP)' },

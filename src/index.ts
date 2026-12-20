@@ -149,7 +149,7 @@ export default {
           return new Response('Subscription not found or inactive', { status: 404 });
         }
         const fmt = url.searchParams.get('format') || '';
-        return buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
+        return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
       }
 
       // 8. Client Status Page: /status/:uuid OR /status/:username
@@ -168,7 +168,7 @@ export default {
           if (!user.is_active) {
             return new Response('Subscription inactive', { status: 404 });
           }
-          return buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
+          return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
         }
         if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const panelMetrics = await getPanelMetrics(env);
