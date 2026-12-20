@@ -873,8 +873,8 @@ export function buildSubResponse(
     'Subscription-Userinfo': userInfoHeader,
     'Profile-Update-Interval': '12',
     'Profile-Title': `base64:${utf8ToBase64(SUB_PROFILE_NAME)}`,
-    'Support-Url': 'https://t.me/miliconfig',
-    'Profile-Web-Page-Url': 'https://t.me/miliconfig',
+    'Support-Url': 'https://t.me/miliconfigbbot',
+    'Profile-Web-Page-Url': `https://${host}/status/${encodeURIComponent(user.username)}`,
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*'
   };

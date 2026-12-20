@@ -1,6 +1,6 @@
 {
-  "version": "7.1.1",
-  "released_at": "2026-12-18",
-  "released": "2026-12-18",
-  "notes": "v7.1.1: Zero-Leak Anti-Abuse bundle hardening (zero plaintext proxy/scanner keywords), D1 self-healing on user save/edit & full v7.0 protocol suite"
+  "version": "7.2.0",
+  "released_at": "2026-12-20",
+  "released": "2026-12-20",
+  "notes": "v7.2.0: Cinematic lightweight Fire & Lightning Status Page, fixed one-tap client subscription import + /status smart client auto-detect, live daily Worker request counter (10GB ≈ 10,240 req) & panel-wide aggregated usage across all users, plus @miliconfigbbot integration"
 }

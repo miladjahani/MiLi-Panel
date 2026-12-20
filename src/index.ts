@@ -1,5 +1,5 @@
 import { Env, ExecutionContext } from './types';
-import { ensureSchema, getAllSettings, getUserByUuid, listUsers } from './db';
+import { ensureSchema, getAllSettings, getUserByUuid, listUsers, getPanelMetrics, recordPanelRequest } from './db';
 import { handleWebSocketUpgrade, handleXhttpRequest } from './proxy-core';
 import { serveCamouflage } from './camouflage';
 import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
@@ -43,6 +43,13 @@ async function resolveUserByIdentifier(env: Env, identifier: string) {
   if (byUuid) return byUuid;
   const all = await listUsers(env);
   return all.find((u) => u.username.toLowerCase() === identifier.toLowerCase()) || null;
+}
+
+
+function isVpnClientUa(ua: string): boolean {
+  const s = (ua || '').toLowerCase();
+  const pat = new RegExp('v2ray|xray|hiddify|clash|mihomo|stash|sing-?box|\\bsfa\\b|\\bsfi\\b|streisand|shadowrocket|happ|nekobox|nekoray|karing|v2box|flclash|loon|quantumult|surge|miliconfig|milinovpn|concord|dart/|okhttp|go-http-client|curl/', 'i');
+  return pat.test(s);
 }
 
 export default {
@@ -126,6 +133,7 @@ export default {
 
       // 6. REST API (Block AI scrapers & automated crawlers while keeping normal browsers & panel intact)
       if (pathname.startsWith('/api/')) {
+        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
         if (pathname !== '/api/health' && isBlockedBotOrAiUa(ua)) {
           return buildBotBlockedResponse(ua);
         }
@@ -134,6 +142,7 @@ export default {
 
       // 7. Subscription Endpoint: /sub/:uuid OR /sub/:username (Always allow VPN clients!)
       if (pathname.startsWith(subPath + '/')) {
+        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
         const ident = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
         if (!user || !user.is_active) {
@@ -144,14 +153,26 @@ export default {
       }
 
       // 8. Client Status Page: /status/:uuid OR /status/:username
+      //    Smart Client Auto-Detect: if opened by a VPN client (v2rayNG, Hiddify, Clash, Sing-Box, Streisand, Happ, etc.)
+      //    or with ?format=..., serve the subscription directly so pasting /status/:user into ANY client works!
       if (pathname.startsWith('/status/')) {
-        if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
+        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
         const ident = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
         if (!user) {
           return new Response('User not found', { status: 404 });
         }
-        return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme), {
+        const fmt = url.searchParams.get('format') || '';
+        const accept = (request.headers.get('Accept') || '').toLowerCase();
+        if (fmt || (isVpnClientUa(ua) && !accept.includes('text/html'))) {
+          if (!user.is_active) {
+            return new Response('Subscription inactive', { status: 404 });
+          }
+          return buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
+        }
+        if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
+        const panelMetrics = await getPanelMetrics(env);
+        return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme, panelMetrics), {
           headers: applySecurityHeaders(
             { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
             { isHtml: true }

@@ -1,6 +1,6 @@
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
-import { getUserByUuid, listUsers, pickProxyFailoverChain, recordTraffic } from './db';
+import { getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
@@ -94,7 +94,7 @@ function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
     const toWrite = pending;
     pending = 0;
     lastFlush = now;
-    ctx.waitUntil(recordTraffic(env, uuid, toWrite));
+    ctx.waitUntil(recordTraffic(env, uuid, toWrite, force));
   };
 
   return {
@@ -533,6 +533,7 @@ export async function handleWebSocketUpgrade(
     }
 
     traffic.setUuid(user.uuid);
+    ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
     initialized = true;
     const initialPayload = effectiveChunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
@@ -732,6 +733,7 @@ export async function handleXhttpRequest(
             }
 
             traffic.setUuid(user.uuid);
+            ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
             const initialPayload = headBuf.subarray(parsed.payloadOffset);
             const extra = parseExtraCfg(user.extra_cfg);
             const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);

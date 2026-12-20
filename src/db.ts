@@ -65,6 +65,14 @@ const SCHEMA_STATEMENTS = [
     is_healthy INTEGER DEFAULT 1,
     updated_at INTEGER DEFAULT 0
   )`,
+  `CREATE TABLE IF NOT EXISTS panel_metrics (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    req_date TEXT DEFAULT '',
+    req_today INTEGER DEFAULT 0,
+    req_total INTEGER DEFAULT 0,
+    bytes_today INTEGER DEFAULT 0,
+    updated_at INTEGER DEFAULT 0
+  )`,
   `CREATE TABLE IF NOT EXISTS telegram_proxy (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     name TEXT DEFAULT '',
@@ -381,6 +389,145 @@ export async function deleteUser(env: Env, id: number): Promise<boolean> {
 /**
  * Debounced traffic accounting to protect D1 from excessive write IOPS and prevent CPU 1101 spikes.
  */
+export const CF_DAILY_REQUEST_LIMIT = 100000;
+export const REQUESTS_PER_GB = 1024; // ~10 GB ≈ 10,240 Worker requests (blended WS/XHTTP flows)
+
+const metricsBuffer = {
+  date: '',
+  pendingReq: 0,
+  pendingBytes: 0,
+  lastFlush: 0,
+  memReqToday: 0,
+  memReqTotal: 0,
+  memBytesToday: 0
+};
+
+function utcDateKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export async function recordPanelRequest(
+  env: Env,
+  deltaReq = 1,
+  deltaBytes = 0,
+  force = false
+): Promise<void> {
+  if (deltaReq <= 0 && deltaBytes <= 0 && !force) return;
+  const today = utcDateKey();
+  const now = Date.now();
+  if (metricsBuffer.date !== today) {
+    metricsBuffer.date = today;
+    metricsBuffer.memReqToday = 0;
+    metricsBuffer.memBytesToday = 0;
+  }
+  metricsBuffer.pendingReq += Math.max(0, deltaReq);
+  metricsBuffer.pendingBytes += Math.max(0, deltaBytes);
+  metricsBuffer.memReqToday += Math.max(0, deltaReq);
+  metricsBuffer.memReqTotal += Math.max(0, deltaReq);
+  metricsBuffer.memBytesToday += Math.max(0, deltaBytes);
+
+  if (!env.DB) return;
+  const shouldFlush =
+    force ||
+    metricsBuffer.pendingReq >= 15 ||
+    metricsBuffer.pendingBytes >= 131072 ||
+    now - metricsBuffer.lastFlush >= 12000;
+  if (!shouldFlush) return;
+
+  const reqToWrite = metricsBuffer.pendingReq;
+  const bytesToWrite = metricsBuffer.pendingBytes;
+  if (reqToWrite <= 0 && bytesToWrite <= 0) return;
+  metricsBuffer.pendingReq = 0;
+  metricsBuffer.pendingBytes = 0;
+  metricsBuffer.lastFlush = now;
+
+  try {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      `INSERT INTO panel_metrics (id, req_date, req_today, req_total, bytes_today, updated_at)
+       VALUES (1, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         req_today = CASE WHEN panel_metrics.req_date = excluded.req_date THEN panel_metrics.req_today + excluded.req_today ELSE excluded.req_today END,
+         bytes_today = CASE WHEN panel_metrics.req_date = excluded.req_date THEN panel_metrics.bytes_today + excluded.bytes_today ELSE excluded.bytes_today END,
+         req_total = panel_metrics.req_total + excluded.req_total,
+         req_date = excluded.req_date,
+         updated_at = excluded.updated_at`
+    ).bind(today, reqToWrite, reqToWrite, bytesToWrite, now).run();
+  } catch {}
+}
+
+export interface PanelMetricsSnapshot {
+  req_date: string;
+  req_today: number;
+  req_total: number;
+  bytes_today: number;
+  daily_limit_requests: number;
+  requests_per_gb: number;
+  total_users: number;
+  active_users: number;
+  total_used_bytes: number;
+  effective_daily_requests: number;
+  estimated_total_requests: number;
+}
+
+export async function getPanelMetrics(env: Env, preloadedUsers?: UserRecord[]): Promise<PanelMetricsSnapshot> {
+  await ensureSchema(env);
+  const today = utcDateKey();
+  if (metricsBuffer.date !== today) {
+    metricsBuffer.date = today;
+    metricsBuffer.memReqToday = 0;
+    metricsBuffer.memBytesToday = 0;
+  }
+
+  // Flush any pending metrics first so D1 reflects live hits immediately
+  if (env.DB && (metricsBuffer.pendingReq > 0 || metricsBuffer.pendingBytes > 0)) {
+    await recordPanelRequest(env, 0, 0, true);
+  }
+
+  const users = preloadedUsers || (await listUsers(env));
+  let bufferedUserBytes = 0;
+  for (const [, v] of trafficBuffer.entries()) bufferedUserBytes += v.bytes;
+
+  const totalUsedBytes = users.reduce((acc, u) => acc + (Number(u.used_bytes) || 0), 0) + bufferedUserBytes;
+  const activeUsers = users.filter((u) => u.is_active === 1).length;
+
+  let reqToday = metricsBuffer.memReqToday;
+  let reqTotal = metricsBuffer.memReqTotal;
+  let bytesToday = metricsBuffer.memBytesToday;
+
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(
+        `SELECT req_date, req_today, req_total, bytes_today FROM panel_metrics WHERE id = 1`
+      ).first<{ req_date: string; req_today: number; req_total: number; bytes_today: number }>();
+      if (row) {
+        reqToday = row.req_date === today ? Number(row.req_today || 0) : 0;
+        reqTotal = Number(row.req_total || 0);
+        bytesToday = row.req_date === today ? Number(row.bytes_today || 0) : 0;
+      }
+    } catch {}
+  }
+
+  const estFromTodayBytes = Math.round((bytesToday / 1073741824) * REQUESTS_PER_GB);
+  const estFromTotalBytes = Math.round((totalUsedBytes / 1073741824) * REQUESTS_PER_GB);
+  const effectiveDaily = Math.max(reqToday, estFromTodayBytes);
+  const estimatedTotal = Math.max(reqTotal, estFromTotalBytes);
+
+  return {
+    req_date: today,
+    req_today: reqToday,
+    req_total: reqTotal,
+    bytes_today: bytesToday,
+    daily_limit_requests: CF_DAILY_REQUEST_LIMIT,
+    requests_per_gb: REQUESTS_PER_GB,
+    total_users: users.length,
+    active_users: activeUsers,
+    total_used_bytes: totalUsedBytes,
+    effective_daily_requests: effectiveDaily,
+    estimated_total_requests: estimatedTotal
+  };
+}
+
 export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, force = false): Promise<void> {
   if (deltaBytes <= 0 && !force) return;
   const now = Date.now();
@@ -388,14 +535,16 @@ export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, 
   entry.bytes += deltaBytes;
   trafficBuffer.set(uuid, entry);
 
-  if (!force && entry.bytes < 512 * 1024 && now - entry.lastFlush < 30000) {
+  if (!force && entry.bytes < 131072 && now - entry.lastFlush < 10000) {
     return;
   }
   const toFlush = entry.bytes;
   entry.bytes = 0;
   entry.lastFlush = now;
 
-  if (env.DB && toFlush > 0) {
+  if (toFlush <= 0) return;
+
+  if (env.DB) {
     try {
       await env.DB.prepare(
         `UPDATE users SET used_bytes = used_bytes + ?, last_seen = ? WHERE uuid = ?`
@@ -406,6 +555,7 @@ export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, 
     u.used_bytes += toFlush;
     u.last_seen = now;
   }
+  await recordPanelRequest(env, 0, toFlush, force);
 }
 
 export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoolEntry[]> {

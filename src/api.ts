@@ -7,6 +7,7 @@ import {
   deleteUser,
   ensureSchema,
   getAllSettings,
+  getPanelMetrics,
   getProxyPool,
   getSessionSecret,
   getSetting,
@@ -267,27 +268,45 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Session overview
   if ((path === '/api/session' || path === '/api/overview') && method === 'GET') {
+    const t0 = Date.now();
     const [users, settings, dbInfo, pool] = await Promise.all([
       listUsers(env),
       getAllSettings(env),
       ensureSchema(env),
       getProxyPool(env)
     ]);
+    const metrics = await getPanelMetrics(env, users);
     const colo = (request as unknown as { cf?: { colo?: string } }).cf?.colo || 'EDGE';
-    const totalUsed = users.reduce((acc, u) => acc + (u.used_bytes || 0), 0);
-    const activeCount = users.filter((u) => u.is_active === 1).length;
+    const latencyMs = Math.max(1, Date.now() - t0);
     const countryCounts: Record<string, number> = {};
     for (const p of pool) {
       countryCounts[p.country] = (countryCounts[p.country] || 0) + 1;
     }
     return jsonResponse({
       ok: true,
+      version: '7.2.0',
       colo,
       storage: dbInfo.mode,
+      latency_ms: latencyMs,
+      total_users: metrics.total_users,
+      active_users: metrics.active_users,
+      total_traffic_bytes: metrics.total_used_bytes,
+      total_used_bytes: metrics.total_used_bytes,
+      daily_requests: metrics.effective_daily_requests,
+      raw_daily_requests: metrics.req_today,
+      total_requests: metrics.estimated_total_requests,
+      daily_limit_requests: metrics.daily_limit_requests,
+      daily_bytes: metrics.bytes_today,
+      requests_per_gb: metrics.requests_per_gb,
       stats: {
-        total_users: users.length,
-        active_users: activeCount,
-        total_used_bytes: totalUsed,
+        total_users: metrics.total_users,
+        active_users: metrics.active_users,
+        total_used_bytes: metrics.total_used_bytes,
+        daily_requests: metrics.effective_daily_requests,
+        total_requests: metrics.estimated_total_requests,
+        daily_limit_requests: metrics.daily_limit_requests,
+        daily_bytes: metrics.bytes_today,
+        requests_per_gb: metrics.requests_per_gb,
         proxy_pool_count: pool.length,
         country_counts: countryCounts
       },
@@ -934,7 +953,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.1.1';
+    const current = '7.2.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1031,7 +1050,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.1.1', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.2.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

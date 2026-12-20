@@ -1,7 +1,7 @@
 {
   "name": "mili-panel",
-  "version": "7.1.1",
-  "description": "MiLi \u2014 Android 17/18 Material Expressive Cloudflare Workers & Pages Edge Relay Panel with Atomic D1 & Anti-Abuse Architecture",
+  "version": "7.2.0",
+  "description": "MiLi — Android 17/18 Material Expressive Cloudflare Workers & Pages Edge Relay Panel with Atomic D1 & Anti-Abuse Architecture",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

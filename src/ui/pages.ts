@@ -1,4 +1,5 @@
 import { PanelSettings, UserRecord } from '../types';
+import type { PanelMetricsSnapshot } from '../db';
 import { AI_TRAP_HTML_HEAD, AI_TRAP_BODY_DECOY, CLIENT_ANTI_CLONE_SCRIPT } from '../security-shield';
 import { PANEL_STYLES } from './styles';
 import { CLIENT_APP_RELEASES } from '../ip-sources';
@@ -18,6 +19,7 @@ const SVG = {
   radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l6.4-6.4"/></svg>',
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="13.5" r="1.2" fill="currentColor"/><path d="M9 17h6"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>',
   db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
@@ -102,7 +104,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.1.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.2.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -112,7 +114,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.1.1</span>
+          <span class="brand-name">MiLiOS v7.2.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -166,15 +168,70 @@ ${AI_TRAP_BODY_DECOY}
 </body></html>`;
 }
 
-export function renderClientStatusPage(user: UserRecord, origin: string, subPath: string, theme: string): string {
+function fmtBytesServer(b: number): string {
+  const n = Number(b) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+
+function fmtCompactNum(n: number): string {
+  const v = Math.max(0, Math.round(Number(n) || 0));
+  if (v >= 1000000) return (v / 1000000).toFixed(2) + 'M';
+  if (v >= 1000) return (v / 1000).toFixed(1) + 'K';
+  return String(v);
+}
+
+export function renderClientStatusPage(
+  user: UserRecord,
+  origin: string,
+  subPath: string,
+  theme: string,
+  panelMetrics?: PanelMetricsSnapshot
+): string {
   const subBase = `${origin}${subPath}/${encodeURIComponent(user.username)}`;
   const subClash = `${subBase}?format=clash`;
   const subSing = `${subBase}?format=singbox`;
   const subXray = `${subBase}?format=xray`;
-  const usedGb = (user.used_bytes / (1024 * 1024 * 1024)).toFixed(2);
-  const limitLabel = user.limit_gb > 0 ? `${user.limit_gb} GB` : 'Unlimited';
-  const pct = user.limit_gb > 0 ? Math.min(100, Math.round((user.used_bytes / (user.limit_gb * 1024 * 1024 * 1024)) * 100)) : 8;
-  const expText = user.expiry_ts > 0 ? new Date(user.expiry_ts).toISOString().split('T')[0] : 'No Expiry';
+  const profileName = `MiLi-${user.username}`;
+
+  // One-tap client deep links (properly encoded for Android, iOS, Windows, macOS)
+  const dlV2rayNg = `v2rayng://install-config?url=${encodeURIComponent(subBase)}`;
+  const dlHiddify = `hiddify://import/${subBase}#${encodeURIComponent(profileName)}`;
+  const dlStreisand = `streisand://import/${subBase}`;
+  const dlClash = `clash://install-config?url=${encodeURIComponent(subClash)}&name=${encodeURIComponent(profileName)}`;
+  const dlSingBox = `sing-box://import-remote-profile?url=${encodeURIComponent(subSing)}#${encodeURIComponent(profileName)}`;
+  const dlHapp = `happ://add/${subBase}`;
+
+  const usedBytes = Number(user.used_bytes) || 0;
+  const limitBytes = user.limit_gb > 0 ? user.limit_gb * 1073741824 : 0;
+  const usedLabel = fmtBytesServer(usedBytes);
+  const limitLabel = user.limit_gb > 0 ? `${user.limit_gb} GB` : 'نامحدود ∞';
+  const remainLabel = limitBytes > 0 ? fmtBytesServer(Math.max(0, limitBytes - usedBytes)) : 'نامحدود';
+  const pct = limitBytes > 0 ? Math.min(100, Math.round((usedBytes / limitBytes) * 100)) : 12;
+  const userEstReq = Math.max(0, Math.round((usedBytes / 1073741824) * 1024));
+
+  const nowMs = Date.now();
+  const isExpired = user.expiry_ts > 0 && nowMs > user.expiry_ts;
+  const isOverQuota = limitBytes > 0 && usedBytes >= limitBytes;
+  const isHealthy = user.is_active === 1 && !isExpired && !isOverQuota;
+  const statusLabel = !user.is_active ? 'غیرفعال' : isExpired ? 'منقضی شده' : isOverQuota ? 'اتمام حجم' : 'فعال و آماده اتصال';
+  const daysLeft = user.expiry_ts > 0 ? Math.max(0, Math.ceil((user.expiry_ts - nowMs) / 86400000)) : null;
+  const expText = user.expiry_ts > 0
+    ? `${new Date(user.expiry_ts).toISOString().split('T')[0]} (${daysLeft} روز)`
+    : 'بدون انقضا ∞';
+
+  // Panel-wide aggregated metrics across ALL users
+  const pTotalUsers = panelMetrics?.total_users ?? 1;
+  const pActiveUsers = panelMetrics?.active_users ?? (user.is_active ? 1 : 0);
+  const pTotalUsedBytes = panelMetrics?.total_used_bytes ?? usedBytes;
+  const pDailyReq = panelMetrics?.effective_daily_requests ?? 0;
+  const pDailyLimit = panelMetrics?.daily_limit_requests ?? 100000;
+  const pReqPct = Math.min(100, Math.round((pDailyReq / Math.max(1, pDailyLimit)) * 100));
+  const pTotalReq = panelMetrics?.estimated_total_requests ?? userEstReq;
+  const pDailyEqGb = (pDailyReq / 1024).toFixed(2);
+
   return `<!doctype html>
 <html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
 <head>
@@ -182,49 +239,381 @@ export function renderClientStatusPage(user: UserRecord, origin: string, subPath
 ${AI_TRAP_HTML_HEAD}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0d12" id="themeMeta">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>${esc(user.username)} | MiLiOS Status</title>
-<style>${PANEL_STYLES}</style>
+<meta name="theme-color" content="#07090f" id="themeMeta">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>${esc(user.username)} | MiLiConfig Status</title>
+<style>
+${PANEL_STYLES}
+/* === MiLi Status v7.2 — Cinematic Fire & Lightning Intro + 60fps Lightweight Reveal === */
+body{background:#07090f;overflow-x:hidden}
+.st-splash{
+  position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,#181024 0%,#07090f 68%);
+  cursor:pointer;contain:layout paint style;will-change:opacity,transform;
+  animation:stSplashOut .45s cubic-bezier(.4,0,.2,1) 1.25s forwards;
+}
+.st-stage{position:relative;width:154px;height:154px;display:flex;align-items:center;justify-content:center}
+.st-fire-ring{
+  position:absolute;inset:-10px;border-radius:50%;
+  background:conic-gradient(from 0deg,#ff4d00,#ffb703,#ff2a5f,#ff7b00,#38bdf8,#ff4d00);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  will-change:transform,opacity;
+  animation:stFireSpin 1.15s linear infinite,stFirePulse .9s ease-in-out infinite alternate;
+}
+.st-fire-glow{
+  position:absolute;inset:-24px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,106,0,.42) 0%,rgba(255,42,95,.2) 45%,rgba(56,189,248,0) 72%);
+  will-change:transform,opacity;
+  animation:stGlowBurst 1.25s cubic-bezier(.22,1,.36,1) forwards;
+}
+.st-logo-wrap{
+  position:relative;z-index:2;width:104px;height:104px;border-radius:28px;overflow:hidden;
+  border:2px solid rgba(255,183,3,.55);background:#0c101a;
+  box-shadow:0 0 28px rgba(255,106,0,.38),0 0 12px rgba(56,189,248,.28);
+  will-change:transform,opacity;
+  animation:stLogoPop .65s cubic-bezier(.22,1.28,.36,1) forwards;
+}
+.st-logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.st-bolts{
+  position:absolute;inset:-28px;width:210px;height:210px;z-index:3;pointer-events:none;overflow:visible;
+}
+.st-bolt-path{
+  fill:none;stroke:#e0f2fe;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:120;stroke-dashoffset:120;opacity:0;
+  filter:drop-shadow(0 0 6px #38bdf8);
+}
+.st-bolt-1{animation:stBoltFlash .52s ease-out .38s forwards}
+.st-bolt-2{animation:stBoltFlash .48s ease-out .72s forwards;stroke:#fde047;filter:drop-shadow(0 0 6px #f97316)}
+.st-sparks{position:absolute;inset:0;pointer-events:none;z-index:2}
+.st-sparks i{
+  position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
+  background:linear-gradient(135deg,#fde047,#ff5500);opacity:0;will-change:transform,opacity;
+  animation:stSparkUp .95s ease-out var(--sd,0s) forwards;
+}
+.st-splash-title{
+  margin-top:22px;font-size:19px;font-weight:800;letter-spacing:.4px;
+  background:linear-gradient(90deg,#fbbf24,#f97316,#38bdf8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;transform:translateY(10px);
+  animation:stTitleIn .48s cubic-bezier(.22,1,.36,1) .28s forwards;
+}
+.st-splash-sub{
+  margin-top:4px;font-size:11.5px;color:#94a3b8;opacity:0;
+  animation:stTitleIn .4s ease-out .45s forwards;
+}
+@keyframes stFireSpin{to{transform:rotate(360deg)}}
+@keyframes stFirePulse{from{opacity:.78;transform:scale(.97)}to{opacity:1;transform:scale(1.05)}}
+@keyframes stGlowBurst{0%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1.12)}100%{opacity:.2;transform:scale(1.38)}}
+@keyframes stLogoPop{0%{opacity:0;transform:scale(.55) rotate(-8deg)}65%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes stBoltFlash{
+  0%{opacity:0;stroke-dashoffset:120}
+  22%{opacity:1;stroke-dashoffset:0}
+  55%{opacity:.95;stroke-dashoffset:0}
+  100%{opacity:0;stroke-dashoffset:-40}
+}
+@keyframes stSparkUp{
+  0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--sx,0px),var(--sy,-78px),0) scale(.15)}
+}
+@keyframes stTitleIn{to{opacity:1;transform:translateY(0)}}
+@keyframes stSplashOut{to{opacity:0;transform:scale(1.08);pointer-events:none;visibility:hidden}}
+
+/* === Main Content Staggered Transitional Reveal === */
+.st-wrap{
+  width:min(560px,100%);margin:0 auto;padding:18px 14px 36px;display:flex;flex-direction:column;gap:12px;
+}
+.st-card{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:22px;padding:15px 16px;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translate3d(0,18px,0) scale(.985);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .52s cubic-bezier(.22,1.12,.36,1);
+  transition-delay:calc(var(--d,0) * 70ms);
+}
+body.st-ready .st-card{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.st-hero{
+  background:linear-gradient(145deg,rgba(16,185,129,.12),rgba(56,189,248,.06) 55%,var(--surface-1) 100%);
+  border-color:rgba(16,185,129,.26);
+}
+.st-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.st-id{display:flex;align-items:center;gap:11px;min-width:0}
+.st-emblem{
+  width:48px;height:48px;border-radius:16px;overflow:hidden;flex:0 0 48px;
+  border:1.5px solid var(--accent);background:#0c101a;
+  box-shadow:0 4px 16px rgba(16,185,129,.22);
+}
+.st-emblem img{width:100%;height:100%;object-fit:cover;display:block}
+.st-uname{font-size:17px;font-weight:800;color:var(--text);line-height:1.2;word-break:break-all}
+.st-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.st-dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;background:#10b981;
+  box-shadow:0 0 0 3px rgba(16,185,129,.22);
+}
+.st-dot.off{background:#fb7185;box-shadow:0 0 0 3px rgba(251,113,133,.22)}
+.st-sec-title{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:10px;
+}
+.st-sec-title span:first-child{display:inline-flex;align-items:center;gap:6px}
+.st-sec-title svg{width:15px;height:15px;color:var(--accent)}
+.st-prog-track{
+  height:9px;border-radius:999px;background:var(--surface-3);overflow:hidden;position:relative;margin:8px 0 11px;
+}
+.st-prog-fill{
+  height:100%;border-radius:999px;transform-origin:right center;
+  background:linear-gradient(90deg,#10b981,#38bdf8);
+  transform:scaleX(0);transition:transform .85s cubic-bezier(.22,1,.36,1) .35s;
+}
+.st-prog-fill.warn{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.st-prog-fill.danger{background:linear-gradient(90deg,#fb7185,#e11d48)}
+body.st-ready .st-prog-fill{transform:scaleX(1)}
+.st-metrics-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st-m-box{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px 9px;text-align:center;
+}
+.st-m-val{font-size:14.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.st-m-lbl{font-size:10.5px;color:var(--muted);margin-top:3px}
+.st-sub-box{
+  display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:14px;padding:6px 8px;margin-bottom:11px;
+}
+.st-sub-box input{
+  flex:1;min-width:0;border:none;background:transparent;color:var(--text);font-family:var(--mono);
+  font-size:11.5px;direction:ltr;text-align:left;outline:none;padding:4px;
+}
+.st-imp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.st-imp-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:10px 6px;border-radius:14px;text-decoration:none;color:var(--text);
+  background:var(--surface-2);border:1px solid var(--border);font-size:11.5px;font-weight:700;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.st-imp-btn:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--accent-soft)}
+.st-imp-btn:active{transform:scale(.96)}
+.st-imp-btn small{font-size:9.5px;font-weight:500;color:var(--muted)}
+.st-copy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.st-copy-grid .btn{justify-content:center;font-size:12px;padding:9px 10px}
+.st-social-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.st-social-btn{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;text-decoration:none;
+  border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+  transition:transform .16s ease,border-color .16s ease;
+}
+.st-social-btn:hover{transform:translateY(-2px)}
+.st-social-btn:active{transform:scale(.97)}
+.st-social-btn.chan{border-color:rgba(56,189,248,.32);background:linear-gradient(135deg,rgba(56,189,248,.13),var(--surface-2))}
+.st-social-btn.bot{border-color:rgba(16,185,129,.34);background:linear-gradient(135deg,rgba(16,185,129,.14),var(--surface-2))}
+.st-social-ico{
+  width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 36px;
+}
+.st-social-btn.chan .st-social-ico{background:rgba(56,189,248,.18);color:#38bdf8}
+.st-social-btn.bot .st-social-ico{background:rgba(16,185,129,.18);color:#10b981}
+.st-social-ico svg{width:18px;height:18px}
+.st-social-txt{display:flex;flex-direction:column;min-width:0}
+.st-social-txt b{font-size:12.5px;font-weight:800;direction:ltr;text-align:right}
+.st-social-txt span{font-size:10.5px;color:var(--muted)}
+.st-note{font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
+@media (max-width:420px){
+  .st-metrics-3{grid-template-columns:repeat(3,1fr);gap:6px}
+  .st-m-val{font-size:13px}
+  .st-imp-grid{grid-template-columns:repeat(2,1fr)}
+  .st-social-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-splash{display:none!important}
+  .st-card,.st-prog-fill{opacity:1!important;transform:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-<div class="center-wrap">
-  <div class="auth-card" style="width:min(520px,100%)">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <div class="brand-grp">
-        <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
-        <div class="brand-txt">
-          <span class="brand-name">${esc(user.username)}</span>
-          <span class="brand-sub">${esc(user.proxy_country || 'AUTO')}</span>
+
+<!-- Phase 1: Lightweight GPU-Composited Fire & Lightning Logo Splash (auto-unmounts at 1.7s) -->
+<div class="st-splash" id="stSplash" onclick="skipIntro()" aria-hidden="true">
+  <div class="st-stage">
+    <div class="st-fire-glow"></div>
+    <div class="st-fire-ring"></div>
+    <div class="st-sparks">
+      <i style="--sx:-38px;--sy:-74px;--sd:.12s"></i>
+      <i style="--sx:36px;--sy:-82px;--sd:.22s"></i>
+      <i style="--sx:-54px;--sy:-42px;--sd:.3s"></i>
+      <i style="--sx:52px;--sy:-48px;--sd:.18s"></i>
+      <i style="--sx:-18px;--sy:-90px;--sd:.35s"></i>
+      <i style="--sx:16px;--sy:-86px;--sd:.28s"></i>
+    </div>
+    <div class="st-logo-wrap"><img src="/icon-192.png" alt="MiLiConfig"></div>
+    <svg class="st-bolts" viewBox="0 0 210 210">
+      <path class="st-bolt-path st-bolt-1" d="M124 14 L92 84 L118 88 L82 162 L138 96 L110 92 Z"/>
+      <path class="st-bolt-path st-bolt-2" d="M46 42 L86 96 L70 104 L114 156"/>
+    </svg>
+  </div>
+  <div class="st-splash-title">MiLiConfig Edge</div>
+  <div class="st-splash-sub">@miliconfig · @miliconfigbbot</div>
+</div>
+
+<!-- Phase 2: Staggered Smooth Reveal Content -->
+<main class="st-wrap">
+  <!-- Card 1: Identity & Live Status -->
+  <section class="st-card st-hero" style="--d:0">
+    <div class="st-hero-top">
+      <div class="st-id">
+        <div class="st-emblem"><img src="/icon-192.png" alt="MiLi"></div>
+        <div style="min-width:0">
+          <div class="st-uname">${esc(user.username)}</div>
+          <div class="st-badges">
+            <span class="pill ${isHealthy ? '' : 'danger'}"><span class="st-dot ${isHealthy ? '' : 'off'}"></span> ${esc(statusLabel)}</span>
+            <span class="pill cyan">${esc(user.proxy_country || 'AUTO')}</span>
+            <span class="pill">${esc(user.protocol.toUpperCase())}</span>
+          </div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <span class="pill ${user.is_active ? '' : 'danger'}">${user.is_active ? 'ACTIVE' : 'DISABLED'}</span>
-        <a class="hdr-ico ic-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener" title="@miliconfig">${SVG.send}</a>
+    </div>
+  </section>
+
+  <!-- Card 2: Personal Usage & Quota -->
+  <section class="st-card" style="--d:1">
+    <div class="st-sec-title">
+      <span>${SVG.activity} مصرف و وضعیت اشتراک شما</span>
+      <span class="pill">${pct}%</span>
+    </div>
+    <div class="st-prog-track"><div class="st-prog-fill ${pct >= 90 ? 'danger' : pct >= 70 ? 'warn' : ''}" style="width:${Math.max(4, pct)}%"></div></div>
+    <div class="st-metrics-3">
+      <div class="st-m-box">
+        <div class="st-m-val">${esc(usedLabel)}</div>
+        <div class="st-m-lbl">مصرف‌شده</div>
+      </div>
+      <div class="st-m-box">
+        <div class="st-m-val">${esc(limitLabel)}</div>
+        <div class="st-m-lbl">سقف حجم</div>
+      </div>
+      <div class="st-m-box">
+        <div class="st-m-val">${esc(remainLabel)}</div>
+        <div class="st-m-lbl">باقیمانده</div>
       </div>
     </div>
-    <div class="kv-card">
-      <div class="kv-row"><span class="kv-k">Usage</span><span class="kv-v">${usedGb} GB / ${esc(limitLabel)}</span></div>
-      <div class="u-bar"><i style="width:${pct}%"></i></div>
-      <div class="kv-row"><span class="kv-k">Expiry</span><span class="kv-v">${esc(expText)}</span></div>
-      <div class="kv-row"><span class="kv-k">Protocol</span><span class="kv-v">${esc(user.protocol.toUpperCase())}</span></div>
+    <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
+      <div class="kv-row" style="padding:5px 0"><span class="kv-k">تاریخ انقضا</span><span class="kv-v">${esc(expText)}</span></div>
+      <div class="kv-row" style="padding:5px 0;border:none"><span class="kv-k">تخمین ریکوئست اشتراک</span><span class="kv-v">~${fmtCompactNum(userEstReq)} req</span></div>
     </div>
-    <div class="field">
-      <label>Subscription Link (V2rayNG / Streisand / Hiddify)</label>
-      <input type="text" class="mono" readonly value="${esc(subBase)}">
+  </section>
+
+  <!-- Card 3: Panel-Wide Aggregated Usage (ALL Users) -->
+  <section class="st-card" style="--d:2">
+    <div class="st-sec-title">
+      <span>${SVG.globe} مجموع مصرف کل پنل (همه کاربران)</span>
+      <span class="pill cyan">${pActiveUsers} / ${pTotalUsers} کاربر</span>
     </div>
-    <div class="u-acts2">
-      <button class="btn btn-prim" type="button" onclick="cp(${JSON.stringify(subBase)})">${SVG.copy} Copy Sub</button>
-      <button class="btn" type="button" onclick="cp(${JSON.stringify(subClash)})">${SVG.layers} Clash YAML</button>
-      <button class="btn" type="button" onclick="cp(${JSON.stringify(subSing)})">${SVG.bolt} Sing-Box</button>
-      <a class="btn btn-tg" href="https://t.me/miliconfig" target="_blank" rel="noopener">${SVG.send} @miliconfig</a>
+    <div class="st-metrics-3">
+      <div class="st-m-box">
+        <div class="st-m-val">${esc(fmtBytesServer(pTotalUsedBytes))}</div>
+        <div class="st-m-lbl">کل مصرف کاربران</div>
+      </div>
+      <div class="st-m-box">
+        <div class="st-m-val">${fmtCompactNum(pDailyReq)} / 100K</div>
+        <div class="st-m-lbl">ریکوئست امروز</div>
+      </div>
+      <div class="st-m-box">
+        <div class="st-m-val">~${fmtCompactNum(pTotalReq)}</div>
+        <div class="st-m-lbl">کل ریکوئست پنل</div>
+      </div>
     </div>
+    <div class="st-prog-track" style="margin:10px 0 6px"><div class="st-prog-fill ${pReqPct >= 85 ? 'danger' : pReqPct >= 60 ? 'warn' : ''}" style="width:${Math.max(3, pReqPct)}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)">
+      <span>سهمیه روزانه ورکر: ${pReqPct}% (≈ ${pDailyEqGb} GB امروز)</span>
+      <span>نسبت استاندارد: ۱۰ گیگ ≈ ۱۰,۲۴۰ ریکوئست</span>
+    </div>
+  </section>
+
+  <!-- Card 4: One-Tap Client Import & Copy Links -->
+  <section class="st-card" style="--d:3">
+    <div class="st-sec-title">
+      <span>${SVG.bolt} ورود مستقیم به کلاینت (یک کلیک)</span>
+      <span class="pill">Auto-Import</span>
+    </div>
+    <div class="st-sub-box">
+      <input type="text" id="subInput" readonly value="${esc(subBase)}" onclick="this.select()">
+      <button class="btn sm btn-prim" type="button" data-copy="${esc(subBase)}">${SVG.copy} کپی</button>
+    </div>
+    <div class="st-imp-grid">
+      <a class="st-imp-btn" href="${esc(dlV2rayNg)}"><span>v2rayNG</span><small>Android</small></a>
+      <a class="st-imp-btn" href="${esc(dlHiddify)}"><span>Hiddify</span><small>All OS</small></a>
+      <a class="st-imp-btn" href="${esc(dlStreisand)}"><span>Streisand</span><small>iOS</small></a>
+      <a class="st-imp-btn" href="${esc(dlClash)}"><span>Clash / Mihomo</span><small>YAML</small></a>
+      <a class="st-imp-btn" href="${esc(dlSingBox)}"><span>Sing-Box</span><small>SFA / SFI</small></a>
+      <a class="st-imp-btn" href="${esc(dlHapp)}"><span>Happ</span><small>iOS / Android</small></a>
+    </div>
+    <div class="st-copy-grid">
+      <button class="btn btn-prim" type="button" data-copy="${esc(subBase)}">${SVG.copy} کپی لینک ساب</button>
+      <button class="btn" type="button" data-copy="${esc(subClash)}">${SVG.layers} کپی Clash YAML</button>
+      <button class="btn" type="button" data-copy="${esc(subSing)}">${SVG.bolt} کپی Sing-Box</button>
+      <button class="btn" type="button" data-copy="${esc(subXray)}">${SVG.shield} کپی Xray JSON</button>
+    </div>
+  </section>
+
+  <!-- Card 5: Official Telegram Channel & Bot -->
+  <section class="st-card" style="--d:4">
+    <div class="st-sec-title">
+      <span>${SVG.send} پشتیبانی و ربات رسمی میلی</span>
+      <span class="pill">Telegram</span>
+    </div>
+    <div class="st-social-grid">
+      <a class="st-social-btn chan" href="https://t.me/miliconfig" target="_blank" rel="noopener">
+        <span class="st-social-ico">${SVG.send}</span>
+        <span class="st-social-txt"><b>@miliconfig</b><span>کانال رسمی و آپدیت‌ها</span></span>
+      </a>
+      <a class="st-social-btn bot" href="https://t.me/miliconfigbbot" target="_blank" rel="noopener">
+        <span class="st-social-ico">${SVG.bot}</span>
+        <span class="st-social-txt"><b>@miliconfigbbot</b><span>ربات هوشمند میلی</span></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="st-note st-card" style="--d:5;background:transparent;border:none;padding:4px">
+    لینک همین صفحه وضعیت نیز مستقیماً در کلاینت‌های v2rayNG، Hiddify، Clash و Sing-Box قابل ایمپورت است.
   </div>
-</div>
+</main>
+
 <div class="toast" id="toast"></div>
 <script>
 ${BG_AND_FX_SCRIPT}
-function cp(t){ navigator.clipboard.writeText(t).then(()=>{ const el=document.getElementById('toast'); el.textContent='Copied'; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }); }
+function showToast(m){
+  var el=document.getElementById('toast');
+  if(!el)return;
+  el.textContent=m;
+  el.classList.add('show');
+  clearTimeout(window.__stT);
+  window.__stT=setTimeout(function(){el.classList.remove('show');},2000);
+}
+function copyText(txt){
+  if(!txt)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){showToast('لینک با موفقیت کپی شد ✓');}).catch(function(){fallbackCopy(txt);});
+  }else{fallbackCopy(txt);}
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');showToast('لینک با موفقیت کپی شد ✓');}catch(e){showToast('کپی ناموفق بود');}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click',function(ev){
+  var btn=ev.target&&ev.target.closest?ev.target.closest('[data-copy]'):null;
+  if(btn){copyText(btn.getAttribute('data-copy')||'');}
+});
+function skipIntro(){
+  var sp=document.getElementById('stSplash');
+  document.body.classList.add('st-ready');
+  if(sp){sp.remove();}
+}
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    skipIntro();
+    return;
+  }
+  setTimeout(function(){document.body.classList.add('st-ready');},1180);
+  setTimeout(function(){var sp=document.getElementById('stSplash');if(sp)sp.remove();},1750);
+})();
 </script>
 ${AI_TRAP_BODY_DECOY}
 <script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
@@ -250,7 +639,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.1.1 | Edge Panel</title>
+<title>MiLiOS v7.2.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -262,7 +651,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.1.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.2.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -301,19 +690,20 @@ ${AI_TRAP_HTML_HEAD}
           <div class="kpi-sub"><span class="pill" id="kpiDbBadge">D1</span><span id="kpiUserSub">0 / 0</span></div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_traffic">حجم مصرفی</span>${SVG.activity}</div>
-          <div class="kpi-val" id="kpiTraffic">0 GB</div>
+          <div class="kpi-top"><span data-i18n="kpi_traffic">مجموع مصرف کل کاربران</span>${SVG.activity}</div>
+          <div class="kpi-val" id="kpiTraffic">0 B</div>
           <div class="kpi-sub"><span class="pill cyan" id="kpiPing">0 ms</span><span id="kpiColo">EDGE</span></div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
-          <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub" id="kpiRegions">DE · NL · FI · US</div>
+          <div class="kpi-top"><span data-i18n="kpi_reqs">ریکوئست روزانه ورکر</span>${SVG.bolt}</div>
+          <div class="kpi-val" id="kpiReqs">0</div>
+          <div class="u-bar" style="margin:4px 0"><i id="kpiReqBar" style="width:2%"></i></div>
+          <div class="kpi-sub"><span class="pill" id="kpiReqPct">0% / 100K</span><span id="kpiReqEq">10GB≈10.2K</span></div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_core">هسته و نسخه</span>${SVG.layers}</div>
-          <div class="kpi-val">v6.0</div>
-          <div class="kpi-sub"><span class="pill" id="kpiAutoUpd">OTA</span><span id="kpiProto">Dual-Core</span></div>
+          <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
+          <div class="kpi-val" id="kpiPool">0</div>
+          <div class="kpi-sub"><span class="pill">v7.2.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -321,7 +711,9 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kv-row"><span class="kv-k" data-i18n="core_storage">ذخیره‌سازی</span><span class="kv-v" id="stStorage">D1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_panel">مسیر مدیریت</span><span class="kv-v">${esc(panelPath)}</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_sub">مسیر اشتراک</span><span class="kv-v">${esc(subPath)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_req_total">کل ریکوئست ثبت‌شده پنل</span><span class="kv-v" id="stReqTotal">0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" rel="noopener" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_bot">ربات رسمی تلگرام</span><span class="kv-v"><a href="https://t.me/miliconfigbbot" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">@miliconfigbbot</a></span></div>
       </div>
 
       <div class="kv-card">
@@ -767,7 +1159,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.1.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.2.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
@@ -1134,14 +1526,33 @@ function setFontSize(sz){ document.documentElement.style.setProperty('--fs', sz)
 async function loadAll(){
   const [ov, us, pl] = await Promise.all([api('/api/overview'), api('/api/users'), api('/api/proxy-pool?country=ALL')]);
   if (ov.ok) {
-    document.getElementById('kpiUsers').textContent = String(ov.active_users ?? 0);
-    document.getElementById('kpiUserSub').textContent = (ov.active_users ?? 0) + ' / ' + (ov.total_users ?? 0);
-    document.getElementById('kpiTraffic').textContent = fmtBytes(ov.total_traffic_bytes || 0);
+    const st = ov.stats || {};
+    const actU = ov.active_users ?? st.active_users ?? 0;
+    const totU = ov.total_users ?? st.total_users ?? 0;
+    const totBytes = ov.total_traffic_bytes ?? ov.total_used_bytes ?? st.total_used_bytes ?? 0;
+    const dailyReq = ov.daily_requests ?? st.daily_requests ?? 0;
+    const dailyLim = ov.daily_limit_requests ?? st.daily_limit_requests ?? 100000;
+    const totalReq = ov.total_requests ?? st.total_requests ?? 0;
+    const reqPct = Math.min(100, Math.round((dailyReq / Math.max(1, dailyLim)) * 100));
+    const eqGb = (dailyReq / 1024).toFixed(2);
+    document.getElementById('kpiUsers').textContent = String(actU);
+    document.getElementById('kpiUserSub').textContent = actU + ' / ' + totU;
+    document.getElementById('kpiTraffic').textContent = fmtBytes(totBytes);
     document.getElementById('kpiDbBadge').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 0) + ' ms';
+    document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 1) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
+    const rEl = document.getElementById('kpiReqs');
+    if (rEl) rEl.textContent = dailyReq >= 1000 ? (dailyReq / 1000).toFixed(1) + 'K' : String(dailyReq);
+    const rbEl = document.getElementById('kpiReqBar');
+    if (rbEl) rbEl.style.width = Math.max(2, reqPct) + '%';
+    const rpEl = document.getElementById('kpiReqPct');
+    if (rpEl) rpEl.textContent = reqPct + '% / 100K';
+    const reEl = document.getElementById('kpiReqEq');
+    if (reEl) reEl.textContent = '≈ ' + eqGb + ' GB';
+    const rtEl = document.getElementById('stReqTotal');
+    if (rtEl) rtEl.textContent = totalReq.toLocaleString() + ' req (10GB ≈ 10,240 req)';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.1.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.2.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1744,8 +2155,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.1.1');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.1.1');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.2.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.2.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 fs.mkdirSync('dist', { recursive: true });
 
-const VERSION = '7.1.1';
+const VERSION = '7.2.0';
 
 const sharedOptions = {
   entryPoints: ['src/index.ts'],

@@ -369,3 +369,38 @@ console.log('[PASS] v7.0.2 Anti-Abuse Zero-Leak Audit passed (0 exposed trigger 
 }
 
 console.log('\nALL MILI-PANEL TESTS PASSED.');
+
+// 3z. v7.2.0 Status Page Fire+Lightning intro, one-tap client import, /status smart UA auto-detect & live daily request counter
+{
+  const stRes = await worker.fetch(new Request(`https://mili.example.com/status/${user.username}`, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/130.0', 'Accept': 'text/html' }
+  }), env, ctx);
+  assert.equal(stRes.status, 200);
+  const stHtml = await stRes.text();
+  assert.ok(stHtml.includes('stSplash') && stHtml.includes('st-bolt-path'), 'Missing Fire & Lightning splash on status page');
+  assert.ok(stHtml.includes('@miliconfigbbot') && stHtml.includes('https://t.me/miliconfigbbot'), 'Missing @miliconfigbbot on status page');
+  assert.ok(stHtml.includes('data-copy=') && !stHtml.includes('onclick="cp("'), 'Broken onclick copy attribute detected');
+  assert.ok(stHtml.includes('v2rayng://install-config?url=') && stHtml.includes('hiddify://import/') && stHtml.includes('clash://install-config?url='), 'Missing one-tap deep-link import buttons');
+  assert.ok(stHtml.includes('مجموع مصرف کل پنل'), 'Missing panel-wide aggregated usage card on status page');
+
+  // Direct VPN client import of /status/:username URL
+  const stClientRes = await worker.fetch(new Request(`https://mili.example.com/status/${user.username}`, {
+    headers: { 'User-Agent': 'v2rayNG/1.9.10' }
+  }), env, ctx);
+  assert.equal(stClientRes.status, 200);
+  const stClientDecoded = Buffer.from(await stClientRes.text(), 'base64').toString('utf8');
+  assert.ok(stClientDecoded.includes('vless://'), '/status/:username did not auto-serve subscription for VPN client UA');
+
+  // Overview API live daily_requests & aggregated metrics
+  const ovRes = await worker.fetch(new Request('https://mili.example.com/api/overview', {
+    headers: { Cookie: cookieHeader }
+  }), env, ctx);
+  assert.equal(ovRes.status, 200);
+  const ovJson = await ovRes.json();
+  assert.equal(ovJson.version, '7.2.0');
+  assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
+  assert.equal(ovJson.daily_limit_requests, 100000);
+  assert.equal(ovJson.requests_per_gb, 1024);
+  assert.ok(ovJson.active_users >= 1 && ovJson.total_users >= 1, 'Expected top-level active_users & total_users');
+  console.log(`[PASS] v7.2.0 Status Page (Fire+Lightning splash, 1-tap import, /status auto-sub, @miliconfigbbot) & live daily_requests (${ovJson.daily_requests}/100K) verified`);
+}
