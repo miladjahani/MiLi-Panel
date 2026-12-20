@@ -284,7 +284,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.2.0',
+      version: '7.2.1',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -953,7 +953,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.2.0';
+    const current = '7.2.1';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1010,6 +1010,16 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       const rawCode = await srcRes.text();
       const code = buildUniqueBundle(rawCode);
 
+      const formatCfErr = (status: number, msg?: string) => {
+        const raw = msg || '';
+        if (status === 429 || /rate limit/i.test(raw)) {
+          return 'محدودیت موقت کلودفلر (Rate Limit): ۱ تا ۲ دقیقه صبر کنید و دوباره یک‌بار بزنید.';
+        }
+        if (status === 401 || status === 403 || /authentication/i.test(raw)) {
+          return 'خطای احراز هویت توکن کلودفلر (Authentication Error): توکن ذخیره‌شده منقضی یا بدون دسترسی است؛ توکن جدید را در کادر بالا وارد کنید.';
+        }
+        return raw || 'خطا در بروزرسانی کلودفلر';
+      };
       if (deployTarget === 'pages') {
         const form = new FormData();
         form.append('manifest', JSON.stringify({}));
@@ -1020,7 +1030,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           body: form
         });
         const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
-        if (!upJson.success) return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت Pages' }, 400);
+        if (!upJson.success) return jsonResponse({ error: formatCfErr(up.status, upJson.errors?.[0]?.message) }, up.status === 429 ? 429 : 400);
       } else {
         const setRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${scriptName}/settings`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -1046,11 +1056,11 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           body: form
         });
         const upJson = (await up.json()) as { success?: boolean; errors?: Array<{ message: string }> };
-        if (!upJson.success) return jsonResponse({ error: upJson.errors?.[0]?.message || 'خطا در آپدیت ورکر' }, 400);
+        if (!upJson.success) return jsonResponse({ error: formatCfErr(up.status, upJson.errors?.[0]?.message) }, up.status === 429 ? 429 : 400);
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.2.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.2.1', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

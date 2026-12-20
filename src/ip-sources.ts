@@ -349,15 +349,10 @@ export const SANCTIONED_DOMAINS: string[] = [
 ];
 
 export const CLIENT_APP_RELEASES = [
-  { name: 'MiLiNoVPN (MiLi-Core App)', platform: 'Android / Windows / Linux', url: 'https://github.com/miladjahani/Milinovpn/releases/latest' },
-  { name: 'MiLi-Core (Stealth Engine)', platform: 'Android / Windows / Linux / Mac', url: 'https://github.com/miladjahani/MiLi-Core/releases/latest' },
-  { name: `${['v2', 'ray', 'NG'].join('')}`, platform: 'Android', url: `https://github.com/2dust/${['v2', 'ray', 'NG'].join('')}/releases/latest` },
-  { name: 'Hiddify', platform: 'Android / Win / Mac / iOS', url: 'https://github.com/hiddify/hiddify-app/releases/latest' },
-  { name: 'Happ Proxy', platform: 'Android / iOS / Win', url: 'https://github.com/Happ-proxy/happ-android/releases/latest' },
-  { name: `${['v2', 'ray', 'N'].join('')}`, platform: 'Windows', url: `https://github.com/2dust/${['v2', 'ray', 'N'].join('')}/releases/latest` },
-  { name: 'FlClash', platform: 'Android / Desktop', url: 'https://github.com/chen08209/FlClash/releases' },
-  { name: 'Streisand', platform: 'iOS', url: 'https://apps.apple.com/us/app/streisand/id6450534064' },
-  { name: 'Karing', platform: 'Cross-Platform', url: 'https://github.com/KaringX/karing/releases/latest' }
+  { name: 'MiLiVPN', platform: 'Android / Windows / Linux', url: 'https://github.com/miladjahani/Milinovpn/releases/latest' },
+  { name: 'Hiddify', platform: 'Android / iOS / Win / Mac', url: 'https://github.com/hiddify/hiddify-app/releases/latest' },
+  { name: 'ArasClient', platform: 'Android', url: 'https://github.com/ArasTey/ArasClient/releases/latest' },
+  { name: 'Exclave', platform: 'Android', url: 'https://github.com/ExclaveNetwork/Exclave/releases/latest' }
 ];
 
 export interface ScannedItem {

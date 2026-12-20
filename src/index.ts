@@ -48,7 +48,7 @@ async function resolveUserByIdentifier(env: Env, identifier: string) {
 
 function isVpnClientUa(ua: string): boolean {
   const s = (ua || '').toLowerCase();
-  const pat = new RegExp('v2ray|xray|hiddify|clash|mihomo|stash|sing-?box|\\bsfa\\b|\\bsfi\\b|streisand|shadowrocket|happ|nekobox|nekoray|karing|v2box|flclash|loon|quantumult|surge|miliconfig|milinovpn|concord|dart/|okhttp|go-http-client|curl/', 'i');
+  const pat = new RegExp('v2ray|xray|hiddify|clash|mihomo|stash|sing-?box|\\bsfa\\b|\\bsfi\\b|streisand|shadowrocket|happ|nekobox|nekoray|karing|v2box|flclash|loon|quantumult|surge|miliconfig|milinovpn|milivpn|aras|exclave|sagernet|concord|dart/|okhttp|go-http-client|curl/', 'i');
   return pat.test(s);
 }
 

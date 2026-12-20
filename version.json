@@ -1,6 +1,6 @@
 {
-  "version": "7.2.0",
+  "version": "7.2.1",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
-  "notes": "v7.2.0: Cinematic lightweight Fire & Lightning Status Page, fixed one-tap client subscription import + /status smart client auto-detect, live daily Worker request counter (10GB ≈ 10,240 req) & panel-wide aggregated usage across all users, plus @miliconfigbbot integration"
+  "notes": "v7.2.1: Recommended clients standardized to MiLiVPN, Hiddify, ArasClient & Exclave across both Dashboard and Status Page, plus Exclave/ArasClient deep-link & UA auto-detect support"
 }

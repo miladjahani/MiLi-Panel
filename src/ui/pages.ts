@@ -104,7 +104,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.2.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.2.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -114,7 +114,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.2.0</span>
+          <span class="brand-name">MiLiOS v7.2.1</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -203,6 +203,7 @@ export function renderClientStatusPage(
   const dlClash = `clash://install-config?url=${encodeURIComponent(subClash)}&name=${encodeURIComponent(profileName)}`;
   const dlSingBox = `sing-box://import-remote-profile?url=${encodeURIComponent(subSing)}#${encodeURIComponent(profileName)}`;
   const dlHapp = `happ://add/${subBase}`;
+  const dlExclave = `sn://subscription?url=${encodeURIComponent(subBase)}&name=${encodeURIComponent(profileName)}`;
 
   const usedBytes = Number(user.used_bytes) || 0;
   const limitBytes = user.limit_gb > 0 ? user.limit_gb * 1073741824 : 0;
@@ -535,12 +536,12 @@ body.st-ready .st-prog-fill{transform:scaleX(1)}
       <button class="btn sm btn-prim" type="button" data-copy="${esc(subBase)}">${SVG.copy} کپی</button>
     </div>
     <div class="st-imp-grid">
-      <a class="st-imp-btn" href="${esc(dlV2rayNg)}"><span>v2rayNG</span><small>Android</small></a>
       <a class="st-imp-btn" href="${esc(dlHiddify)}"><span>Hiddify</span><small>All OS</small></a>
-      <a class="st-imp-btn" href="${esc(dlStreisand)}"><span>Streisand</span><small>iOS</small></a>
+      <a class="st-imp-btn" href="${esc(dlV2rayNg)}"><span>ArasClient / NG</span><small>Android</small></a>
+      <a class="st-imp-btn" href="${esc(dlExclave)}"><span>Exclave</span><small>Android</small></a>
       <a class="st-imp-btn" href="${esc(dlClash)}"><span>Clash / Mihomo</span><small>YAML</small></a>
       <a class="st-imp-btn" href="${esc(dlSingBox)}"><span>Sing-Box</span><small>SFA / SFI</small></a>
-      <a class="st-imp-btn" href="${esc(dlHapp)}"><span>Happ</span><small>iOS / Android</small></a>
+      <a class="st-imp-btn" href="${esc(dlStreisand)}"><span>Streisand / Happ</span><small>iOS</small></a>
     </div>
     <div class="st-copy-grid">
       <button class="btn btn-prim" type="button" data-copy="${esc(subBase)}">${SVG.copy} کپی لینک ساب</button>
@@ -550,8 +551,19 @@ body.st-ready .st-prog-fill{transform:scaleX(1)}
     </div>
   </section>
 
-  <!-- Card 5: Official Telegram Channel & Bot -->
+  <!-- Card 4.5: Recommended Clients Download -->
   <section class="st-card" style="--d:4">
+    <div class="st-sec-title">
+      <span>${SVG.download} دانلود کلاینت‌های پیشنهادی</span>
+      <span class="pill">Recommended</span>
+    </div>
+    <div class="app-grid">
+      ${CLIENT_APP_RELEASES.map((a) => `<a class="app-link" href="${esc(a.url)}" target="_blank" rel="noopener"><b>${esc(a.name)}</b><span>${esc(a.platform)}</span></a>`).join('')}
+    </div>
+  </section>
+
+  <!-- Card 5: Official Telegram Channel & Bot -->
+  <section class="st-card" style="--d:5">
     <div class="st-sec-title">
       <span>${SVG.send} پشتیبانی و ربات رسمی میلی</span>
       <span class="pill">Telegram</span>
@@ -568,7 +580,7 @@ body.st-ready .st-prog-fill{transform:scaleX(1)}
     </div>
   </section>
 
-  <div class="st-note st-card" style="--d:5;background:transparent;border:none;padding:4px">
+  <div class="st-note st-card" style="--d:6;background:transparent;border:none;padding:4px">
     لینک همین صفحه وضعیت نیز مستقیماً در کلاینت‌های v2rayNG، Hiddify، Clash و Sing-Box قابل ایمپورت است.
   </div>
 </main>
@@ -639,7 +651,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.2.0 | Edge Panel</title>
+<title>MiLiOS v7.2.1 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -651,7 +663,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.2.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.2.1 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -703,7 +715,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.2.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.2.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1159,10 +1171,14 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.2.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.2.1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
-      <button class="btn btn-prim" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
+      <div class="field">
+        <label>توکن کلودفلر جدید (اختیاری — فقط در صورت خطای Authentication)</label>
+        <input type="password" id="updTokenInput" class="mono" placeholder="cfat_... (خالی بگذارید تا از توکن ذخیره استفاده شود)" autocomplete="off">
+      </div>
+      <button class="btn btn-prim" id="updApplyBtn" type="button" onclick="applyEdgeUpdate()">${SVG.download}<span data-i18n="upd_apply">اعمال آپدیت خودکار روی کلودفلر</span></button>
     </div>
   </div>
 </div>
@@ -1552,7 +1568,7 @@ async function loadAll(){
     const rtEl = document.getElementById('stReqTotal');
     if (rtEl) rtEl.textContent = totalReq.toLocaleString() + ' req (10GB ≈ 10,240 req)';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.2.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.2.1 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2155,15 +2171,31 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.2.0');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.2.0');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.2.1');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.2.1');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){
-  toast('Updating edge worker...');
-  const r = await api('/api/update/apply', { method: 'POST' });
-  if (r.ok) { toast('Updated to v' + (r.version || 'latest')); setTimeout(() => location.reload(), 1200); }
-  else toast(r.error || 'Update requires CF_API_TOKEN');
+  const btn = document.getElementById('updApplyBtn');
+  if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  try {
+    toast('در حال بروزرسانی روی کلودفلر...');
+    const tokInp = document.getElementById('updTokenInput');
+    const cf_api_token = tokInp ? tokInp.value.trim() : '';
+    const r = await api('/api/update/apply', {
+      method: 'POST',
+      body: JSON.stringify(cf_api_token ? { cf_api_token } : {})
+    });
+    if (r.ok) {
+      toast('با موفقیت به نسخه v' + (r.version || 'latest') + ' آپدیت شد');
+      setTimeout(() => location.reload(), 1300);
+    } else {
+      toast(r.error || 'خطا در بروزرسانی — توکن کلودفلر را بررسی کنید');
+    }
+  } finally {
+    if (btn) setTimeout(() => { btn.disabled = false; }, 3000);
+  }
 }
 async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
 
