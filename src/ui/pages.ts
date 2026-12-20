@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.5.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.5.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.5.0</span>
+          <span class="brand-name">MiLiOS v7.5.1</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.5.0 | Edge Panel</title>
+<title>MiLiOS v7.5.1 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.5.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.5.1 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -718,7 +718,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.5.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.5.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1290,7 +1290,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.5.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.5.1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1349,9 +1349,9 @@ ${AI_TRAP_HTML_HEAD}
 <div class="toast" id="toast"></div>
 
 
-<!-- MODAL 8: 4-TAB PANEL SETTINGS STUDIO (CAMOUFLAGE, EDGETUNNEL PRO, CLOUDFLARE PLACEMENT, DIAGNOSTICS) -->
+<!-- MODAL 8: 4-TAB PANEL SETTINGS STUDIO (NATIVE MILIOS MOBILE-FIRST UI) -->
 <div class="modal-bg" id="panelSettingsModal" onclick="bgClose(event,'panelSettingsModal')">
-  <div class="modal-card" style="max-width:680px">
+  <div class="modal-card">
     <div class="modal-head">
       <div class="modal-title">${SVG.cog}<span data-i18n="ps_title">تنظیمات جامع MiLiOS</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('panelSettingsModal')">${SVG.close}</button>
@@ -1363,128 +1363,156 @@ ${AI_TRAP_HTML_HEAD}
         <button type="button" class="u-tab" data-pstab="cf" onclick="switchPsTab('cf')">کلودفلر و Placement</button>
         <button type="button" class="u-tab" data-pstab="diag" onclick="switchPsTab('diag')">عیب‌یابی و ابزارها</button>
       </div>
+
+      <!-- PS TAB 1: CAMOUFLAGE & SECURITY -->
       <div class="u-pane on" id="pspane-sec">
-        <div class="fg"><div class="fl">حالت استتار صفحه اصلی دامنه (/)</div><div id="psCamoMode"></div></div>
-        <div class="fg" id="psCamoUrlWrap" style="display:none"><div class="fl">آدرس سایت هدف برای پروکسی معکوس (Reverse Camouflage)</div><input class="fi" id="psCamoUrl" dir="ltr" placeholder="https://example.com"><div style="font-size:11px;color:var(--muted);margin-top:4px">بازدیدکنندگان عادی و اسکنرها محتوای زنده این سایت را روی دامنه شما می‌بینند.</div></div>
-        <div class="g2">
-          <div class="fg"><div class="fl">مسیر مخفی پنل مدیریت</div><input class="fi" id="psPanelPath" dir="ltr" placeholder="/mili"></div>
-          <div class="fg"><div class="fl">مسیر پایه لینک اشتراک</div><input class="fi" id="psSubPath" dir="ltr" placeholder="/sub"></div>
+        <div class="field">
+          <label>حالت استتار صفحه اصلی دامنه (/)</label>
+          <div class="m3-dd" id="dd-psCamoMode"></div>
         </div>
-        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">حالت ضدسوءاستفاده سخت‌گیرانه</div><div style="font-size:11px;color:var(--muted)">محافظت پیشرفته از مسیرها و هدرهای پاسخ در برابر شناسایی خودکار</div></div><button type="button" class="m3-sw" id="swPsStrict" onclick="toggleSwitch('swPsStrict')"></button></div>
-        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">فعال‌سازی سراسری API آی‌پی تمیز</div><div style="font-size:11px;color:var(--muted)">اجازه خواندن و بروزرسانی خودکار لیست آی‌پی از طریق /api/preferred-ips</div></div><button type="button" class="m3-sw" id="swPsPrefApi" onclick="toggleSwitch('swPsPrefApi')"></button></div>
-        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">مسدودسازی بات‌ها و اسکنرهای خودکار</div><div style="font-size:11px;color:var(--muted)">فیلتر کردن درخواست‌های مشکوک و ابزارهای پویشگر قبل از رسیدن به هسته</div></div><button type="button" class="m3-sw" id="swPsBlockScan" onclick="toggleSwitch('swPsBlockScan')"></button></div>
+        <div class="field" id="psCamoUrlWrap" style="display:none">
+          <label>آدرس سایت هدف (پروکسی معکوس)</label>
+          <input type="text" id="psCamoUrl" class="mono" dir="ltr" placeholder="https://example.com">
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>مسیر مخفی پنل مدیریت</label><input type="text" id="psPanelPath" class="mono" dir="ltr" placeholder="/mili"></div>
+          <div class="field"><label>مسیر پایه لینک اشتراک</label><input type="text" id="psSubPath" class="mono" dir="ltr" placeholder="/sub"></div>
+        </div>
+        <div class="sw-row">
+          <div><div style="font-size:12px;font-weight:600">حالت ضدسوءاستفاده سخت‌گیرانه</div><div style="font-size:10.5px;color:var(--muted)">محافظت از مسیرها و هدرهای پاسخ</div></div>
+          <button type="button" class="m3-sw" id="swPsStrict" onclick="toggleSwitch('swPsStrict')"></button>
+        </div>
+        <div class="sw-row">
+          <div><div style="font-size:12px;font-weight:600">فعال‌سازی سراسری API آی‌پی تمیز</div><div style="font-size:10.5px;color:var(--muted)">دسترسی به /api/preferred-ips</div></div>
+          <button type="button" class="m3-sw" id="swPsPrefApi" onclick="toggleSwitch('swPsPrefApi')"></button>
+        </div>
+        <div class="sw-row">
+          <div><div style="font-size:12px;font-weight:600">مسدودسازی بات‌ها و اسکنرها</div><div style="font-size:10.5px;color:var(--muted)">فیلتر درخواست‌های مشکوک پیش از هسته</div></div>
+          <button type="button" class="m3-sw" id="swPsBlockScan" onclick="toggleSwitch('swPsBlockScan')"></button>
+        </div>
       </div>
+
+      <!-- PS TAB 2: NETWORK & NAT64 -->
       <div class="u-pane" id="pspane-net">
-        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">پشتیبان هوشمند NAT64 (تبدیل IPv4 به IPv6)</div><div style="font-size:11px;color:var(--muted)">در صورت خطای اتصال مستقیم یا کلودفلری، مقصد را به‌طور خودکار از مسیر IPv6 NAT64 عبور می‌دهد</div></div><button type="button" class="m3-sw" id="swPsNat64" onclick="toggleSwitch('swPsNat64','psNat64Opts')"></button></div>
-        <div id="psNat64Opts" style="display:none;margin-bottom:10px"><div class="fg"><div class="fl">پیشوند NAT64 (IPv6 Prefix)</div><input class="fi" id="psNat64Prefix" dir="ltr" placeholder="2602:fc59:b0:64::"></div></div>
-        <div class="g2">
-          <div class="fg"><div class="fl">پیشوند نام نودها در سابسکریپشن</div><input class="fi" id="psNodePrefix" dir="ltr" placeholder="MiLi"></div>
-          <div class="fg"><div class="fl">بافر Early Data وب‌سوکت (ed=)</div><div id="psEarlyData"></div></div>
+        <div class="sw-row">
+          <div><div style="font-size:12px;font-weight:600">پشتیبان هوشمند NAT64 (IPv4 به IPv6)</div><div style="font-size:10.5px;color:var(--muted)">عبور خودکار از مسیر IPv6 در صورت خطای اتصال مستقیم</div></div>
+          <button type="button" class="m3-sw" id="swPsNat64" onclick="toggleSwitch('swPsNat64','psNat64Opts')"></button>
         </div>
-        <div class="g2">
-          <div class="fg"><div class="fl">سقف تعداد نود هر اشتراک</div><input class="fi" id="psMaxNodes" type="number" min="8" max="120" dir="ltr" placeholder="42"></div>
-          <div class="fg"><div class="fl">پورت‌های پیش‌فرض کاربران جدید</div><input class="fi" id="psDefPorts" dir="ltr" placeholder="443,8443,2053,2083"></div>
+        <div id="psNat64Opts" style="display:none">
+          <div class="field"><label>پیشوند NAT64 (IPv6 Prefix)</label><input type="text" id="psNat64Prefix" class="mono" dir="ltr" placeholder="2602:fc59:b0:64::"></div>
         </div>
-        <div class="g2">
-          <div class="fg"><div class="fl">کشور پیش‌فرض خروج</div><div id="psDefCountry"></div></div>
-          <div class="fg"><div class="fl">دامنه پیش‌فرض ECH</div><input class="fi" id="psEchDom" dir="ltr" placeholder="cloudflare-ech.com"></div>
+        <div class="form-grid">
+          <div class="field"><label>پیشوند نام نودها</label><input type="text" id="psNodePrefix" class="mono" dir="ltr" placeholder="MiLi"></div>
+          <div class="field"><label>بافر Early Data (ed=)</label><div class="m3-dd" id="dd-psEarlyData"></div></div>
+          <div class="field"><label>سقف تعداد نود هر اشتراک</label><input type="number" id="psMaxNodes" min="8" max="120" value="42"></div>
+          <div class="field"><label>پورت‌های پیش‌فرض</label><input type="text" id="psDefPorts" class="mono" dir="ltr" placeholder="443,8443,2053,2083"></div>
+          <div class="field"><label>کشور پیش‌فرض خروج</label><div class="m3-dd" id="dd-psDefCountry"></div></div>
+          <div class="field"><label>دامنه پیش‌فرض ECH</label><input type="text" id="psEchDom" class="mono" dir="ltr" placeholder="cloudflare-ech.com"></div>
+          <div class="field"><label>طول فرگمنت پیش‌فرض</label><input type="text" id="psFragLen" class="mono" dir="ltr" placeholder="10-20"></div>
+          <div class="field"><label>فاصله فرگمنت پیش‌فرض</label><input type="text" id="psFragInt" class="mono" dir="ltr" placeholder="10-20"></div>
         </div>
-        <div class="g2">
-          <div class="fg"><div class="fl">طول و فاصله فرگمنت پیش‌فرض</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="fi" id="psFragLen" dir="ltr" placeholder="10-20"><input class="fi" id="psFragInt" dir="ltr" placeholder="10-20"></div></div>
-          <div class="fg"><div class="fl">آدرس DoH پیش‌فرض</div><input class="fi" id="psDohUrl" dir="ltr" placeholder="https://cloudflare-dns.com/dns-query"></div>
-        </div>
-        <div class="fg"><div class="fl">لیست آی‌پی / دامنه تمیز پیش‌فرض (هر مورد در یک خط)</div><textarea class="fi" id="psDefIps" rows="3" dir="ltr" placeholder="104.16.x.x:443"></textarea></div>
+        <div class="field"><label>آدرس DoH پیش‌فرض</label><input type="text" id="psDohUrl" class="mono" dir="ltr" placeholder="https://cloudflare-dns.com/dns-query"></div>
+        <div class="field"><label>آی‌پی / دامنه تمیز پیش‌فرض (هر مورد در یک خط)</label><textarea id="psDefIps" class="mono" rows="3" dir="ltr" placeholder="104.16.x.x:443"></textarea></div>
       </div>
+
+      <!-- PS TAB 3: CLOUDFLARE & PLACEMENT -->
       <div class="u-pane" id="pspane-cf">
-        <div class="hg-card" style="margin-bottom:10px"><div class="hg-title"><span>اتصال API کلودفلر برای آپدیت خودکار و Placement</span><span class="hg-badge">امن و رمزنگاری‌شده</span></div><div class="hg-txt">اگر متغیرهای محیطی روی ورکر ست نکرده‌اید، مشخصات زیر را یک‌بار ذخیره کنید تا آپدیت ۱کلیکی هسته و تنظیم منطقه اجرای ورکر مستقیم از همین پنل کار کند.</div></div>
-        <div class="g2">
-          <div class="fg"><div class="fl">Cloudflare Account ID</div><input class="fi" id="psCfAcc" dir="ltr" placeholder="32-char Account ID"></div>
-          <div class="fg"><div class="fl">نام ورکر (Worker Script Name)</div><input class="fi" id="psCfWorker" dir="ltr" placeholder="my-worker-name"></div>
+        <div class="hg-card">
+          <div class="hg-title"><span>اتصال API کلودفلر</span><span class="hg-badge">آپدیت و Placement</span></div>
+          <div class="hg-txt">مشخصات زیر را یک‌بار ذخیره کنید تا آپدیت ۱کلیکی هسته و تنظیم منطقه اجرای ورکر مستقیماً از پنل انجام شود.</div>
         </div>
-        <div class="fg"><div class="fl">Cloudflare API Token (دسترسی Edit Workers)</div><input class="fi" id="psCfToken" type="password" dir="ltr" placeholder="برای تغییر، توکن جدید وارد کنید"></div>
-        <div class="hg-card" style="margin-top:10px">
-          <div class="hg-title"><span>مکان‌یابی هوشمند ورکر (Smart / Targeted Placement)</span><span class="hg-badge">کاهش پینگ</span></div>
-          <div class="g2" style="margin-top:8px">
-            <div class="fg" style="margin-bottom:0"><div class="fl">حالت اجرا</div><div id="psPlaceMode"></div></div>
-            <div class="fg" style="margin-bottom:0;display:none" id="psPlaceRegWrap"><div class="fl">منطقه هدف (Cloud Region)</div><div id="psPlaceRegion"></div></div>
+        <div class="form-grid">
+          <div class="field"><label>Cloudflare Account ID</label><input type="text" id="psCfAcc" class="mono" dir="ltr" placeholder="32-char Account ID"></div>
+          <div class="field"><label>نام ورکر (Worker Name)</label><input type="text" id="psCfWorker" class="mono" dir="ltr" placeholder="my-worker"></div>
+        </div>
+        <div class="field"><label>Cloudflare API Token (Edit Workers)</label><input type="password" id="psCfToken" class="mono" dir="ltr" placeholder="برای تغییر، توکن جدید وارد کنید"></div>
+        <div class="hg-card">
+          <div class="hg-title"><span>مکان‌یابی ورکر (Placement)</span><span class="hg-badge">کاهش پینگ</span></div>
+          <div class="form-grid" style="margin-top:6px">
+            <div class="field"><label>حالت اجرا</label><div class="m3-dd" id="dd-psPlaceMode"></div></div>
+            <div class="field" id="psPlaceRegWrap" style="display:none"><label>منطقه هدف</label><div class="m3-dd" id="dd-psPlaceRegion"></div></div>
           </div>
-          <button class="btn sm btn-prim" type="button" style="margin-top:10px;width:100%" onclick="applyCfPlacement()">${SVG.globe}<span>اعمال تنظیمات Placement روی کلودفلر</span></button>
+          <button class="btn sm btn-prim" type="button" style="margin-top:8px;width:100%" onclick="applyCfPlacement()">${SVG.globe}<span>اعمال Placement روی کلودفلر</span></button>
         </div>
       </div>
+
+      <!-- PS TAB 4: DIAGNOSTICS -->
       <div class="u-pane" id="pspane-diag">
         <div class="hg-card">
-          <div class="hg-title"><span>تست زنده سلامت هسته و دیتابیس</span><button class="btn sm" type="button" onclick="runLiveHealthDiag()">${SVG.refresh}<span>اجرای تست</span></button></div>
+          <div class="hg-title"><span>تست زنده سلامت هسته</span><button class="btn sm" type="button" onclick="runLiveHealthDiag()">${SVG.refresh}<span>تست</span></button></div>
           <div class="diag-box" id="psDiagBox">
-            <div class="diag-item"><div class="diag-lbl">وضعیت سرویس</div><div class="diag-val" id="dgStatus">--</div></div>
-            <div class="diag-item"><div class="diag-lbl">دیتاسنتر کلودفلر</div><div class="diag-val" id="dgColo">--</div></div>
-            <div class="diag-item"><div class="diag-lbl">ذخیره‌سازی</div><div class="diag-val" id="dgStore">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">وضعیت</div><div class="diag-val" id="dgStatus">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">دیتاسنتر</div><div class="diag-val" id="dgColo">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">دیتابیس</div><div class="diag-val" id="dgStore">--</div></div>
             <div class="diag-item"><div class="diag-lbl">پینگ API</div><div class="diag-val" id="dgLat">--</div></div>
           </div>
         </div>
-        <div class="ui-list" style="max-height:none;margin-top:10px">
-          <div class="ui-row"><span>راهنمای جامع ۶بخشی پنل</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openHelpGuideModal(event)">${SVG.help}<span>باز کردن راهنما</span></button></div>
-          <div class="ui-row"><span>پشتیبان‌گیری و بازیابی کامل دیتابیس (JSON)</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openModal('backupModal',event)">${SVG.db}<span>مدیریت بکاپ</span></button></div>
-          <div class="ui-row"><span>پاک‌سازی کش تنظیمات ظاهری مرورگر</span><button class="btn sm" type="button" onclick="localStorage.clear();toast('کش محلی پاک شد، صفحه بازخوانی می‌شود');setTimeout(()=>location.reload(),700)">${SVG.trash}<span>ریست ظاهر</span></button></div>
+        <div class="ui-list" style="max-height:none">
+          <div class="ui-row"><span>راهنمای جامع ۶بخشی</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openHelpGuideModal(event)">${SVG.help}<span>راهنما</span></button></div>
+          <div class="ui-row"><span>بکاپ و بازیابی دیتابیس</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openModal('backupModal',event)">${SVG.db}<span>بکاپ</span></button></div>
+          <div class="ui-row"><span>ریست کش ظاهری مرورگر</span><button class="btn sm" type="button" onclick="localStorage.clear();toast('کش محلی پاک شد');setTimeout(()=>location.reload(),700)">${SVG.trash}<span>ریست</span></button></div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:14px">
-        <button class="btn btn-prim" type="button" style="flex:1" onclick="savePanelSettings()">${SVG.check}<span>ذخیره تمام تنظیمات پنل</span></button>
-        <button class="btn" type="button" onclick="closeModal('panelSettingsModal')">بستن</button>
-      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn sm" type="button" onclick="closeModal('panelSettingsModal')">بستن</button>
+      <button class="btn sm btn-prim" type="button" onclick="savePanelSettings()">${SVG.check}<span>ذخیره تنظیمات</span></button>
     </div>
   </div>
 </div>
 
-<!-- MODAL 9: 6-TAB COMPLETE INTERACTIVE HELP GUIDE -->
+<!-- MODAL 9: 6-TAB COMPLETE INTERACTIVE HELP GUIDE (NATIVE MILIOS MOBILE-FIRST UI) -->
 <div class="modal-bg" id="helpGuideModal" onclick="bgClose(event,'helpGuideModal')">
-  <div class="modal-card" style="max-width:720px">
+  <div class="modal-card">
     <div class="modal-head">
-      <div class="modal-title">${SVG.help}<span>راهنمای جامع و تخصصی MiLiOS</span></div>
+      <div class="modal-title">${SVG.help}<span data-i18n="hg_title">راهنمای جامع MiLiOS</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('helpGuideModal')">${SVG.close}</button>
     </div>
     <div class="modal-body">
-      <div class="u-tabs" id="hgTabs" style="flex-wrap:wrap">
-        <button type="button" class="u-tab on" data-hgtab="dash" onclick="switchHgTab('dash')">۱. داشبورد و آمار</button>
-        <button type="button" class="u-tab" data-hgtab="users" onclick="switchHgTab('users')">۲. کاربران و وضعیت</button>
-        <button type="button" class="u-tab" data-hgtab="adv" onclick="switchHgTab('adv')">۳. تنظیمات پیشرفته</button>
-        <button type="button" class="u-tab" data-hgtab="net" onclick="switchHgTab('net')">۴. اسکنر و NAT64</button>
+      <div class="u-tabs" id="hgTabs">
+        <button type="button" class="u-tab on" data-hgtab="dash" onclick="switchHgTab('dash')">۱. داشبورد</button>
+        <button type="button" class="u-tab" data-hgtab="users" onclick="switchHgTab('users')">۲. کاربران</button>
+        <button type="button" class="u-tab" data-hgtab="adv" onclick="switchHgTab('adv')">۳. پیشرفته</button>
+        <button type="button" class="u-tab" data-hgtab="net" onclick="switchHgTab('net')">۴. NAT64 و اسکنر</button>
         <button type="button" class="u-tab" data-hgtab="sec" onclick="switchHgTab('sec')">۵. استتار و آپدیت</button>
-        <button type="button" class="u-tab" data-hgtab="fix" onclick="switchHgTab('fix')">۶. عیب‌یابی خطاها</button>
+        <button type="button" class="u-tab" data-hgtab="fix" onclick="switchHgTab('fix')">۶. رفع خطاها</button>
       </div>
       <div class="u-pane on" id="hgpane-dash"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>شمارنده ریکوئست روزانه کلودفلر (۱۰۰٬۰۰۰)</span><span class="hg-badge">مهم</span></div><div class="hg-txt">سقف پلن رایگان کلودفلر <b>۱۰۰٬۰۰۰ ریکوئست در روز</b> است که ساعت ۰۰:۰۰ UTC ریست می‌شود. در اتصال وب‌سوکت، هر اتصال فقط <b>۱ ریکوئست</b> محاسبه می‌شود (نه بر اساس حجم). به‌طور میانگین هر ۱۰ گیگابایت مصرف ترکیبی روزمره معادل حدود <b>۱۰٬۰۰۰ ریکوئست</b> است و با ۱۰۰ هزار ریکوئست معمولاً ۸۰ تا ۱۰۰ گیگابایت ترافیک روزانه پوشش داده می‌شود.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>مصرف کل کاربران و وضعیت دیتابیس</span><span class="hg-badge">زنده</span></div><div class="hg-txt">کارت <b>حجم مصرفی</b> در داشبورد و صفحه وضعیت، مجموع ترافیک مصرف‌شده توسط <b>همه کاربران پنل</b> را به‌صورت یکجا نشان می‌دهد. وضعیت <b>D1 / KV</b> نیز نوع دیتابیس متصل‌شده به ورکر را نمایش می‌دهد.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>منوی سه خط بالا (مرکز کنترل)</span><span class="hg-badge">دسترسی سریع</span></div><div class="hg-txt">از منوی سه خط در گوشه هدر به <b>تنظیمات جامع پنل</b>، <b>همین راهنمای ۶بخشی</b>، <b>تم‌ها و فونت</b>، <b>وب‌پروکسی تلگرام</b>، <b>بکاپ دیتابیس</b>، <b>تغییر رمز</b> و <b>آپدیت خودکار هسته</b> دسترسی فوری دارید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>سهمیه ۱۰۰٬۰۰۰ ریکوئست روزانه</span><span class="hg-badge">مهم</span></div><div class="hg-txt">سقف پلن رایگان کلودفلر <b>۱۰۰٬۰۰۰ ریکوئست در روز</b> است (ریست در ۰۰:۰۰ UTC). هر اتصال وب‌سوکت فقط <b>۱ ریکوئست</b> محاسبه می‌شود نه بر اساس حجم؛ میانگین هر ۱۰ گیگابایت مصرف عادی حدود <b>۱۰٬۰۰۰ ریکوئست</b> است.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>مصرف کل کاربران و دیتابیس</span><span class="hg-badge">زنده</span></div><div class="hg-txt">کارت <b>حجم مصرفی</b> در داشبورد و صفحه وضعیت مجموع مصرف همه کاربران پنل را نشان می‌دهد. وضعیت <b>D1 / KV</b> نوع ذخیره‌سازی متصل به ورکر را نمایش می‌دهد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>منوی سه خط بالا</span><span class="hg-badge">مرکز کنترل</span></div><div class="hg-txt">شامل <b>تنظیمات جامع پنل</b>، <b>راهنمای ۶بخشی</b>، <b>تم و فونت</b>، <b>وب‌پروکسی تلگرام</b>، <b>بکاپ</b>، <b>تغییر رمز</b> و <b>آپدیت هسته</b>.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-users"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>ساخت کاربر تکی، خودکار و گروهی</span><span class="hg-badge">مدیریت سریع</span></div><div class="hg-txt">در تب <b>کاربران</b> می‌توانید با یک کلیک کاربر خودکار بسازید، یا با دکمه <b>کاربر جدید</b> نام، حجم (گیگابایت)، مدت اعتبار (روز)، پروتکل و تنظیمات اختصاصی هر کاربر را مشخص کنید.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>صفحه وضعیت اختصاصی کاربر (/status/نام‌کاربر)</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">هر کاربر یک لینک صفحه وضعیت اختصاصی دارد که حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و دکمه‌های <b>افزودن خودکار با یک کلیک</b> برای کلاینت‌های پیشنهادی <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b> را نمایش می‌دهد. اگر همین لینک صفحه وضعیت را مستقیماً در کلاینت وارد کنید، پنل نوع کلاینت را هوشمند تشخیص می‌دهد.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>پشتیبانی و ربات رسمی</span><span class="hg-badge">@miliconfig</span></div><div class="hg-txt">کانال اطلاع‌رسانی <b>@miliconfig</b> و ربات تلگرام <b>@miliconfigbbot</b> در داشبورد و صفحه وضعیت کاربران در دسترس هستند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>ساخت و مدیریت کاربران</span><span class="hg-badge">سریع</span></div><div class="hg-txt">در تب <b>کاربران</b> امکان ساخت تکی، خودکار و گروهی، تعیین حجم (گیگابایت)، مدت اعتبار (روز)، تمدید و تنظیمات اختصاصی هر کاربر وجود دارد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>صفحه وضعیت (/status/نام‌کاربر)</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">نمایش حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و افزودن ۱کلیکی برای <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b>. وارد کردن مستقیم لینک صفحه وضعیت در کلاینت نیز خروجی متناسب را برمی‌گرداند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>کانال و ربات رسمی</span><span class="hg-badge">@miliconfig</span></div><div class="hg-txt">کانال <b>@miliconfig</b> و ربات <b>@miliconfigbbot</b> در داشبورد و صفحه وضعیت کاربران در دسترس هستند.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-adv"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>محافظت CPU رایگان (Free CPU)</span><span class="hg-badge warn">پیش‌فرض: خاموش</span></div><div class="hg-txt">در حالت عادی <b>خاموش</b> بگذارید تا سرعت دانلود و پایداری اتصال بالا بماند و ریکوئست کمتری مصرف شود. فقط برای کاربرانی که دانلود سنگین دارند یا اگر در کلودفلر خطای <b>1102</b> دیدید، روشن کنید تا هر اتصال در محدوده امن ۳۸۴ کیلوبایت کنترل شود.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>لیست آنلاین آی‌پی تمیز (با آدرس‌های مخفی)</span><span class="hg-badge">بروزرسانی خودکار</span></div><div class="hg-txt">با روشن کردن این کلید، هنگام آپدیت اشتراک کاربر، جدیدترین آی‌پی‌های تمیز از فهرست‌های آماده به‌صورت زنده دریافت و به کانفیگ‌ها اضافه می‌شوند؛ بدون اینکه آدرس منبع در ظاهر پنل نمایش داده شود.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>فیلتر منابع سابسکریپشن</span><span class="hg-badge">کنترل دقیق</span></div><div class="hg-txt">می‌توانید به تفکیک تعیین کنید در لینک اشتراک کاربر کدام منابع قرار بگیرند: <b>دامنه‌های لبه</b>، <b>آی‌پی‌های پایه/دستی</b> و <b>لیست آنلاین زنده</b>.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>فرگمنت، ECH، پدینگ و تمپلیت کلش/میهومو</span><span class="hg-badge">ضد‌فیلتر</span></div><div class="hg-txt"><b>TLS Fragment</b> بسته آغازین اتصال را تکه‌تکه می‌کند. <b>ECH</b> نام دامنه را رمزنگاری می‌کند. <b>پدینگ تصادفی</b> (<span class="hg-code">100-1000</span>) الگوی سایز بسته‌ها را مخفی می‌کند و <b>تمپلیت ECH کلش/میهومو</b> بلوک بومی <span class="hg-code">ech-opts</span> را در خروجی YAML تولید می‌کند.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>منطقه خروجی Worker و API آی‌پی تمیز</span><span class="hg-badge">حرفه‌ای</span></div><div class="hg-txt">با <b>انتخاب کشور خروجی</b> می‌توانید مسیر Failover یک کاربر را روی کشور مشخصی قفل کنید. با کلید <b>API آی‌پی تمیز</b> (پس از روشن کردن کلید سراسری در تنظیمات پنل)، اسکنرهای بیرونی می‌توانند از طریق <span class="hg-code">/api/preferred-ips</span> لیست آی‌پی کاربر را خودکار بروز کنند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>محافظت CPU رایگان (Free CPU)</span><span class="hg-badge warn">پیش‌فرض: خاموش</span></div><div class="hg-txt">در حالت عادی <b>خاموش</b> بگذارید تا سرعت دانلود و مصرف ریکوئست بهینه باشد. فقط در صورت مشاهده خطای <b>1102</b> یا برای کاربران با دانلود سنگین روشن کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>لیست آنلاین آی‌پی تمیز (مخفی)</span><span class="hg-badge">خودکار</span></div><div class="hg-txt">با روشن کردن آن، جدیدترین آی‌پی‌های تمیز از فهرست‌های آماده (با آدرس‌های مخفی در سرور) یا لینک دلخواه هنگام آپدیت اشتراک اضافه می‌شوند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>فیلتر منابع سابسکریپشن</span><span class="hg-badge">کنترل دقیق</span></div><div class="hg-txt">روشن و خاموش کردن مستقل <b>دامنه‌های لبه</b>، <b>آی‌پی‌های پایه/دستی</b> و <b>لیست آنلاین</b> در لینک اشتراک کاربر.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>فرگمنت، ECH، پدینگ و کلش/میهومو</span><span class="hg-badge">ضد‌فیلتر</span></div><div class="hg-txt"><b>TLS Fragment</b> بسته آغازین را تکه‌تکه می‌کند، <b>ECH</b> نام دامنه را رمزنگاری می‌کند، <b>پدینگ</b> (<span class="hg-code">100-1000</span>) سایز بسته‌ها را مخفی می‌کند و <b>تمپلیت کلش/میهومو</b> بلوک <span class="hg-code">ech-opts</span> را می‌سازد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>منطقه خروجی و API آی‌پی تمیز</span><span class="hg-badge">حرفه‌ای</span></div><div class="hg-txt">قفل کردن کشور Failover به تفکیک کاربر و بروزرسانی خودکار لیست آی‌پی از طریق <span class="hg-code">/api/preferred-ips</span> (پس از فعال‌سازی سراسری در تنظیمات پنل).</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-net"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>اسکنر داخلی آی‌پی تمیز</span><span class="hg-badge">تست پینگ زنده</span></div><div class="hg-txt">در تب <b>اسکنر</b> می‌توانید آی‌پی‌های تمیز کلودفلر را با اینترنت فعلی خود تست پینگ بگیرید و بهترین نتایج را با یک کلیک روی همه کاربران یا کاربر دلخواه اعمال کنید.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>چندلوکیشن و سپر ضدتحریم هوش مصنوعی</span><span class="hg-badge">۲۰ کشور</span></div><div class="hg-txt">در تب <b>چندلوکیشن</b>، استخر آدرس‌های خروجی در ۲۰ کشور مدیریت می‌شود. حالت <b>AUTO</b> به‌طور خودکار کشورهای تحریم‌شده را حذف می‌کند.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>پشتیبان NAT64 و بافر Early Data</span><span class="hg-badge">جدید v7.5</span></div><div class="hg-txt">در <b>تنظیمات جامع پنل ← شبکه و NAT64</b> می‌توانید قابلیت <b>NAT64</b> را روشن کنید تا در صورت خطای اتصال مستقیم به سایت‌های کلودفلری، ترافیک به‌صورت خودکار از طریق ترجمه IPv4 به IPv6 عبور کند. همچنین می‌توانید <b>پیشوند نام نودها</b>، <b>سقف تعداد نود</b> و <b>بافر Early Data</b> را برای کل پنل تنظیم کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>اسکنر داخلی آی‌پی تمیز</span><span class="hg-badge">پینگ زنده</span></div><div class="hg-txt">تست پینگ آی‌پی‌های تمیز با اینترنت فعلی و اعمال ۱کلیکی روی کاربران.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>چندلوکیشن و سپر ضدتحریم</span><span class="hg-badge">۲۰ کشور</span></div><div class="hg-txt">مدیریت استخر آدرس‌های ۲۰ کشور؛ حالت <b>AUTO</b> کشورهای تحریم‌شده را خودکار حذف می‌کند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>NAT64 و Early Data</span><span class="hg-badge">جدید</span></div><div class="hg-txt">در <b>تنظیمات جامع ← شبکه و NAT64</b> می‌توانید پشتیبان خودکار IPv6 NAT64، پیشوند نام نودها، سقف تعداد نود و بافر <span class="hg-code">ed=2560</span> را تنظیم کنید.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-sec"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>حالت‌های استتار صفحه اصلی (Camouflage)</span><span class="hg-badge">مخفی‌سازی</span></div><div class="hg-txt">صفحه اصلی دامنه (<span class="hg-code">/</span>) را می‌توان روی <b>صفحه وضعیت تمیز</b>، <b>وبلاگ فنی</b>، <b>صفحه پیش‌فرض سرور</b> یا <b>پروکسی معکوس سایت دلخواه</b> تنظیم کرد.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>تغییر مسیر پنل و اشتراک</span><span class="hg-badge">امنیت</span></div><div class="hg-txt">از تب اول <b>تنظیمات جامع پنل</b> می‌توانید مسیر ورود پنل (مثلاً <span class="hg-code">/mili</span>) و مسیر پایه لینک‌های اشتراک (مثلاً <span class="hg-code">/sub</span>) را تغییر دهید.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>آپدیت ۱کلیکی هسته (OTA) و Smart Placement</span><span class="hg-badge">کلودفلر</span></div><div class="hg-txt">در تب <b>کلودفلر و Placement</b> با وارد کردن Account ID، نام ورکر و API Token، هم آپدیت خودکار هسته کار می‌کند و هم می‌توانید اجرای ورکر را روی حالت <b>Smart Placement</b> یا منطقه ابری دلخواه قرار دهید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>حالت‌های استتار صفحه اصلی</span><span class="hg-badge">مخفی‌سازی</span></div><div class="hg-txt">تنظیم صفحه <span class="hg-code">/</span> روی صفحه وضعیت تمیز، وبلاگ فنی، صفحه وب‌سرور یا <b>پروکسی معکوس سایت دلخواه</b>.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>مسیر مخفی پنل و اشتراک</span><span class="hg-badge">امنیت</span></div><div class="hg-txt">تغییر <span class="hg-code">/mili</span> و <span class="hg-code">/sub</span> از تب اول تنظیمات جامع پنل.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>آپدیت OTA و Smart Placement</span><span class="hg-badge">کلودفلر</span></div><div class="hg-txt">ثبت Account ID، نام ورکر و API Token در تب کلودفلر برای آپدیت ۱کلیکی و انتخاب منطقه اجرای ورکر.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-fix"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>خطای Error 1034 (Edge IP Restricted)</span><span class="hg-badge err">شایع روی workers.dev</span></div><div class="hg-txt">زمانی رخ می‌دهد که با VPN کلودفلری یا DNS دستکاری‌شده وارد آدرس <span class="hg-code">*.workers.dev</span> می‌شوید. <b>راه‌حل:</b> سرور VPN گوشی را به یک سرور غیرکلودفلری عوض کنید یا یک <b>Custom Domain</b> به ورکر وصل کنید.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>خطای Error 1102 (CPU Time Limit)</span><span class="hg-badge warn">محدودیت پلن رایگان</span></div><div class="hg-txt">وقتی یک اتصال سنگین بیشتر از ۱۰ میلی‌ثانیه زمان CPU ورکر رایگان مصرف کند رخ می‌دهد. <b>راه‌حل:</b> در تنظیمات پیشرفته همان کاربر، کلید <b>Free CPU</b> را روشن کنید.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>خطای Error 1027 (اتمام سهمیه روزانه)</span><span class="hg-badge warn">سقف ۱۰۰٬۰۰۰</span></div><div class="hg-txt">به معنی تکمیل ۱۰۰٬۰۰۰ ریکوئست روزانه کلودفلر است و ساعت ۰۰:۰۰ UTC خودکار ریست می‌شود.</div></div>
-        <div class="hg-card"><div class="hg-title"><span>Authentication Error / Rate Limited (429) در آپدیت</span><span class="hg-badge err">آپدیت OTA</span></div><div class="hg-txt">خطای <b>Authentication</b> یعنی توکن <span class="hg-code">CF_API_TOKEN</span> معتبر نیست یا دسترسی Edit Workers ندارد. خطای <b>Rate Limited</b> به خاطر کلیک‌های پیاپی روی دکمه آپدیت است؛ ۲ تا ۳ دقیقه صبر کنید و یک‌بار امتحان کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Error 1034 (Edge IP Restricted)</span><span class="hg-badge err">workers.dev</span></div><div class="hg-txt">از تداخل VPN کلودفلری با <span class="hg-code">*.workers.dev</span> است. سرور VPN را به غیرکلودفلری عوض کنید یا <b>Custom Domain</b> وصل کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Error 1102 (CPU Time Limit)</span><span class="hg-badge warn">پلن رایگان</span></div><div class="hg-txt">در تنظیمات پیشرفته همان کاربر، کلید <b>Free CPU</b> را روشن کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Error 1027 (اتمام سهمیه روزانه)</span><span class="hg-badge warn">۱۰۰٬۰۰۰</span></div><div class="hg-txt">سقف ۱۰۰ هزار ریکوئست روزانه پر شده و ساعت ۰۰:۰۰ UTC خودکار ریست می‌شود.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Authentication / Rate Limited (429)</span><span class="hg-badge err">آپدیت OTA</span></div><div class="hg-txt">برای Authentication توکن معتبر Edit Workers وارد کنید؛ برای Rate Limited دو دقیقه صبر کرده و یک‌بار تلاش کنید.</div></div>
       </div></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-prim" type="button" onclick="closeModal('helpGuideModal')">متوجه شدم</button></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn sm btn-prim" type="button" onclick="closeModal('helpGuideModal')">متوجه شدم</button>
     </div>
   </div>
 </div>
@@ -1634,7 +1662,7 @@ const I18N = {
     create_user:'ایجاد کاربر', scan_start:'اسکن مخازن زنده', scan_hint:'آی‌پی‌های تمیز زنده از مخازن رسمی دریافت و به صورت لیست تعاملی نمایش داده می‌شوند.',
     multi_desc:'کشورهای دلخواه را انتخاب کنید؛ تمامی کشورهای انتخابی به‌صورت دقیق و بدون حذف وارد اشتراک می‌شوند.',
     multi_create:'ساخت کاربر چندلوکیشن', multi_save:'ذخیره پیش‌فرض پنل', multi_nodes:'نودهای زنده کشورهای انتخابی',
-    menu_title:'مرکز کنترل MiLiOS', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
+    menu_title:'مرکز کنترل MiLiOS', ps_title:'تنظیمات جامع MiLiOS', hg_title:'راهنمای جامع MiLiOS', opt_settings:'تنظیمات جامع پنل', opt_help:'راهنمای جامع (۶ بخش)', guide:'راهنما', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
     opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
     open:'باز کردن', change:'تغییر', check:'بررسی',
     ut_info:'مشخصات', ut_net:'پورت و عبور هوشمند', ut_proxy:'پروکسی و تحریم‌شکن', sanction_title:'موتور تحریم‌شکن (Anti-Sanction)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
@@ -1665,7 +1693,7 @@ const I18N = {
     create_user:'New User', scan_start:'Scan Live Sources', scan_hint:'Live clean Cloudflare endpoints fetched from upstream sources as an interactive list.',
     multi_desc:'Select desired countries; every selected country is guaranteed dedicated nodes in subscriptions.',
     multi_create:'Create Multi-Location User', multi_save:'Save Panel Default', multi_nodes:'Live Nodes for Selected Countries',
-    menu_title:'MiLiOS Control Center', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
+    menu_title:'MiLiOS Control Center', ps_title:'MiLiOS Panel Settings', hg_title:'MiLiOS Complete Guide', opt_settings:'Panel Settings Studio', opt_help:'Complete Guide (6 Tabs)', guide:'Guide', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
     opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
     open:'Open', change:'Change', check:'Check',
     ut_info:'Profile', ut_net:'Ports & Stealth', ut_proxy:'Proxy & Anti-Sanction', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
@@ -1831,7 +1859,7 @@ async function loadAll(){
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
-    document.getElementById('hdrSub').textContent = 'v7.5.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.5.1 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];

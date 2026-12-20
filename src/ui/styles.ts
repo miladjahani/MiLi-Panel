@@ -602,7 +602,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 }
 .modal-bg.open { opacity: 1; pointer-events: auto; }
 .modal-card {
-  width: min(560px, 100%); max-height: 88vh;
+  width: min(520px, calc(100vw - 28px)); max-width: 100%; max-height: 86vh;
   background: var(--surface-1);
   border: 0.5px solid var(--m-accent, var(--border-hi));
   border-radius: var(--r-card); overflow: hidden;
@@ -619,7 +619,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 }
 .modal-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
 .modal-title svg { width: 18px; height: 18px; color: var(--m-accent, var(--accent)); stroke-width: 1.9; }
-.modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.modal-body { padding: 12px 14px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 10px; }
 .modal-foot {
   display: flex; align-items: center; justify-content: flex-end; gap: 8px;
   padding: 10px 16px; border-top: 0.5px solid var(--border);
@@ -692,19 +692,54 @@ input:focus, textarea:focus { border-color: var(--accent); }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* v7.5.0 Help Guide & Settings Studio Cards */
-.hg-grid{display:grid;gap:10px}
-.hg-card{background:var(--surf2,rgba(255,255,255,.035));border:1px solid var(--bd,rgba(255,255,255,.08));border-radius:14px;padding:12px 14px;transition:border-color .18s ease}
-.hg-card:hover{border-color:color-mix(in srgb,var(--prim,#10b981) 42%,transparent)}
-.hg-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--fg)}
-.hg-badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--prim,#10b981) 16%,transparent);color:var(--prim,#10b981);white-space:nowrap}
-.hg-badge.warn{background:rgba(245,158,11,.16);color:#f59e0b}
-.hg-badge.err{background:rgba(239,68,68,.16);color:#ef4444}
-.hg-txt{font-size:12px;line-height:1.78;color:var(--muted)}
-.hg-txt b{color:var(--fg);font-weight:600}
-.hg-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(128,128,128,.14);color:var(--fg);direction:ltr;display:inline-block}
-.diag-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
-.diag-item{background:var(--surf2,rgba(255,255,255,.035));border:1px solid var(--bd,rgba(255,255,255,.08));border-radius:12px;padding:10px;text-align:center}
-.diag-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
-.diag-val{font-size:13.5px;font-weight:700;color:var(--fg);direction:ltr}
+/* v7.5.1 Help Guide & Settings Studio — Native MiLiOS Mobile-First UI */
+#panelSettingsModal .modal-card { --m-accent: var(--accent); }
+#helpGuideModal .modal-card { --m-accent: var(--c-theme, var(--accent)); }
+#panelSettingsModal .u-tabs, #helpGuideModal .u-tabs {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px;
+}
+#panelSettingsModal .u-tabs::-webkit-scrollbar, #helpGuideModal .u-tabs::-webkit-scrollbar { display: none; }
+#panelSettingsModal .u-tab, #helpGuideModal .u-tab {
+  flex: 0 0 auto; white-space: nowrap; font-size: calc(var(--fs, 13.5px) - 2px); padding: 6px 10px;
+}
+.hg-grid { display: flex; flex-direction: column; gap: 8px; }
+.hg-card {
+  background: var(--surface-2); border: 0.5px solid var(--border);
+  border-radius: 13px; padding: 10px 12px; transition: border-color .18s ease;
+}
+.hg-card:hover { border-color: color-mix(in srgb, var(--m-accent, var(--accent)) 45%, transparent); }
+.hg-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  font-size: calc(var(--fs, 13.5px) - 1px); font-weight: 700; margin-bottom: 5px; color: var(--text);
+}
+.hg-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--m-accent, var(--accent)) 16%, transparent);
+  color: var(--m-accent, var(--accent)); white-space: nowrap;
+}
+.hg-badge.warn { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+.hg-badge.err { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+.hg-txt { font-size: calc(var(--fs, 13.5px) - 1.8px); line-height: 1.72; color: var(--muted); word-break: break-word; }
+.hg-txt b { color: var(--text); font-weight: 600; }
+.hg-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+  padding: 1px 5px; border-radius: 5px; background: var(--surface-3, rgba(128,128,128,.16));
+  color: var(--text); direction: ltr; display: inline-block; max-width: 100%; overflow-wrap: anywhere;
+}
+.diag-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+.diag-item {
+  background: var(--surface-1); border: 0.5px solid var(--border);
+  border-radius: 11px; padding: 8px 6px; text-align: center; min-width: 0;
+}
+.diag-lbl { font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+.diag-val { font-size: calc(var(--fs, 13.5px) - 0.5px); font-weight: 700; color: var(--text); direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) {
+  .modal-bg { padding: 10px; }
+  .modal-card { width: calc(100vw - 24px); max-height: 85vh; }
+  .modal-head { padding: 10px 12px; }
+  .modal-title { font-size: calc(var(--fs, 13.5px) - 0.5px); }
+  .modal-body { padding: 10px 12px; gap: 9px; }
+  .modal-foot { padding: 9px 12px; }
+}
 `;
