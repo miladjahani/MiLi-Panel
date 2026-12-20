@@ -1057,7 +1057,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       'theme', 'camouflage_mode', 'camouflage_url', 'panel_path', 'sub_path',
       'default_proxy_country', 'default_clean_ips', 'default_ports', 'fragment_length',
       'fragment_interval', 'fragment_packets', 'ech_domain', 'doh_url', 'anti_abuse_strict',
-      'tg_proxy_enabled', 'tg_proxy_secret', 'cf_account_id', 'cf_api_token', 'worker_name'
+      'tg_proxy_enabled', 'tg_proxy_secret', 'cf_account_id', 'cf_api_token', 'worker_name',
+      'allow_preferred_api', 'nat64_enabled', 'nat64_prefix', 'ws_early_data', 'node_prefix', 'max_sub_nodes', 'block_scanners'
     ];
     const clean: Record<string, string> = {};
     for (const k of allowed) {

@@ -23,7 +23,13 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   cf_account_id: '',
   cf_api_token: '',
   worker_name: '',
-  allow_preferred_api: '0'
+  allow_preferred_api: '0',
+  nat64_enabled: '0',
+  nat64_prefix: '2602:fc59:b0:64::',
+  ws_early_data: '2560',
+  node_prefix: 'MiLi',
+  max_sub_nodes: '42',
+  block_scanners: '1'
 };
 
 // In-isolate safety caches & memory fallback (prevents Error 1101 when D1 is unbound)

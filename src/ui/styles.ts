@@ -691,4 +691,20 @@ input:focus, textarea:focus { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* v7.5.0 Help Guide & Settings Studio Cards */
+.hg-grid{display:grid;gap:10px}
+.hg-card{background:var(--surf2,rgba(255,255,255,.035));border:1px solid var(--bd,rgba(255,255,255,.08));border-radius:14px;padding:12px 14px;transition:border-color .18s ease}
+.hg-card:hover{border-color:color-mix(in srgb,var(--prim,#10b981) 42%,transparent)}
+.hg-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--fg)}
+.hg-badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--prim,#10b981) 16%,transparent);color:var(--prim,#10b981);white-space:nowrap}
+.hg-badge.warn{background:rgba(245,158,11,.16);color:#f59e0b}
+.hg-badge.err{background:rgba(239,68,68,.16);color:#ef4444}
+.hg-txt{font-size:12px;line-height:1.78;color:var(--muted)}
+.hg-txt b{color:var(--fg);font-weight:600}
+.hg-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(128,128,128,.14);color:var(--fg);direction:ltr;display:inline-block}
+.diag-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.diag-item{background:var(--surf2,rgba(255,255,255,.035));border:1px solid var(--bd,rgba(255,255,255,.08));border-radius:12px;padding:10px;text-align:center}
+.diag-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.diag-val{font-size:13.5px;font-weight:700;color:var(--fg);direction:ltr}
 `;

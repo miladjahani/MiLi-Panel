@@ -40,6 +40,9 @@ const SVG = {
   layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>',
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6L5.6 18.4"/></svg>',
+  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>',
   wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>',
   chev: '<svg class="m3-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>'
 };
@@ -104,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.4.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.5.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -114,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.4.0</span>
+          <span class="brand-name">MiLiOS v7.5.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -651,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.4.0 | Edge Panel</title>
+<title>MiLiOS v7.5.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -663,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.4.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.5.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -715,7 +718,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.4.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.5.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -833,6 +836,14 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="ui-list" style="max-height:none">
+        <div class="ui-row">
+          <span data-i18n="opt_settings">تنظیمات جامع پنل (استتار، شبکه، NAT64، کلودفلر)</span>
+          <button class="btn sm btn-prim" id="btnOpenPanelSettings" type="button" onclick="closeModal('ctrlDrawer');openPanelSettingsModal(event)">${SVG.cog}<span data-i18n="open">باز کردن</span></button>
+        </div>
+        <div class="ui-row">
+          <span data-i18n="opt_help">راهنمای جامع پنل (آموزش ریزبه‌ریز ۶ بخش)</span>
+          <button class="btn sm" style="color:var(--prim)" id="btnOpenHelpGuide" type="button" onclick="closeModal('ctrlDrawer');openHelpGuideModal(event)">${SVG.help}<span data-i18n="guide">راهنما</span></button>
+        </div>
         <div class="ui-row">
           <span data-i18n="opt_studio">ظاهر، تم‌ها و تنظیمات فونت</span>
           <button class="btn sm" style="color:var(--c-theme)" type="button" onclick="closeModal('ctrlDrawer');openThemeModal(event)">${SVG.palette}<span data-i18n="open">باز کردن</span></button>
@@ -1279,7 +1290,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.4.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.5.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1336,6 +1347,147 @@ ${AI_TRAP_HTML_HEAD}
 </div>
 
 <div class="toast" id="toast"></div>
+
+
+<!-- MODAL 8: 4-TAB PANEL SETTINGS STUDIO (CAMOUFLAGE, EDGETUNNEL PRO, CLOUDFLARE PLACEMENT, DIAGNOSTICS) -->
+<div class="modal-bg" id="panelSettingsModal" onclick="bgClose(event,'panelSettingsModal')">
+  <div class="modal-card" style="max-width:680px">
+    <div class="modal-head">
+      <div class="modal-title">${SVG.cog}<span data-i18n="ps_title">تنظیمات جامع MiLiOS</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('panelSettingsModal')">${SVG.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="u-tabs" id="psTabs">
+        <button type="button" class="u-tab on" data-pstab="sec" onclick="switchPsTab('sec')">استتار و امنیت</button>
+        <button type="button" class="u-tab" data-pstab="net" onclick="switchPsTab('net')">شبکه و NAT64</button>
+        <button type="button" class="u-tab" data-pstab="cf" onclick="switchPsTab('cf')">کلودفلر و Placement</button>
+        <button type="button" class="u-tab" data-pstab="diag" onclick="switchPsTab('diag')">عیب‌یابی و ابزارها</button>
+      </div>
+      <div class="u-pane on" id="pspane-sec">
+        <div class="fg"><div class="fl">حالت استتار صفحه اصلی دامنه (/)</div><div id="psCamoMode"></div></div>
+        <div class="fg" id="psCamoUrlWrap" style="display:none"><div class="fl">آدرس سایت هدف برای پروکسی معکوس (Reverse Camouflage)</div><input class="fi" id="psCamoUrl" dir="ltr" placeholder="https://example.com"><div style="font-size:11px;color:var(--muted);margin-top:4px">بازدیدکنندگان عادی و اسکنرها محتوای زنده این سایت را روی دامنه شما می‌بینند.</div></div>
+        <div class="g2">
+          <div class="fg"><div class="fl">مسیر مخفی پنل مدیریت</div><input class="fi" id="psPanelPath" dir="ltr" placeholder="/mili"></div>
+          <div class="fg"><div class="fl">مسیر پایه لینک اشتراک</div><input class="fi" id="psSubPath" dir="ltr" placeholder="/sub"></div>
+        </div>
+        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">حالت ضدسوءاستفاده سخت‌گیرانه</div><div style="font-size:11px;color:var(--muted)">محافظت پیشرفته از مسیرها و هدرهای پاسخ در برابر شناسایی خودکار</div></div><button type="button" class="m3-sw" id="swPsStrict" onclick="toggleSwitch('swPsStrict')"></button></div>
+        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">فعال‌سازی سراسری API آی‌پی تمیز</div><div style="font-size:11px;color:var(--muted)">اجازه خواندن و بروزرسانی خودکار لیست آی‌پی از طریق /api/preferred-ips</div></div><button type="button" class="m3-sw" id="swPsPrefApi" onclick="toggleSwitch('swPsPrefApi')"></button></div>
+        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">مسدودسازی بات‌ها و اسکنرهای خودکار</div><div style="font-size:11px;color:var(--muted)">فیلتر کردن درخواست‌های مشکوک و ابزارهای پویشگر قبل از رسیدن به هسته</div></div><button type="button" class="m3-sw" id="swPsBlockScan" onclick="toggleSwitch('swPsBlockScan')"></button></div>
+      </div>
+      <div class="u-pane" id="pspane-net">
+        <div class="sw-row"><div><div style="font-size:12.5px;font-weight:600">پشتیبان هوشمند NAT64 (تبدیل IPv4 به IPv6)</div><div style="font-size:11px;color:var(--muted)">در صورت خطای اتصال مستقیم یا کلودفلری، مقصد را به‌طور خودکار از مسیر IPv6 NAT64 عبور می‌دهد</div></div><button type="button" class="m3-sw" id="swPsNat64" onclick="toggleSwitch('swPsNat64','psNat64Opts')"></button></div>
+        <div id="psNat64Opts" style="display:none;margin-bottom:10px"><div class="fg"><div class="fl">پیشوند NAT64 (IPv6 Prefix)</div><input class="fi" id="psNat64Prefix" dir="ltr" placeholder="2602:fc59:b0:64::"></div></div>
+        <div class="g2">
+          <div class="fg"><div class="fl">پیشوند نام نودها در سابسکریپشن</div><input class="fi" id="psNodePrefix" dir="ltr" placeholder="MiLi"></div>
+          <div class="fg"><div class="fl">بافر Early Data وب‌سوکت (ed=)</div><div id="psEarlyData"></div></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><div class="fl">سقف تعداد نود هر اشتراک</div><input class="fi" id="psMaxNodes" type="number" min="8" max="120" dir="ltr" placeholder="42"></div>
+          <div class="fg"><div class="fl">پورت‌های پیش‌فرض کاربران جدید</div><input class="fi" id="psDefPorts" dir="ltr" placeholder="443,8443,2053,2083"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><div class="fl">کشور پیش‌فرض خروج</div><div id="psDefCountry"></div></div>
+          <div class="fg"><div class="fl">دامنه پیش‌فرض ECH</div><input class="fi" id="psEchDom" dir="ltr" placeholder="cloudflare-ech.com"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><div class="fl">طول و فاصله فرگمنت پیش‌فرض</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="fi" id="psFragLen" dir="ltr" placeholder="10-20"><input class="fi" id="psFragInt" dir="ltr" placeholder="10-20"></div></div>
+          <div class="fg"><div class="fl">آدرس DoH پیش‌فرض</div><input class="fi" id="psDohUrl" dir="ltr" placeholder="https://cloudflare-dns.com/dns-query"></div>
+        </div>
+        <div class="fg"><div class="fl">لیست آی‌پی / دامنه تمیز پیش‌فرض (هر مورد در یک خط)</div><textarea class="fi" id="psDefIps" rows="3" dir="ltr" placeholder="104.16.x.x:443"></textarea></div>
+      </div>
+      <div class="u-pane" id="pspane-cf">
+        <div class="hg-card" style="margin-bottom:10px"><div class="hg-title"><span>اتصال API کلودفلر برای آپدیت خودکار و Placement</span><span class="hg-badge">امن و رمزنگاری‌شده</span></div><div class="hg-txt">اگر متغیرهای محیطی روی ورکر ست نکرده‌اید، مشخصات زیر را یک‌بار ذخیره کنید تا آپدیت ۱کلیکی هسته و تنظیم منطقه اجرای ورکر مستقیم از همین پنل کار کند.</div></div>
+        <div class="g2">
+          <div class="fg"><div class="fl">Cloudflare Account ID</div><input class="fi" id="psCfAcc" dir="ltr" placeholder="32-char Account ID"></div>
+          <div class="fg"><div class="fl">نام ورکر (Worker Script Name)</div><input class="fi" id="psCfWorker" dir="ltr" placeholder="my-worker-name"></div>
+        </div>
+        <div class="fg"><div class="fl">Cloudflare API Token (دسترسی Edit Workers)</div><input class="fi" id="psCfToken" type="password" dir="ltr" placeholder="برای تغییر، توکن جدید وارد کنید"></div>
+        <div class="hg-card" style="margin-top:10px">
+          <div class="hg-title"><span>مکان‌یابی هوشمند ورکر (Smart / Targeted Placement)</span><span class="hg-badge">کاهش پینگ</span></div>
+          <div class="g2" style="margin-top:8px">
+            <div class="fg" style="margin-bottom:0"><div class="fl">حالت اجرا</div><div id="psPlaceMode"></div></div>
+            <div class="fg" style="margin-bottom:0;display:none" id="psPlaceRegWrap"><div class="fl">منطقه هدف (Cloud Region)</div><div id="psPlaceRegion"></div></div>
+          </div>
+          <button class="btn sm btn-prim" type="button" style="margin-top:10px;width:100%" onclick="applyCfPlacement()">${SVG.globe}<span>اعمال تنظیمات Placement روی کلودفلر</span></button>
+        </div>
+      </div>
+      <div class="u-pane" id="pspane-diag">
+        <div class="hg-card">
+          <div class="hg-title"><span>تست زنده سلامت هسته و دیتابیس</span><button class="btn sm" type="button" onclick="runLiveHealthDiag()">${SVG.refresh}<span>اجرای تست</span></button></div>
+          <div class="diag-box" id="psDiagBox">
+            <div class="diag-item"><div class="diag-lbl">وضعیت سرویس</div><div class="diag-val" id="dgStatus">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">دیتاسنتر کلودفلر</div><div class="diag-val" id="dgColo">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">ذخیره‌سازی</div><div class="diag-val" id="dgStore">--</div></div>
+            <div class="diag-item"><div class="diag-lbl">پینگ API</div><div class="diag-val" id="dgLat">--</div></div>
+          </div>
+        </div>
+        <div class="ui-list" style="max-height:none;margin-top:10px">
+          <div class="ui-row"><span>راهنمای جامع ۶بخشی پنل</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openHelpGuideModal(event)">${SVG.help}<span>باز کردن راهنما</span></button></div>
+          <div class="ui-row"><span>پشتیبان‌گیری و بازیابی کامل دیتابیس (JSON)</span><button class="btn sm" type="button" onclick="closeModal('panelSettingsModal');openModal('backupModal',event)">${SVG.db}<span>مدیریت بکاپ</span></button></div>
+          <div class="ui-row"><span>پاک‌سازی کش تنظیمات ظاهری مرورگر</span><button class="btn sm" type="button" onclick="localStorage.clear();toast('کش محلی پاک شد، صفحه بازخوانی می‌شود');setTimeout(()=>location.reload(),700)">${SVG.trash}<span>ریست ظاهر</span></button></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-prim" type="button" style="flex:1" onclick="savePanelSettings()">${SVG.check}<span>ذخیره تمام تنظیمات پنل</span></button>
+        <button class="btn" type="button" onclick="closeModal('panelSettingsModal')">بستن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 9: 6-TAB COMPLETE INTERACTIVE HELP GUIDE -->
+<div class="modal-bg" id="helpGuideModal" onclick="bgClose(event,'helpGuideModal')">
+  <div class="modal-card" style="max-width:720px">
+    <div class="modal-head">
+      <div class="modal-title">${SVG.help}<span>راهنمای جامع و تخصصی MiLiOS</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('helpGuideModal')">${SVG.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="u-tabs" id="hgTabs" style="flex-wrap:wrap">
+        <button type="button" class="u-tab on" data-hgtab="dash" onclick="switchHgTab('dash')">۱. داشبورد و آمار</button>
+        <button type="button" class="u-tab" data-hgtab="users" onclick="switchHgTab('users')">۲. کاربران و وضعیت</button>
+        <button type="button" class="u-tab" data-hgtab="adv" onclick="switchHgTab('adv')">۳. تنظیمات پیشرفته</button>
+        <button type="button" class="u-tab" data-hgtab="net" onclick="switchHgTab('net')">۴. اسکنر و NAT64</button>
+        <button type="button" class="u-tab" data-hgtab="sec" onclick="switchHgTab('sec')">۵. استتار و آپدیت</button>
+        <button type="button" class="u-tab" data-hgtab="fix" onclick="switchHgTab('fix')">۶. عیب‌یابی خطاها</button>
+      </div>
+      <div class="u-pane on" id="hgpane-dash"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>شمارنده ریکوئست روزانه کلودفلر (۱۰۰٬۰۰۰)</span><span class="hg-badge">مهم</span></div><div class="hg-txt">سقف پلن رایگان کلودفلر <b>۱۰۰٬۰۰۰ ریکوئست در روز</b> است که ساعت ۰۰:۰۰ UTC ریست می‌شود. در اتصال وب‌سوکت، هر اتصال فقط <b>۱ ریکوئست</b> محاسبه می‌شود (نه بر اساس حجم). به‌طور میانگین هر ۱۰ گیگابایت مصرف ترکیبی روزمره معادل حدود <b>۱۰٬۰۰۰ ریکوئست</b> است و با ۱۰۰ هزار ریکوئست معمولاً ۸۰ تا ۱۰۰ گیگابایت ترافیک روزانه پوشش داده می‌شود.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>مصرف کل کاربران و وضعیت دیتابیس</span><span class="hg-badge">زنده</span></div><div class="hg-txt">کارت <b>حجم مصرفی</b> در داشبورد و صفحه وضعیت، مجموع ترافیک مصرف‌شده توسط <b>همه کاربران پنل</b> را به‌صورت یکجا نشان می‌دهد. وضعیت <b>D1 / KV</b> نیز نوع دیتابیس متصل‌شده به ورکر را نمایش می‌دهد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>منوی سه خط بالا (مرکز کنترل)</span><span class="hg-badge">دسترسی سریع</span></div><div class="hg-txt">از منوی سه خط در گوشه هدر به <b>تنظیمات جامع پنل</b>، <b>همین راهنمای ۶بخشی</b>، <b>تم‌ها و فونت</b>، <b>وب‌پروکسی تلگرام</b>، <b>بکاپ دیتابیس</b>، <b>تغییر رمز</b> و <b>آپدیت خودکار هسته</b> دسترسی فوری دارید.</div></div>
+      </div></div>
+      <div class="u-pane" id="hgpane-users"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>ساخت کاربر تکی، خودکار و گروهی</span><span class="hg-badge">مدیریت سریع</span></div><div class="hg-txt">در تب <b>کاربران</b> می‌توانید با یک کلیک کاربر خودکار بسازید، یا با دکمه <b>کاربر جدید</b> نام، حجم (گیگابایت)، مدت اعتبار (روز)، پروتکل و تنظیمات اختصاصی هر کاربر را مشخص کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>صفحه وضعیت اختصاصی کاربر (/status/نام‌کاربر)</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">هر کاربر یک لینک صفحه وضعیت اختصاصی دارد که حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و دکمه‌های <b>افزودن خودکار با یک کلیک</b> برای کلاینت‌های پیشنهادی <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b> را نمایش می‌دهد. اگر همین لینک صفحه وضعیت را مستقیماً در کلاینت وارد کنید، پنل نوع کلاینت را هوشمند تشخیص می‌دهد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>پشتیبانی و ربات رسمی</span><span class="hg-badge">@miliconfig</span></div><div class="hg-txt">کانال اطلاع‌رسانی <b>@miliconfig</b> و ربات تلگرام <b>@miliconfigbbot</b> در داشبورد و صفحه وضعیت کاربران در دسترس هستند.</div></div>
+      </div></div>
+      <div class="u-pane" id="hgpane-adv"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>محافظت CPU رایگان (Free CPU)</span><span class="hg-badge warn">پیش‌فرض: خاموش</span></div><div class="hg-txt">در حالت عادی <b>خاموش</b> بگذارید تا سرعت دانلود و پایداری اتصال بالا بماند و ریکوئست کمتری مصرف شود. فقط برای کاربرانی که دانلود سنگین دارند یا اگر در کلودفلر خطای <b>1102</b> دیدید، روشن کنید تا هر اتصال در محدوده امن ۳۸۴ کیلوبایت کنترل شود.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>لیست آنلاین آی‌پی تمیز (با آدرس‌های مخفی)</span><span class="hg-badge">بروزرسانی خودکار</span></div><div class="hg-txt">با روشن کردن این کلید، هنگام آپدیت اشتراک کاربر، جدیدترین آی‌پی‌های تمیز از فهرست‌های آماده به‌صورت زنده دریافت و به کانفیگ‌ها اضافه می‌شوند؛ بدون اینکه آدرس منبع در ظاهر پنل نمایش داده شود.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>فیلتر منابع سابسکریپشن</span><span class="hg-badge">کنترل دقیق</span></div><div class="hg-txt">می‌توانید به تفکیک تعیین کنید در لینک اشتراک کاربر کدام منابع قرار بگیرند: <b>دامنه‌های لبه</b>، <b>آی‌پی‌های پایه/دستی</b> و <b>لیست آنلاین زنده</b>.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>فرگمنت، ECH، پدینگ و تمپلیت کلش/میهومو</span><span class="hg-badge">ضد‌فیلتر</span></div><div class="hg-txt"><b>TLS Fragment</b> بسته آغازین اتصال را تکه‌تکه می‌کند. <b>ECH</b> نام دامنه را رمزنگاری می‌کند. <b>پدینگ تصادفی</b> (<span class="hg-code">100-1000</span>) الگوی سایز بسته‌ها را مخفی می‌کند و <b>تمپلیت ECH کلش/میهومو</b> بلوک بومی <span class="hg-code">ech-opts</span> را در خروجی YAML تولید می‌کند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>منطقه خروجی Worker و API آی‌پی تمیز</span><span class="hg-badge">حرفه‌ای</span></div><div class="hg-txt">با <b>انتخاب کشور خروجی</b> می‌توانید مسیر Failover یک کاربر را روی کشور مشخصی قفل کنید. با کلید <b>API آی‌پی تمیز</b> (پس از روشن کردن کلید سراسری در تنظیمات پنل)، اسکنرهای بیرونی می‌توانند از طریق <span class="hg-code">/api/preferred-ips</span> لیست آی‌پی کاربر را خودکار بروز کنند.</div></div>
+      </div></div>
+      <div class="u-pane" id="hgpane-net"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>اسکنر داخلی آی‌پی تمیز</span><span class="hg-badge">تست پینگ زنده</span></div><div class="hg-txt">در تب <b>اسکنر</b> می‌توانید آی‌پی‌های تمیز کلودفلر را با اینترنت فعلی خود تست پینگ بگیرید و بهترین نتایج را با یک کلیک روی همه کاربران یا کاربر دلخواه اعمال کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>چندلوکیشن و سپر ضدتحریم هوش مصنوعی</span><span class="hg-badge">۲۰ کشور</span></div><div class="hg-txt">در تب <b>چندلوکیشن</b>، استخر آدرس‌های خروجی در ۲۰ کشور مدیریت می‌شود. حالت <b>AUTO</b> به‌طور خودکار کشورهای تحریم‌شده را حذف می‌کند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>پشتیبان NAT64 و بافر Early Data</span><span class="hg-badge">جدید v7.5</span></div><div class="hg-txt">در <b>تنظیمات جامع پنل ← شبکه و NAT64</b> می‌توانید قابلیت <b>NAT64</b> را روشن کنید تا در صورت خطای اتصال مستقیم به سایت‌های کلودفلری، ترافیک به‌صورت خودکار از طریق ترجمه IPv4 به IPv6 عبور کند. همچنین می‌توانید <b>پیشوند نام نودها</b>، <b>سقف تعداد نود</b> و <b>بافر Early Data</b> را برای کل پنل تنظیم کنید.</div></div>
+      </div></div>
+      <div class="u-pane" id="hgpane-sec"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>حالت‌های استتار صفحه اصلی (Camouflage)</span><span class="hg-badge">مخفی‌سازی</span></div><div class="hg-txt">صفحه اصلی دامنه (<span class="hg-code">/</span>) را می‌توان روی <b>صفحه وضعیت تمیز</b>، <b>وبلاگ فنی</b>، <b>صفحه پیش‌فرض سرور</b> یا <b>پروکسی معکوس سایت دلخواه</b> تنظیم کرد.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>تغییر مسیر پنل و اشتراک</span><span class="hg-badge">امنیت</span></div><div class="hg-txt">از تب اول <b>تنظیمات جامع پنل</b> می‌توانید مسیر ورود پنل (مثلاً <span class="hg-code">/mili</span>) و مسیر پایه لینک‌های اشتراک (مثلاً <span class="hg-code">/sub</span>) را تغییر دهید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>آپدیت ۱کلیکی هسته (OTA) و Smart Placement</span><span class="hg-badge">کلودفلر</span></div><div class="hg-txt">در تب <b>کلودفلر و Placement</b> با وارد کردن Account ID، نام ورکر و API Token، هم آپدیت خودکار هسته کار می‌کند و هم می‌توانید اجرای ورکر را روی حالت <b>Smart Placement</b> یا منطقه ابری دلخواه قرار دهید.</div></div>
+      </div></div>
+      <div class="u-pane" id="hgpane-fix"><div class="hg-grid">
+        <div class="hg-card"><div class="hg-title"><span>خطای Error 1034 (Edge IP Restricted)</span><span class="hg-badge err">شایع روی workers.dev</span></div><div class="hg-txt">زمانی رخ می‌دهد که با VPN کلودفلری یا DNS دستکاری‌شده وارد آدرس <span class="hg-code">*.workers.dev</span> می‌شوید. <b>راه‌حل:</b> سرور VPN گوشی را به یک سرور غیرکلودفلری عوض کنید یا یک <b>Custom Domain</b> به ورکر وصل کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>خطای Error 1102 (CPU Time Limit)</span><span class="hg-badge warn">محدودیت پلن رایگان</span></div><div class="hg-txt">وقتی یک اتصال سنگین بیشتر از ۱۰ میلی‌ثانیه زمان CPU ورکر رایگان مصرف کند رخ می‌دهد. <b>راه‌حل:</b> در تنظیمات پیشرفته همان کاربر، کلید <b>Free CPU</b> را روشن کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>خطای Error 1027 (اتمام سهمیه روزانه)</span><span class="hg-badge warn">سقف ۱۰۰٬۰۰۰</span></div><div class="hg-txt">به معنی تکمیل ۱۰۰٬۰۰۰ ریکوئست روزانه کلودفلر است و ساعت ۰۰:۰۰ UTC خودکار ریست می‌شود.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Authentication Error / Rate Limited (429) در آپدیت</span><span class="hg-badge err">آپدیت OTA</span></div><div class="hg-txt">خطای <b>Authentication</b> یعنی توکن <span class="hg-code">CF_API_TOKEN</span> معتبر نیست یا دسترسی Edit Workers ندارد. خطای <b>Rate Limited</b> به خاطر کلیک‌های پیاپی روی دکمه آپدیت است؛ ۲ تا ۳ دقیقه صبر کنید و یک‌بار امتحان کنید.</div></div>
+      </div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-prim" type="button" onclick="closeModal('helpGuideModal')">متوجه شدم</button></div>
+    </div>
+  </div>
+</div>
 
 <script>
 ${BG_AND_FX_SCRIPT}
@@ -1679,7 +1831,7 @@ async function loadAll(){
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
-    document.getElementById('hdrSub').textContent = 'v7.4.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.5.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2372,6 +2524,100 @@ async function applyEdgeUpdate(){
 async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
 
 /* Mount All Custom Dropdowns & Initialize */
+
+function switchPsTab(tab){
+  document.querySelectorAll('#psTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.pstab === tab));
+  document.querySelectorAll('#panelSettingsModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'pspane-' + tab));
+  if (tab === 'diag') runLiveHealthDiag();
+}
+function switchHgTab(tab){
+  document.querySelectorAll('#hgTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.hgtab === tab));
+  document.querySelectorAll('#helpGuideModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'hgpane-' + tab));
+}
+function openHelpGuideModal(ev, tab){ switchHgTab(tab || 'dash'); openModal('helpGuideModal', ev); }
+async function openPanelSettingsModal(ev){
+  switchPsTab('sec');
+  openModal('panelSettingsModal', ev);
+  try {
+    const r = await api('/api/settings');
+    const st = (r && r.settings) || {};
+    setDD('psCamoMode', st.camouflage_mode || 'status');
+    const cw = document.getElementById('psCamoUrlWrap');
+    if (cw) cw.style.display = (st.camouflage_mode === 'proxy') ? '' : 'none';
+    document.getElementById('psCamoUrl').value = st.camouflage_url || '';
+    document.getElementById('psPanelPath').value = st.panel_path || '/mili';
+    document.getElementById('psSubPath').value = st.sub_path || '/sub';
+    toggleSwitch('swPsStrict', null, st.anti_abuse_strict !== '0');
+    toggleSwitch('swPsPrefApi', null, st.allow_preferred_api === '1');
+    toggleSwitch('swPsBlockScan', null, st.block_scanners !== '0');
+    toggleSwitch('swPsNat64', 'psNat64Opts', st.nat64_enabled === '1');
+    document.getElementById('psNat64Prefix').value = st.nat64_prefix || '2602:fc59:b0:64::';
+    document.getElementById('psNodePrefix').value = st.node_prefix || 'MiLi';
+    setDD('psEarlyData', st.ws_early_data ?? '2560');
+    document.getElementById('psMaxNodes').value = st.max_sub_nodes || '42';
+    document.getElementById('psDefPorts').value = st.default_ports || '443,8443,2053,2083';
+    setDD('psDefCountry', st.default_proxy_country || 'AUTO');
+    document.getElementById('psEchDom').value = st.ech_domain || 'cloudflare-ech.com';
+    document.getElementById('psFragLen').value = st.fragment_length || '10-20';
+    document.getElementById('psFragInt').value = st.fragment_interval || '10-20';
+    document.getElementById('psDohUrl').value = st.doh_url || 'https://cloudflare-dns.com/dns-query';
+    document.getElementById('psDefIps').value = st.default_clean_ips || '';
+    document.getElementById('psCfAcc').value = st.cf_account_id || '';
+    document.getElementById('psCfWorker').value = st.worker_name || '';
+    document.getElementById('psCfToken').value = st.cf_api_token || '';
+  } catch (e) { toast(e.message || 'خطا در بارگذاری تنظیمات', true); }
+}
+async function savePanelSettings(){
+  const payload = {
+    camouflage_mode: getDD('psCamoMode') || 'status',
+    camouflage_url: document.getElementById('psCamoUrl').value.trim(),
+    panel_path: document.getElementById('psPanelPath').value.trim() || '/mili',
+    sub_path: document.getElementById('psSubPath').value.trim() || '/sub',
+    anti_abuse_strict: document.getElementById('swPsStrict').classList.contains('on') ? '1' : '0',
+    allow_preferred_api: document.getElementById('swPsPrefApi').classList.contains('on') ? '1' : '0',
+    block_scanners: document.getElementById('swPsBlockScan').classList.contains('on') ? '1' : '0',
+    nat64_enabled: document.getElementById('swPsNat64').classList.contains('on') ? '1' : '0',
+    nat64_prefix: document.getElementById('psNat64Prefix').value.trim() || '2602:fc59:b0:64::',
+    node_prefix: document.getElementById('psNodePrefix').value.trim() || 'MiLi',
+    ws_early_data: getDD('psEarlyData') || '2560',
+    max_sub_nodes: String(Math.min(120, Math.max(8, parseInt(document.getElementById('psMaxNodes').value || '42', 10) || 42))),
+    default_ports: document.getElementById('psDefPorts').value.trim() || '443,8443,2053,2083',
+    default_proxy_country: getDD('psDefCountry') || 'AUTO',
+    ech_domain: document.getElementById('psEchDom').value.trim() || 'cloudflare-ech.com',
+    fragment_length: document.getElementById('psFragLen').value.trim() || '10-20',
+    fragment_interval: document.getElementById('psFragInt').value.trim() || '10-20',
+    doh_url: document.getElementById('psDohUrl').value.trim() || 'https://cloudflare-dns.com/dns-query',
+    default_clean_ips: document.getElementById('psDefIps').value.trim(),
+    cf_account_id: document.getElementById('psCfAcc').value.trim(),
+    worker_name: document.getElementById('psCfWorker').value.trim(),
+    cf_api_token: document.getElementById('psCfToken').value.trim()
+  };
+  try {
+    await api('/api/settings', { method:'POST', body: JSON.stringify(payload) });
+    toast('تنظیمات پنل با موفقیت ذخیره شد');
+    closeModal('panelSettingsModal');
+    loadAll();
+  } catch (e) { toast(e.message || 'خطا در ذخیره تنظیمات', true); }
+}
+async function applyCfPlacement(){
+  const mode = getDD('psPlaceMode') || 'smart';
+  const region = getDD('psPlaceRegion') || 'aws:eu-central-1';
+  try {
+    await api('/api/update-placement', { method:'POST', body: JSON.stringify({ mode, region }) });
+    toast('تنظیمات Placement روی کلودفلر اعمال شد');
+  } catch (e) { toast(e.message || 'خطا در اعمال Placement', true); }
+}
+async function runLiveHealthDiag(){
+  const t0 = performance.now();
+  try {
+    const r = await api('/api/health');
+    const ms = Math.round(performance.now() - t0);
+    document.getElementById('dgStatus').textContent = r.ok ? 'ONLINE' : 'ERR';
+    document.getElementById('dgColo').textContent = r.colo || 'EDGE';
+    document.getElementById('dgStore').textContent = (r.storage || 'D1').toUpperCase();
+    document.getElementById('dgLat').textContent = ms + ' ms';
+  } catch { document.getElementById('dgStatus').textContent = 'OFFLINE'; }
+}
 (function init(){
   mountDD('scanKind', [
     { value:'ipv4', label:'IPv4 Clean' },
@@ -2437,6 +2683,41 @@ async function doLogout(){ await api('/api/logout', { method: 'POST' }); locatio
     { value:'random', label:'Random' }
   ], 'chrome');
 
+
+  mountDD('psCamoMode', [
+    { value:'status', label:'صفحه وضعیت سرویس تمیز (پیشنهادی)' },
+    { value:'blog', label:'وبلاگ فنی استتار' },
+    { value:'nginx', label:'صفحه پیش‌فرض وب‌سرور' },
+    { value:'proxy', label:'پروکسی معکوس سایت دلخواه (Reverse Proxy)' }
+  ], 'status', v => { const w = document.getElementById('psCamoUrlWrap'); if (w) w.style.display = v === 'proxy' ? '' : 'none'; });
+  mountDD('psEarlyData', [
+    { value:'2560', label:'2560 بایت (پیشنهادی - سریع)' },
+    { value:'2048', label:'2048 بایت (استاندارد)' },
+    { value:'0', label:'خاموش (بدون Early Data)' }
+  ], '2560');
+  mountDD('psDefCountry', [
+    { value:'AUTO', label:'خودکار هوشمند (AUTO)' },
+    { value:'DE', label:'آلمان (DE)' },
+    { value:'NL', label:'هلند (NL)' },
+    { value:'FI', label:'فنلاند (FI)' },
+    { value:'GB', label:'انگلیس (GB)' },
+    { value:'US', label:'آمریکا (US)' },
+    { value:'FR', label:'فرانسه (FR)' },
+    { value:'SE', label:'سوئد (SE)' },
+    { value:'SG', label:'سنگاپور (SG)' }
+  ], 'AUTO');
+  mountDD('psPlaceMode', [
+    { value:'smart', label:'Smart Placement (هوشمند خودکار کلودفلر)' },
+    { value:'manual', label:'Targeted Placement (انتخاب دستی منطقه)' }
+  ], 'smart', v => { const w = document.getElementById('psPlaceRegWrap'); if (w) w.style.display = v === 'manual' ? '' : 'none'; });
+  mountDD('psPlaceRegion', [
+    { value:'aws:eu-central-1', label:'فرانکفورت آلمان (eu-central-1)' },
+    { value:'aws:eu-west-2', label:'لندن انگلیس (eu-west-2)' },
+    { value:'aws:eu-north-1', label:'استکهلم سوئد (eu-north-1)' },
+    { value:'aws:us-east-1', label:'ویرجینیا آمریکا (us-east-1)' },
+    { value:'aws:ap-southeast-1', label:'سنگاپور (ap-southeast-1)' },
+    { value:'aws:ap-northeast-1', label:'توکیو ژاپن (ap-northeast-1)' }
+  ], 'aws:eu-central-1');
   mountDD('uOnlinePreset', [
     { value:'auto_fast', label:'هوشمند پرسرعت میلی (ترکیبی IPv4 + Edge)' },
     { value:'cf_top20', label:'برترین ۲۰ آی‌پی پرسرعت (زنده)' },

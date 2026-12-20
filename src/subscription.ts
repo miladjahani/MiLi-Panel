@@ -290,7 +290,11 @@ function buildNodePlan(
     );
     if (customTags.length > 0) countries = customTags;
   }
-  const baseWsPath = (extra.ws_path || '/?ed=2560').trim() || '/?ed=2560';
+  const edSetting = (settings.ws_early_data ?? '2560').trim();
+  const defaultWsPath = edSetting && edSetting !== '0' ? `/?ed=${edSetting}` : '/';
+  const baseWsPath = (extra.ws_path || defaultWsPath).trim() || defaultWsPath;
+  const brandPrefix = (settings.node_prefix || SUB_PROFILE_NAME).trim().slice(0, 24) || SUB_PROFILE_NAME;
+  const globalMaxNodes = Math.min(120, Math.max(8, parseInt(settings.max_sub_nodes || '42', 10) || 42));
   const baseXhPath = (extra.xh_path || (extra as Record<string, unknown>)[P_XH() + '_path'] as string || atob('L3hodHRwLw==')).trim() || atob('L3hodHRwLw==');
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
   const slots: NodeSlot[] = [];
@@ -313,7 +317,7 @@ function buildNodePlan(
         const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
         const xhPathRaw = buildXhPath(user.uuid, cc, extra);
         const ssPathRaw = buildSsPath(user.uuid, cc, extra);
-        const labelBase = `${SUB_PROFILE_NAME} | ${cc}-${k + 1}`;
+        const labelBase = `${brandPrefix} | ${cc}-${k + 1}`;
         slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
         idx++;
       }
@@ -322,7 +326,7 @@ function buildNodePlan(
   }
 
   const cc = countries[0] || 'AUTO';
-  const count = customCount || Math.min(Math.max(targetCount, 36), Math.max(endpoints.length, 42));
+  const count = customCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
   for (let i = 0; i < count; i++) {
     const ep = endpoints[i % endpoints.length];
     const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
@@ -331,7 +335,7 @@ function buildNodePlan(
     const xhPathRaw = buildXhPath(user.uuid, cc, extra);
     const ssPathRaw = buildSsPath(user.uuid, cc, extra);
     const suffix = ep.label ? `${ep.label}` : `N${i + 1}`;
-    const labelBase = `${SUB_PROFILE_NAME} | ${cc} ${suffix}`;
+    const labelBase = `${brandPrefix} | ${cc} ${suffix}`;
     slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
   }
   return slots;

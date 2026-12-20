@@ -1,6 +1,6 @@
 {
-  "version": "7.4.0",
+  "version": "7.5.0",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
-  "notes": "v7.4.0: Advanced toggle suite (Free CPU protection, hidden-URL Online IP List presets, Sub Source Filter, XHTTP xPadding, Clash/Mihomo ECH template, Worker Region egress)"
+  "notes": "v7.5.0: Advanced toggle suite (Free CPU protection, hidden-URL Online IP List presets, Sub Source Filter, XHTTP xPadding, Clash/Mihomo ECH template, Worker Region egress)"
 }

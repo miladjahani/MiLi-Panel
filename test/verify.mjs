@@ -484,3 +484,32 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(!dashHtml.includes('bestcf.pages.dev') && !dashHtml.includes('ymyuuu'), 'Online preset URLs must remain hidden in UI HTML');
   console.log('[PASS] v7.4.0 Advanced Toggle Suite (Free CPU, Hidden-URL Online List, Sub Filter, xPadding, Clash ECH, Worker Region) verified');
 }
+
+// 3z3. v7.5.0 Panel Settings Studio (4 tabs, NAT64, EdgeTunnel Pro) & 6-Tab Interactive Help Guide
+{
+  const saveSetRes = await worker.fetch(new Request('https://mili.example.com/api/settings', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      allow_preferred_api: '1', nat64_enabled: '1', nat64_prefix: '2602:fc59:b0:64::',
+      ws_early_data: '2048', node_prefix: 'MiLiPro', max_sub_nodes: '24', block_scanners: '1'
+    })
+  }), env, ctx);
+  assert.strictEqual(saveSetRes.status, 200, 'POST /api/settings v7.5.0 failed');
+  const getSetRes = await worker.fetch(new Request('https://mili.example.com/api/settings', { headers: { Cookie: cookieHeader } }), env, ctx);
+  const getSetJson = await getSetRes.json();
+  assert.strictEqual(getSetJson.settings.nat64_enabled, '1');
+  assert.strictEqual(getSetJson.settings.ws_early_data, '2048');
+  assert.strictEqual(getSetJson.settings.node_prefix, 'MiLiPro');
+  assert.strictEqual(getSetJson.settings.max_sub_nodes, '24');
+  assert.strictEqual(getSetJson.settings.allow_preferred_api, '1');
+  const sub75 = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, ctx);
+  assert.ok(Buffer.from(await sub75.text(), 'base64').toString('utf8').includes('MiLiPro'));
+  const dash75Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+  const dash75Html = await dash75Res.text();
+  for (const id of ['btnOpenPanelSettings', 'btnOpenHelpGuide', 'panelSettingsModal', 'helpGuideModal', 'pspane-sec', 'pspane-net', 'pspane-cf', 'pspane-diag', 'hgpane-dash', 'hgpane-users', 'hgpane-adv', 'hgpane-net', 'hgpane-sec', 'hgpane-fix', 'swPsNat64']) {
+    assert.ok(dash75Html.includes(id), 'v7.5.0 missing UI element: ' + id);
+  }
+  assert.ok(!/<select[\s>]/i.test(dash75Html), 'v7.5.0 must not introduce native <select>');
+  console.log('[PASS] v7.5.0 Panel Settings Studio (NAT64, EdgeTunnel Pro, Placement) & 6-Tab Help Guide verified');
+}

@@ -1,6 +1,6 @@
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
-import { getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
+import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
@@ -10,6 +10,37 @@ import { parseExtraCfg } from './subscription';
 const WS_READY_STATE_OPEN = 1;
 const TRAFFIC_FLUSH_BYTES = 262144; // 256 KB batch threshold for high-throughput upload/download
 const TRAFFIC_FLUSH_MS = 5000;
+
+function ipv4ToNat64(ipv4: string, prefixRaw: string): string | null {
+  const m = ipv4.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const o = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+  if (o.some((n) => n < 0 || n > 255)) return null;
+  const hi = ((o[0] << 8) | o[1]).toString(16);
+  const lo = ((o[2] << 8) | o[3]).toString(16);
+  let p = (prefixRaw || '2602:fc59:b0:64::').trim();
+  if (!p.endsWith('::') && !p.endsWith(':')) p += ':';
+  return `${p}${hi}:${lo}`;
+}
+
+async function resolveNat64Target(host: string, port: number, prefixRaw: string): Promise<string | null> {
+  try {
+    const direct = ipv4ToNat64(host, prefixRaw);
+    if (direct) return `[${direct}]:${port}`;
+    if (host.includes(':')) return null;
+    const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`, {
+      headers: { Accept: 'application/dns-json' }
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
+    const a = (j.Answer || []).find((x) => x.type === 1 && typeof x.data === 'string');
+    if (!a?.data) return null;
+    const v6 = ipv4ToNat64(a.data, prefixRaw);
+    return v6 ? `[${v6}]:${port}` : null;
+  } catch {
+    return null;
+  }
+}
 
 function parseHostPort(raw: string): { hostname: string; port: number } {
   const s = resolveMeshToken(raw).trim();
@@ -571,9 +602,15 @@ export async function handleWebSocketUpgrade(
         : user.proxy_country
     );
     const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
-    const failoverChain = queryProxyIp
+    const baseFailover = queryProxyIp
       ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
-      : baseChain;
+      : [...baseChain];
+    const panelSettings = await getAllSettings(env);
+    if (panelSettings?.nat64_enabled === '1') {
+      const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings.nat64_prefix || '2602:fc59:b0:64::');
+      if (natEp && !baseFailover.includes(natEp)) baseFailover.push(natEp);
+    }
+    const failoverChain = baseFailover;
 
     const chainProxies = parseProxyChainList(extra.proxy_chain);
     const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');

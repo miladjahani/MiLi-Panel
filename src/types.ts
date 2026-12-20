@@ -93,4 +93,10 @@ export interface PanelSettings {
   cf_api_token: string;
   worker_name: string;
   allow_preferred_api?: string;
+  nat64_enabled?: string;
+  nat64_prefix?: string;
+  ws_early_data?: string;
+  node_prefix?: string;
+  max_sub_nodes?: string;
+  block_scanners?: string;
 }
