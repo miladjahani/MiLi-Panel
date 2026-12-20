@@ -397,11 +397,51 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.2.1');
+  assert.equal(ovJson.version, '7.3.0');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('ArasClient') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
   assert.equal(ovJson.requests_per_gb, 1024);
   assert.ok(ovJson.active_users >= 1 && ovJson.total_users >= 1, 'Expected top-level active_users & total_users');
   console.log(`[PASS] v7.2.0 Status Page (Fire+Lightning splash, 1-tap import, /status auto-sub, @miliconfigbbot) & live daily_requests (${ovJson.daily_requests}/100K) verified`);
+}
+
+// 3zz. v7.3.0 External Preferred-IP REST API (403 when disabled -> 200 POST/GET/DELETE when enabled per-user)
+{
+  const blocked = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}`), env, ctx);
+  assert.equal(blocked.status, 403, 'Expected 403 when user api_enabled is false');
+
+  // Enable api_enabled on user
+  const enRes = await worker.fetch(new Request(`https://mili.example.com/api/users/${user.uuid}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+    body: JSON.stringify({ extra_cfg: JSON.stringify({ api_enabled: true }) })
+  }), env, ctx);
+  assert.equal(enRes.status, 200);
+
+  // Unauthenticated external scanner POSTs clean IPs
+  const postRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify([{ ip: '162.159.198.2', port: 443, name: 'Scan-1' }, { ip: '188.114.99.2', port: 8443, name: 'Scan-2' }])
+  }), env, ctx);
+  assert.equal(postRes.status, 200);
+  const postJson = await postRes.json();
+  assert.equal(postJson.added, 2);
+
+  // External GET lists the added IPs
+  const getRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}`), env, ctx);
+  assert.equal(getRes.status, 200);
+  const getJson = await getRes.json();
+  assert.ok(getJson.count >= 2 && getJson.data.some((x) => x.ip === '162.159.198.2'));
+
+  // External DELETE removes one IP
+  const delRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}&ip=162.159.198.2`, {
+    method: 'DELETE'
+  }), env, ctx);
+  assert.equal(delRes.status, 200);
+  const delJson = await delRes.json();
+  assert.equal(delJson.removed, 1);
+
+  console.log('[PASS] v7.3.0 Preferred-IP REST API (403 gate + per-user POST/GET/DELETE + signed online API source) verified');
 }

@@ -22,7 +22,8 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   anti_abuse_strict: '1',
   cf_account_id: '',
   cf_api_token: '',
-  worker_name: ''
+  worker_name: '',
+  allow_preferred_api: '0'
 };
 
 // In-isolate safety caches & memory fallback (prevents Error 1101 when D1 is unbound)

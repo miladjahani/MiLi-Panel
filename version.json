@@ -1,6 +1,6 @@
 {
-  "version": "7.2.1",
+  "version": "7.3.0",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
-  "notes": "v7.2.1: Recommended clients standardized to MiLiVPN, Hiddify, ArasClient & Exclave across both Dashboard and Status Page, plus Exclave/ArasClient deep-link & UA auto-detect support"
+  "notes": "v7.3.0: External Preferred-IP REST API (/api/preferred-ips GET/POST/DELETE per-user & global) + built-in signed online clean-IP API source (zero third-party branding)"
 }

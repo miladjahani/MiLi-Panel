@@ -48,6 +48,7 @@ export interface UserExtraConfig {
   bypass_ir?: boolean;
   proxy_chain?: string;
   proxy_chain_mode?: 'off' | 'ai' | 'fallback' | 'global';
+  api_enabled?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {

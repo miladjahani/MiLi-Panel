@@ -104,7 +104,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.2.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.3.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -114,7 +114,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.2.1</span>
+          <span class="brand-name">MiLiOS v7.3.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -651,7 +651,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.2.1 | Edge Panel</title>
+<title>MiLiOS v7.3.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -663,7 +663,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.2.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.3.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -715,7 +715,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.2.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.3.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -726,6 +726,13 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kv-row"><span class="kv-k" data-i18n="core_req_total">کل ریکوئست ثبت‌شده پنل</span><span class="kv-v" id="stReqTotal">0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" rel="noopener" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="core_bot">ربات رسمی تلگرام</span><span class="kv-v"><a href="https://t.me/miliconfigbbot" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">@miliconfigbbot</a></span></div>
+        <div class="kv-row">
+          <span class="kv-k">API مدیریت آی‌پی تمیز (سراسری)</span>
+          <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
+            <button class="btn sm" type="button" onclick="cp(ORIGIN + '/api/preferred-ips')" style="padding:4px 9px;font-size:11px">${SVG.copy} /api/preferred-ips</button>
+            <button type="button" class="switch" id="swGlobalApi" onclick="toggleGlobalPreferredApi()"></button>
+          </span>
+        </div>
       </div>
 
       <div class="kv-card">
@@ -878,7 +885,7 @@ ${AI_TRAP_HTML_HEAD}
       <!-- TAB 1: INFO -->
       <div class="u-pane on" id="upane-info">
         <div class="form-grid">
-          <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" placeholder="mili-user"></div>
+          <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" placeholder="mili-user" oninput="syncUserApiEndpoint()"></div>
           <div class="field"><label data-i18n="u_proto">پروتکل</label><div class="m3-dd" id="dd-uProto"></div></div>
           <div class="field"><label data-i18n="u_limit">حجم مجاز (GB · 0 نامحدود)</label><input type="number" id="uLimit" value="50" min="0"></div>
           <div class="field"><label data-i18n="u_exp">انقضا (روز · 0 نامحدود)</label><input type="number" id="uExp" value="30" min="0"></div>
@@ -939,6 +946,29 @@ ${AI_TRAP_HTML_HEAD}
             <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
           </div>
           <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:4px"></div>
+        </div>
+
+        <div class="stealth-card" id="userApiCard">
+          <div class="stealth-head">
+            <div class="stealth-title">
+              <span class="stealth-ico">${SVG.bolt}</span>
+              <span>مدیریت API آی‌پی تمیز کاربر</span>
+            </div>
+            <button type="button" class="switch" id="swUserApi" onclick="toggleUserApiSwitch()"></button>
+          </div>
+          <div class="stealth-body" id="userApiBody">
+            <div class="field">
+              <label>آدرس API اختصاصی آی‌پی تمیز (GET / POST / DELETE)</label>
+              <div style="display:flex;gap:6px">
+                <input type="text" id="uApiEndpoint" class="mono" readonly onclick="this.select()">
+                <button class="btn sm" type="button" onclick="cp(document.getElementById('uApiEndpoint').value)">${SVG.copy}</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn sm btn-prim" type="button" onclick="fetchOnlineApiIpsToUser()">${SVG.spark} دریافت زنده از API آنلاین</button>
+            </div>
+            <div class="stealth-note">وقتی فعال باشد، اسکنرها و ابزارهای بیرونی می‌توانند آی‌پی‌های تمیز جدید را مستقیماً به این کاربر تزریق یا حذف کنند و بلافاصله در ساب اعمال می‌شود.</div>
+          </div>
         </div>
       </div>
 
@@ -1171,7 +1201,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.2.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.3.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1568,7 +1598,10 @@ async function loadAll(){
     const rtEl = document.getElementById('stReqTotal');
     if (rtEl) rtEl.textContent = totalReq.toLocaleString() + ' req (10GB ≈ 10,240 req)';
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('hdrSub').textContent = 'v7.2.1 · ' + (ov.colo || 'EDGE');
+    const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
+    const gApiSw = document.getElementById('swGlobalApi');
+    if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
+    document.getElementById('hdrSub').textContent = 'v7.3.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -1772,6 +1805,38 @@ async function pickRandomCleanForUser(){
   toast('+' + r.ips.length + ' Clean IPs');
 }
 
+function syncUserApiEndpoint(){
+  const uname = (document.getElementById('uName')?.value || '').trim() || 'username';
+  const inp = document.getElementById('uApiEndpoint');
+  if (inp) inp.value = ORIGIN + '/api/preferred-ips?user=' + encodeURIComponent(uname);
+}
+function toggleUserApiSwitch(force){
+  toggleSwitch('swUserApi', 'userApiBody', force);
+  const card = document.getElementById('userApiCard');
+  const sw = document.getElementById('swUserApi');
+  if (card && sw) card.classList.toggle('on', sw.classList.contains('on'));
+  syncUserApiEndpoint();
+}
+async function fetchOnlineApiIpsToUser(){
+  toast('در حال دریافت آی‌پی‌های تمیز از API آنلاین...');
+  const r = await api('/api/preferred-ips/fetch-online', { method: 'POST', body: JSON.stringify({ kind: 'ipv4', limit: 12 }) });
+  if (!r.ok || !r.ips || !r.ips.length) return toast('پاسخی از API آنلاین دریافت نشد');
+  let added = 0;
+  for (const ip of r.ips) {
+    if (!STATE.cleanChips.includes(ip)) { STATE.cleanChips.push(ip); added++; }
+  }
+  renderCleanChips();
+  toast('+' + added + ' آی‌پی تمیز از API آنلاین اضافه شد');
+}
+async function toggleGlobalPreferredApi(){
+  const sw = document.getElementById('swGlobalApi');
+  if (!sw) return;
+  const nextOn = !sw.classList.contains('on');
+  sw.classList.toggle('on', nextOn);
+  const r = await api('/api/settings', { method: 'POST', body: JSON.stringify({ allow_preferred_api: nextOn ? '1' : '0' }) });
+  if (r.ok) toast(nextOn ? 'API مدیریت آی‌پی تمیز فعال شد' : 'API مدیریت آی‌پی تمیز غیرفعال شد');
+  else { sw.classList.toggle('on', !nextOn); toast(r.error || 'Error'); }
+}
 function addSmartMeshProxy(){
   const cc = (getDD('uCountry') || 'DE').replace(/^MULTI:/,'').split(',')[0] || 'DE';
   const tok = (cc === 'AUTO' || cc === 'ALL') ? 'mesh:GLOBAL1' : ('mesh:' + cc);
@@ -1809,6 +1874,7 @@ function openUserModal(uuid, ev){
   const dmOn = typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost;
   document.getElementById('uDialMode').value = extra.dial_mode || 'Decoy222.auto.chatgpt.com';
   toggleDialMode(dmOn);
+  toggleUserApiSwitch(extra.api_enabled === true);
   highlightDialPreset();
 
   setDD('uFp', extra.fp || 'chrome');
@@ -1840,6 +1906,7 @@ async function saveUser(){
   const editUuid = document.getElementById('uEditUuid').value;
   const extra_cfg = JSON.stringify({
     dial_mode_enabled: document.getElementById('swDialMode').classList.contains('on'),
+    api_enabled: document.getElementById('swUserApi').classList.contains('on'),
     dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
     fp: getDD('uFp') || 'chrome',
     alpn: getDD('uAlpn') || 'http/1.1',
@@ -2171,8 +2238,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.2.1');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.2.1');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.3.0');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.3.0');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

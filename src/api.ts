@@ -29,7 +29,8 @@ import {
   verifySessionToken
 } from './crypto';
 import { DEFAULT_PROXY_POOL } from './proxy-data';
-import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
+import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos,
+  fetchSignedEdgeApiIps, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
 
@@ -261,6 +262,165 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie('', 0) });
   }
 
+
+  // External / Internal Preferred Clean-IP REST API (/api/preferred-ips)
+  // Supports global panel clean IPs (when allow_preferred_api='1') OR per-user clean IPs (?user=username|uuid when user extra_cfg.api_enabled=true)
+  if (path === '/api/preferred-ips' || path.endsWith('/api/preferred-ips')) {
+    if (method === 'OPTIONS') {
+      return jsonResponse({ ok: true }, 200, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      });
+    }
+    const corsHeaders = { 'Access-Control-Allow-Origin': '*' };
+    const isAdmin = await isAuthenticated(request, env);
+    const settings = await getAllSettings(env);
+    const userIdent = (url.searchParams.get('user') || url.searchParams.get('u') || '').trim();
+    const targetUser = userIdent
+      ? ((await getUserByUuid(env, userIdent)) || (await listUsers(env)).find((u) => u.username.toLowerCase() === userIdent.toLowerCase()) || null)
+      : null;
+    if (userIdent && !targetUser) {
+      return jsonResponse({ ok: false, error: 'کاربر مورد نظر یافت نشد' }, 404, corsHeaders);
+    }
+
+    let userApiAllowed = false;
+    if (targetUser && targetUser.extra_cfg) {
+      try {
+        const parsed = JSON.parse(targetUser.extra_cfg) as { api_enabled?: boolean };
+        userApiAllowed = parsed?.api_enabled === true;
+      } catch {}
+    }
+    const globalAllowed = settings.allow_preferred_api === '1' || settings.allow_preferred_api === 'yes';
+
+    if (!isAdmin && !(targetUser ? (userApiAllowed || globalAllowed) : globalAllowed)) {
+      return jsonResponse({
+        ok: false,
+        error: 'API غیرفعال است',
+        message: 'برای استفاده از API خارجی، گزینه «اجازه مدیریت API» را در تنظیمات کاربر یا پنل فعال کنید.'
+      }, 403, corsHeaders);
+    }
+
+    const parseRawList = (raw: string) =>
+      (raw || '')
+        .split(/[\r\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+    const toStructured = (rawList: string[]) =>
+      rawList.map((entry) => {
+        const [addrPart, namePart] = entry.split('#');
+        const clean = (addrPart || '').trim();
+        let ip = clean;
+        let port = 443;
+        if (clean.startsWith('[')) {
+          const end = clean.indexOf(']');
+          if (end > 0) {
+            ip = clean.slice(0, end + 1);
+            const rest = clean.slice(end + 1);
+            if (rest.startsWith(':')) port = Number(rest.slice(1)) || 443;
+          }
+        } else if (clean.includes(':') && clean.indexOf(':') === clean.lastIndexOf(':')) {
+          const [h, p] = clean.split(':');
+          ip = h.trim();
+          port = Number(p) || 443;
+        }
+        return { ip, port, name: (namePart || '').trim() || `${ip}:${port}`, raw: entry };
+      });
+
+    const saveList = async (nextList: string[]) => {
+      const joined = Array.from(new Set(nextList)).slice(0, 120).join('\n');
+      if (targetUser) {
+        await updateUser(env, targetUser.id, { clean_ips: joined });
+      } else {
+        await setSetting(env, 'default_clean_ips', joined);
+      }
+      return joined.split('\n').filter(Boolean);
+    };
+
+    const currentRaw = parseRawList(targetUser ? targetUser.clean_ips : settings.default_clean_ips);
+
+    if (method === 'GET') {
+      return jsonResponse({
+        ok: true,
+        target: targetUser ? targetUser.username : 'global',
+        count: currentRaw.length,
+        data: toStructured(currentRaw)
+      }, 200, corsHeaders);
+    }
+
+    if (method === 'POST') {
+      const body = (await request.json().catch(() => null)) as unknown;
+      if (!body) return jsonResponse({ ok: false, error: 'بدنه درخواست JSON نامعتبر است' }, 400, corsHeaders);
+      const rawItems: unknown[] = Array.isArray(body)
+        ? body
+        : Array.isArray((body as { ips?: unknown[] }).ips)
+        ? (body as { ips: unknown[] }).ips
+        : [body];
+
+      const existingSet = new Set(currentRaw.map((x) => x.split('#')[0].trim().toLowerCase()));
+      const added: string[] = [];
+      const skipped: string[] = [];
+
+      for (const item of rawItems) {
+        let entryStr = '';
+        if (typeof item === 'string') {
+          entryStr = item.trim();
+        } else if (item && typeof item === 'object') {
+          const obj = item as { ip?: string; domain?: string; host?: string; port?: number | string; name?: string };
+          const h = String(obj.ip || obj.domain || obj.host || '').trim();
+          if (!h) continue;
+          const p = Number(obj.port || 443) || 443;
+          const base = h.includes(':') && !h.startsWith('[') ? `[${h}]:${p}` : (h.includes(':') ? h : `${h}:${p}`);
+          entryStr = obj.name ? `${base}#${String(obj.name).trim()}` : base;
+        }
+        if (!entryStr || entryStr.length < 4) continue;
+        const key = entryStr.split('#')[0].trim().toLowerCase();
+        if (existingSet.has(key)) {
+          skipped.push(entryStr);
+          continue;
+        }
+        existingSet.add(key);
+        added.push(entryStr);
+      }
+
+      const finalList = await saveList([...added, ...currentRaw]);
+      return jsonResponse({
+        ok: true,
+        target: targetUser ? targetUser.username : 'global',
+        added: added.length,
+        skipped: skipped.length,
+        total: finalList.length
+      }, 200, corsHeaders);
+    }
+
+    if (method === 'DELETE') {
+      const clearAll = url.searchParams.get('all') === '1' || url.searchParams.get('all') === 'true';
+      const targetIp = (url.searchParams.get('ip') || '').trim().toLowerCase();
+      if (clearAll) {
+        await saveList([]);
+        return jsonResponse({ ok: true, target: targetUser ? targetUser.username : 'global', cleared: true, total: 0 }, 200, corsHeaders);
+      }
+      if (!targetIp) {
+        return jsonResponse({ ok: false, error: 'پارامتر ip یا all=1 الزامی است' }, 400, corsHeaders);
+      }
+      const next = currentRaw.filter((entry) => {
+        const addr = entry.split('#')[0].trim().toLowerCase();
+        const hostOnly = addr.replace(/:\d+$/, '');
+        return addr !== targetIp && hostOnly !== targetIp;
+      });
+      const finalList = await saveList(next);
+      return jsonResponse({
+        ok: true,
+        target: targetUser ? targetUser.username : 'global',
+        removed: currentRaw.length - finalList.length,
+        total: finalList.length
+      }, 200, corsHeaders);
+    }
+
+    return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, corsHeaders);
+  }
+
   // Protected routes below
   if (!(await isAuthenticated(request, env))) {
     return jsonResponse({ error: 'احراز هویت انجام نشده است' }, 401);
@@ -284,7 +444,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.2.1',
+      version: '7.3.0',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -654,6 +814,25 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true, mode, updated_users: updated, count: addrs.length });
   }
 
+
+  // Fetch live clean IPs from built-in signed online API
+  if (path === '/api/preferred-ips/fetch-online' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { kind?: 'ipv4' | 'ipv6' | 'all'; limit?: number };
+    const kind = body.kind === 'ipv6' || body.kind === 'ipv4' ? body.kind : 'ipv4';
+    const limit = Math.min(40, Math.max(4, Number(body.limit || 16)));
+    let items = await fetchSignedEdgeApiIps(kind, limit);
+    if (items.length === 0) {
+      const fb = await fetchLiveFromRepos(kind, 'DE', limit);
+      items = fb.items;
+    }
+    return jsonResponse({
+      ok: true,
+      count: items.length,
+      ips: items.map((x) => x.address),
+      items
+    });
+  }
+
   // Random Clean IP or Country-Matched ProxyIP picker for User Editor
   if (path === '/api/random-ips' && method === 'GET') {
     const kind = (url.searchParams.get('kind') || 'clean').toLowerCase();
@@ -953,7 +1132,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.2.1';
+    const current = '7.3.0';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1060,7 +1239,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.2.1', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.3.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

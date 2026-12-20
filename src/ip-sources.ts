@@ -2,6 +2,7 @@
 // Strict category validation + dual-verified user scanner endpoints + zero third-party branding in UI
 
 import { CURATED_CLEAN_IPV4, CURATED_CLEAN_IPV6 } from './proxy-data';
+import { md5Hex } from './crypto';
 
 const MIRROR_BASE = () => atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw==');
 
@@ -412,6 +413,60 @@ function normalizeByKind(raw: string, kind: ScannedItem['kind']): string | null 
   return null;
 }
 
+
+// Signed live edge preferred-IP API fetcher (anonymized, zero third-party naming)
+export async function fetchSignedEdgeApiIps(
+  kind: 'ipv4' | 'ipv6' | 'all' = 'all',
+  limit = 24
+): Promise<ScannedItem[]> {
+  try {
+    const ts = String(Date.now());
+    const secret = D('RGRsVHh0TjBzVU91');
+    const salt = D('NzBjbG91ZGZsYXJlYXBpa2V5');
+    const apiBase = D('aHR0cHM6Ly9hcGkudW91aW4uY29tL2luZGV4LnBocC9pbmRleC9DbG91ZGZsYXJl');
+    if (!secret || !salt || !apiBase) return [];
+    const inner = md5Hex(secret);
+    const keyHash = md5Hex(inner + salt + ts);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    const res = await fetch(`${apiBase}?key=${keyHash}&time=${ts}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: Record<string, { info?: Array<{ ip?: string; colo?: string }> }> };
+    const groups = json?.data;
+    if (!groups || typeof groups !== 'object') return [];
+    const keys = kind === 'ipv6' ? ['ipv6'] : kind === 'ipv4' ? ['bgp', 'cmcc', 'cucc', 'ctcc'] : ['bgp', 'cmcc', 'cucc', 'ctcc', 'ipv6'];
+    const out: ScannedItem[] = [];
+    const seen = new Set<string>();
+    for (const gKey of keys) {
+      const info = groups[gKey]?.info;
+      if (!Array.isArray(info)) continue;
+      const isV6 = gKey === 'ipv6';
+      for (const entry of info) {
+        if (out.length >= limit) break;
+        const rawIp = String(entry?.ip || '').trim();
+        if (!rawIp) continue;
+        const norm = normalizeByKind(rawIp, isV6 ? 'ipv6' : 'ipv4');
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        const tag = entry?.colo ? String(entry.colo).toUpperCase().slice(0, 6) : 'EDGE';
+        out.push({
+          address: isV6 ? norm : `${norm}:443`,
+          country: tag,
+          source: 'MiLi-EdgeAPI',
+          kind: isV6 ? 'ipv6' : 'ipv4'
+        });
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchLiveFromRepos(
   kind: 'proxy' | 'ipv4' | 'ipv6' | 'domain' | 'socks5',
   country = 'DE',
@@ -441,6 +496,18 @@ export async function fetchLiveFromRepos(
   const seen = new Set<string>();
   const items: ScannedItem[] = [];
   let sourcesChecked = 0;
+
+  if (kind === 'ipv4' || kind === 'ipv6') {
+    const apiItems = await fetchSignedEdgeApiIps(kind, Math.min(limit, 24));
+    if (apiItems.length > 0) sourcesChecked++;
+    for (const it of apiItems) {
+      if (items.length >= limit) break;
+      if (!seen.has(it.address)) {
+        seen.add(it.address);
+        items.push(it);
+      }
+    }
+  }
 
   if (kind === 'domain') {
     for (const d of PREFERRED_EDGE_DOMAINS) {

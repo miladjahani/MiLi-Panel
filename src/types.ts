@@ -92,4 +92,5 @@ export interface PanelSettings {
   cf_account_id: string;
   cf_api_token: string;
   worker_name: string;
+  allow_preferred_api?: string;
 }
