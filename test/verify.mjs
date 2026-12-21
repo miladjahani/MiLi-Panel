@@ -507,7 +507,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(Buffer.from(await sub75.text(), 'base64').toString('utf8').includes('MiLiPro'));
   const dash75Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dash75Html = await dash75Res.text();
-  for (const id of ['btnOpenPanelSettings', 'btnOpenHelpGuide', 'panelSettingsModal', 'helpGuideModal', 'pspane-sec', 'pspane-net', 'pspane-cf', 'pspane-diag', 'hgpane-dash', 'hgpane-users', 'hgpane-adv', 'hgpane-net', 'hgpane-sec', 'hgpane-fix', 'swPsNat64']) {
+  for (const id of ['btnOpenPanelSettings', 'btnOpenHelpGuide', 'panelSettingsModal', 'helpGuideModal', 'pspane-sec', 'pspane-net', 'pspane-cf', 'pspane-diag', 'hgpane-dash', 'hgpane-users', 'hgpane-adv', 'hgpane-net', 'hgpane-sec', 'hgpane-fix', 'swPsNat64', 'confirmActionModal', 'modal-tabs-wrap', 'orbWave', 'orbSpin1s', 'orbDropFall']) {
     assert.ok(dash75Html.includes(id), 'v7.5.0 missing UI element: ' + id);
   }
   assert.ok(!/<select[\s>]/i.test(dash75Html), 'v7.5.0 must not introduce native <select>');

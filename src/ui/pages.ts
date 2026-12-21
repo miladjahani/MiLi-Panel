@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.5.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.5.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.5.1</span>
+          <span class="brand-name">MiLiOS v7.5.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.5.1 | Edge Panel</title>
+<title>MiLiOS v7.5.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.5.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.5.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -718,7 +718,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.5.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.5.2</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -757,23 +757,23 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="win-body">
       <div class="orb-strip">
-        <button class="orb-btn" type="button" onclick="quickAutoUser('multi')" title="Unlimited Multi-Location (8 Regions)">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('multi', this)" title="Unlimited Multi-Location (8 Regions)">
           <span class="orb-ring" style="--orb-c:var(--accent)">MULTI<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_multi">چندلوکیشن</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('edge')" title="Unlimited Direct Edge-Only">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('edge', this)" title="Unlimited Direct Edge-Only">
           <span class="orb-ring" style="--orb-c:var(--c-tg)">EDGE<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_edge">فقط لبه</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('smart')" title="Unlimited Smart Placement + Fragment">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('smart', this)" title="Unlimited Smart Placement + Fragment">
           <span class="orb-ring" style="--orb-c:var(--c-lang)">SMART<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_smart">پلیسمنت</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('stealth')" title="Unlimited MiLi Stealth + Fragment">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('stealth', this)" title="Unlimited MiLi Stealth + Fragment">
           <span class="orb-ring" style="--orb-c:var(--c-theme)">STLH<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_stealth">عبور هوشمند</span>
         </button>
-        <button class="orb-btn" type="button" onclick="quickAutoUser('turbo')" title="Unlimited Dual-Core Turbo (60 Nodes)">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('turbo', this)" title="Unlimited Dual-Core Turbo (60 Nodes)">
           <span class="orb-ring" style="--orb-c:var(--c-amber)">TURBO<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_turbo">پرقدرت</span>
         </button>
@@ -1290,7 +1290,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.5.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.5.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1356,13 +1356,15 @@ ${AI_TRAP_HTML_HEAD}
       <div class="modal-title">${SVG.cog}<span data-i18n="ps_title">تنظیمات جامع MiLiOS</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('panelSettingsModal')">${SVG.close}</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-tabs-wrap">
       <div class="u-tabs" id="psTabs">
         <button type="button" class="u-tab on" data-pstab="sec" onclick="switchPsTab('sec')">استتار و امنیت</button>
         <button type="button" class="u-tab" data-pstab="net" onclick="switchPsTab('net')">شبکه و NAT64</button>
         <button type="button" class="u-tab" data-pstab="cf" onclick="switchPsTab('cf')">کلودفلر و Placement</button>
         <button type="button" class="u-tab" data-pstab="diag" onclick="switchPsTab('diag')">عیب‌یابی و ابزارها</button>
       </div>
+    </div>
+    <div class="modal-body">
 
       <!-- PS TAB 1: CAMOUFLAGE & SECURITY -->
       <div class="u-pane on" id="pspane-sec">
@@ -1468,7 +1470,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="modal-title">${SVG.help}<span data-i18n="hg_title">راهنمای جامع MiLiOS</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('helpGuideModal')">${SVG.close}</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-tabs-wrap">
       <div class="u-tabs" id="hgTabs">
         <button type="button" class="u-tab on" data-hgtab="dash" onclick="switchHgTab('dash')">۱. داشبورد</button>
         <button type="button" class="u-tab" data-hgtab="users" onclick="switchHgTab('users')">۲. کاربران</button>
@@ -1477,6 +1479,8 @@ ${AI_TRAP_HTML_HEAD}
         <button type="button" class="u-tab" data-hgtab="sec" onclick="switchHgTab('sec')">۵. استتار و آپدیت</button>
         <button type="button" class="u-tab" data-hgtab="fix" onclick="switchHgTab('fix')">۶. رفع خطاها</button>
       </div>
+    </div>
+    <div class="modal-body">
       <div class="u-pane on" id="hgpane-dash"><div class="hg-grid">
         <div class="hg-card"><div class="hg-title"><span>سهمیه ۱۰۰٬۰۰۰ ریکوئست روزانه</span><span class="hg-badge">مهم</span></div><div class="hg-txt">سقف پلن رایگان کلودفلر <b>۱۰۰٬۰۰۰ ریکوئست در روز</b> است (ریست در ۰۰:۰۰ UTC). هر اتصال وب‌سوکت فقط <b>۱ ریکوئست</b> محاسبه می‌شود نه بر اساس حجم؛ میانگین هر ۱۰ گیگابایت مصرف عادی حدود <b>۱۰٬۰۰۰ ریکوئست</b> است.</div></div>
         <div class="hg-card"><div class="hg-title"><span>مصرف کل کاربران و دیتابیس</span><span class="hg-badge">زنده</span></div><div class="hg-txt">کارت <b>حجم مصرفی</b> در داشبورد و صفحه وضعیت مجموع مصرف همه کاربران پنل را نشان می‌دهد. وضعیت <b>D1 / KV</b> نوع ذخیره‌سازی متصل به ورکر را نمایش می‌دهد.</div></div>
@@ -1513,6 +1517,25 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-foot">
       <button class="btn sm btn-prim" type="button" onclick="closeModal('helpGuideModal')">متوجه شدم</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL 10: NATIVE CONFIRMATION DIALOG (DELETE / RESET TRAFFIC / TOGGLE ACTIVE) -->
+<div class="modal-bg" id="confirmActionModal" onclick="bgClose(event,'confirmActionModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">${SVG.shield}<span id="cfmTitle">تایید عملیات</span></div>
+      <button class="hdr-ico" type="button" onclick="closeModal('confirmActionModal')">${SVG.close}</button>
+    </div>
+    <div class="modal-body">
+      <div class="cfm-msg" id="cfmMsg">آیا از انجام این عملیات مطمئن هستید؟</div>
+      <div class="cfm-sub" id="cfmSub"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn sm" type="button" onclick="closeModal('confirmActionModal')">انصراف</button>
+      <button class="btn sm btn-danger" id="cfmOkBtn" type="button" onclick="execConfirmedAction()">تایید و اجرا</button>
     </div>
   </div>
 </div>
@@ -1859,7 +1882,7 @@ async function loadAll(){
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
-    document.getElementById('hdrSub').textContent = 'v7.5.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.5.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2236,22 +2259,107 @@ async function saveUser(){
   else toast(r.error || 'Error');
 }
 
-async function quickAutoUser(preset){
-  const r = await api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || 'multi' }) });
-  if (r.ok) { toast(r.user.username + ' (∞)'); loadAll(); }
-  else toast(r.error || 'Error');
+let PENDING_CFM_FN = null;
+function openConfirmDialog({ title, msg, sub, okText, warn, onConfirm }, ev){
+  PENDING_CFM_FN = onConfirm || null;
+  const m = document.getElementById('confirmActionModal');
+  if (m) m.classList.toggle('warn-mode', !!warn);
+  const tEl = document.getElementById('cfmTitle'); if (tEl) tEl.textContent = title || 'تایید عملیات';
+  const mEl = document.getElementById('cfmMsg'); if (mEl) mEl.textContent = msg || 'آیا مطمئن هستید؟';
+  const sEl = document.getElementById('cfmSub'); if (sEl) sEl.textContent = sub || '';
+  const bEl = document.getElementById('cfmOkBtn');
+  if (bEl) {
+    bEl.textContent = okText || 'تایید';
+    bEl.className = warn ? 'btn sm btn-prim' : 'btn sm btn-danger';
+  }
+  openModal('confirmActionModal', ev);
 }
-async function toggleUserActive(uuid, val){
-  const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ is_active: val }) });
-  if (r.ok) loadAll();
+async function execConfirmedAction(){
+  const fn = PENDING_CFM_FN;
+  PENDING_CFM_FN = null;
+  closeModal('confirmActionModal');
+  if (typeof fn === 'function') await fn();
 }
-async function resetUserTraffic(uuid){
-  const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ used_bytes: 0 }) });
-  if (r.ok) { toast('Traffic reset'); loadAll(); }
+
+async function quickAutoUser(preset, btnEl){
+  const ring = btnEl ? btnEl.querySelector('.orb-ring') : null;
+  if (ring) {
+    if (ring.classList.contains('spinning')) return;
+    ring.classList.add('spinning');
+  }
+  const spinWait = new Promise(res => setTimeout(res, 1000));
+  const [r] = await Promise.all([
+    api('/api/users/quick', { method: 'POST', body: JSON.stringify({ preset: preset || 'multi' }) }).catch(e => ({ ok: false, error: e.message })),
+    spinWait
+  ]);
+  if (ring) ring.classList.remove('spinning');
+  if (r && r.ok && r.user) {
+    if (btnEl && ring) {
+      const drop = document.createElement('span');
+      drop.className = 'orb-droplet';
+      const c = ring.style.getPropertyValue('--orb-c') || 'var(--accent)';
+      drop.style.setProperty('--orb-c', c);
+      btnEl.appendChild(drop);
+      setTimeout(() => drop.remove(), 600);
+    }
+    STATE.dripUuid = r.user.uuid;
+    toast(r.user.username + ' ساخته شد');
+    setTimeout(async () => {
+      await loadAll();
+      setTimeout(() => { STATE.dripUuid = null; }, 1200);
+    }, 340);
+  } else {
+    toast((r && r.error) || 'خطا در ساخت کاربر', true);
+  }
 }
-async function deleteUser(uuid){
-  const r = await api('/api/users/' + uuid, { method: 'DELETE' });
-  if (r.ok) { toast(t('delete')); loadAll(); }
+
+function toggleUserActive(uuid, val, ev){
+  const u = (STATE.users || []).find(x => x.uuid === uuid);
+  const uname = u ? u.username : uuid.slice(0, 8);
+  const label = val ? 'فعال‌سازی' : 'غیرفعال‌سازی';
+  openConfirmDialog({
+    title: label + ' کاربر',
+    msg: 'آیا از ' + label + ' کاربر «' + uname + '» مطمئن هستید؟',
+    sub: val ? 'اتصال و لینک اشتراک کاربر دوباره فعال می‌شود.' : 'اتصال کاربر تا زمان فعال‌سازی مجدد قطع خواهد شد.',
+    okText: 'بله، ' + label,
+    warn: true,
+    onConfirm: async () => {
+      const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ is_active: val }) });
+      if (r.ok) { toast(label + ' انجام شد'); loadAll(); }
+    }
+  }, ev);
+}
+
+function resetUserTraffic(uuid, ev){
+  const u = (STATE.users || []).find(x => x.uuid === uuid);
+  const uname = u ? u.username : uuid.slice(0, 8);
+  openConfirmDialog({
+    title: 'صفر کردن مصرف ترافیک',
+    msg: 'آیا مطمئن هستید حجم مصرفی کاربر «' + uname + '» صفر شود؟',
+    sub: 'شمارنده مصرف این کاربر به 0 B بازنشانی می‌شود.',
+    okText: 'بله، ریست شود',
+    warn: true,
+    onConfirm: async () => {
+      const r = await api('/api/users/' + uuid, { method: 'PUT', body: JSON.stringify({ used_bytes: 0 }) });
+      if (r.ok) { toast('مصرف کاربر ریست شد'); loadAll(); }
+    }
+  }, ev);
+}
+
+function deleteUser(uuid, ev){
+  const u = (STATE.users || []).find(x => x.uuid === uuid);
+  const uname = u ? u.username : uuid.slice(0, 8);
+  openConfirmDialog({
+    title: 'تایید حذف کاربر',
+    msg: 'آیا از حذف کامل کاربر «' + uname + '» مطمئن هستید؟',
+    sub: 'این عملیات غیرقابل بازگشت است و لینک اشتراک کاربر از کار می‌افتد.',
+    okText: 'بله، حذف شود',
+    warn: false,
+    onConfirm: async () => {
+      const r = await api('/api/users/' + uuid, { method: 'DELETE' });
+      if (r.ok) { toast('کاربر «' + uname + '» حذف شد'); loadAll(); }
+    }
+  }, ev);
 }
 
 /* Live Scanner + Live Ping Test + Ready Quick Actions */

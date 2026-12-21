@@ -312,17 +312,80 @@ html, body {
   transition: transform var(--sp-fast);
 }
 .orb-btn:active { transform: scale(0.9); }
+.orb-btn { position: relative; overflow: visible !important; }
 .orb-ring {
-  width: 52px; height: 52px; border-radius: 50%;
-  background: var(--surface-2);
-  border: 0.5px solid var(--orb-c, var(--accent));
-  color: var(--orb-c, var(--accent));
+  position: relative;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%,
+    color-mix(in srgb, var(--orb-c, var(--accent)) 34%, #ffffff 10%),
+    color-mix(in srgb, var(--orb-c, var(--accent)) 14%, var(--surface-2)) 56%,
+    rgba(0, 0, 0, 0.52) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--orb-c, var(--accent)) 84%, #ffffff 16%);
+  color: color-mix(in srgb, var(--orb-c, var(--accent)) 88%, #ffffff 12%);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--orb-c, var(--accent)) 55%, transparent);
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--orb-c, var(--accent)) 42%, transparent),
+    0 6px 14px rgba(0, 0, 0, 0.44),
+    inset 0 2px 5px rgba(255, 255, 255, 0.28),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.45);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1.1;
-  transition: background var(--fx-fast), border-radius var(--sp-fast), transform var(--sp-fast);
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800; line-height: 1.1;
+  will-change: transform;
+  animation: orbWave 3.2s ease-in-out infinite;
+  transition: box-shadow .22s ease, filter .22s ease;
 }
-.orb-btn:hover .orb-ring { background: var(--accent-soft); }
-.orb-btn:active .orb-ring { border-radius: 16px; }
+.orb-btn:nth-child(1) .orb-ring { animation-delay: 0s; }
+.orb-btn:nth-child(2) .orb-ring { animation-delay: 0.28s; }
+.orb-btn:nth-child(3) .orb-ring { animation-delay: 0.56s; }
+.orb-btn:nth-child(4) .orb-ring { animation-delay: 0.84s; }
+.orb-btn:nth-child(5) .orb-ring { animation-delay: 1.12s; }
+.orb-btn:hover .orb-ring {
+  box-shadow:
+    0 0 20px color-mix(in srgb, var(--orb-c, var(--accent)) 65%, transparent),
+    0 8px 18px rgba(0, 0, 0, 0.5),
+    inset 0 2px 6px rgba(255, 255, 255, 0.36),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+}
+.orb-ring.spinning {
+  animation: orbSpin1s 1s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--orb-c, var(--accent)) 85%, transparent),
+    0 0 42px color-mix(in srgb, var(--orb-c, var(--accent)) 45%, transparent),
+    inset 0 2px 7px rgba(255, 255, 255, 0.42) !important;
+}
+@keyframes orbWave {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.5px); }
+}
+@keyframes orbSpin1s {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(210deg) scale(1.09); }
+  85% { transform: rotate(350deg) scale(1.03); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.orb-droplet {
+  position: absolute; left: 50%; top: 50px; z-index: 30; pointer-events: none;
+  width: 12px; height: 17px; margin-left: -6px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, var(--orb-c, var(--accent)) 55%, color-mix(in srgb, var(--orb-c, var(--accent)) 70%, #000) 100%);
+  box-shadow: 0 0 14px var(--orb-c, var(--accent)), 0 0 24px color-mix(in srgb, var(--orb-c, var(--accent)) 60%, transparent);
+  animation: orbDropFall 0.56s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+}
+@keyframes orbDropFall {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.45); }
+  22% { opacity: 1; transform: translateY(6px) scale(1.05, 1.2); }
+  85% { opacity: 1; transform: translateY(44px) scale(0.92, 1.28); }
+  100% { opacity: 0; transform: translateY(62px) scale(1.35, 0.42); }
+}
+.ucard.drip-in {
+  animation: cardDripReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+@keyframes cardDripReveal {
+  0% { opacity: 0; transform: translateY(-22px) scale(0.92); filter: brightness(1.25); }
+  65% { opacity: 1; transform: translateY(3px) scale(1.01); filter: brightness(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
 .orb-ring small { font-size: 9px; font-weight: 600; opacity: 0.8; font-family: var(--font); }
 .orb-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 
@@ -742,4 +805,17 @@ input:focus, textarea:focus { border-color: var(--accent); }
   .modal-body { padding: 10px 12px; gap: 9px; }
   .modal-foot { padding: 9px 12px; }
 }
+
+/* v7.5.2 Pinned Modal Tabs & Confirmation Dialog */
+.modal-tabs-wrap {
+  flex-shrink: 0;
+  padding: 8px 12px 6px;
+  border-bottom: 0.5px solid var(--border);
+  background: var(--surface-1);
+}
+.modal-tabs-wrap .u-tabs { margin: 0; flex-shrink: 0; }
+#confirmActionModal .modal-card { width: min(400px, calc(100vw - 28px)); --m-accent: var(--danger, #ef4444); }
+#confirmActionModal.warn-mode .modal-card { --m-accent: var(--c-amber, #f59e0b); }
+.cfm-msg { font-size: calc(var(--fs, 13.5px) - 0.5px); line-height: 1.75; color: var(--text); }
+.cfm-sub { font-size: calc(var(--fs, 13.5px) - 1.5px); color: var(--muted); margin-top: 4px; }
 `;
