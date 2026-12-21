@@ -446,7 +446,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.6.6',
+      version: '7.6.7',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -1166,12 +1166,15 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.6.6';
+    const current = '7.6.7';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
     try {
-      const r = await fetch(verUrl, { headers: { 'User-Agent': 'MiLi-Edge/6.1', 'Cache-Control': 'no-cache' } });
+      const r = await fetch(verUrl, {
+        headers: { 'User-Agent': 'MiLi-Edge/7.6', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' },
+        cf: { cacheTtl: 0, cacheEverything: false }
+      } as RequestInit);
       if (r.ok) {
         const j = (await r.json()) as { version?: string; notes?: string };
         const latest = String(j.version || current).replace(/^v/i, '');
@@ -1217,10 +1220,29 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         return jsonResponse({ error: 'Account ID یا نام پروژه شناسایی نشد' }, 400);
       }
 
+      const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
       const bundleUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw==') + '?t=' + Date.now();
-      const srcRes = await fetch(bundleUrl, { headers: { 'User-Agent': 'MiLi-Edge/3.1' } });
+      const noCacheInit = {
+        headers: { 'User-Agent': 'MiLi-Edge/7.6', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' },
+        cf: { cacheTtl: 0, cacheEverything: false }
+      } as RequestInit;
+      const [verRes, srcRes] = await Promise.all([
+        fetch(verUrl, noCacheInit).catch(() => null),
+        fetch(bundleUrl, noCacheInit)
+      ]);
       if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه ناموفق بود' }, 502);
       const rawCode = await srcRes.text();
+      let deployedVersion = '';
+      if (verRes && verRes.ok) {
+        try {
+          const vj = (await verRes.json()) as { version?: string };
+          deployedVersion = String(vj.version || '').replace(/^v/i, '').trim();
+        } catch {}
+      }
+      if (!deployedVersion) {
+        const vm = rawCode.match(/MiLi Build v([0-9]+\.[0-9]+\.[0-9]+)/) || rawCode.match(/version:["']([0-9]+\.[0-9]+\.[0-9]+)["']/);
+        deployedVersion = vm ? vm[1] : 'latest';
+      }
       const code = buildUniqueBundle(rawCode);
 
       const formatCfErr = (status: number, msg?: string) => {
@@ -1273,7 +1295,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.6.6', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: deployedVersion, message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

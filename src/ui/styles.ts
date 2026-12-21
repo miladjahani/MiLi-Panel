@@ -227,11 +227,44 @@ html, body {
 .hdr-ico:hover { opacity: 0.85; transform: translateY(-1px); }
 .hdr-ico:active { transform: scale(0.88); }
 .hdr-ico .dot {
-  position: absolute; top: 5px; inset-inline-end: 5px;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--c-update); display: none;
+  position: absolute; top: 4px; inset-inline-end: 4px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #f59e0b; box-shadow: 0 0 0 2px var(--surface-1);
+  display: none;
 }
-.hdr-ico.has-dot .dot { display: block; }
+.hdr-ico.has-dot .dot { display: block; animation: updDotPulse 1.8s ease-in-out infinite; }
+@keyframes updDotPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.28); opacity: .75; } }
+
+/* Persistent smooth push-down update notification banner */
+.upd-banner {
+  max-height: 0; opacity: 0; overflow: hidden;
+  margin: 0; padding: 0 12px;
+  border: 0 solid rgba(245,158,11,0.38);
+  border-radius: calc(var(--r-card) - 2px);
+  background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(245,158,11,0.06));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  pointer-events: none;
+  transition: max-height .4s cubic-bezier(.22,1,.36,1), opacity .28s ease, margin .35s ease, padding .35s ease, border-width .25s ease;
+}
+.upd-banner.show {
+  max-height: 92px; opacity: 1;
+  margin: 0 0 10px; padding: 9px 12px;
+  border-width: 1px; pointer-events: auto;
+}
+.upd-b-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.upd-b-ico { width: 28px; height: 28px; border-radius: 9px; background: rgba(245,158,11,0.2); color: #f59e0b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.upd-b-ico svg { width: 15px; height: 15px; stroke-width: 2; }
+.upd-b-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.upd-b-title { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upd-b-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: isolate; }
+.upd-b-btn {
+  flex-shrink: 0; border: 0; border-radius: 10px;
+  background: #f59e0b; color: #161106; font-weight: 700; font-size: 11.5px;
+  padding: 6px 12px; cursor: pointer; white-space: nowrap; font-family: inherit;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.upd-b-btn:active { transform: scale(.94); }
+.upd-b-btn:disabled { opacity: .6; cursor: wait; }
 .lang-pill { font-size: 11px; font-weight: 700; font-family: var(--mono); min-width: 30px; }
 
 /* Color-coded header buttons */

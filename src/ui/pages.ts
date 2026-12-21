@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.6 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.6.7 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.6.6</span>
+          <span class="brand-name">MiLiOS v7.6.7</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.6 | Edge Panel</title>
+<title>MiLiOS v7.6.7 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.6.6 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.6.7 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -680,6 +680,18 @@ ${AI_TRAP_HTML_HEAD}
       <button class="hdr-ico ic-danger" type="button" onclick="doLogout()" title="Logout">${SVG.logout}</button>
     </div>
   </header>
+
+  <!-- Persistent Update Notification Banner (pushes all tab content down smoothly) -->
+  <div id="updateBanner" class="upd-banner" role="status" aria-live="polite">
+    <div class="upd-b-info">
+      <span class="upd-b-ico">${SVG.download}</span>
+      <div class="upd-b-txt">
+        <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.6.7 → ...</span>
+      </div>
+    </div>
+    <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
+  </div>
 
   <!-- Navigation Dock -->
   <nav class="dock" role="tablist">
@@ -718,7 +730,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.6.6</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.6.7</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1296,7 +1308,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.6</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.7</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1815,7 +1827,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.6.6 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.6.7 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2581,17 +2593,42 @@ async function changePassword(){
   if (r.ok) { closeModal('passModal'); document.getElementById('newPassInput').value = ''; toast('Password updated'); }
   else toast(r.error || 'Error');
 }
+function syncUpdateIndicators(r){
+  const cur = r.current || '7.6.7';
+  const lat = r.latest || cur;
+  const hasUpd = Boolean(r.has_update);
+  const dotBtn = document.getElementById('updBtn');
+  if (dotBtn) dotBtn.classList.toggle('has-dot', hasUpd);
+  const banner = document.getElementById('updateBanner');
+  if (banner) {
+    banner.classList.toggle('show', hasUpd);
+    const tEl = document.getElementById('updBannerTitle');
+    const sEl = document.getElementById('updBannerSub');
+    if (tEl) tEl.textContent = 'نسخه جدید v' + lat + ' آماده است';
+    if (sEl) sEl.textContent = 'v' + cur + ' → v' + lat;
+  }
+  const cEl = document.getElementById('updCur');
+  const lEl = document.getElementById('updLat');
+  if (cEl) cEl.textContent = 'v' + cur;
+  if (lEl) lEl.textContent = 'v' + lat;
+}
+async function checkUpdateBanner(){
+  try {
+    const r = await api('/api/update/check?_t=' + Date.now());
+    if (r && r.ok) syncUpdateIndicators(r);
+  } catch {}
+}
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
-  const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.6.6');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.6.6');
-  if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
+  const r = await api('/api/update/check?_t=' + Date.now());
+  if (r && r.ok) syncUpdateIndicators(r);
 }
 async function applyEdgeUpdate(){
   const btn = document.getElementById('updApplyBtn');
+  const bBtn = document.getElementById('updBannerBtn');
   if (btn && btn.disabled) return;
   if (btn) btn.disabled = true;
+  if (bBtn) bBtn.disabled = true;
   try {
     toast('در حال بروزرسانی روی کلودفلر...');
     const tokInp = document.getElementById('updTokenInput');
@@ -2601,13 +2638,23 @@ async function applyEdgeUpdate(){
       body: JSON.stringify(cf_api_token ? { cf_api_token } : {})
     });
     if (r.ok) {
-      toast('با موفقیت به نسخه v' + (r.version || 'latest') + ' آپدیت شد');
-      setTimeout(() => location.reload(), 1300);
+      toast('با موفقیت به نسخه v' + (r.version || 'latest') + ' آپدیت شد — در حال بارگذاری مجدد...');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch {}
+      setTimeout(() => {
+        const sep = location.search ? '&' : '?';
+        location.replace(location.pathname + location.search + sep + '_u=' + Date.now() + location.hash);
+      }, 2600);
     } else {
       toast(r.error || 'خطا در بروزرسانی — توکن کلودفلر را بررسی کنید');
     }
   } finally {
     if (btn) setTimeout(() => { btn.disabled = false; }, 3000);
+    if (bBtn) setTimeout(() => { bBtn.disabled = false; }, 3000);
   }
 }
 async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
@@ -2802,6 +2849,8 @@ async function runLiveHealthDiag(){
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   applyLang();
   loadAll();
+  checkUpdateBanner();
+  setInterval(checkUpdateBanner, 300000);
 })();
 </script>
 ${AI_TRAP_BODY_DECOY}
