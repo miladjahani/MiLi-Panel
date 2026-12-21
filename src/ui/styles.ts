@@ -818,11 +818,18 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .cfm-msg { font-size: calc(var(--fs, 13.5px) - 0.5px); line-height: 1.75; color: var(--text); }
 .cfm-sub { font-size: calc(var(--fs, 13.5px) - 1.5px); color: var(--muted); margin-top: 4px; }
 
-/* v7.6.4 Dashboard Polish */
-.kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:112px}
-.kpi-val{text-align:right;unicode-bidi:isolate;letter-spacing:-.02em}
+/* v7.6.6 Dashboard Polish — strict equal columns, compact mobile fit */
+.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:900px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+.kpi{min-width:0;max-width:100%;overflow:hidden;padding:10px 11px;display:flex;flex-direction:column;justify-content:space-between;min-height:102px;gap:5px}
+.kpi-top{font-size:11px;gap:6px;min-width:0}
+.kpi-top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-top svg{width:14px;height:14px;flex-shrink:0}
+.kpi-val{font-size:18px;text-align:right;unicode-bidi:isolate;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[dir="ltr"] .kpi-val{text-align:left}
-.kpi-sub{flex-wrap:nowrap;justify-content:space-between;gap:6px;white-space:nowrap}
+.kpi-sub{font-size:10px;flex-wrap:nowrap;justify-content:space-between;gap:4px;white-space:nowrap;min-width:0}
+.kpi-sub .pill{font-size:9.5px;padding:2px 6px;flex-shrink:0;line-height:1.25}
+.kpi-sub > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kv-row{gap:12px}
 .kv-k{white-space:nowrap;flex-shrink:0}
 .kv-v{unicode-bidi:isolate;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
