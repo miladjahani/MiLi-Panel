@@ -30,7 +30,8 @@ import {
 } from './crypto';
 import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos,
-  fetchSignedEdgeApiIps, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
+  fetchSignedEdgeApiIps,
+  fetchLiveProxyChainByCountry, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
 
@@ -814,6 +815,15 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({ ok: true, mode, updated_users: updated, count: addrs.length });
   }
 
+
+  // Live country-categorized SOCKS5 / HTTP smart proxy chain list (/api/proxy-chain/live)
+  if (path === '/api/proxy-chain/live' && method === 'GET') {
+    const cc = (url.searchParams.get('country') || 'AUTO').trim().toUpperCase();
+    const proto = url.searchParams.get('protocol') === 'http' ? 'http' : 'socks5';
+    const limit = Math.min(20, Math.max(3, Number(url.searchParams.get('limit') || 8)));
+    const items = await fetchLiveProxyChainByCountry(cc, proto, limit);
+    return jsonResponse({ ok: true, country: cc, protocol: proto, count: items.length, items });
+  }
 
   // Fetch live clean IPs from built-in signed online API
   if (path === '/api/preferred-ips/fetch-online' && method === 'POST') {

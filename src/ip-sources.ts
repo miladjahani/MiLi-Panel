@@ -656,3 +656,77 @@ export async function fetchOnlineIpPreset(
 
   return out.slice(0, limit);
 }
+
+
+// Live country-categorized SOCKS5 / HTTP smart proxy chain fetcher (hidden upstream URLs)
+const CHAIN_API_B64 = 'aHR0cHM6Ly9hcGkucHJveHlzY3JhcGUuY29tL3YyLz9yZXF1ZXN0PWRpc3BsYXlwcm94aWVzJnRpbWVvdXQ9NDAwMCZzc2w9YWxsJmFub255bWl0eT1lbGl0ZQ==';
+const CHAIN_GEO_B64 = 'aHR0cHM6Ly9wcm94eWxzLmNvL2FwaS92MS9wcm94aWVz';
+
+export async function fetchLiveProxyChainByCountry(
+  countryRaw = 'AUTO',
+  protocolRaw: 'socks5' | 'http' = 'socks5',
+  limit = 10
+): Promise<Array<{ url: string; country: string; protocol: 'socks5' | 'http' }>> {
+  const proto: 'socks5' | 'http' = protocolRaw === 'http' ? 'http' : 'socks5';
+  const ccNorm = (countryRaw || 'AUTO').trim().toUpperCase();
+  const targetCountries =
+    ccNorm === 'AUTO' || ccNorm === 'ALL' || !/^[A-Z]{2}$/.test(ccNorm)
+      ? ['DE', 'NL', 'US', 'GB', 'FI']
+      : [ccNorm];
+  const seen = new Set<string>();
+  const out: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }> = [];
+
+  const pushEp = (hostPort: string, cc: string) => {
+    const clean = (hostPort || '').trim().replace(/^(socks5|http|https):\/\//i, '').split(/[\s,#]/)[0].trim();
+    if (!/^\d{1,3}(?:\.\d{1,3}){3}:\d{2,5}$/.test(clean)) return;
+    const full = `${proto}://${clean}`;
+    if (seen.has(full)) return;
+    seen.add(full);
+    out.push({ url: full, country: cc, protocol: proto });
+  };
+
+  const baseApi = D(CHAIN_API_B64);
+  if (baseApi) {
+    await Promise.allSettled(
+      targetCountries.slice(0, 3).map(async (cc) => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2800);
+          const u = `${baseApi}&protocol=${proto}&country=${cc}`;
+          const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const txt = await res.text();
+          for (const line of txt.split(/\r?\n/)) {
+            if (out.length >= limit) break;
+            pushEp(line, cc);
+          }
+        } catch {}
+      })
+    );
+  }
+
+  // Fallback to live SOCKS5/HTTP repo sources if country API returned too few
+  if (out.length < Math.min(4, limit)) {
+    const repoUrls = LIVE_REPO_SOURCES.socks5Repos();
+    const targetUrls = proto === 'http' ? repoUrls.slice(-1) : repoUrls.slice(0, 2);
+    await Promise.allSettled(
+      targetUrls.map(async (u) => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2400);
+          const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const txt = await res.text();
+          for (const line of txt.split(/\r?\n/)) {
+            if (out.length >= limit) break;
+            pushEp(line, targetCountries[0]);
+          }
+        } catch {}
+      })
+    );
+  }
+
+  return out.slice(0, limit);
+}

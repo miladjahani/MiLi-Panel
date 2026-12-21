@@ -535,7 +535,10 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     assert.ok(!dash76Html.includes(removed), 'v7.6.0 must have removed UI element: ' + removed);
   }
   assert.ok(!dash76Html.includes("cp(ORIGIN + '/api/preferred-ips')"), 'API URL copy button must be hidden in UI');
-  assert.ok(dash76Html.includes('ساخت کاربر با کشور و آی‌پی ثابت') && dash76Html.includes('ساخت کاربر مولتی‌لوکیشن') && dash76Html.includes('ترکیب هوش مصنوعی'), 'Missing step-by-step user guides in Help Guide');
+  assert.ok(dash76Html.includes('ساخت کاربر با کشور و آی‌پی ثابت') && dash76Html.includes('ساخت کاربر مولتی‌لوکیشن') && dash76Html.includes('ترکیب هوش مصنوعی') && dash76Html.includes('زنجیره پروکسی خانگی / هوشمند') && dash76Html.includes('dd-uChainCc') && dash76Html.includes('fetchLiveChainProxies'), 'Missing step-by-step user guides or live proxy chain UI');
   assert.ok(!/<select[\s>]/i.test(dash76Html), 'v7.6.0 must not introduce native <select>');
+  for (const sm of dash76Html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)) {
+    if (sm[1] && sm[1].trim()) new Function(sm[1]);
+  }
   console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
 }

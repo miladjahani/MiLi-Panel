@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.6.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.6.0</span>
+          <span class="brand-name">MiLiOS v7.6.1</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.0 | Edge Panel</title>
+<title>MiLiOS v7.6.1 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.6.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.6.1 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -718,7 +718,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.6.0</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.6.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1057,12 +1057,24 @@ ${AI_TRAP_HTML_HEAD}
           <div class="cc-picker-grid" id="proxyCcGrid"></div>
         </div>
         <div class="dm-box" style="margin-top:8px">
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">زنجیره پروکسی خانگی (Residential SOCKS5 / HTTP)</div>
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">زنجیره پروکسی خانگی و هوشمند (SOCKS5 / HTTP)</div>
           <div class="form-grid">
             <div class="field"><label>حالت زنجیره خروجی</label><div class="m3-dd" id="dd-uChainMode"></div></div>
-            <div class="field"><label>آدرس پروکسی خانگی (SOCKS5 / HTTP / HTTPS)</label><input type="text" id="uProxyChain" class="mono" placeholder="socks5://user:pass@ip:port"></div>
+            <div class="field"><label>آدرس دستی پروکسی (SOCKS5 / HTTP / HTTPS)</label><input type="text" id="uProxyChain" class="mono" placeholder="socks5://user:pass@ip:port"></div>
           </div>
-          <div style="font-size:10.5px;color:var(--muted);margin-top:3px">برای رفع کامل تحریم Gemini/ChatGPT/بانکی می‌توانید پروکسی خانگی یا VPS را با فرمت socks5:// یا http:// یا https:// وارد کنید (چند آدرس با کاما پشتیبانی می‌شود).</div>
+          <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
+            <div style="font-size:11.5px;font-weight:600;margin-bottom:6px">دریافت هوشمند و زنده پروکسی با تفکیک کشور</div>
+            <div class="form-grid">
+              <div class="field"><label>کشور پروکسی زنده</label><div class="m3-dd" id="dd-uChainCc"></div></div>
+              <div class="field"><label>پروتکل</label><div class="m3-dd" id="dd-uChainProto"></div></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+              <button class="btn sm btn-prim" type="button" onclick="fetchLiveChainProxies()">${SVG.spark}<span>دریافت زنده هوشمند</span></button>
+              <button class="btn sm" type="button" onclick="document.getElementById('uProxyChain').value='';document.getElementById('uChainLiveList').innerHTML=''">پاک‌سازی</button>
+            </div>
+            <div class="ui-list" id="uChainLiveList" style="max-height:110px;margin-top:6px"></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:5px">هم می‌توانید آدرس پروکسی خانگی/VPS خود را دستی وارد کنید و هم از منابع زنده با تفکیک کشور انتخاب نمایید (چند آدرس با کاما پشتیبانی می‌شود).</div>
         </div>
       </div>
 
@@ -1282,7 +1294,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1380,7 +1392,18 @@ ${AI_TRAP_HTML_HEAD}
           <b>ب) مولتی‌لوکیشن + هوش مصنوعی:</b> در تب چندلوکیشن فقط کشورهای امن (<b>DE، NL، FI، US، GB، FR، SE</b> — بدون HK/CN/RU) را انتخاب و کاربر بسازید؛ سپر ضدتحریم به‌طور خودکار ترافیک Gemini، ChatGPT و Claude را روی IPv4 و بدون نشت QUIC عبور می‌دهد.<br>
           <b>نکته حرفه‌ای:</b> برای آی‌پی مسکونی (Residential) در تب ۳ بخش <b>زنجیره پروکسی خانگی</b> را روی حالت <b>AI Only</b> بگذارید تا فقط هوش مصنوعی‌ها از پروکسی خانگی بروند و بقیه ترافیک پرسرعت بماند.
         </div></div>
-        <div class="hg-card"><div class="hg-title"><span>۴. صفحه وضعیت (/status/نام‌کاربر) و کانال رسمی</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">نمایش حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و افزودن ۱کلیکی برای <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b>. کانال <b>@miliconfig</b> و ربات <b>@miliconfigbbot</b> نیز در صفحه وضعیت و داشبورد در دسترس هستند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>۴. ساخت کاربر با زنجیره پروکسی خانگی / هوشمند (گام‌به‌گام)</span><span class="hg-badge">SOCKS5 / HTTP</span></div><div class="hg-txt">
+          <b>گام ۱:</b> در تب <b>پروکسی و تحریم‌شکن</b> به بخش <b>زنجیره پروکسی خانگی و هوشمند</b> بروید.<br>
+          <b>گام ۲:</b> می‌توانید آدرس پروکسی خانگی/VPS خود را دستی وارد کنید یا از بخش <b>دریافت هوشمند و زنده با تفکیک کشور</b>، کشور و پروتکل (<b>SOCKS5</b> یا <b>HTTP</b>) را انتخاب و روی <b>دریافت زنده هوشمند</b> بزنید و با یک کلیک اضافه کنید.<br>
+          <b>گام ۳:</b> حالت زنجیره را انتخاب کنید: <b>AI Only</b> (فقط هوش مصنوعی و تحریم‌ها — بهترین تعادل سرعت و آی‌پی)، <b>Fallback</b> (فقط در خطای اتصال) یا <b>Global</b> (کل ترافیک کاربر).
+        </div></div>
+        <div class="hg-card"><div class="hg-title"><span>۵. ساخت سریع با گوی‌های آماده و ساخت گروهی (Bulk)</span><span class="hg-badge">۱کلیکی</span></div><div class="hg-txt">
+          در بالای تب <b>کاربران</b>، ۵ دکمه گوی‌شکل آماده برای ساخت آنی وجود دارد: <b>MULTI</b> (چندلوکیشن ۸ کشور)، <b>EDGE</b> (اتصال مستقیم لبه)، <b>SMART</b> (پلیسمنت هوشمند)، <b>STLH</b> (عبور هوشمند روی pages.dev) و <b>TURBO</b> (پرقدرت دوهسته‌ای ۶۰ نود). همچنین با دکمه <b>ساخت گروهی</b> می‌توانید چند کاربر هم‌زمان بسازید.
+        </div></div>
+        <div class="hg-card"><div class="hg-title"><span>۶. عبور هوشمند (MiLi Stealth) و پروتکل‌های XHTTP / SS</span><span class="hg-badge">ضد‌فیلتر</span></div><div class="hg-txt">
+          در تب <b>پورت و عبور هوشمند</b>، اگر پنل روی <b>pages.dev</b> است کلید <b>عبور هوشمند</b> را روشن نگه دارید. در تب <b>مشخصات</b> نیز می‌توانید پروتکل کاربر را بین <b>Dual (VL+TR)</b>، <b>All Cores</b>، <b>XHTTP (Stream-One)</b> و <b>Shadowsocks</b> انتخاب کنید (Fragment و ECH پیش‌فرض خاموش‌اند و فقط روی نت‌های خاص روشن شوند).
+        </div></div>
+        <div class="hg-card"><div class="hg-title"><span>۷. صفحه وضعیت (/status/نام‌کاربر) و کانال رسمی</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">نمایش حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و افزودن ۱کلیکی برای <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b>. کانال <b>@miliconfig</b> و ربات <b>@miliconfigbbot</b> نیز در صفحه وضعیت و داشبورد در دسترس هستند.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-adv"><div class="hg-grid">
         <div class="hg-card"><div class="hg-title"><span>آی‌پی ثابت خروجی (Sticky Exit IP)</span><span class="hg-badge">جدید</span></div><div class="hg-txt">در تب <b>پروکسی و تحریم‌شکن</b> کاربر قرار دارد؛ با روشن کردن آن، آی‌پی و کشور خروجی کاربر هنگام پینگ و اتصال همیشه ثابت می‌ماند.</div></div>
@@ -1774,7 +1797,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.6.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.6.1 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2006,6 +2029,33 @@ async function toggleGlobalPreferredApi(){
   if (r.ok) toast(nextOn ? 'API مدیریت آی‌پی تمیز فعال شد' : 'API مدیریت آی‌پی تمیز غیرفعال شد');
   else { sw.classList.toggle('on', !nextOn); toast(r.error || 'Error'); }
 }
+async function fetchLiveChainProxies(){
+  const cc = getDD('uChainCc') || 'AUTO';
+  const proto = getDD('uChainProto') || 'socks5';
+  const box = document.getElementById('uChainLiveList');
+  if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">در حال دریافت زنده پروکسی‌های ' + cc + '...</div>';
+  const r = await api('/api/proxy-chain/live?country=' + encodeURIComponent(cc) + '&protocol=' + encodeURIComponent(proto) + '&limit=8');
+  if (!r.ok || !r.items || !r.items.length) {
+    if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">مورد زنده‌ای برای این کشور یافت نشد؛ کشور دیگری انتخاب کنید یا دستی وارد نمایید.</div>';
+    return;
+  }
+  if (box) {
+    box.innerHTML = r.items.map(it => {
+      const safeU = it.url.replace(/'/g, '');
+      return '<div class="ui-row"><span class="ui-row-main" style="font-size:11px">[' + it.country + '] ' + safeU + '</span><button class="btn sm btn-prim" type="button" data-u="' + safeU + '" onclick="pickLiveChainProxy(this.dataset.u)">+ افزودن</button></div>';
+    }).join('');
+  }
+  toast('+' + r.items.length + ' پروکسی زنده ' + cc + ' دریافت شد');
+}
+function pickLiveChainProxy(url){
+  const inp = document.getElementById('uProxyChain');
+  if (!inp) return;
+  const cur = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+  if (!cur.includes(url)) cur.push(url);
+  inp.value = cur.join(', ');
+  if (getDD('uChainMode') === 'off') setDD('uChainMode', 'ai');
+  toast('پروکسی به زنجیره اضافه شد');
+}
 function addSmartMeshProxy(){
   const cc = (getDD('uCountry') || 'DE').replace(/^MULTI:/,'').split(',')[0] || 'DE';
   const tok = (cc === 'AUTO' || cc === 'ALL') ? 'mesh:GLOBAL1' : ('mesh:' + cc);
@@ -2067,7 +2117,7 @@ function openUserModal(uuid, ev){
   document.getElementById('uFragInt').value = extra.fragment_interval || '10-20';
   toggleSwitch('swEch', 'echOpts', u ? u.ech_enabled === 1 : false);
   document.getElementById('uEchDom').value = extra.ech_domain || '';
-  document.getElementById('uEchDoh').value = (extra.ech_doh && !/^https?:\/\/223\./i.test(extra.ech_doh)) ? extra.ech_doh : 'https://cloudflare-dns.com/dns-query';
+  document.getElementById('uEchDoh').value = (extra.ech_doh && !String(extra.ech_doh).includes('://223.')) ? extra.ech_doh : 'https://cloudflare-dns.com/dns-query';
   toggleSwitch('swNat64', null, extra.nat64_enabled === true);
   toggleSwitch('swFreeCpu', null, extra.free_cpu === true);
   toggleSwitch('swOnlineIp', 'onlineIpOpts', extra.online_ip_enabled === true);
@@ -2603,6 +2653,25 @@ async function runLiveHealthDiag(){
     { value:'fallback', label:'پشتیبان خودکار (Fallback)' },
     { value:'global', label:'کل ترافیک از پروکسی خانگی (Global)' }
   ], 'off');
+
+  mountDD('uChainCc', [
+    { value:'AUTO', label:'هوشمند (کشورهای امن هوش مصنوعی)' },
+    { value:'DE', label:'آلمان (DE)' },
+    { value:'NL', label:'هلند (NL)' },
+    { value:'US', label:'آمریکا (US)' },
+    { value:'GB', label:'انگلیس (GB)' },
+    { value:'FI', label:'فنلاند (FI)' },
+    { value:'FR', label:'فرانسه (FR)' },
+    { value:'SE', label:'سوئد (SE)' },
+    { value:'CH', label:'سوئیس (CH)' },
+    { value:'SG', label:'سنگاپور (SG)' },
+    { value:'JP', label:'ژاپن (JP)' }
+  ], 'AUTO');
+
+  mountDD('uChainProto', [
+    { value:'socks5', label:'SOCKS5 (پیشنهادی)' },
+    { value:'http', label:'HTTP / HTTPS' }
+  ], 'socks5');
 
   mountDD('uSanctionMode', [
     { value:'smart', label:'هوشمند و پرسرعت (Smart Anti-Sanction)' },
