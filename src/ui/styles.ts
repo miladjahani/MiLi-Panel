@@ -817,4 +817,12 @@ input:focus, textarea:focus { border-color: var(--accent); }
 #confirmActionModal.warn-mode .modal-card { --m-accent: var(--c-amber, #f59e0b); }
 .cfm-msg { font-size: calc(var(--fs, 13.5px) - 0.5px); line-height: 1.75; color: var(--text); }
 .cfm-sub { font-size: calc(var(--fs, 13.5px) - 1.5px); color: var(--muted); margin-top: 4px; }
+
+/* v7.6.4 Dashboard Polish */
+.kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:112px}
+.kpi-val{unicode-bidi:isolate;letter-spacing:-.02em}
+.kpi-sub{flex-wrap:nowrap;justify-content:space-between;gap:6px;white-space:nowrap}
+.kv-row{gap:12px}
+.kv-k{white-space:nowrap;flex-shrink:0}
+.kv-v{unicode-bidi:isolate;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;

@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.3 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.6.4 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.6.3</span>
+          <span class="brand-name">MiLiOS v7.6.4</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.3 | Edge Panel</title>
+<title>MiLiOS v7.6.4 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.6.3 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.6.4 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -701,34 +701,35 @@ ${AI_TRAP_HTML_HEAD}
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_users">کاربران فعال</span>${SVG.users}</div>
-          <div class="kpi-val" id="kpiUsers">0</div>
-          <div class="kpi-sub"><span class="pill" id="kpiDbBadge">D1</span><span id="kpiUserSub">0 / 0</span></div>
+          <div class="kpi-val" id="kpiUsers" dir="ltr">0</div>
+          <div class="kpi-sub"><span class="pill" id="kpiDbBadge" dir="ltr">D1</span><span id="kpiUserSub" dir="ltr">0 / 0</span></div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_traffic">مجموع مصرف کل کاربران</span>${SVG.activity}</div>
-          <div class="kpi-val" id="kpiTraffic">0 B</div>
-          <div class="kpi-sub"><span class="pill cyan" id="kpiPing">0 ms</span><span id="kpiColo">EDGE</span></div>
+          <div class="kpi-top"><span data-i18n="kpi_traffic">حجم مصرفی</span>${SVG.activity}</div>
+          <div class="kpi-val" id="kpiTraffic" dir="ltr">0 B</div>
+          <div class="kpi-sub"><span class="pill cyan" id="kpiPing" dir="ltr">0 ms</span><span id="kpiColo" dir="ltr">EDGE</span></div>
         </div>
-        <div class="kpi">
+        <div class="kpi" id="kpiReqCard">
           <div class="kpi-top"><span data-i18n="kpi_reqs">ریکوئست روزانه ورکر</span>${SVG.bolt}</div>
-          <div class="kpi-val" id="kpiReqs">0</div>
-          <div class="u-bar" style="margin:4px 0"><i id="kpiReqBar" style="width:2%"></i></div>
-          <div class="kpi-sub"><span class="pill" id="kpiReqPct">0% / 100K</span><span id="kpiReqEq">10GB≈10.2K</span></div>
+          <div class="kpi-val" id="kpiReqs" dir="ltr">0</div>
+          <div class="u-bar" style="margin:2px 0"><i id="kpiReqBar" style="width:2%"></i></div>
+          <div class="kpi-sub"><span class="pill" id="kpiReqPct" dir="ltr">0% / 100K</span><span id="kpiReqEq" dir="ltr">0 total</span></div>
         </div>
         <div class="kpi">
-          <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
-          <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.6.3</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
+          <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.6.4</span><span id="kpiRegions" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px">DE · NL · FI · US</span></div>
         </div>
       </div>
 
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="core_storage">ذخیره‌سازی</span><span class="kv-v" id="stStorage">D1</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_panel">مسیر مدیریت</span><span class="kv-v">${esc(panelPath)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_sub">مسیر اشتراک</span><span class="kv-v">${esc(subPath)}</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_req_total">کل ریکوئست ثبت‌شده پنل</span><span class="kv-v" id="stReqTotal">0</span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v"><a href="https://t.me/miliconfig" target="_blank" rel="noopener" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
-        <div class="kv-row"><span class="kv-k" data-i18n="core_bot">ربات رسمی تلگرام</span><span class="kv-v"><a href="https://t.me/miliconfigbbot" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">@miliconfigbbot</a></span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_storage">ذخیره‌سازی</span><span class="kv-v" id="stStorage" dir="ltr">D1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_panel">مسیر مدیریت</span><span class="kv-v" dir="ltr">${esc(panelPath)}</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_sub">مسیر اشتراک</span><span class="kv-v" dir="ltr">${esc(subPath)}</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_req_total">کل ریکوئست ثبت‌شده پنل</span><span class="kv-v" id="stReqTotal" dir="ltr">0</span></div>
+        <div class="kv-row" id="stD1Row" style="display:none"><span class="kv-k">عملیات دیتابیس امروز (D1)</span><span class="kv-v" id="stD1Ops" dir="ltr">0 R / 0 W</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_tg">کانال پشتیبانی</span><span class="kv-v" dir="ltr"><a href="https://t.me/miliconfig" target="_blank" rel="noopener" style="color:var(--c-tg);text-decoration:none">@miliconfig</a></span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="core_bot">ربات رسمی تلگرام</span><span class="kv-v" dir="ltr"><a href="https://t.me/miliconfigbbot" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">@miliconfigbbot</a></span></div>
         <div class="kv-row">
           <span class="kv-k">API همگام‌سازی آی‌پی تمیز میلی (سراسری)</span>
           <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
@@ -738,7 +739,7 @@ ${AI_TRAP_HTML_HEAD}
       </div>
 
       <div class="kv-card">
-        <div class="kv-row" style="padding-top:0;border:none"><span class="kv-k" data-i18n="clients_title">دانلود کلاینت‌های پیشنهادی</span><span class="pill">@miliconfig</span></div>
+        <div class="kv-row" style="padding-top:0;border:none"><span class="kv-k" data-i18n="clients_title">دانلود کلاینت‌های پیشنهادی</span><span class="pill" dir="ltr">@miliconfig</span></div>
         <div class="app-grid">
           ${CLIENT_APP_RELEASES.map((a) => `<a class="app-link" href="${esc(a.url)}" target="_blank" rel="noopener"><b>${esc(a.name)}</b><span>${esc(a.platform)}</span></a>`).join('')}
         </div>
@@ -1295,7 +1296,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.3</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.4</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1772,11 +1773,15 @@ async function loadAll(){
     const actU = ov.active_users ?? st.active_users ?? 0;
     const totU = ov.total_users ?? st.total_users ?? 0;
     const totBytes = ov.total_traffic_bytes ?? ov.total_used_bytes ?? st.total_used_bytes ?? 0;
-    const dailyReq = ov.daily_requests ?? st.daily_requests ?? 0;
+    const rawDailyReq = ov.daily_requests ?? st.daily_requests ?? 0;
     const dailyLim = ov.daily_limit_requests ?? st.daily_limit_requests ?? 100000;
-    const totalReq = ov.total_requests ?? st.total_requests ?? 0;
+    const rawTotalReq = ov.total_requests ?? st.total_requests ?? 0;
+    STATE.maxReqToday = Math.max(STATE.maxReqToday || 0, rawDailyReq);
+    STATE.maxReqTotal = Math.max(STATE.maxReqTotal || 0, rawTotalReq);
+    const dailyReq = STATE.maxReqToday;
+    const totalReq = STATE.maxReqTotal;
     const reqPct = Math.min(100, Math.round((dailyReq / Math.max(1, dailyLim)) * 100));
-    const eqGb = (dailyReq / 1024).toFixed(2);
+    const fmtK = (n) => n >= 1000000 ? (n / 1000000).toFixed(2) + 'M' : (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n));
     document.getElementById('kpiUsers').textContent = String(actU);
     document.getElementById('kpiUserSub').textContent = actU + ' / ' + totU;
     document.getElementById('kpiTraffic').textContent = fmtBytes(totBytes);
@@ -1784,21 +1789,33 @@ async function loadAll(){
     document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 1) + ' ms';
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
     const rEl = document.getElementById('kpiReqs');
-    if (rEl) rEl.textContent = dailyReq >= 1000 ? (dailyReq / 1000).toFixed(1) + 'K' : String(dailyReq);
+    if (rEl) rEl.textContent = fmtK(dailyReq);
     const rbEl = document.getElementById('kpiReqBar');
-    if (rbEl) rbEl.style.width = Math.max(2, reqPct) + '%';
+    if (rbEl) {
+      rbEl.style.width = Math.max(2, reqPct) + '%';
+      rbEl.style.background = dailyReq >= 90000 ? 'var(--bad)' : (dailyReq >= 70000 ? 'var(--warn)' : '');
+    }
+    const rcEl = document.getElementById('kpiReqCard');
+    if (rcEl) rcEl.style.borderColor = dailyReq >= 90000 ? 'rgba(239,68,68,.75)' : '';
     const rpEl = document.getElementById('kpiReqPct');
     if (rpEl) rpEl.textContent = reqPct + '% / 100K';
     const reEl = document.getElementById('kpiReqEq');
-    if (reEl) reEl.textContent = '≈ ' + eqGb + ' GB';
+    if (reEl) reEl.textContent = fmtK(totalReq) + ' total';
     const rtEl = document.getElementById('stReqTotal');
-    if (rtEl) rtEl.textContent = totalReq.toLocaleString() + ' req (10GB ≈ 10,240 req)';
+    if (rtEl) rtEl.textContent = fmtK(totalReq) + (ov.cf_live ? ' (CF Live)' : ' req');
+    const d1R = ov.d1_reads || 0, d1W = ov.d1_writes || 0;
+    const d1Row = document.getElementById('stD1Row');
+    const d1Ops = document.getElementById('stD1Ops');
+    if (d1Row && d1Ops && (d1R > 0 || d1W > 0)) {
+      d1Row.style.display = '';
+      d1Ops.textContent = fmtK(d1R) + ' Read / ' + fmtK(d1W) + ' Write';
+    }
     document.getElementById('stStorage').textContent = String(ov.storage || 'D1').toUpperCase();
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.6.3 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.6.4 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2567,8 +2584,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.6.3');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.6.3');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.6.4');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.6.4');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

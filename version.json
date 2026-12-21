@@ -1,6 +1,6 @@
 {
-  "version": "7.6.3",
+  "version": "7.6.4",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
-  "notes": "Removed low-upload Cloudflare Anycast IPs from all subscriptions + Live-Verified Auto-Heal Proxy Chain + AI Shield"
+  "notes": "Exact Cloudflare GraphQL Request & D1 Analytics + Deleted-User Traffic Retention + Clean Symmetrical LTR-Fixed Dashboard"
 }

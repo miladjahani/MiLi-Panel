@@ -382,11 +382,29 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
 export async function deleteUser(env: Env, id: number): Promise<boolean> {
   await ensureSchema(env);
   if (env.DB) {
+    try {
+      const u = await env.DB.prepare(`SELECT uuid, used_bytes FROM users WHERE id = ?`).bind(id).first<{ uuid: string; used_bytes: number }>();
+      if (u) {
+        const pending = trafficBuffer.get(u.uuid)?.bytes || 0;
+        trafficBuffer.delete(u.uuid);
+        const keepBytes = Math.max(0, Number(u.used_bytes || 0) + pending);
+        if (keepBytes > 0) {
+          await env.DB.prepare(
+            `INSERT INTO settings (key, value) VALUES ('deleted_used_bytes', ?)
+             ON CONFLICT(key) DO UPDATE SET value = CAST(COALESCE(CAST(value AS INTEGER), 0) + ? AS TEXT)`
+          ).bind(String(keepBytes), keepBytes).run();
+        }
+      }
+    } catch {}
     await env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(id).run();
     return true;
   }
   for (const [k, v] of memUsers.entries()) {
     if (v.id === id) {
+      const pending = trafficBuffer.get(v.uuid)?.bytes || 0;
+      trafficBuffer.delete(v.uuid);
+      const prevDel = Number(memSettings.get('deleted_used_bytes') || 0);
+      memSettings.set('deleted_used_bytes', String(prevDel + Math.max(0, Number(v.used_bytes || 0) + pending)));
       memUsers.delete(k);
       return true;
     }
@@ -476,6 +494,69 @@ export interface PanelMetricsSnapshot {
   total_used_bytes: number;
   effective_daily_requests: number;
   estimated_total_requests: number;
+  d1_reads: number;
+  d1_writes: number;
+  cf_live: boolean;
+}
+
+let cfUsageCache: { today: number; total: number; d1Reads: number; d1Writes: number; live: boolean } | null = null;
+let cfUsageLastFetch = 0;
+let cfUsageCacheDate = '';
+
+async function fetchCfAnalytics(env: Env): Promise<{ today: number; total: number; d1Reads: number; d1Writes: number; live: boolean }> {
+  const todayStr = utcDateKey();
+  const nowTime = Date.now();
+  if (cfUsageCache && cfUsageCacheDate === todayStr && (nowTime - cfUsageLastFetch) < 120_000) {
+    return cfUsageCache;
+  }
+  const settings = await getAllSettings(env);
+  const apiToken = (settings.cf_api_token && !settings.cf_api_token.startsWith('••') ? settings.cf_api_token : '') || env.CF_API_TOKEN || '';
+  const accountId = settings.cf_account_id || env.CF_ACCOUNT_ID || '';
+  if (!apiToken || !accountId) {
+    return cfUsageCache || { today: 0, total: 0, d1Reads: 0, d1Writes: 0, live: false };
+  }
+  try {
+    const now = new Date();
+    const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const q = `query {
+      viewer {
+        accounts(filter: {accountTag: "${accountId}"}) {
+          today: workersInvocationsAdaptive(limit: 10, filter: {datetime_geq: "${startOfDay}"}) {
+            sum { requests }
+          }
+          total: workersInvocationsAdaptive(limit: 10, filter: {datetime_geq: "${thirtyDaysAgo}"}) {
+            sum { requests }
+          }
+          d1: d1AnalyticsAdaptiveGroups(limit: 10, filter: {datetime_geq: "${startOfDay}"}) {
+            sum { rowsRead rowsWritten }
+          }
+        }
+      }
+    }`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return cfUsageCache || { today: 0, total: 0, d1Reads: 0, d1Writes: 0, live: false };
+    const j = (await res.json()) as any;
+    const acc = j?.data?.viewer?.accounts?.[0];
+    const todayReqs = Number(acc?.today?.[0]?.sum?.requests || 0);
+    const totalReqs = Number(acc?.total?.[0]?.sum?.requests || todayReqs);
+    const d1Reads = Number(acc?.d1?.[0]?.sum?.rowsRead || 0);
+    const d1Writes = Number(acc?.d1?.[0]?.sum?.rowsWritten || 0);
+    cfUsageCache = { today: todayReqs, total: totalReqs, d1Reads, d1Writes, live: Boolean(acc) };
+    cfUsageLastFetch = nowTime;
+    cfUsageCacheDate = todayStr;
+    return cfUsageCache;
+  } catch {
+    return cfUsageCache || { today: 0, total: 0, d1Reads: 0, d1Writes: 0, live: false };
+  }
 }
 
 export async function getPanelMetrics(env: Env, preloadedUsers?: UserRecord[]): Promise<PanelMetricsSnapshot> {
@@ -496,7 +577,15 @@ export async function getPanelMetrics(env: Env, preloadedUsers?: UserRecord[]): 
   let bufferedUserBytes = 0;
   for (const [, v] of trafficBuffer.entries()) bufferedUserBytes += v.bytes;
 
-  const totalUsedBytes = users.reduce((acc, u) => acc + (Number(u.used_bytes) || 0), 0) + bufferedUserBytes;
+  let deletedUsedBytes = Number(memSettings.get('deleted_used_bytes') || 0);
+  if (env.DB) {
+    try {
+      const delRow = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'deleted_used_bytes'`).first<{ value: string }>();
+      if (delRow) deletedUsedBytes = Number(delRow.value || 0);
+    } catch {}
+  }
+
+  const totalUsedBytes = deletedUsedBytes + users.reduce((acc, u) => acc + (Number(u.used_bytes) || 0), 0) + bufferedUserBytes;
   const activeUsers = users.filter((u) => u.is_active === 1).length;
 
   let reqToday = metricsBuffer.memReqToday;
@@ -516,10 +605,33 @@ export async function getPanelMetrics(env: Env, preloadedUsers?: UserRecord[]): 
     } catch {}
   }
 
-  const estFromTodayBytes = Math.round((bytesToday / 1073741824) * REQUESTS_PER_GB);
-  const estFromTotalBytes = Math.round((totalUsedBytes / 1073741824) * REQUESTS_PER_GB);
-  const effectiveDaily = Math.max(reqToday, estFromTodayBytes);
-  const estimatedTotal = Math.max(reqTotal, estFromTotalBytes);
+  // Reconcile with live Cloudflare GraphQL Analytics (live Worker + D1 reconciliation)
+  const liveCf = await fetchCfAnalytics(env);
+  if (liveCf.today > reqToday) {
+    reqToday = liveCf.today;
+    if (env.DB) {
+      try {
+        await env.DB.prepare(
+          `INSERT INTO panel_metrics (id, req_date, req_today, req_total, bytes_today, updated_at)
+           VALUES (1, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET req_date = excluded.req_date, req_today = MAX(panel_metrics.req_today, excluded.req_today), updated_at = excluded.updated_at`
+        ).bind(today, reqToday, Math.max(reqTotal, liveCf.total), bytesToday, Date.now()).run();
+      } catch {}
+    }
+  }
+  if (liveCf.total > reqTotal) {
+    reqTotal = liveCf.total;
+    if (env.DB) {
+      try {
+        await env.DB.prepare(
+          `UPDATE panel_metrics SET req_total = MAX(req_total, ?), updated_at = ? WHERE id = 1`
+        ).bind(reqTotal, Date.now()).run();
+      } catch {}
+    }
+  }
+
+  const effectiveDaily = reqToday + metricsBuffer.pendingReq;
+  const estimatedTotal = Math.max(reqTotal + metricsBuffer.pendingReq, effectiveDaily);
 
   return {
     req_date: today,
@@ -532,7 +644,10 @@ export async function getPanelMetrics(env: Env, preloadedUsers?: UserRecord[]): 
     active_users: activeUsers,
     total_used_bytes: totalUsedBytes,
     effective_daily_requests: effectiveDaily,
-    estimated_total_requests: estimatedTotal
+    estimated_total_requests: estimatedTotal,
+    d1_reads: liveCf.d1Reads,
+    d1_writes: liveCf.d1Writes,
+    cf_live: liveCf.live
   };
 }
 
