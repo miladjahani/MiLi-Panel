@@ -756,14 +756,13 @@ input:focus, textarea:focus { border-color: var(--accent); }
 }
 
 /* v7.5.1 Help Guide & Settings Studio — Native MiLiOS Mobile-First UI */
-#panelSettingsModal .modal-card { --m-accent: var(--accent); }
 #helpGuideModal .modal-card { --m-accent: var(--c-theme, var(--accent)); }
-#panelSettingsModal .u-tabs, #helpGuideModal .u-tabs {
+#helpGuideModal .u-tabs {
   display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px;
 }
-#panelSettingsModal .u-tabs::-webkit-scrollbar, #helpGuideModal .u-tabs::-webkit-scrollbar { display: none; }
-#panelSettingsModal .u-tab, #helpGuideModal .u-tab {
+#helpGuideModal .u-tabs::-webkit-scrollbar { display: none; }
+#helpGuideModal .u-tab {
   flex: 0 0 auto; white-space: nowrap; font-size: calc(var(--fs, 13.5px) - 2px); padding: 6px 10px;
 }
 .hg-grid { display: flex; flex-direction: column; gap: 8px; }

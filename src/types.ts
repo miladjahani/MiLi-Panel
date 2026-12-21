@@ -99,4 +99,5 @@ export interface PanelSettings {
   node_prefix?: string;
   max_sub_nodes?: string;
   block_scanners?: string;
+  worker_egress_region?: string;
 }

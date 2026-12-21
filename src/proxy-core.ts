@@ -66,7 +66,7 @@ function isTlsClientHello(buf: Uint8Array): boolean {
 // otherwise a CF Reverse ProxyIP returns TLS Alert 40 (ERR_SSL_VERSION_OR_CIPHER_MISMATCH).
 const CF_PROXIED_HOSTS = [
   'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
-  'anthropic.com', 'claude.ai', 'discord.com', 'discordapp.com',
+  'anthropic.com', 'claude.ai', 'claude.com', 'api.anthropic.com', 'discord.com', 'discordapp.com',
   'perplexity.ai', 'cursor.sh', 'cursor.com', 'midjourney.com',
   'grok.com', 'x.ai', 'npmjs.org', 'gitlab.com', 'canva.com',
   'binance.com', 'coinbase.com', 'tradingview.com', 'speedtest.net'
@@ -595,19 +595,23 @@ export async function handleWebSocketUpgrade(
       return;
     }
 
-    const wkRegion = extra.worker_region_enabled && extra.worker_region && extra.worker_region !== 'AUTO' ? extra.worker_region.toUpperCase() : '';
-    const effectiveCountry = queryCc || wkRegion || (
-      user.proxy_country.toUpperCase().startsWith('MULTI:')
-        ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
-        : user.proxy_country
-    );
-    const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
+    const panelSettings = await getAllSettings(env);
+    const panelWkRegion = (panelSettings?.worker_egress_region || 'AUTO').trim().toUpperCase();
+    const userCcNorm = user.proxy_country.toUpperCase().startsWith('MULTI:')
+      ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
+      : (user.proxy_country || 'AUTO').trim().toUpperCase();
+    const effectiveCountry =
+      queryCc ||
+      (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO'));
+    const stickyEnabled = extra.sticky_ip === true || url.searchParams.get('st') === '1';
+    const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
+    const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5, stickyKey);
     const baseFailover = queryProxyIp
       ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
       : [...baseChain];
-    const panelSettings = await getAllSettings(env);
-    if (panelSettings?.nat64_enabled === '1') {
-      const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings.nat64_prefix || '2602:fc59:b0:64::');
+    // Per-user MiLi NAT64 fallback (OFF by default) — strictly bypassed for AI/sanctioned domains to protect Gemini/ChatGPT/Claude
+    if (extra.nat64_enabled === true && !isAiOrSanctionedHost(parsed.address)) {
+      const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings?.nat64_prefix || '2602:fc59:b0:64::');
       if (natEp && !baseFailover.includes(natEp)) baseFailover.push(natEp);
     }
     const failoverChain = baseFailover;
@@ -889,16 +893,25 @@ export async function handleXhttpRequest(
               }
             }
 
-            const wkRegion = extra.worker_region_enabled && extra.worker_region && extra.worker_region !== 'AUTO' ? extra.worker_region.toUpperCase() : '';
-            const effectiveCountry = queryCc || wkRegion || (
-              user.proxy_country.toUpperCase().startsWith('MULTI:')
-                ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
-                : user.proxy_country
-            );
-            const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5);
-            const failoverChain = queryProxyIp
+            const panelSettings = await getAllSettings(env);
+            const panelWkRegion = (panelSettings?.worker_egress_region || 'AUTO').trim().toUpperCase();
+            const userCcNorm = user.proxy_country.toUpperCase().startsWith('MULTI:')
+              ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
+              : (user.proxy_country || 'AUTO').trim().toUpperCase();
+            const effectiveCountry =
+              queryCc ||
+              (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO'));
+            const stickyEnabled = extra.sticky_ip === true || url.searchParams.get('st') === '1';
+            const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
+            const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5, stickyKey);
+            const baseFailover = queryProxyIp
               ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
-              : baseChain;
+              : [...baseChain];
+            if (extra.nat64_enabled === true && !isAiOrSanctionedHost(parsed.address)) {
+              const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings?.nat64_prefix || '2602:fc59:b0:64::');
+              if (natEp && !baseFailover.includes(natEp)) baseFailover.push(natEp);
+            }
+            const failoverChain = baseFailover;
 
             const antiSanctionEnabled = extra.anti_sanction !== false;
             const preferProxyFirst =

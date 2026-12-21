@@ -334,8 +334,8 @@ export const AI_RESTRICTED_COUNTRIES = new Set(['HK', 'CN', 'RU', 'BY', 'IR', 'K
 export const AI_SAFE_AUTO_COUNTRIES = ['US', 'DE', 'NL', 'FI', 'GB', 'FR', 'SE', 'SG', 'JP'] as const;
 
 export const SANCTIONED_DOMAINS: string[] = [
-  'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
-  'anthropic.com', 'claude.ai', 'gemini.google.com', 'bard.google.com', 'aistudio.google.com',
+  'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com', 'auth0.openai.com', 'cdn.oaistatic.com', 'ab.chatgpt.com',
+  'anthropic.com', 'claude.ai', 'claude.com', 'api.anthropic.com', 'copilot.microsoft.com', 'gemini.google.com', 'bard.google.com', 'aistudio.google.com',
   'makersuite.google.com', 'generativelanguage.googleapis.com', 'proactivebackend-pa.googleapis.com',
   'geller-pa.googleapis.com', 'alkalimakersuite-pa.clients6.google.com', 'robinfrontend-pa.googleapis.com',
   'assistant-s3-pa.googleapis.com', 'deepmind.google', 'labs.google', 'notebooklm.google.com', 'ai.google.dev', 'copilot.github.com', 'cursor.sh', 'cursor.com',
@@ -645,11 +645,10 @@ export async function fetchOnlineIpPreset(
           if (out.length >= limit) break;
           const line = rawLine.trim();
           if (!line || line.startsWith('#')) continue;
-          const [addrPart, tagPart] = line.split('#');
+          const [addrPart] = line.split('#');
           const addr = (addrPart || '').split(/[\s,|]/)[0].trim();
           if (!addr || addr.length < 4) continue;
-          const formatted = tagPart ? `${addr}#${tagPart.trim().slice(0, 16)}` : addr;
-          pushAddr(formatted);
+          pushAddr(addr);
         }
       } catch {}
     })

@@ -480,36 +480,62 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 
   const dashCheck = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dashHtml = await dashCheck.text();
-  assert.ok(dashHtml.includes('swFreeCpu') && dashHtml.includes('swOnlineIp') && dashHtml.includes('swSubFilter') && dashHtml.includes('swXpad') && dashHtml.includes('swMetaEch') && dashHtml.includes('swWkRegion'), 'Missing v7.4.0 switches in dashboard');
+  assert.ok(dashHtml.includes('swFreeCpu') && dashHtml.includes('swOnlineIp') && dashHtml.includes('swXpad') && dashHtml.includes('swMetaEch') && dashHtml.includes('swNat64') && dashHtml.includes('swStickyIp'), 'Missing v7.6.0 user switches in dashboard');
   assert.ok(!dashHtml.includes('bestcf.pages.dev') && !dashHtml.includes('ymyuuu'), 'Online preset URLs must remain hidden in UI HTML');
-  console.log('[PASS] v7.4.0 Advanced Toggle Suite (Free CPU, Hidden-URL Online List, Sub Filter, xPadding, Clash ECH, Worker Region) verified');
+  assert.ok(!dashHtml.includes('223.5.5.5'), 'Chinese Alibaba DNS 223.5.5.5 must not appear in UI HTML');
+  console.log('[PASS] v7.6.0 Cleaned User Toggle Suite (Sticky IP, Per-User NAT64, Free CPU, xPadding, Clash ECH) verified');
 }
 
-// 3z3. v7.5.0 Panel Settings Studio (4 tabs, NAT64, EdgeTunnel Pro) & 6-Tab Interactive Help Guide
+// 3z3. v7.6.0 Panel-Level Worker Egress, Hidden API URL, Removed Header Panel Settings, Zero-CJK Nodes, Default-OFF Fragment/ECH
 {
   const saveSetRes = await worker.fetch(new Request('https://mili.example.com/api/settings', {
     method: 'POST',
     headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      allow_preferred_api: '1', nat64_enabled: '1', nat64_prefix: '2602:fc59:b0:64::',
+      allow_preferred_api: '1', worker_egress_region: 'DE',
       ws_early_data: '2048', node_prefix: 'MiLiPro', max_sub_nodes: '24', block_scanners: '1'
     })
   }), env, ctx);
-  assert.strictEqual(saveSetRes.status, 200, 'POST /api/settings v7.5.0 failed');
+  assert.strictEqual(saveSetRes.status, 200, 'POST /api/settings v7.6.0 failed');
   const getSetRes = await worker.fetch(new Request('https://mili.example.com/api/settings', { headers: { Cookie: cookieHeader } }), env, ctx);
   const getSetJson = await getSetRes.json();
-  assert.strictEqual(getSetJson.settings.nat64_enabled, '1');
-  assert.strictEqual(getSetJson.settings.ws_early_data, '2048');
-  assert.strictEqual(getSetJson.settings.node_prefix, 'MiLiPro');
-  assert.strictEqual(getSetJson.settings.max_sub_nodes, '24');
+  assert.strictEqual(getSetJson.settings.worker_egress_region, 'DE');
   assert.strictEqual(getSetJson.settings.allow_preferred_api, '1');
-  const sub75 = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, ctx);
-  assert.ok(Buffer.from(await sub75.text(), 'base64').toString('utf8').includes('MiLiPro'));
-  const dash75Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
-  const dash75Html = await dash75Res.text();
-  for (const id of ['btnOpenPanelSettings', 'btnOpenHelpGuide', 'panelSettingsModal', 'helpGuideModal', 'pspane-sec', 'pspane-net', 'pspane-cf', 'pspane-diag', 'hgpane-dash', 'hgpane-users', 'hgpane-adv', 'hgpane-net', 'hgpane-sec', 'hgpane-fix', 'swPsNat64', 'confirmActionModal', 'modal-tabs-wrap', 'orbWave', 'orbSpin1s', 'orbDropFall']) {
-    assert.ok(dash75Html.includes(id), 'v7.5.0 missing UI element: ' + id);
+
+  // Verify default OFF for fragment & ECH on brand-new user + sticky_ip deterministic sub links + zero CJK/third-party names
+  const newDefRes = await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'stickycheck',
+      protocol: 'both',
+      proxy_country: 'AUTO',
+      clean_ips: '104.16.132.229:443#VPS789优选域名\n104.17.148.22:443#cfyx.top',
+      extra_cfg: JSON.stringify({ sticky_ip: true, nat64_enabled: false })
+    })
+  }), env, ctx);
+  assert.ok(newDefRes.status === 200 || newDefRes.status === 201, 'POST /api/users stickycheck failed');
+  const newDefJson = await newDefRes.json();
+  assert.strictEqual(newDefJson.user.fragment_enabled, 0, 'fragment_enabled must be OFF by default');
+  assert.strictEqual(newDefJson.user.ech_enabled, 0, 'ech_enabled must be OFF by default');
+
+  const sub76 = await worker.fetch(new Request('https://mili.example.com/sub/stickycheck'), env, ctx);
+  const sub76Dec = Buffer.from(await sub76.text(), 'base64').toString('utf8');
+  assert.ok(sub76Dec.includes('MiLiPro'), 'Missing node prefix in v7.6.0 sub');
+  assert.ok(sub76Dec.includes('st%3D1') || sub76Dec.includes('st=1'), 'Missing sticky IP parameter st=1 in sub links');
+  assert.ok(!/[\u4E00-\u9FFF\u3040-\u30FF]/.test(sub76Dec), 'Subscription must contain ZERO CJK/Japanese/Chinese characters');
+  assert.ok(!/VPS789|cfyx|分享免/i.test(sub76Dec), 'Subscription must contain ZERO third-party node labels');
+
+  const dash76Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+  const dash76Html = await dash76Res.text();
+  for (const id of ['btnOpenHelpGuide', 'helpGuideModal', 'hgpane-dash', 'hgpane-users', 'hgpane-adv', 'hgpane-net', 'hgpane-sec', 'hgpane-fix', 'dd-panelWkRegion', 'swStickyIp', 'swNat64', 'confirmActionModal', 'modal-tabs-wrap', 'orbWave', 'orbSpin1s', 'orbDropFall']) {
+    assert.ok(dash76Html.includes(id), 'v7.6.0 missing UI element: ' + id);
   }
-  assert.ok(!/<select[\s>]/i.test(dash75Html), 'v7.5.0 must not introduce native <select>');
-  console.log('[PASS] v7.5.0 Panel Settings Studio (NAT64, EdgeTunnel Pro, Placement) & 6-Tab Help Guide verified');
+  for (const removed of ['btnOpenPanelSettings', 'panelSettingsModal', 'uApiEndpoint', 'swSubFilter', 'swWkRegion']) {
+    assert.ok(!dash76Html.includes(removed), 'v7.6.0 must have removed UI element: ' + removed);
+  }
+  assert.ok(!dash76Html.includes("cp(ORIGIN + '/api/preferred-ips')"), 'API URL copy button must be hidden in UI');
+  assert.ok(dash76Html.includes('ساخت کاربر با کشور و آی‌پی ثابت') && dash76Html.includes('ساخت کاربر مولتی‌لوکیشن') && dash76Html.includes('ترکیب هوش مصنوعی'), 'Missing step-by-step user guides in Help Guide');
+  assert.ok(!/<select[\s>]/i.test(dash76Html), 'v7.6.0 must not introduce native <select>');
+  console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
 }

@@ -61,6 +61,8 @@ export interface UserExtraConfig {
   meta_ech_template?: boolean;
   worker_region_enabled?: boolean;
   worker_region?: string;
+  sticky_ip?: boolean;
+  nat64_enabled?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -235,6 +237,9 @@ function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig)
   if (extra.anti_sanction !== false) {
     appendParam('sb', extra.anti_sanction_mode === 'strict' ? '2' : '1');
   }
+  if (extra.sticky_ip === true) {
+    appendParam('st', '1');
+  }
   return out;
 }
 
@@ -325,7 +330,23 @@ function buildNodePlan(
     return slots;
   }
 
-  const cc = countries[0] || 'AUTO';
+  const stickyAutoPool = ['DE', 'NL', 'FI', 'US', 'GB'];
+  let cc = countries[0] || 'AUTO';
+  if (extra.sticky_ip === true && cc === 'AUTO') {
+    const panelReg = (settings.worker_egress_region || 'AUTO').trim().toUpperCase();
+    if (panelReg && panelReg !== 'AUTO' && /^[A-Z]{2}$/.test(panelReg)) {
+      cc = panelReg;
+    } else {
+      let h = 2166136261;
+      for (let k = 0; k < user.uuid.length; k++) { h ^= user.uuid.charCodeAt(k); h = Math.imul(h, 16777619); }
+      cc = stickyAutoPool[(h >>> 0) % stickyAutoPool.length];
+    }
+  }
+  const sanitizeLabel = (raw?: string, idx = 0): string => {
+    const s = (raw || '').trim();
+    if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
+    return `N${idx + 1}`;
+  };
   const count = customCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
   for (let i = 0; i < count; i++) {
     const ep = endpoints[i % endpoints.length];
@@ -334,7 +355,7 @@ function buildNodePlan(
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
     const xhPathRaw = buildXhPath(user.uuid, cc, extra);
     const ssPathRaw = buildSsPath(user.uuid, cc, extra);
-    const suffix = ep.label ? `${ep.label}` : `N${i + 1}`;
+    const suffix = sanitizeLabel(ep.label, i);
     const labelBase = `${brandPrefix} | ${cc} ${suffix}`;
     slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
   }

@@ -76,7 +76,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     protocol: 'both',
     country: 'MULTI:DE,NL,FI',
     ports: '443,2053,2083,8443',
-    fragment_enabled: 1,
+    fragment_enabled: 0,
     extra_cfg: { fp: 'firefox', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پلیسمنت هوشمند + فرگمنت'
   },
@@ -87,7 +87,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     protocol: 'both',
     country: 'MULTI:DE,NL,US',
     ports: '443,2053,2083,2087,2096,8443',
-    fragment_enabled: 1,
+    fragment_enabled: 0,
     extra_cfg: {
       dial_mode_enabled: true,
       dial_mode: 'Decoy222.auto.chatgpt.com',
@@ -111,7 +111,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     protocol: 'both',
     country: 'MULTI:DE,NL,FI,SE,CH',
     ports: '443,2053,2083,2087,2096,8443',
-    fragment_enabled: 1,
+    fragment_enabled: 0,
     extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پرقدرت دوهسته‌ای ۶۰ نود'
   }
@@ -564,7 +564,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           custom_proxy_ip: '',
           clean_ips: '',
           ports: settings.default_ports || '443,8443,2053,2083',
-          fragment_enabled: 1,
+          fragment_enabled: 0,
           ech_enabled: 0,
           note: `ساخت دسته‌ای (${count} تایی)`,
           created_at: Date.now(),
@@ -604,7 +604,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
         clean_ips: String(body.clean_ips || '').trim(),
         ports: String(body.ports || settings.default_ports || '443,8443,2053,2083').trim(),
-        fragment_enabled: (body.fragment_enabled === false || body.fragment_enabled === 0) ? 0 : 1,
+        fragment_enabled: (body.fragment_enabled === true || body.fragment_enabled === 1) ? 1 : 0,
         ech_enabled: (body.ech_enabled === true || body.ech_enabled === 1) ? 1 : 0,
         note: String(body.note || '').trim(),
         created_at: Date.now(),
@@ -955,7 +955,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
             custom_proxy_ip: String(u.custom_proxy_ip || ''),
             clean_ips: String(u.clean_ips || ''),
             ports: String(u.ports || '443,8443,2053,2083'),
-            fragment_enabled: Number(u.fragment_enabled ?? 1) ? 1 : 0,
+            fragment_enabled: Number(u.fragment_enabled ?? 0) ? 1 : 0,
             ech_enabled: Number(u.ech_enabled ?? 0) ? 1 : 0,
             note: String(u.note || '')
           });
@@ -1058,7 +1058,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       'default_proxy_country', 'default_clean_ips', 'default_ports', 'fragment_length',
       'fragment_interval', 'fragment_packets', 'ech_domain', 'doh_url', 'anti_abuse_strict',
       'tg_proxy_enabled', 'tg_proxy_secret', 'cf_account_id', 'cf_api_token', 'worker_name',
-      'allow_preferred_api', 'nat64_enabled', 'nat64_prefix', 'ws_early_data', 'node_prefix', 'max_sub_nodes', 'block_scanners'
+      'allow_preferred_api', 'nat64_enabled', 'nat64_prefix', 'ws_early_data', 'node_prefix', 'max_sub_nodes', 'block_scanners', 'worker_egress_region'
     ];
     const clean: Record<string, string> = {};
     for (const k of allowed) {

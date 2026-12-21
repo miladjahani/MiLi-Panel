@@ -29,7 +29,8 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   ws_early_data: '2560',
   node_prefix: 'MiLi',
   max_sub_nodes: '42',
-  block_scanners: '1'
+  block_scanners: '1',
+  worker_egress_region: 'AUTO'
 };
 
 // In-isolate safety caches & memory fallback (prevents Error 1101 when D1 is unbound)
@@ -53,7 +54,7 @@ const SCHEMA_STATEMENTS = [
     custom_proxy_ip TEXT DEFAULT '',
     clean_ips TEXT DEFAULT '',
     ports TEXT DEFAULT '443,8443,2053,2083',
-    fragment_enabled INTEGER DEFAULT 1,
+    fragment_enabled INTEGER DEFAULT 0,
     ech_enabled INTEGER DEFAULT 0,
     note TEXT DEFAULT '',
     created_at INTEGER DEFAULT 0,
@@ -116,7 +117,7 @@ export async function ensureSchema(env: Env): Promise<{ mode: 'd1' | 'kv' | 'mem
         const expectedCols: Array<[string, string]> = [
           ['clean_ips', "TEXT DEFAULT ''"],
           ['ports', "TEXT DEFAULT '443,8443,2053,2083'"],
-          ['fragment_enabled', 'INTEGER DEFAULT 1'],
+          ['fragment_enabled', 'INTEGER DEFAULT 0'],
           ['ech_enabled', 'INTEGER DEFAULT 0'],
           ['last_seen', 'INTEGER DEFAULT 0'],
           ['extra_cfg', "TEXT DEFAULT '{}'"]
@@ -589,11 +590,21 @@ export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoo
 }
 
 
+function deterministicHash(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 export async function pickProxyFailoverChain(
   env: Env,
   preferredCountry: string,
   customProxyIp?: string,
-  maxCandidates = 5
+  maxCandidates = 5,
+  stickyKey = ''
 ): Promise<string[]> {
   const ccRaw = (preferredCountry || 'AUTO').toUpperCase();
   const isAutoMode = ccRaw === 'AUTO' || ccRaw === 'ALL' || ccRaw === 'MULTI';
@@ -602,7 +613,11 @@ export async function pickProxyFailoverChain(
     : ccRaw;
   const cc = ccRaw.startsWith('MULTI:') ? multiSafeFirst : ccRaw;
   const autoCandidates = AI_SAFE_AUTO_COUNTRIES.slice(0, 5); // US, DE, NL, FI, GB
-  const effectiveCc = isAutoMode ? autoCandidates[Math.floor(Math.random() * autoCandidates.length)] : cc;
+  const isSticky = stickyKey.trim().length > 0;
+  const seedHash = isSticky ? deterministicHash(stickyKey.trim()) : 0;
+  const pickIdx = (len: number, salt = 0) =>
+    len <= 1 ? 0 : isSticky ? ((seedHash + salt * 31) >>> 0) % len : Math.floor(Math.random() * len);
+  const effectiveCc = isAutoMode ? autoCandidates[pickIdx(autoCandidates.length, 1)] : cc;
   const chain: string[] = [];
   const pushUnique = (raw: string) => {
     const resolved = resolveMeshToken(raw);
@@ -630,7 +645,7 @@ export async function pickProxyFailoverChain(
     const untagged = safeParsed.filter((x) => !x.tag);
     const chosen = exact.length > 0 ? exact : untagged.length > 0 ? untagged : safeParsed;
     if (chosen.length > 0) {
-      const start = Math.floor(Math.random() * chosen.length);
+      const start = pickIdx(chosen.length, 2);
       pushUnique(chosen[start].addr);
       if (chosen.length > 1) pushUnique(chosen[(start + 1) % chosen.length].addr);
     }
@@ -641,14 +656,15 @@ export async function pickProxyFailoverChain(
   if (pool.length > 0) {
     // Prefer the top 10 fastest/highest-ranked entries for low latency & jitter
     const topSlice = pool.slice(0, Math.min(10, pool.length));
-    const idx1 = Math.floor(Math.random() * topSlice.length);
+    const idx1 = pickIdx(topSlice.length, 3);
     pushUnique(topSlice[idx1].address);
     if (topSlice.length > 1) {
       pushUnique(topSlice[(idx1 + 1) % topSlice.length].address);
     }
   } else if (DEFAULT_PROXY_POOL[effectiveCc]?.length) {
     const arr = DEFAULT_PROXY_POOL[effectiveCc];
-    pushUnique(arr[Math.floor(Math.random() * Math.min(8, arr.length))]);
+    const sliceLen = Math.min(8, arr.length);
+    pushUnique(arr[pickIdx(sliceLen, 4)]);
   }
 
   // Tier 3: Live DoH-verified per-country dynamic ProxyIP mesh
