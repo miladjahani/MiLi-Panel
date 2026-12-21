@@ -62,9 +62,32 @@ const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string 
 ];
 
 // Entire panel uses user's dual-verified fast IPs + DoH-verified fast edge domains by default
+
+// Excludes Cloudflare Anycast IPv4 ranges (low upload throughput on Iran ISPs)
+export function isCloudflareAnycastIp(rawHost: string): boolean {
+  const h = (rawHost || '').trim().replace(/^\[|\]$/g, '');
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const a = Number(m[1]), b = Number(m[2]), c = Number(m[3]);
+  if (a === 188 && b === 114 && c >= 96 && c <= 111) return true;
+  if (a === 104 && b >= 16 && b <= 31) return true;
+  if (a === 172 && b >= 64 && b <= 71) return true;
+  if (a === 162 && (b === 158 || b === 159)) return true;
+  if (a === 141 && b === 101 && c >= 64 && c <= 127) return true;
+  if (a === 108 && b === 162 && c >= 192) return true;
+  if (a === 198 && b === 41 && c >= 128) return true;
+  if (a === 173 && b === 245 && c >= 48 && c <= 63) return true;
+  if (a === 190 && b === 93 && c >= 240) return true;
+  if (a === 197 && b === 234 && c >= 240 && c <= 243) return true;
+  if (a === 103 && b === 21 && c >= 244 && c <= 247) return true;
+  if (a === 103 && b === 22 && c >= 200 && c <= 203) return true;
+  if (a === 103 && b === 31 && c >= 4 && c <= 7) return true;
+  if (a === 131 && b === 0 && c >= 72 && c <= 75) return true;
+  return false;
+}
+
 export const BUILTIN_CLEAN_ENDPOINTS: Array<{ host: string; port?: number; label: string }> = [
-  { host: '188.114.99.0', port: 443, label: 'CF-Whitelist-1' },
-  ...CURATED_CLEAN_IPV4,
+  ...CURATED_CLEAN_IPV4.filter((e) => !isCloudflareAnycastIp(e.host)),
   ...VERIFIED_EDGE_DOMAINS
 ];
 

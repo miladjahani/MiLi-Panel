@@ -1,6 +1,6 @@
 import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
 import { CURATED_CLEAN_IPV4, DEFAULT_PROXY_POOL } from './proxy-data';
-import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, getCountryDynamicProxies, getGlobalDynamicProxies, resolveMeshToken } from './ip-sources';
+import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, getCountryDynamicProxies, getGlobalDynamicProxies, isCloudflareAnycastIp, resolveMeshToken } from './ip-sources';
 import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   panel_path: '/mili',
   sub_path: '/sub',
   default_proxy_country: 'AUTO',
-  default_clean_ips: [...CURATED_CLEAN_IPV4.slice(0, 6).map((x) => `${x.host}:${x.port}`), 'cloudflare.182682.xyz', 'cf.090227.xyz', 'www.speedtest.net'].join('\n'),
+  default_clean_ips: [...CURATED_CLEAN_IPV4.filter((x) => !isCloudflareAnycastIp(x.host)).slice(0, 6).map((x) => `${x.host}:${x.port}`), 'cloudflare.182682.xyz', 'cf.090227.xyz', 'www.speedtest.net'].join('\n'),
   fragment_length: '10-20',
   fragment_interval: '10-20',
   fragment_packets: 'tlshello',

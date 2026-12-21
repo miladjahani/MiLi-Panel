@@ -1,5 +1,5 @@
 import { PanelSettings, UserRecord } from './types';
-import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
+import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
@@ -150,7 +150,7 @@ function parseEndpoints(
 
   const pushUnique = (host: string, port?: number, label?: string) => {
     const key = `${host}:${port || ''}`;
-    if (!host || seen.has(key)) return;
+    if (!host || isCloudflareAnycastIp(host) || seen.has(key)) return;
     seen.add(key);
     out.push({ host, port, label });
   };

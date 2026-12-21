@@ -397,7 +397,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.6.2');
+  assert.equal(ovJson.version, '7.6.3');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('ArasClient') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -525,6 +525,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(sub76Dec.includes('st%3D1') || sub76Dec.includes('st=1'), 'Missing sticky IP parameter st=1 in sub links');
   assert.ok(!/[\u4E00-\u9FFF\u3040-\u30FF]/.test(sub76Dec), 'Subscription must contain ZERO CJK/Japanese/Chinese characters');
   assert.ok(!/VPS789|cfyx|分享免/i.test(sub76Dec), 'Subscription must contain ZERO third-party node labels');
+  assert.ok(!/@(188\.114\.|104\.(1[6-9]|2[0-9]|3[01])\.|172\.6[4-9]\.|172\.7[01]\.|162\.15[89]\.)/.test(sub76Dec), 'Subscription must contain ZERO Cloudflare Anycast IPs');
 
   const dash76Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dash76Html = await dash76Res.text();

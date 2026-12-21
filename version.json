@@ -1,6 +1,6 @@
 {
-  "version": "7.6.2",
+  "version": "7.6.3",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
-  "notes": "AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Live Country Proxy Chain, Fixed Edit Button & Synced Version/i18n"
+  "notes": "Removed low-upload Cloudflare Anycast IPs from all subscriptions + Live-Verified Auto-Heal Proxy Chain + AI Shield"
 }
