@@ -820,7 +820,8 @@ input:focus, textarea:focus { border-color: var(--accent); }
 
 /* v7.6.4 Dashboard Polish */
 .kpi{display:flex;flex-direction:column;justify-content:space-between;min-height:112px}
-.kpi-val{unicode-bidi:isolate;letter-spacing:-.02em}
+.kpi-val{text-align:right;unicode-bidi:isolate;letter-spacing:-.02em}
+html[dir="ltr"] .kpi-val{text-align:left}
 .kpi-sub{flex-wrap:nowrap;justify-content:space-between;gap:6px;white-space:nowrap}
 .kv-row{gap:12px}
 .kv-k{white-space:nowrap;flex-shrink:0}

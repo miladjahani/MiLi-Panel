@@ -1,5 +1,5 @@
 {
-  "version": "7.6.4",
+  "version": "7.6.5",
   "released_at": "2026-12-20",
   "released": "2026-12-20",
   "notes": "Exact Cloudflare GraphQL Request & D1 Analytics + Deleted-User Traffic Retention + Clean Symmetrical LTR-Fixed Dashboard"
