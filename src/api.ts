@@ -1,3 +1,4 @@
+import { verifyChainCandidates } from './proxy-chain';
 import { connect } from 'cloudflare:sockets';
 import { handleTelegramProxyAdminApi, tgpLoadRow, tgpSaveRow, tgpIsValidSecret } from './telegram-proxy';
 import { Env } from './types';
@@ -445,7 +446,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.4.0',
+      version: '7.6.2',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -816,13 +817,32 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   }
 
 
-  // Live country-categorized SOCKS5 / HTTP smart proxy chain list (/api/proxy-chain/live)
+  // Live-verified country-categorized SOCKS5 / HTTP smart proxy chain (/api/proxy-chain/live)
   if (path === '/api/proxy-chain/live' && method === 'GET') {
     const cc = (url.searchParams.get('country') || 'AUTO').trim().toUpperCase();
     const proto = url.searchParams.get('protocol') === 'http' ? 'http' : 'socks5';
-    const limit = Math.min(20, Math.max(3, Number(url.searchParams.get('limit') || 8)));
-    const items = await fetchLiveProxyChainByCountry(cc, proto, limit);
-    return jsonResponse({ ok: true, country: cc, protocol: proto, count: items.length, items });
+    const limit = Math.min(12, Math.max(3, Number(url.searchParams.get('limit') || 8)));
+    const candidates = await fetchLiveProxyChainByCountry(cc, proto, 14);
+    const verified = await verifyChainCandidates(candidates, limit, 1800);
+    const smartToken = `smart:${cc}:${proto}`;
+    const safeItems = verified.map((v, idx) => ({
+      id: `${v.country}-${idx + 1}`,
+      label: `MiLi Smart ${v.protocol.toUpperCase()} · ${v.country} #${idx + 1}`,
+      country: v.country,
+      protocol: v.protocol,
+      latency_ms: v.latency_ms,
+      alive: true,
+      token: smartToken
+    }));
+    return jsonResponse({
+      ok: true,
+      country: cc,
+      protocol: proto,
+      smart_token: smartToken,
+      tested: candidates.length,
+      alive_count: safeItems.length,
+      items: safeItems
+    });
   }
 
   // Fetch live clean IPs from built-in signed online API
@@ -1143,7 +1163,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.4.0';
+    const current = '7.6.2';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
@@ -1250,7 +1270,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: '7.4.0', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: '7.6.2', message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

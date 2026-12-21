@@ -107,7 +107,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.6.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +117,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.6.1</span>
+          <span class="brand-name">MiLiOS v7.6.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -654,7 +654,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.1 | Edge Panel</title>
+<title>MiLiOS v7.6.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +666,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.6.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.6.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -718,7 +718,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی و نسخه</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool">0</div>
-          <div class="kpi-sub"><span class="pill">v7.6.1</span><span id="kpiRegions">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill">v7.6.2</span><span id="kpiRegions">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -732,7 +732,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kv-row">
           <span class="kv-k">API همگام‌سازی آی‌پی تمیز میلی (سراسری)</span>
           <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
-            <button type="button" class="switch" id="swGlobalApi" onclick="toggleGlobalPreferredApi()"></button>
+            <button type="button" class="m3-sw" id="swGlobalApi" onclick="toggleGlobalPreferredApi()"></button>
           </span>
         </div>
       </div>
@@ -982,7 +982,7 @@ ${AI_TRAP_HTML_HEAD}
               <span class="stealth-ico">${SVG.bolt}</span>
               <span>API همگام‌سازی آی‌پی تمیز میلی</span>
             </div>
-            <button type="button" class="switch" id="swUserApi" onclick="toggleUserApiSwitch()"></button>
+            <button type="button" class="m3-sw" id="swUserApi" onclick="toggleUserApiSwitch()"></button>
           </div>
           <div class="stealth-body" id="userApiBody">
             <div style="display:flex;gap:7px;flex-wrap:wrap">
@@ -1069,12 +1069,13 @@ ${AI_TRAP_HTML_HEAD}
               <div class="field"><label>پروتکل</label><div class="m3-dd" id="dd-uChainProto"></div></div>
             </div>
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-              <button class="btn sm btn-prim" type="button" onclick="fetchLiveChainProxies()">${SVG.spark}<span>دریافت زنده هوشمند</span></button>
+              <button class="btn sm btn-prim" type="button" onclick="fetchLiveChainProxies()">${SVG.spark}<span>تست زنده و دریافت هوشمند</span></button>
+              <button class="btn sm" type="button" onclick="activateAutoHealChain()">${SVG.shield}<span>فعال‌سازی هوشمند خودکار (Auto-Heal)</span></button>
               <button class="btn sm" type="button" onclick="document.getElementById('uProxyChain').value='';document.getElementById('uChainLiveList').innerHTML=''">پاک‌سازی</button>
             </div>
-            <div class="ui-list" id="uChainLiveList" style="max-height:110px;margin-top:6px"></div>
+            <div class="ui-list" id="uChainLiveList" style="max-height:120px;margin-top:6px"></div>
           </div>
-          <div style="font-size:10.5px;color:var(--muted);margin-top:5px">هم می‌توانید آدرس پروکسی خانگی/VPS خود را دستی وارد کنید و هم از منابع زنده با تفکیک کشور انتخاب نمایید (چند آدرس با کاما پشتیبانی می‌شود).</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:5px">در حالت <b>هوشمند خودکار (Auto-Heal)</b>، پروکسی‌ها و آی‌پی‌های مرده در هر آپدیت ساب و اتصال به‌صورت خودکار حذف و با موارد زنده و پرسرعت جایگزین می‌شوند (با حفظ کامل تنظیمات کاربر و بدون نمایش آدرس خام). ورود دستی پروکسی خانگی/VPS نیز همچنان فعال است.</div>
         </div>
       </div>
 
@@ -1294,7 +1295,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1593,7 +1594,7 @@ const I18N = {
   fa: {
     tab_dash:'داشبورد', tab_users:'کاربران', tab_scan:'اسکنر', tab_multi:'چندلوکیشن',
     refresh:'بروزرسانی', kpi_users:'کاربران فعال', kpi_traffic:'حجم مصرفی', kpi_pool:'استخر پروکسی', kpi_core:'هسته و نسخه',
-    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', core_tg:'کانال پشتیبانی',
+    core_storage:'ذخیره‌سازی', core_panel:'مسیر مدیریت', core_sub:'مسیر اشتراک', kpi_reqs:'ریکوئست روزانه ورکر', core_req_total:'کل ریکوئست ثبت‌شده پنل', core_bot:'ربات رسمی تلگرام', core_tg:'کانال پشتیبانی',
     clients_title:'دانلود کلاینت‌های پیشنهادی', orb_test:'تست', orb_vip:'نامحدود',
     opt_studio:'ظاهر، تم‌ها و تنظیمات فونت', th_palette:'انتخاب تم مدرن', th_layout:'سبک رابط کاربری', th_font:'فونت رابط کاربری', th_fs:'اندازه فونت',
     create_user:'ایجاد کاربر', scan_start:'اسکن مخازن زنده', scan_hint:'آی‌پی‌های تمیز زنده از مخازن رسمی دریافت و به صورت لیست تعاملی نمایش داده می‌شوند.',
@@ -1624,7 +1625,7 @@ const I18N = {
   en: {
     tab_dash:'Dashboard', tab_users:'Users', tab_scan:'Scanner', tab_multi:'Multi-Location',
     refresh:'Refresh', kpi_users:'Active Users', kpi_traffic:'Total Traffic', kpi_pool:'Proxy Pool', kpi_core:'Core & Version',
-    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', core_tg:'Support Channel',
+    core_storage:'Storage', core_panel:'Panel Path', core_sub:'Sub Path', kpi_reqs:'Daily Worker Requests', core_req_total:'Total Panel Requests', core_bot:'Official Telegram Bot', core_tg:'Support Channel',
     clients_title:'Recommended Client Apps', orb_test:'Test', orb_vip:'Unlimited',
     opt_studio:'Themes, UI Style & Font Studio', th_palette:'Modern Theme Preset', th_layout:'UI Layout Style', th_font:'Font Family', th_fs:'Font Size',
     create_user:'New User', scan_start:'Scan Live Sources', scan_hint:'Live clean Cloudflare endpoints fetched from upstream sources as an interactive list.',
@@ -1797,7 +1798,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.6.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.6.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2033,28 +2034,33 @@ async function fetchLiveChainProxies(){
   const cc = getDD('uChainCc') || 'AUTO';
   const proto = getDD('uChainProto') || 'socks5';
   const box = document.getElementById('uChainLiveList');
-  if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">در حال دریافت زنده پروکسی‌های ' + cc + '...</div>';
+  if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">در حال تست زنده، اعتبارسنجی و سنجش پینگ پروکسی‌های ' + cc + '...</div>';
   const r = await api('/api/proxy-chain/live?country=' + encodeURIComponent(cc) + '&protocol=' + encodeURIComponent(proto) + '&limit=8');
   if (!r.ok || !r.items || !r.items.length) {
-    if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">مورد زنده‌ای برای این کشور یافت نشد؛ کشور دیگری انتخاب کنید یا دستی وارد نمایید.</div>';
+    if (box) box.innerHTML = '<div style="padding:8px;text-align:center;color:var(--muted);font-size:11.5px">در این لحظه نود زنده تاییدشده‌ای برای ' + cc + ' پاسخ نداد؛ می‌توانید کشور دیگری انتخاب کنید یا «فعال‌سازی هوشمند خودکار» را بزنید.</div>';
     return;
   }
   if (box) {
     box.innerHTML = r.items.map(it => {
-      const safeU = it.url.replace(/'/g, '');
-      return '<div class="ui-row"><span class="ui-row-main" style="font-size:11px">[' + it.country + '] ' + safeU + '</span><button class="btn sm btn-prim" type="button" data-u="' + safeU + '" onclick="pickLiveChainProxy(this.dataset.u)">+ افزودن</button></div>';
+      const tok = (it.token || r.smart_token || ('smart:' + cc + ':' + proto)).replace(/'/g, '');
+      return '<div class="ui-row"><span class="ui-row-main" style="font-size:11px;display:flex;align-items:center;gap:6px"><span class="ping-badge ok">زنده · ' + it.latency_ms + 'ms</span><span>' + it.label + '</span></span><button class="btn sm btn-prim" type="button" data-u="' + tok + '" onclick="pickLiveChainProxy(this.dataset.u)">فعال‌سازی</button></div>';
     }).join('');
   }
-  toast('+' + r.items.length + ' پروکسی زنده ' + cc + ' دریافت شد');
+  toast(r.alive_count + ' نود زنده تاییدشده (' + cc + ') آماده فعال‌سازی است');
 }
-function pickLiveChainProxy(url){
+function activateAutoHealChain(){
+  const cc = getDD('uChainCc') || 'AUTO';
+  const proto = getDD('uChainProto') || 'socks5';
+  pickLiveChainProxy('smart:' + cc + ':' + proto);
+}
+function pickLiveChainProxy(tok){
   const inp = document.getElementById('uProxyChain');
   if (!inp) return;
   const cur = inp.value.split(',').map(x => x.trim()).filter(Boolean);
-  if (!cur.includes(url)) cur.push(url);
+  if (!cur.includes(tok)) cur.push(tok);
   inp.value = cur.join(', ');
   if (getDD('uChainMode') === 'off') setDD('uChainMode', 'ai');
-  toast('پروکسی به زنجیره اضافه شد');
+  toast('زنجیره هوشمند خودکار (' + tok + ') روی حالت AI فعال شد');
 }
 function addSmartMeshProxy(){
   const cc = (getDD('uCountry') || 'DE').replace(/^MULTI:/,'').split(',')[0] || 'DE';
@@ -2561,8 +2567,8 @@ async function changePassword(){
 async function openUpdateModal(ev){
   openModal('updateModal', ev);
   const r = await api('/api/update/check');
-  document.getElementById('updCur').textContent = 'v' + (r.current || '7.4.0');
-  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.4.0');
+  document.getElementById('updCur').textContent = 'v' + (r.current || '7.6.2');
+  document.getElementById('updLat').textContent = 'v' + (r.latest || '7.6.2');
   if (r.has_update) document.getElementById('updBtn').classList.add('has-dot');
 }
 async function applyEdgeUpdate(){

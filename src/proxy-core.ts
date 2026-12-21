@@ -4,7 +4,8 @@ import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recor
 import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
-import { dialViaProxyChain, parseProxyChainList } from './proxy-chain';
+import { dialViaProxyChain, resolveSmartChainProxies } from './proxy-chain';
+import { fetchLiveProxyChainByCountry } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
@@ -616,7 +617,7 @@ export async function handleWebSocketUpgrade(
     }
     const failoverChain = baseFailover;
 
-    const chainProxies = parseProxyChainList(extra.proxy_chain);
+    const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
     const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
     const useChainFirst =
       chainProxies.length > 0 &&
@@ -818,7 +819,7 @@ export async function handleXhttpRequest(
             }
 
             // 3. Residential Proxy Chain (SOCKS5 / HTTP / HTTPS) + 4-Tier ProxyIP Failover
-            const chainProxies = parseProxyChainList(extra.proxy_chain);
+            const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
             const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
             const useChainFirst =
               chainProxies.length > 0 &&

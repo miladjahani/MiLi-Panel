@@ -29,7 +29,7 @@ export function parseProxyChainList(raw?: string): ParsedChainProxy[] {
 
 export function parseSingleChainProxy(raw: string): ParsedChainProxy | null {
   const s = raw.trim();
-  if (!s) return null;
+  if (!s || /^smart:/i.test(s)) return null;
 
   let kind: 'socks5' | 'http' | 'https' = 'socks5';
   let normalized = s;
@@ -244,4 +244,105 @@ export async function dialViaProxyChain(
     } catch {}
   }
   return null;
+}
+
+
+export interface VerifiedChainEntry {
+  proxy: ParsedChainProxy;
+  url: string;
+  country: string;
+  protocol: 'socks5' | 'http';
+  latency_ms: number;
+  alive: boolean;
+}
+
+const SMART_CHAIN_CACHE = new Map<string, { ts: number; items: VerifiedChainEntry[] }>();
+const SMART_CHAIN_TTL_MS = 5 * 60 * 1000;
+
+export async function probeChainProxy(proxy: ParsedChainProxy, timeoutMs = 1800): Promise<{ alive: boolean; latency_ms: number }> {
+  const t0 = Date.now();
+  try {
+    const timer = new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs));
+    const dialPromise =
+      proxy.kind === 'socks5'
+        ? dialViaSocks5(proxy, '1.1.1.1', 80)
+        : dialViaHttpConnect(proxy, '1.1.1.1', 80);
+    const sock = await Promise.race([dialPromise, timer]);
+    try { sock?.close?.(); } catch {}
+    return { alive: true, latency_ms: Math.max(1, Date.now() - t0) };
+  } catch {
+    return { alive: false, latency_ms: 9999 };
+  }
+}
+
+export async function verifyChainCandidates(
+  candidates: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }>,
+  maxAlive = 8,
+  timeoutMs = 1800
+): Promise<VerifiedChainEntry[]> {
+  const slice = candidates.slice(0, 14);
+  const results = await Promise.all(
+    slice.map(async (c) => {
+      const parsed = parseSingleChainProxy(c.url);
+      if (!parsed) return null;
+      const probe = await probeChainProxy(parsed, timeoutMs);
+      if (!probe.alive) return null;
+      return {
+        proxy: parsed,
+        url: c.url,
+        country: c.country,
+        protocol: c.protocol,
+        latency_ms: probe.latency_ms,
+        alive: true
+      } as VerifiedChainEntry;
+    })
+  );
+  return results
+    .filter((x): x is VerifiedChainEntry => x !== null)
+    .sort((a, b) => a.latency_ms - b.latency_ms)
+    .slice(0, maxAlive);
+}
+
+export function isSmartChainToken(raw: string): boolean {
+  return /^smart:[a-z]{2,4}(?::(?:socks5|http))?$/i.test((raw || '').trim());
+}
+
+export function parseSmartChainToken(raw: string): { country: string; protocol: 'socks5' | 'http' } | null {
+  const m = (raw || '').trim().match(/^smart:([a-z]{2,4})(?::(socks5|http))?$/i);
+  if (!m) return null;
+  return {
+    country: m[1].toUpperCase(),
+    protocol: (m[2]?.toLowerCase() === 'http' ? 'http' : 'socks5')
+  };
+}
+
+export async function resolveSmartChainProxies(
+  raw: string | undefined,
+  fetcher: (cc: string, proto: 'socks5' | 'http', limit: number) => Promise<Array<{ url: string; country: string; protocol: 'socks5' | 'http' }>>
+): Promise<ParsedChainProxy[]> {
+  if (!raw || !raw.trim()) return [];
+  const entries = raw.split(/[\r\n,]+/).map((s) => s.trim()).filter((s) => s.length >= 5);
+  const out: ParsedChainProxy[] = [];
+  for (const item of entries) {
+    const smart = parseSmartChainToken(item);
+    if (smart) {
+      const key = `${smart.country}:${smart.protocol}`;
+      const cached = SMART_CHAIN_CACHE.get(key);
+      let verified = cached && (Date.now() - cached.ts) < SMART_CHAIN_TTL_MS ? cached.items : null;
+      if (!verified || verified.length === 0) {
+        const rawList = await fetcher(smart.country, smart.protocol, 14).catch(() => []);
+        verified = await verifyChainCandidates(rawList, 6, 1700);
+        if (verified.length > 0) {
+          SMART_CHAIN_CACHE.set(key, { ts: Date.now(), items: verified });
+        }
+      }
+      if (verified) {
+        for (const v of verified) out.push(v.proxy);
+      }
+    } else {
+      const parsed = parseSingleChainProxy(item);
+      if (parsed) out.push(parsed);
+    }
+  }
+  return out;
 }
