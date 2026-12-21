@@ -730,15 +730,15 @@ input:focus, textarea:focus { border-color: var(--accent); }
 #updateModal .modal-card { --m-accent: var(--c-update); }
 #passModal .modal-card { --m-accent: var(--c-sec); }
 
-/* Header Menu Drawer — TRUE OLED BLACK (#000000) */
+/* Header Menu Drawer — Synced with Active Theme Tokens */
 .oled-drawer .modal-card {
-  background: #000000 !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  color: #f1f5f9;
+  background: var(--surface-1);
+  border: 0.5px solid var(--border);
+  color: var(--text);
 }
-.oled-drawer .ui-row { background: #0c0f14; border-color: rgba(255, 255, 255, 0.08); color: #f1f5f9; }
-.oled-drawer .modal-head { border-color: rgba(255, 255, 255, 0.09); }
-.oled-drawer .modal-title { color: #f1f5f9; }
+.oled-drawer .ui-row { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+.oled-drawer .modal-head { border-color: var(--border); }
+.oled-drawer .modal-title { color: var(--text); }
 
 /* Theme Swatch Grid inside Appearance Studio */
 .swatch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
