@@ -147,15 +147,21 @@ export const FLAGSHIP_STYLES = `
 [data-ui="flagship"][data-rail="expanded"] { --rail-w: 240px; }
 
 /* === 1. Persistent Shell & Multi-Screen Adaptive Navigation === */
+/* Never set transform / filter / will-change:transform on .shell, otherwise it traps position:fixed .dock! */
 [data-ui="flagship"] .shell {
-  transition: transform var(--sp-default), opacity var(--fx-default), filter var(--fx-default), padding-inline-start var(--sp-default);
-  will-change: transform, opacity;
+  transition: padding-inline-start var(--sp-default);
 }
-[data-ui="flagship"] body.m3-modal-open .shell {
+[data-ui="flagship"] .shell > :not(.dock) {
+  transition: transform var(--sp-default), opacity var(--fx-default), filter var(--fx-default);
+}
+[data-ui="flagship"] body.m3-modal-open .shell > :not(.dock) {
   transform: scale(0.97);
   opacity: 0.82;
 }
-[data-ui="flagship"] body.m3-logout-blur .shell,
+[data-ui="flagship"] body.m3-modal-open .dock {
+  opacity: 0.82;
+}
+[data-ui="flagship"] body.m3-logout-blur .shell > *,
 [data-ui="flagship"] body.m3-logout-blur .st-wrap {
   opacity: 0;
   filter: blur(10px);
@@ -209,12 +215,14 @@ export const FLAGSHIP_STYLES = `
     padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px));
   }
   [data-ui="flagship"] .dock {
-    position: fixed;
-    inset-inline: 10px;
+    position: fixed !important;
+    left: 10px;
+    right: 10px;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 55;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     border-color: var(--border-hi);
+    transform: translateZ(0);
   }
   [data-ui="flagship"] .toast {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
@@ -460,6 +468,10 @@ export const FLAGSHIP_STYLES = `
     align-items: end;
     justify-items: stretch;
     padding: 0;
+  }
+  [data-ui="flagship"] #userModal .modal-card,
+  [data-ui="flagship"] #helpGuideModal .modal-card {
+    height: 84vh;
   }
   [data-ui="flagship"] .modal-card {
     width: 100% !important;

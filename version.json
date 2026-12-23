@@ -1,6 +1,6 @@
 {
-  "version": "7.7.0",
+  "version": "7.7.1",
   "released_at": "2026-12-23",
   "released": "2026-12-23",
-  "notes": "Flagship M3E Secondary UI (4 dedicated themes, 60 FPS spring motion, FLIP pills, DigitRoll, swipe bottom sheets & adaptive desktop rail)"
+  "notes": "Fix mobile fixed bottom tab bar in Flagship UI + pin tabs & lock fixed window height on all tabbed modals (#userModal & #helpGuideModal)"
 }

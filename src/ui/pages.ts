@@ -115,7 +115,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.7.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.7.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -125,7 +125,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.7.0</span>
+          <span class="brand-name">MiLiOS v7.7.1</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -694,7 +694,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.7.0 | Edge Panel</title>
+<title>MiLiOS v7.7.1 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -706,7 +706,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.7.0 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.7.1 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -727,7 +727,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.7.0 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.7.1 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -770,7 +770,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.7.0</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.7.1</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -954,14 +954,16 @@ ${AI_TRAP_HTML_HEAD}
       <div class="modal-title">${SVG.users}<span id="userModalTitle">کاربر جدید</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('userModal')">${SVG.close}</button>
     </div>
-    <div class="modal-body">
-      <input type="hidden" id="uEditUuid">
+    <div class="modal-tabs-wrap">
       <div class="u-tabs" id="uTabs">
         <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')" data-i18n="ut_info">مشخصات</button>
         <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">پورت و عبور هوشمند</button>
         <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')" data-i18n="ut_proxy">پروکسی و کشور</button>
         <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')" data-i18n="ut_adv">پیشرفته</button>
       </div>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="uEditUuid">
 
       <!-- TAB 1: INFO -->
       <div class="u-pane on" id="upane-info">
@@ -1348,7 +1350,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.7.0</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.7.1</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1961,7 +1963,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.7.0 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.7.1 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2732,7 +2734,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.7.0';
+  const cur = r.current || '7.7.1';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

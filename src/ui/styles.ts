@@ -848,6 +848,9 @@ input:focus, textarea:focus { border-color: var(--accent); }
   background: var(--surface-1);
 }
 .modal-tabs-wrap .u-tabs { margin: 0; flex-shrink: 0; }
+#userModal .modal-card, #helpGuideModal .modal-card { height: min(620px, 84vh); }
+#userModal .modal-body, #helpGuideModal .modal-body { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 520px) { #userModal .modal-card, #helpGuideModal .modal-card { height: 82vh; } }
 #confirmActionModal .modal-card { width: min(400px, calc(100vw - 28px)); --m-accent: var(--danger, #ef4444); }
 #confirmActionModal.warn-mode .modal-card { --m-accent: var(--c-amber, #f59e0b); }
 .cfm-msg { font-size: calc(var(--fs, 13.5px) - 0.5px); line-height: 1.75; color: var(--text); }
