@@ -5,6 +5,7 @@ import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
   theme: 'emerald',
+  ui_mode: 'expressive',
   camouflage_mode: 'status',
   camouflage_url: '',
   panel_path: '/mili',

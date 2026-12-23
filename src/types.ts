@@ -73,7 +73,8 @@ export interface ProxyPoolEntry {
 }
 
 export interface PanelSettings {
-  theme: 'emerald' | 'sunset' | 'violet' | 'ocean' | 'light';
+  theme: string;
+  ui_mode?: string;
   camouflage_mode: 'status' | 'blog' | 'nginx' | 'proxy';
   camouflage_url: string;
   panel_path: string;

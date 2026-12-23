@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 fs.mkdirSync('dist', { recursive: true });
 
-const VERSION = '7.6.8';
+const VERSION = '7.7.0';
 
 const sharedOptions = {
   entryPoints: ['src/index.ts'],
@@ -30,7 +30,7 @@ await esbuild.build({
 // 2. Anti-Detection Post-Processor:
 //    Encodes sensitive proxy/protocol string literals into runtime-decoded Base64 calls
 //    while preserving ES imports, object keys, regexes, and template literals safely.
-const SENSITIVE_RE = /vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|mili-panel/i;
+const SENSITIVE_RE = /milivpn|vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|mili-panel/i;
 
 function obfuscateSensitiveStrings(code) {
   let out = '';

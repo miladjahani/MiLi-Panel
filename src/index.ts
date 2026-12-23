@@ -46,7 +46,7 @@ async function resolveUserByIdentifier(env: Env, identifier: string) {
 }
 
 
-function isVpnClientUa(ua: string): boolean {
+function isEdgeClientUa(ua: string): boolean {
   const s = (ua || '').toLowerCase();
   const pat = new RegExp('v2ray|xray|hiddify|clash|mihomo|stash|sing-?box|\\bsfa\\b|\\bsfi\\b|streisand|shadowrocket|happ|nekobox|nekoray|karing|v2box|flclash|loon|quantumult|surge|miliconfig|milinovpn|milivpn|aras|exclave|sagernet|concord|dart/|okhttp|go-http-client|curl/', 'i');
   return pat.test(s);
@@ -164,7 +164,7 @@ export default {
         }
         const fmt = url.searchParams.get('format') || '';
         const accept = (request.headers.get('Accept') || '').toLowerCase();
-        if (fmt || (isVpnClientUa(ua) && !accept.includes('text/html'))) {
+        if (fmt || (isEdgeClientUa(ua) && !accept.includes('text/html'))) {
           if (!user.is_active) {
             return new Response('Subscription inactive', { status: 404 });
           }
@@ -172,7 +172,7 @@ export default {
         }
         if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const panelMetrics = await getPanelMetrics(env);
-        return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme, panelMetrics), {
+        return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme, panelMetrics, settings.ui_mode), {
           headers: applySecurityHeaders(
             { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
             { isHtml: true }
@@ -189,11 +189,11 @@ export default {
           { isHtml: true }
         );
         if (!configured) {
-          return new Response(renderAuthPage('setup', settings.theme, panelPath), { headers: secHeaders });
+          return new Response(renderAuthPage('setup', settings.theme, panelPath, settings.ui_mode), { headers: secHeaders });
         }
         const authed = await isAuthenticated(request, env);
         if (!authed) {
-          return new Response(renderAuthPage('login', settings.theme, panelPath), { headers: secHeaders });
+          return new Response(renderAuthPage('login', settings.theme, panelPath, settings.ui_mode), { headers: secHeaders });
         }
         return new Response(renderDashboardPage(settings, url.origin, panelPath, subPath), { headers: secHeaders });
       }

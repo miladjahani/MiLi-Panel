@@ -375,7 +375,6 @@ export const SANCTIONED_DOMAINS: string[] = [
 export const CLIENT_APP_RELEASES = [
   { name: 'MiLiVPN', platform: 'Android / Windows / Linux', url: 'https://github.com/miladjahani/Milinovpn/releases/latest' },
   { name: 'Hiddify', platform: 'Android / iOS / Win / Mac', url: 'https://github.com/hiddify/hiddify-app/releases/latest' },
-  { name: 'ArasClient', platform: 'Android', url: 'https://github.com/ArasTey/ArasClient/releases/latest' },
   { name: 'Exclave', platform: 'Android', url: 'https://github.com/ExclaveNetwork/Exclave/releases/latest' }
 ];
 

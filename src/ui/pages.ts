@@ -2,6 +2,7 @@ import { PanelSettings, UserRecord } from '../types';
 import type { PanelMetricsSnapshot } from '../db';
 import { AI_TRAP_HTML_HEAD, AI_TRAP_BODY_DECOY, CLIENT_ANTI_CLONE_SCRIPT } from '../security-shield';
 import { PANEL_STYLES } from './styles';
+import { FLAGSHIP_ENGINE_SCRIPT } from './flagship';
 import { CLIENT_APP_RELEASES } from '../ip-sources';
 
 function esc(s: string): string {
@@ -50,17 +51,23 @@ const SVG = {
 const BG_AND_FX_SCRIPT = `
 (function(){
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('mili_theme') || 'obsidian';
-  const savedUi = localStorage.getItem('mili_ui') || 'expressive';
+  const themeColors = {
+    obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee',
+    'flagship-amoled':'#000000', 'flagship-tonal':'#0b0e18', 'flagship-ember':'#100c0b', 'flagship-daylight':'#f3f6fb'
+  };
+  const srvTheme = root.getAttribute('data-theme') || '';
+  const srvUi = root.getAttribute('data-ui') || '';
+  const savedTheme = localStorage.getItem('mili_theme') || (themeColors[srvTheme] ? srvTheme : 'obsidian');
+  const savedUi = localStorage.getItem('mili_ui') || srvUi || 'expressive';
   const savedFont = localStorage.getItem('mili_font') || 'vazirmatn';
   const savedFs = localStorage.getItem('mili_fs') || '13.5px';
-  const themeColors = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
-  root.setAttribute('data-theme', themeColors[savedTheme] ? savedTheme : 'obsidian');
+  const finalTheme = themeColors[savedTheme] ? savedTheme : 'obsidian';
+  root.setAttribute('data-theme', finalTheme);
   root.setAttribute('data-ui', savedUi);
   root.setAttribute('data-font', savedFont);
   root.style.setProperty('--fs', savedFs);
   const meta = document.getElementById('themeMeta');
-  if (meta) meta.content = themeColors[savedTheme] || '#0b0d12';
+  if (meta) meta.content = themeColors[finalTheme] || '#0b0d12';
   window.addEventListener('pointerdown', e => { window.__lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
 })();
 `;
@@ -94,10 +101,11 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.pathname==='/icon-192.png'||u.pathname==='/icon-512.png'||u.pathname==='/manifest.webmanifest'){e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;}))));}});`;
 }
 
-export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string): string {
+export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string, uiMode?: string): string {
   const isSetup = mode === 'setup';
+  const ui = uiMode || 'expressive';
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
+<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}" data-ui="${esc(ui)}">
 <head>
 <meta charset="utf-8">
 ${AI_TRAP_HTML_HEAD}
@@ -107,7 +115,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.8 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.7.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -117,7 +125,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.6.8</span>
+          <span class="brand-name">MiLiOS v7.7.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -153,19 +161,42 @@ function applyLang(){
 function toggleLang(){ LANG = LANG === 'fa' ? 'en' : 'fa'; localStorage.setItem('mili_lang', LANG); applyLang(); }
 applyLang();
 document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+function shakeAuth(){
+  const c = document.querySelector('.auth-card');
+  if (!c) return;
+  c.classList.remove('m3-shake'); void c.offsetWidth; c.classList.add('m3-shake');
+}
 async function doAuth(){
   const password = document.getElementById('pass').value.trim();
   const err = document.getElementById('errBox');
+  const btn = document.getElementById('submitBtn');
   err.textContent = '';
-  if (password.length < 4) { err.textContent = LANG === 'fa' ? 'رمز عبور کوتاه است' : 'Password is too short'; return; }
-  const r = await fetch(IS_SETUP ? '/api/setup' : '/api/login', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
-  });
-  const j = await r.json().catch(() => ({}));
-  if (r.ok && j.ok) location.href = ${JSON.stringify(panelPath)};
-  else err.textContent = j.error || (LANG === 'fa' ? 'خطا در احراز هویت' : 'Authentication failed');
+  if (password.length < 4) { err.textContent = LANG === 'fa' ? 'رمز عبور کوتاه است' : 'Password is too short'; shakeAuth(); return; }
+  if (btn) btn.classList.add('is-loading');
+  try {
+    const r = await fetch(IS_SETUP ? '/api/setup' : '/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      sessionStorage.setItem('mili_just_logged_in', '1');
+      const card = document.querySelector('.auth-card');
+      if (card && document.documentElement.getAttribute('data-ui') === 'flagship') {
+        card.classList.add('m3-leaving');
+        setTimeout(() => { location.href = ${JSON.stringify(panelPath)}; }, 210);
+      } else {
+        location.href = ${JSON.stringify(panelPath)};
+      }
+    } else {
+      err.textContent = j.error || (LANG === 'fa' ? 'خطا در احراز هویت' : 'Authentication failed');
+      shakeAuth();
+    }
+  } finally {
+    if (btn) btn.classList.remove('is-loading');
+  }
 }
 </script>
+<script>${FLAGSHIP_ENGINE_SCRIPT}</script>
 ${AI_TRAP_BODY_DECOY}
 <script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;
@@ -191,7 +222,8 @@ export function renderClientStatusPage(
   origin: string,
   subPath: string,
   theme: string,
-  panelMetrics?: PanelMetricsSnapshot
+  panelMetrics?: PanelMetricsSnapshot,
+  uiMode?: string
 ): string {
   const subBase = `${origin}${subPath}/${encodeURIComponent(user.username)}`;
   const subClash = `${subBase}?format=clash`;
@@ -237,7 +269,7 @@ export function renderClientStatusPage(
   const pDailyEqGb = (pDailyReq / 1024).toFixed(2);
 
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}">
+<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}" data-ui="${esc(uiMode || 'expressive')}">
 <head>
 <meta charset="utf-8">
 ${AI_TRAP_HTML_HEAD}
@@ -540,7 +572,7 @@ body.st-ready .st-prog-fill{transform:scaleX(1)}
     </div>
     <div class="st-imp-grid">
       <a class="st-imp-btn" href="${esc(dlHiddify)}"><span>Hiddify</span><small>All OS</small></a>
-      <a class="st-imp-btn" href="${esc(dlV2rayNg)}"><span>ArasClient / NG</span><small>Android</small></a>
+      <a class="st-imp-btn" href="${esc(dlV2rayNg)}"><span>MiLi / v2rayNG</span><small>Android</small></a>
       <a class="st-imp-btn" href="${esc(dlExclave)}"><span>Exclave</span><small>Android</small></a>
       <a class="st-imp-btn" href="${esc(dlClash)}"><span>Clash / Mihomo</span><small>YAML</small></a>
       <a class="st-imp-btn" href="${esc(dlSingBox)}"><span>Sing-Box</span><small>SFA / SFI</small></a>
@@ -614,7 +646,12 @@ function fallbackCopy(txt){
 }
 document.addEventListener('click',function(ev){
   var btn=ev.target&&ev.target.closest?ev.target.closest('[data-copy]'):null;
-  if(btn){copyText(btn.getAttribute('data-copy')||'');}
+  if(btn){
+    copyText(btn.getAttribute('data-copy')||'');
+    if(window.__miliMotion&&window.__miliMotion.isFlagship()){
+      window.__miliMotion.pulse(btn.closest('.st-card')||btn);
+    }
+  }
 });
 function skipIntro(){
   var sp=document.getElementById('stSplash');
@@ -622,7 +659,8 @@ function skipIntro(){
   if(sp){sp.remove();}
 }
 (function(){
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  var isFl=document.documentElement.getAttribute('data-ui')==='flagship';
+  if(isFl||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
     skipIntro();
     return;
   }
@@ -630,6 +668,7 @@ function skipIntro(){
   setTimeout(function(){var sp=document.getElementById('stSplash');if(sp)sp.remove();},1750);
 })();
 </script>
+<script>${FLAGSHIP_ENGINE_SCRIPT}</script>
 ${AI_TRAP_BODY_DECOY}
 <script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;
@@ -642,8 +681,9 @@ export function renderDashboardPage(
   subPath: string
 ): string {
   const theme = settings.theme || 'obsidian';
+  const uiMode = settings.ui_mode || 'expressive';
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme)}">
+<html lang="fa" dir="rtl" data-theme="${esc(theme)}" data-ui="${esc(uiMode)}">
 <head>
 <meta charset="utf-8">
 ${AI_TRAP_HTML_HEAD}
@@ -654,7 +694,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.6.8 | Edge Panel</title>
+<title>MiLiOS v7.7.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -666,7 +706,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.6.8 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.7.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -687,7 +727,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.6.8 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.7.0 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -730,7 +770,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.6.8</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.7.0</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1308,7 +1348,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.6.8</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.7.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1329,7 +1369,26 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="field">
-        <label data-i18n="th_palette">انتخاب تم مدرن</label>
+        <label>رابط کاربری ثانویه (پنل + صفحه وضعیت کاربر)</label>
+        <button class="ui-sec-card" type="button" id="uiFlagshipBtn" data-ui="flagship" onclick="setUiMode('flagship')">
+          <div class="ui-sec-meta">
+            <b>Flagship M3E Motion</b>
+            <span>موتور فنری ۶۰ فریم، شیت لمسی موبایل، نوار کناری دسکتاپ و DigitRoll</span>
+          </div>
+          <span class="ui-sec-tag">ثانویه</span>
+        </button>
+      </div>
+      <div class="field">
+        <label>تم‌های اختصاصی رابط کاربری ثانویه (Flagship M3E)</label>
+        <div class="swatch-grid" id="flagshipSwatches">
+          <button class="swatch" type="button" data-th="flagship-amoled" onclick="setTheme('flagship-amoled')"><span class="swatch-dot" style="background:#000000;box-shadow:inset 0 0 0 2px #00e599"></span>AMOLED Emerald</button>
+          <button class="swatch" type="button" data-th="flagship-tonal" onclick="setTheme('flagship-tonal')"><span class="swatch-dot" style="background:#0b0e18;box-shadow:inset 0 0 0 2px #82a0ff"></span>Tonal Indigo</button>
+          <button class="swatch" type="button" data-th="flagship-ember" onclick="setTheme('flagship-ember')"><span class="swatch-dot" style="background:#100c0b;box-shadow:inset 0 0 0 2px #ff8a5b"></span>Carbon Ember</button>
+          <button class="swatch" type="button" data-th="flagship-daylight" onclick="setTheme('flagship-daylight')"><span class="swatch-dot" style="background:#f3f6fb;box-shadow:inset 0 0 0 2px #2563eb"></span>M3E Daylight</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="th_palette">تم‌های رابط کاربری اصلی</label>
         <div class="swatch-grid" id="themeSwatches">
           <button class="swatch" type="button" data-th="obsidian" onclick="setTheme('obsidian')"><span class="swatch-dot" style="background:#10b981"></span>M3E Obsidian</button>
           <button class="swatch" type="button" data-th="oled" onclick="setTheme('oled')"><span class="swatch-dot" style="background:#000000;box-shadow:inset 0 0 0 2px #2dd4bf"></span>Pure OLED</button>
@@ -1340,7 +1399,7 @@ ${AI_TRAP_HTML_HEAD}
         </div>
       </div>
       <div class="field">
-        <label data-i18n="th_layout">سبک رابط کاربری</label>
+        <label data-i18n="th_layout">سبک رابط کاربری اصلی</label>
         <div class="u-acts4" style="grid-template-columns:repeat(3,1fr)" id="uiModes">
           <button class="btn sm" type="button" data-ui="expressive" onclick="setUiMode('expressive')">M3E Pill</button>
           <button class="btn sm" type="button" data-ui="minimal" onclick="setUiMode('minimal')">Minimal Flat</button>
@@ -1417,7 +1476,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="hg-card"><div class="hg-title"><span>۶. عبور هوشمند (MiLi Stealth) و پروتکل‌های XHTTP / SS</span><span class="hg-badge">ضد‌فیلتر</span></div><div class="hg-txt">
           در تب <b>پورت و عبور هوشمند</b>، اگر پنل روی <b>pages.dev</b> است کلید <b>عبور هوشمند</b> را روشن نگه دارید. در تب <b>مشخصات</b> نیز می‌توانید پروتکل کاربر را بین <b>Dual (VL+TR)</b>، <b>All Cores</b>، <b>XHTTP (Stream-One)</b> و <b>Shadowsocks</b> انتخاب کنید (Fragment و ECH پیش‌فرض خاموش‌اند و فقط روی نت‌های خاص روشن شوند).
         </div></div>
-        <div class="hg-card"><div class="hg-title"><span>۷. صفحه وضعیت (/status/نام‌کاربر) و کانال رسمی</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">نمایش حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و افزودن ۱کلیکی برای <b>MiLiVPN، هیدیفای، ArasClient و Exclave</b>. کانال <b>@miliconfig</b> و ربات <b>@miliconfigbbot</b> نیز در صفحه وضعیت و داشبورد در دسترس هستند.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>۷. صفحه وضعیت (/status/نام‌کاربر) و کانال رسمی</span><span class="hg-badge">ایمپورت ۱کلیکی</span></div><div class="hg-txt">نمایش حجم باقی‌مانده، تاریخ انقضا، مصرف کل پنل و افزودن ۱کلیکی برای <b>MiLi، هیدیفای و Exclave</b>. کانال <b>@miliconfig</b> و ربات <b>@miliconfigbbot</b> نیز در صفحه وضعیت و داشبورد در دسترس هستند.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-adv"><div class="hg-grid">
         <div class="hg-card"><div class="hg-title"><span>آی‌پی ثابت خروجی (Sticky Exit IP)</span><span class="hg-badge">جدید</span></div><div class="hg-txt">در تب <b>پروکسی و تحریم‌شکن</b> کاربر قرار دارد؛ با روشن کردن آن، آی‌پی و کشور خروجی کاربر هنگام پینگ و اتصال همیشه ثابت می‌ماند.</div></div>
@@ -1437,7 +1496,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="hg-card"><div class="hg-title"><span>آپدیت OTA و Smart Placement</span><span class="hg-badge">کلودفلر</span></div><div class="hg-txt">آپدیت ۱کلیکی هسته از پنجره آپدیت و تنظیم <b>Smart / Targeted Placement</b> در تب چندلوکیشن در دسترس است.</div></div>
       </div></div>
       <div class="u-pane" id="hgpane-fix"><div class="hg-grid">
-        <div class="hg-card"><div class="hg-title"><span>Error 1034 (Edge IP Restricted)</span><span class="hg-badge err">workers.dev</span></div><div class="hg-txt">از تداخل VPN کلودفلری با <span class="hg-code">*.workers.dev</span> است. سرور VPN را به غیرکلودفلری عوض کنید یا <b>Custom Domain</b> وصل کنید.</div></div>
+        <div class="hg-card"><div class="hg-title"><span>Error 1034 (Edge IP Restricted)</span><span class="hg-badge err">workers.dev</span></div><div class="hg-txt">از تداخل اتصال کلودفلری با <span class="hg-code">*.workers.dev</span> است. سرور اتصال را به غیرکلودفلری عوض کنید یا <b>Custom Domain</b> وصل کنید.</div></div>
         <div class="hg-card"><div class="hg-title"><span>Error 1102 (CPU Time Limit)</span><span class="hg-badge warn">پلن رایگان</span></div><div class="hg-txt">در تنظیمات پیشرفته همان کاربر، کلید <b>Free CPU</b> را روشن کنید.</div></div>
         <div class="hg-card"><div class="hg-title"><span>Error 1027 (اتمام سهمیه روزانه)</span><span class="hg-badge warn">۱۰۰٬۰۰۰</span></div><div class="hg-txt">سقف ۱۰۰ هزار ریکوئست روزانه پر شده و ساعت ۰۰:۰۰ UTC خودکار ریست می‌شود.</div></div>
         <div class="hg-card"><div class="hg-title"><span>Authentication / Rate Limited (429)</span><span class="hg-badge err">آپدیت OTA</span></div><div class="hg-txt">برای Authentication توکن معتبر Edit Workers وارد کنید؛ برای Rate Limited دو دقیقه صبر کرده و یک‌بار تلاش کنید.</div></div>
@@ -1740,40 +1799,110 @@ function openModal(id, ev){
     card.style.setProperty('--ox', Math.round(cx - innerWidth / 2) + 'px');
     card.style.setProperty('--oy', Math.round(cy - innerHeight / 2) + 'px');
   }
-  requestAnimationFrame(() => bg.classList.add('open'));
+  requestAnimationFrame(() => {
+    bg.classList.add('open');
+    if (window.__miliMotion) {
+      window.__miliMotion.bindSheets();
+      window.__miliMotion.syncModalBodyClass();
+      setTimeout(() => window.__miliMotion.syncAllPills(), 40);
+    }
+  });
 }
-function closeModal(id){ const bg = document.getElementById(id); if (bg) bg.classList.remove('open'); }
+function closeModal(id){
+  const bg = document.getElementById(id);
+  if (bg) bg.classList.remove('open');
+  if (window.__miliMotion) window.__miliMotion.syncModalBodyClass();
+}
 function bgClose(ev, id){ if (ev.target && ev.target.id === id) closeModal(id); }
 
+const TAB_ORDER = ['dash', 'users', 'scan', 'multi'];
+let __prevTab = 'dash';
 function switchTab(tab){
+  const prevIdx = TAB_ORDER.indexOf(__prevTab);
+  const nextIdx = TAB_ORDER.indexOf(tab);
+  const isRtl = document.documentElement.dir !== 'ltr';
+  const dir = nextIdx >= prevIdx ? (isRtl ? -12 : 12) : (isRtl ? 12 : -12);
+  __prevTab = tab;
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.win').forEach(w => w.classList.toggle('active', w.id === 'win-' + tab));
+  document.querySelectorAll('.win').forEach(w => {
+    const on = w.id === 'win-' + tab;
+    if (on) w.style.setProperty('--tab-dx', dir + 'px');
+    w.classList.toggle('active', on);
+  });
+  if (window.__miliMotion) requestAnimationFrame(() => window.__miliMotion.syncAllPills());
   if (tab === 'multi') updateMultiPreview();
 }
 
 /* Appearance, Themes & Font Studio */
-const THEME_BG = { obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee' };
+const THEME_BG = {
+  obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee',
+  'flagship-amoled':'#000000', 'flagship-tonal':'#0b0e18', 'flagship-ember':'#100c0b', 'flagship-daylight':'#f3f6fb'
+};
 function openThemeModal(ev){ syncAppearanceUI(); openModal('themeModal', ev); }
 function syncAppearanceUI(){
   const th = document.documentElement.getAttribute('data-theme') || 'obsidian';
   const ui = document.documentElement.getAttribute('data-ui') || 'expressive';
   const fn = document.documentElement.getAttribute('data-font') || 'vazirmatn';
   const fs = localStorage.getItem('mili_fs') || '13.5px';
-  document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('on', b.dataset.th === th));
+  document.querySelectorAll('#themeSwatches .swatch, #flagshipSwatches .swatch').forEach(b => b.classList.toggle('on', b.dataset.th === th));
   document.querySelectorAll('#uiModes button').forEach(b => b.classList.toggle('btn-prim', b.dataset.ui === ui));
+  const flBtn = document.getElementById('uiFlagshipBtn');
+  if (flBtn) flBtn.classList.toggle('on', ui === 'flagship');
   setDD('fontSelect', fn);
   setDD('fsSelect', fs);
 }
 function setTheme(name){
   if (!THEME_BG[name]) name = 'obsidian';
+  const isFlTheme = name.startsWith('flagship-');
   document.documentElement.setAttribute('data-theme', name);
   localStorage.setItem('mili_theme', name);
+  if (isFlTheme) localStorage.setItem('mili_flagship_theme', name);
+  else localStorage.setItem('mili_classic_theme', name);
   const meta = document.getElementById('themeMeta');
   if (meta) meta.content = THEME_BG[name];
+  const payload = { theme: name };
+  if (isFlTheme && document.documentElement.getAttribute('data-ui') !== 'flagship') {
+    document.documentElement.setAttribute('data-ui', 'flagship');
+    localStorage.setItem('mili_ui', 'flagship');
+    payload.ui_mode = 'flagship';
+  }
   syncAppearanceUI();
-  api('/api/settings', { method: 'POST', body: JSON.stringify({ theme: name }) });
+  if (window.__miliMotion) {
+    requestAnimationFrame(() => window.__miliMotion.syncAllPills());
+    window.__miliMotion.syncModalBodyClass();
+  }
+  api('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
 }
-function setUiMode(mode){ document.documentElement.setAttribute('data-ui', mode); localStorage.setItem('mili_ui', mode); syncAppearanceUI(); }
+function setUiMode(mode){
+  document.documentElement.setAttribute('data-ui', mode);
+  localStorage.setItem('mili_ui', mode);
+  const curTh = document.documentElement.getAttribute('data-theme') || 'obsidian';
+  const payload = { ui_mode: mode };
+  if (mode === 'flagship' && !curTh.startsWith('flagship-')) {
+    const flTh = localStorage.getItem('mili_flagship_theme') || 'flagship-amoled';
+    document.documentElement.setAttribute('data-theme', flTh);
+    localStorage.setItem('mili_theme', flTh);
+    const meta = document.getElementById('themeMeta');
+    if (meta) meta.content = THEME_BG[flTh] || '#000000';
+    payload.theme = flTh;
+  } else if (mode !== 'flagship' && curTh.startsWith('flagship-')) {
+    const clTh = localStorage.getItem('mili_classic_theme') || 'obsidian';
+    document.documentElement.setAttribute('data-theme', clTh);
+    localStorage.setItem('mili_theme', clTh);
+    const meta = document.getElementById('themeMeta');
+    if (meta) meta.content = THEME_BG[clTh] || '#0b0d12';
+    payload.theme = clTh;
+  }
+  syncAppearanceUI();
+  if (window.__miliMotion) {
+    requestAnimationFrame(() => {
+      window.__miliMotion.syncAllPills();
+      window.__miliMotion.syncModalBodyClass();
+      if (mode === 'flagship') window.__miliMotion.staggerBento();
+    });
+  }
+  api('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
+}
 function setFontFamily(f){ document.documentElement.setAttribute('data-font', f); localStorage.setItem('mili_font', f); }
 function setFontSize(sz){ document.documentElement.style.setProperty('--fs', sz); localStorage.setItem('mili_fs', sz); }
 
@@ -1794,14 +1923,19 @@ async function loadAll(){
     const totalReq = STATE.maxReqTotal;
     const reqPct = Math.min(100, Math.round((dailyReq / Math.max(1, dailyLim)) * 100));
     const fmtK = (n) => n >= 1000000 ? (n / 1000000).toFixed(2) + 'M' : (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n));
-    document.getElementById('kpiUsers').textContent = String(actU);
+    const roll = (id, v) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (window.__miliMotion) window.__miliMotion.rollValue(el, v);
+      else el.textContent = String(v);
+    };
+    roll('kpiUsers', String(actU));
     document.getElementById('kpiUserSub').textContent = actU + ' / ' + totU;
-    document.getElementById('kpiTraffic').textContent = fmtBytes(totBytes);
+    roll('kpiTraffic', fmtBytes(totBytes));
     document.getElementById('kpiDbBadge').textContent = String(ov.storage || 'D1').toUpperCase();
-    document.getElementById('kpiPing').textContent = (ov.latency_ms ?? 1) + ' ms';
+    roll('kpiPing', (ov.latency_ms ?? 1) + ' ms');
     document.getElementById('kpiColo').textContent = ov.colo || 'EDGE';
-    const rEl = document.getElementById('kpiReqs');
-    if (rEl) rEl.textContent = fmtK(dailyReq);
+    roll('kpiReqs', fmtK(dailyReq));
     const rbEl = document.getElementById('kpiReqBar');
     if (rbEl) {
       rbEl.style.width = Math.max(2, reqPct) + '%';
@@ -1827,11 +1961,11 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.6.8 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.7.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
-    document.getElementById('kpiPool').textContent = String(STATE.pool.length);
+    if (window.__miliMotion) window.__miliMotion.rollValue(document.getElementById('kpiPool'), String(STATE.pool.length)); else document.getElementById('kpiPool').textContent = String(STATE.pool.length);
     const regs = (pl.regions || []).slice(0, 6).join(' · ');
     if (regs) document.getElementById('kpiRegions').textContent = regs;
   }
@@ -1846,7 +1980,7 @@ function renderUsers(){
     grid.innerHTML = '<div class="kv-card" style="text-align:center;color:var(--muted)">No users yet</div>';
     return;
   }
-  grid.innerHTML = STATE.users.map(u => {
+  const doRender = () => { grid.innerHTML = STATE.users.map(u => {
     const subUrl = ORIGIN + SUB_PATH + '/' + encodeURIComponent(u.username);
     const clashUrl = subUrl + '?format=clash';
     const singUrl = subUrl + '?format=singbox';
@@ -1857,7 +1991,7 @@ function renderUsers(){
     let extra = {};
     try { extra = JSON.parse(u.extra_cfg || '{}') || {}; } catch {}
     const dmBadge = (extra.dial_mode_enabled ? '<span class="pill">Stealth</span>' : '') + (extra.sticky_ip ? '<span class="pill">Fixed IP</span>' : '');
-    return \`<div class="ucard">
+    return \`<div class="ucard" data-uid="\${u.username}">
       <div class="u-head">
         <div>
           <div class="u-name">\${u.username}</div>
@@ -1894,13 +2028,16 @@ function renderUsers(){
         </div>
       </div>
     </div>\`;
-  }).join('');
+  }).join(''); };
+  if (window.__miliMotion) window.__miliMotion.flipList(grid, doRender, 'data-uid');
+  else doRender();
 }
 
 /* 4-Tab User Studio Helpers */
 function switchUserTab(tab){
   document.querySelectorAll('#uTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.utab === tab));
   document.querySelectorAll('#userModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'upane-' + tab));
+  if (window.__miliMotion) requestAnimationFrame(() => window.__miliMotion.syncPill(document.getElementById('uTabs'), '.u-tab.on'));
 }
 function genRandomUuid(){
   if (crypto.randomUUID) document.getElementById('uUuidField').value = crypto.randomUUID();
@@ -1911,6 +2048,7 @@ function toggleSwitch(swId, boxId, force){
   if (!sw) return;
   const on = typeof force === 'boolean' ? force : !sw.classList.contains('on');
   sw.classList.toggle('on', on);
+  if (window.__miliMotion) window.__miliMotion.pulse(sw.closest('.sw-row') || sw);
   if (box) box.style.display = on ? (box.classList.contains('form-grid') ? 'grid' : 'flex') : 'none';
 }
 function toggleDialMode(force){
@@ -2594,7 +2732,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.6.8';
+  const cur = r.current || '7.7.0';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');
@@ -2657,13 +2795,35 @@ async function applyEdgeUpdate(){
     if (bBtn) setTimeout(() => { bBtn.disabled = false; }, 3000);
   }
 }
-async function doLogout(){ await api('/api/logout', { method: 'POST' }); location.reload(); }
+async function doLogout(){
+  const execLogout = async () => {
+    if (window.__miliMotion && window.__miliMotion.isFlagship()) {
+      document.body.classList.add('m3-logout-blur');
+      await new Promise(r => setTimeout(r, 220));
+    }
+    await api('/api/logout', { method: 'POST' });
+    location.reload();
+  };
+  if (window.__miliMotion && window.__miliMotion.isFlagship() && typeof openConfirmDialog === 'function') {
+    openConfirmDialog({
+      title: LANG === 'fa' ? 'خروج از پنل مدیریت' : 'Sign Out',
+      msg: LANG === 'fa' ? 'آیا مطمئن هستید که می‌خواهید از حساب مدیریت خارج شوید؟' : 'Are you sure you want to sign out of the console?',
+      sub: LANG === 'fa' ? 'داده‌های حساس پیش از خروج محو می‌شوند.' : 'Sensitive dashboard data will be cleared before exit.',
+      okText: LANG === 'fa' ? 'خروج' : 'Sign Out',
+      warn: true,
+      onConfirm: execLogout
+    });
+    return;
+  }
+  await execLogout();
+}
 
 /* Mount All Custom Dropdowns & Initialize */
 
 function switchHgTab(tab){
   document.querySelectorAll('#hgTabs .u-tab').forEach(b => b.classList.toggle('on', b.dataset.hgtab === tab));
   document.querySelectorAll('#helpGuideModal .u-pane').forEach(p => p.classList.toggle('on', p.id === 'hgpane-' + tab));
+  if (window.__miliMotion) requestAnimationFrame(() => window.__miliMotion.syncPill(document.getElementById('hgTabs'), '.u-tab.on'));
 }
 function openHelpGuideModal(ev, tab){ switchHgTab(tab || 'dash'); openModal('helpGuideModal', ev); }
 async function savePanelWorkerEgress(){
@@ -2853,6 +3013,7 @@ async function runLiveHealthDiag(){
   setInterval(checkUpdateBanner, 300000);
 })();
 </script>
+<script>${FLAGSHIP_ENGINE_SCRIPT}</script>
 ${AI_TRAP_BODY_DECOY}
 <script>${CLIENT_ANTI_CLONE_SCRIPT}</script>
 </body></html>`;

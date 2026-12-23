@@ -1,3 +1,5 @@
+import { FLAGSHIP_STYLES } from './flagship';
+
 export const PANEL_STYLES = `
 /* === MiLiOS v6.0 — 2026 Material 3 Expressive + Ultra-Fast Mobile-First Architecture ===
  * Zero canvas loops, zero backdrop-blur lag, 0.5px hairline borders, 6 themes, 3 UI modes,
@@ -866,4 +868,4 @@ html[dir="ltr"] .kpi-val{text-align:left}
 .kv-row{gap:12px}
 .kv-k{white-space:nowrap;flex-shrink:0}
 .kv-v{unicode-bidi:isolate;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-`;
+${FLAGSHIP_STYLES}`;
