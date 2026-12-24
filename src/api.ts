@@ -446,7 +446,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.8.2',
+      version: '7.8.3',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -608,7 +608,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         proxy_country: String(body.proxy_country || settings.default_proxy_country || 'AUTO').toUpperCase(),
         custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
         clean_ips: String(body.clean_ips || '').trim(),
-        ports: String(body.ports || settings.default_ports || '443,8443,2053,2083').trim(),
+        ports: body.ports !== undefined ? String(body.ports).trim() : String(settings.default_ports || '443,8443,2053,2083').trim(),
         fragment_enabled: (body.fragment_enabled === true || body.fragment_enabled === 1) ? 1 : 0,
         ech_enabled: (body.ech_enabled === true || body.ech_enabled === 1) ? 1 : 0,
         note: String(body.note || '').trim(),
@@ -1166,7 +1166,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.8.2';
+    const current = '7.8.3';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

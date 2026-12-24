@@ -1,6 +1,6 @@
 {
-  "version": "7.8.2",
+  "version": "7.8.3",
   "released_at": "2026-12-25",
   "released": "2026-12-25",
-  "notes": "Unify MiLi AdBlock into a single clean toggle switch in the user modal"
+  "notes": "Create User starts cleanly from zero (no pre-filled ports/IPs/toggles), strictly honors user-supplied clean IPs & ports without injecting defaults, while preserving Edit User and Quick-Create presets"
 }

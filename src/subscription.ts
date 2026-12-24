@@ -67,6 +67,7 @@ export interface UserExtraConfig {
   adblock_enabled?: boolean;
   yt_adfree_exit?: boolean;
   yt_proxy?: string;
+  manual_zero?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -200,9 +201,9 @@ function parseEndpoints(
     return true;
   });
   if (filtered.length === 0) {
-    filtered.push({ host: fallbackHost, port: 443, label: 'Direct' });
-  } else if (incDom && !filtered.some((e) => e.host === fallbackHost)) {
-    filtered.push({ host: fallbackHost, port: 443, label: 'Direct' });
+    filtered.push({ host: fallbackHost, port: undefined, label: 'Direct' });
+  } else if (opts.includeBuiltin !== false && incDom && !filtered.some((e) => e.host === fallbackHost)) {
+    filtered.push({ host: fallbackHost, port: undefined, label: 'Direct' });
   }
   return filtered;
 }
@@ -274,19 +275,32 @@ function buildNodePlan(
   const incDom = extra.sub_include_domains !== false;
   const incIps = extra.sub_include_ips !== false;
   const incOnline = extra.sub_include_online !== false;
+  const userCleanTrim = (user.clean_ips || '').trim();
+  const userPortsTrim = (user.ports || '').trim();
+  const hasOnline = incOnline && onlineEndpoints.length > 0;
+  const isManualZero = extra.manual_zero === true || (!userCleanTrim && !userPortsTrim);
+  const strictUserClean = (Boolean(userCleanTrim) || isManualZero) && !hasOnline;
   const baseParts: string[] = [];
-  if (incOnline && onlineEndpoints.length > 0) baseParts.push(onlineEndpoints.join('\n'));
+  if (hasOnline) baseParts.push(onlineEndpoints.join('\n'));
   if (incIps || incDom) {
-    if (user.clean_ips) baseParts.push(user.clean_ips);
-    if (settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
+    if (userCleanTrim) baseParts.push(userCleanTrim);
+    if (!strictUserClean && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
   const endpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
-    includeBuiltin: incIps || incDom
+    includeBuiltin: !strictUserClean && (incIps || incDom)
   });
-  const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
+  const ports = userPortsTrim
+    ? parsePorts(userPortsTrim)
+    : isManualZero
+    ? [443]
+    : parsePorts(settings.default_ports || '443,2053,2083,2087,2096,8443');
+  const pickNodePort = (ep: ParsedEndpoint, idx: number): number => {
+    if (ep.port && (ports.includes(ep.port) || ep.port !== 443)) return ep.port;
+    return ports[idx % ports.length] || 443;
+  };
   let countries = resolveUserCountries(user.proxy_country);
   if (countries.length === 1 && countries[0] === 'AUTO' && user.custom_proxy_ip) {
     const customTags = Array.from(
@@ -321,7 +335,7 @@ function buildNodePlan(
       const cc = countries[ci];
       for (let k = 0; k < perCountry; k++) {
         const ep = endpoints[idx % endpoints.length];
-        const port = ep.port || ports[idx % ports.length] || 443;
+        const port = pickNodePort(ep, idx);
         const isTls = TLS_PORTS.has(port);
         const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
         const xhPathRaw = buildXhPath(user.uuid, cc, extra);
@@ -351,10 +365,11 @@ function buildNodePlan(
     if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
     return `N${idx + 1}`;
   };
-  const count = customCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
+  const strictCount = strictUserClean ? Math.min(globalMaxNodes, Math.max(1, endpoints.length * ports.length)) : 0;
+  const count = customCount || strictCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
   for (let i = 0; i < count; i++) {
-    const ep = endpoints[i % endpoints.length];
-    const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
+    const ep = strictUserClean ? endpoints[Math.floor(i / ports.length) % endpoints.length] : endpoints[i % endpoints.length];
+    const port = pickNodePort(ep, strictUserClean ? (i % ports.length) : i);
     const isTls = TLS_PORTS.has(port);
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
     const xhPathRaw = buildXhPath(user.uuid, cc, extra);

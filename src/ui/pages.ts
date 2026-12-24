@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.8.3 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.2</span>
+          <span class="brand-name">MiLiOS v7.8.3</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.2 | Edge Panel</title>
+<title>MiLiOS v7.8.3 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.2 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.8.3 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.2 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.3 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.2</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.3</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1002,7 +1002,7 @@ ${AI_TRAP_HTML_HEAD}
         </div>
         <div class="field">
           <label data-i18n="u_ports">پورت‌های انتخاب‌شده</label>
-          <input type="text" id="uPorts" class="mono" value="443,2053,2083,2087,2096,8443" oninput="syncPortChipsFromInput()">
+          <input type="text" id="uPorts" class="mono" value="" placeholder="مثلاً 443,2053,8443" oninput="syncPortChipsFromInput()">
         </div>
 
         <!-- MiLi Stealth Engine — Ultra-Slim Minimal Bar -->
@@ -1364,7 +1364,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.2</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.3</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -2006,7 +2006,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.2 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.8.3 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2127,7 +2127,7 @@ function togglePortChip(p){
   const cur = (document.getElementById('uPorts').value || '').split(/[\\s,]+/).map(s => Number(s.trim())).filter(Boolean);
   const idx = cur.indexOf(p);
   if (idx >= 0) cur.splice(idx, 1); else cur.push(p);
-  document.getElementById('uPorts').value = cur.length ? cur.join(',') : '443';
+  document.getElementById('uPorts').value = cur.join(',');
   syncPortChipsFromInput();
 }
 
@@ -2294,39 +2294,40 @@ function openUserModal(uuid, ev){
   document.getElementById('uName').value = u ? u.username : 'mili-' + Math.random().toString(36).slice(2, 6);
   document.getElementById('uUuidField').value = u ? u.uuid : (crypto.randomUUID ? crypto.randomUUID() : '');
   setDD('uProto', u ? u.protocol : 'both');
-  document.getElementById('uLimit').value = u ? u.limit_gb : 50;
-  document.getElementById('uExp').value = u ? (u.expiry_ts > 0 ? Math.max(1, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 0) : 30;
+  document.getElementById('uLimit').value = u ? u.limit_gb : 0;
+  document.getElementById('uExp').value = u ? (u.expiry_ts > 0 ? Math.max(1, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 0) : 0;
   setDD('uCountry', u ? (u.proxy_country || 'AUTO') : 'AUTO');
-  document.getElementById('uPorts').value = u ? (u.ports || '443,2053,2083,2087,2096,8443') : '443,2053,2083,2087,2096,8443';
+  document.getElementById('uPorts').value = u ? (u.ports || '') : '';
   syncPortChipsFromInput();
   document.getElementById('uProxyIp').value = '';
   STATE.proxyChips = u && u.custom_proxy_ip ? u.custom_proxy_ip.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
   renderProxyChips();
   document.getElementById('uNote').value = u ? (u.note || '') : '';
+  if (document.getElementById('uCleanInput')) document.getElementById('uCleanInput').value = '';
   STATE.cleanChips = u && u.clean_ips ? u.clean_ips.split(/[\\n,]+/).map(s => s.trim()).filter(Boolean) : [];
   renderCleanChips();
 
-  // dialMode & Advanced
+  // dialMode & Advanced (Create User starts cleanly from zero; Edit User preserves exact saved nature)
   const isPagesHost = location.hostname.endsWith('.pages.dev');
-  const dmOn = typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost;
+  const dmOn = u ? (typeof extra.dial_mode_enabled === 'boolean' ? extra.dial_mode_enabled : isPagesHost) : false;
   document.getElementById('uDialMode').value = extra.dial_mode || 'Decoy222.auto.chatgpt.com';
   toggleDialMode(dmOn);
-  toggleUserApiSwitch(extra.api_enabled === true);
+  toggleUserApiSwitch(u ? extra.api_enabled === true : false);
   highlightDialPreset();
 
   setDD('uFp', extra.fp || 'chrome');
   setDD('uAlpn', extra.alpn || 'http/1.1');
   document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2560';
   document.getElementById('uXhPath').value = (extra.xh_path || extra.xhttp_path) || '/xhttp/';
-  toggleSwitch('swTfo', null, extra.tcp_fast_open !== false);
-  toggleSwitch('swStickyIp', null, extra.sticky_ip === true);
-  toggleSwitch('swAdBlock', null, extra.adblock_enabled === true);
-  toggleSwitch('swAntiSanction', 'sanctionBody', extra.anti_sanction !== false);
+  toggleSwitch('swTfo', null, u ? extra.tcp_fast_open !== false : false);
+  toggleSwitch('swStickyIp', null, u ? extra.sticky_ip === true : false);
+  toggleSwitch('swAdBlock', null, u ? extra.adblock_enabled === true : false);
+  toggleSwitch('swAntiSanction', 'sanctionBody', u ? extra.anti_sanction !== false : false);
   setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
   setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
   document.getElementById('uCustomDns').value = extra.custom_dns || '';
   document.getElementById('uCustomDnsWrap').style.display = (extra.dns_preset === 'custom') ? '' : 'none';
-  toggleSwitch('swBypassIr', null, extra.bypass_ir !== false);
+  toggleSwitch('swBypassIr', null, u ? extra.bypass_ir !== false : false);
   setDD('uChainMode', extra.proxy_chain_mode || 'off');
   document.getElementById('uProxyChain').value = extra.proxy_chain || '';
   document.getElementById('uNodeCount').value = extra.node_count || 0;
@@ -2357,6 +2358,7 @@ async function saveUser(){
   if (existingU && existingU.extra_cfg) { try { prevExtra = JSON.parse(existingU.extra_cfg) || {}; } catch {} }
   const extra_cfg = JSON.stringify({
     ...prevExtra,
+    ...(editUuid ? {} : { manual_zero: true }),
     dial_mode_enabled: document.getElementById('swDialMode').classList.contains('on'),
     api_enabled: document.getElementById('swUserApi').classList.contains('on'),
     dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
@@ -2784,7 +2786,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.2';
+  const cur = r.current || '7.8.3';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

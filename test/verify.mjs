@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.2');
+  assert.equal(ovJson.version, '7.8.3');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -550,7 +550,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
 }
 
-// v7.8.2 Multi-Layer AdBlock (Android SDKs, Iranian & Global Web Ads, YouTube Ad Endpoints, AdGuard DoH, Rulesets)
+// v7.8.3 Multi-Layer AdBlock (Android SDKs, Iranian & Global Web Ads, YouTube Ad Endpoints, AdGuard DoH, Rulesets)
 {
   const dashAd = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dashAdHtml = await dashAd.text();
@@ -602,10 +602,10 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const noAdClash = await (await worker.fetch(new Request('https://mili.example.com/sub/stickycheck?format=clash'), env, ctx)).text();
   assert.ok(!noAdClash.includes('RULE-SET,mili-ads-meta,REJECT'), 'AdBlock rules must not appear when adblock_enabled is OFF');
 
-  console.log('[PASS] v7.8.2 Real Multi-Layer AdBlock (Clash + Sing-Box + Xray + AdGuard DoH + Android/IR/YouTube rules) verified');
+  console.log('[PASS] v7.8.3 Real Multi-Layer AdBlock (Clash + Sing-Box + Xray + AdGuard DoH + Android/IR/YouTube rules) verified');
 }
 
-// v7.8.2 Deep Network & UI Audit (TFO toggle, ECH default, Clash YAML structure, zero false-positive AdBlock)
+// v7.8.3 Deep Network & UI Audit (TFO toggle, ECH default, Clash YAML structure, zero false-positive AdBlock)
 {
   const auditCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
     method: 'POST',
@@ -635,16 +635,16 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 
   const b64 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${au.uuid}`), env, ctx)).text(), 'base64').toString('utf8');
   assert.ok(b64.includes('ech=cloudflare-ech.com'), 'Base64 URI must default ECH domain to cloudflare-ech.com when ech_enabled=1');
-  console.log('[PASS] v7.8.2 Deep Audit (TFO toggle, ECH default, universal binary .srs, unlimited expiry & Clash YAML) verified');
+  console.log('[PASS] v7.8.3 Deep Audit (TFO toggle, ECH default, universal binary .srs, unlimited expiry & Clash YAML) verified');
 }
 
-// v7.8.2 YouTube Ad-Free Split Exit UI + extra_cfg persistence check
+// v7.8.3 YouTube Ad-Free Split Exit UI + extra_cfg persistence check
 {
   const dashYt = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dashYtHtml = await dashYt.text();
-  assert.ok(dashYtHtml.includes('swAdBlock'), 'v7.8.2 missing unified swAdBlock toggle');
-  assert.ok(!dashYtHtml.includes('swYtAdFree'), 'v7.8.2 must unify into single swAdBlock switch');
-  assert.ok(!dashYtHtml.includes('آلبانی') && !dashYtHtml.includes('مولداوی'), 'v7.8.2 UI must stay clean without exposing routing details');
+  assert.ok(dashYtHtml.includes('swAdBlock'), 'v7.8.3 missing unified swAdBlock toggle');
+  assert.ok(!dashYtHtml.includes('swYtAdFree'), 'v7.8.3 must unify into single swAdBlock switch');
+  assert.ok(!dashYtHtml.includes('آلبانی') && !dashYtHtml.includes('مولداوی'), 'v7.8.3 UI must stay clean without exposing routing details');
   const ytCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
     method: 'POST',
     headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
@@ -660,5 +660,127 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const parsedEx = JSON.parse(ytu.extra_cfg);
   assert.strictEqual(parsedEx.yt_adfree_exit, true, 'yt_adfree_exit must persist');
   assert.strictEqual(parsedEx.yt_proxy, 'socks5://147.45.221.115:1082', 'yt_proxy must persist');
-  console.log('[PASS] v7.8.2 YouTube Ad-Free Split Exit (AL/MD UI + extra_cfg persistence) verified');
+  console.log('[PASS] v7.8.3 YouTube Ad-Free Split Exit (AL/MD UI + extra_cfg persistence) verified');
+}
+
+// v7.8.3 7-Scenario Create-From-Zero + Strict User IP/Port Ownership + Edit & Quick-Create Preservation
+{
+  const dashZero = await (await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx)).text();
+  assert.ok(dashZero.includes('id="uPorts" class="mono" value=""'), 'uPorts HTML input must start empty');
+  assert.ok(!dashZero.includes("cur.length ? cur.join(',') : '443'"), 'togglePortChip must allow clearing all ports');
+
+  // Scenario 1: 1 custom IP + 1 custom port (2053), all switches OFF
+  const u1 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'zero_single',
+      protocol: 'vless',
+      proxy_country: 'DE',
+      ports: '2053',
+      clean_ips: '162.159.198.1',
+      extra_cfg: JSON.stringify({ manual_zero: true, adblock_enabled: false, anti_sanction: false, bypass_ir: false, tcp_fast_open: false })
+    })
+  }), env, ctx)).json()).user;
+  const sub1 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u1.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
+  assert.strictEqual(sub1.length, 1, 'Scenario 1 must emit EXACTLY 1 node, got ' + sub1.length);
+  assert.ok(sub1[0].includes('@162.159.198.1:2053?'), 'Scenario 1 must use ONLY 162.159.198.1:2053: ' + sub1[0]);
+  const sb1 = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u1.uuid}?format=singbox`), env, ctx)).text());
+  const sb1Nodes = sb1.outbounds.filter((o) => o.server);
+  assert.strictEqual(sb1Nodes.length, 1, 'Scenario 1 Sing-Box must have EXACTLY 1 proxy outbound');
+  assert.strictEqual(sb1Nodes[0].server, '162.159.198.1');
+  assert.strictEqual(sb1Nodes[0].server_port, 2053);
+
+  // Scenario 2: 2 custom IPs + ONLY HTTP ports (80,8080)
+  const u2 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'zero_http_only',
+      protocol: 'vless',
+      proxy_country: 'NL',
+      ports: '80,8080',
+      clean_ips: '162.159.198.1\n162.159.198.2',
+      extra_cfg: JSON.stringify({ manual_zero: true })
+    })
+  }), env, ctx)).json()).user;
+  const sub2 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u2.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
+  assert.strictEqual(sub2.length, 4, 'Scenario 2 must emit EXACTLY 4 nodes (2 IPs x 2 HTTP ports), got ' + sub2.length);
+  assert.ok(sub2.every((l) => (l.includes(':80?') || l.includes(':8080?')) && l.includes('security=none')), 'Scenario 2 must be strictly HTTP ports 80/8080 with security=none');
+
+  // Scenario 3: Completely empty ports & clean_ips -> ONLY Worker domain on port 443!
+  const u3 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'zero_empty',
+      protocol: 'vless',
+      ports: '',
+      clean_ips: '',
+      extra_cfg: JSON.stringify({ manual_zero: true })
+    })
+  }), env, ctx)).json()).user;
+  assert.strictEqual(u3.ports, '', 'Scenario 3 must store empty ports as ""');
+  assert.strictEqual(u3.clean_ips, '', 'Scenario 3 must store empty clean_ips as ""');
+  const sub3 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u3.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
+  assert.strictEqual(sub3.length, 1, 'Scenario 3 (empty IP + empty port) must emit EXACTLY 1 node (Worker domain:443), got ' + sub3.length);
+  assert.ok(sub3[0].includes('@mili.example.com:443?'), 'Scenario 3 must be strictly Worker domain:443, got: ' + sub3[0]);
+
+  // Scenario 4: Explicit custom port on clean IP (162.159.198.5:2087) honored
+  const u4 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'zero_explicit_port',
+      protocol: 'vless',
+      ports: '2053',
+      clean_ips: '162.159.198.5:2087',
+      extra_cfg: JSON.stringify({ manual_zero: true })
+    })
+  }), env, ctx)).json()).user;
+  const sub4 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u4.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
+  assert.strictEqual(sub4.length, 1);
+  assert.ok(sub4[0].includes('@162.159.198.5:2087?'), 'Scenario 4 must honor explicit :2087 port on custom IP');
+
+  // Scenario 5: Multi-country + AdBlock + ECH + 2 custom IPs + 2 custom ports (443,8443)
+  const u5 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'zero_multi_ad',
+      protocol: 'vless',
+      proxy_country: 'MULTI:DE,NL',
+      ports: '443,8443',
+      clean_ips: '162.159.198.10\n162.159.198.11',
+      ech_enabled: 1,
+      extra_cfg: JSON.stringify({ manual_zero: true, adblock_enabled: true })
+    })
+  }), env, ctx)).json()).user;
+  const clash5 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${u5.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(clash5.includes('162.159.198.10') && clash5.includes('162.159.198.11'), 'Scenario 5 must use user custom IPs');
+  assert.ok(clash5.includes('RULE-SET,mili-ads-meta,REJECT') && clash5.includes('ech-opts:'), 'Scenario 5 must include AdBlock + ECH');
+  fs.writeFileSync('/tmp/audit_zero_clash.yaml', clash5);
+
+  // Scenario 6: Edit User preserves existing user nature intact
+  const u5Edit = (await (await worker.fetch(new Request(`https://mili.example.com/api/users/${u5.uuid}`, {
+    method: 'PUT',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note: 'edited-only-note' })
+  }), env, ctx)).json()).user;
+  assert.strictEqual(u5Edit.ports, '443,8443');
+  assert.strictEqual(u5Edit.clean_ips, '162.159.198.10\n162.159.198.11');
+  assert.strictEqual(u5Edit.ech_enabled, 1);
+  assert.strictEqual(JSON.parse(u5Edit.extra_cfg).adblock_enabled, true);
+
+  // Scenario 7: Quick-Create untouched and keeps its built-in preset
+  const u7 = (await (await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preset: 'multi' })
+  }), env, ctx)).json()).user;
+  assert.ok(u7.ports && u7.ports.includes('443'), 'Scenario 7 Quick-Create must retain its preset ports');
+  const sub7 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u7.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
+  assert.ok(sub7.length >= 10, 'Scenario 7 Quick-Create must retain its full multi-location node pool');
+
+  console.log('[PASS] v7.8.3 7-Scenario Create-From-Zero (incl. Worker-domain:443 on empty) + Edit & Quick-Create Preservation verified');
 }
