@@ -614,10 +614,53 @@ const ONLINE_PRESET_B64: Record<string, string[]> = {
   ]
 };
 
+export function sampleDeterministic<T>(items: T[], count: number, seedKey = ''): T[] {
+  const n = items.length;
+  if (n <= count || count <= 0) return items.slice(0, Math.max(0, count));
+  let h = 2166136261;
+  const key = seedKey || String(Date.now());
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const start = h % n;
+  let step = 1 + ((h >>> 8) % Math.min(97, n - 1 || 1));
+  while (gcd(step, n) !== 1) step = (step % (n - 1 || 1)) + 1;
+  const picked: T[] = [];
+  for (let i = 0; i < count; i++) {
+    picked.push(items[(start + i * step) % n]);
+  }
+  return picked;
+}
+
+async function fetchIpTextLines(url: string, timeoutMs = 2400): Promise<string[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const txt = await res.text();
+    const resList: string[] = [];
+    for (const rawLine of txt.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const [addrPart] = line.split('#');
+      const addr = (addrPart || '').split(/[\s,|]/)[0].trim();
+      if (addr && addr.length >= 4) resList.push(addr);
+    }
+    return resList;
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchOnlineIpPreset(
   preset = 'auto_fast',
   customUrlRaw = '',
-  limit = 24
+  limit = 24,
+  seedKey = ''
 ): Promise<string[]> {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -628,53 +671,66 @@ export async function fetchOnlineIpPreset(
     out.push(clean);
   };
 
-  // For auto_fast / cf_top20 / cf_top100 / cf_ipv6, also pull from signed edge API first
-  if (preset === 'auto_fast' || preset === 'cf_top20' || preset === 'cf_top100' || preset === 'cf_ipv6') {
-    const apiKind = preset === 'cf_ipv6' ? 'ipv6' : 'ipv4';
-    const apiItems = await fetchSignedEdgeApiIps(apiKind, Math.min(limit, 16));
-    for (const it of apiItems) pushAddr(it.address);
-  }
+  const isIpv4Preset = preset === 'auto_fast' || preset === 'cf_top20' || preset === 'cf_top100';
+  const useSignedApi = isIpv4Preset || preset === 'cf_ipv6';
 
-  const urls: string[] = [];
+  const extUrls: string[] = [];
   if (preset === 'custom' && customUrlRaw) {
     for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
-      if (/^https?:\/\//i.test(u)) urls.push(u);
+      if (/^https?:\/\//i.test(u)) extUrls.push(u);
     }
   } else {
     const b64List = ONLINE_PRESET_B64[preset] || ONLINE_PRESET_B64.auto_fast;
     for (const b of b64List) {
       const u = D(b);
-      if (u) urls.push(u);
+      if (u) extUrls.push(u);
     }
     if (customUrlRaw) {
       for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
-        if (/^https?:\/\//i.test(u)) urls.push(u);
+        if (/^https?:\/\//i.test(u)) extUrls.push(u);
       }
     }
   }
 
-  await Promise.allSettled(
-    urls.slice(0, 3).map(async (u) => {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2400);
-        const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) return;
-        const txt = await res.text();
-        const lines = txt.split(/\r?\n/);
-        for (const rawLine of lines) {
-          if (out.length >= limit) break;
-          const line = rawLine.trim();
-          if (!line || line.startsWith('#')) continue;
-          const [addrPart] = line.split('#');
-          const addr = (addrPart || '').split(/[\s,|]/)[0].trim();
-          if (!addr || addr.length < 4) continue;
-          pushAddr(addr);
-        }
-      } catch {}
-    })
-  );
+  // Run MiLi's own 4,737-IP repo pools (Priority #1), signed edge API, and external presets in parallel
+  const [miliClean, miliTagged, apiItems, extLists] = await Promise.all([
+    isIpv4Preset ? fetchIpTextLines(LIVE_REPO_SOURCES.miliCleanProxies, 2400) : Promise.resolve([]),
+    isIpv4Preset ? fetchIpTextLines(LIVE_REPO_SOURCES.miliTaggedProxies, 2400) : Promise.resolve([]),
+    useSignedApi ? fetchSignedEdgeApiIps(preset === 'cf_ipv6' ? 'ipv6' : 'ipv4', Math.min(limit, 16)) : Promise.resolve([]),
+    Promise.all(extUrls.slice(0, 2).map((u) => fetchIpTextLines(u, 2400)))
+  ]);
+
+  // Priority #1: MiLi's own repo pools (1,085 clean + 3,652 tagged = 4,737 IPs) sampled deterministically by user UUID
+  if (isIpv4Preset) {
+    const cleanQuota = Math.max(4, Math.ceil(limit * 0.4));
+    const taggedQuota = Math.max(4, Math.ceil(limit * 0.35));
+    for (const addr of sampleDeterministic(miliClean, cleanQuota, `${seedKey}:mc`)) pushAddr(addr);
+    for (const addr of sampleDeterministic(miliTagged, taggedQuota, `${seedKey}:mt`)) pushAddr(addr);
+  }
+
+  // Priority #2: Signed edge API IPs
+  for (const it of apiItems) {
+    if (out.length >= limit) break;
+    pushAddr(it.address);
+  }
+
+  // Priority #3: External / custom preset lists (UUID-sampled if large)
+  const extFlat = extLists.flat();
+  const remaining = Math.max(0, limit - out.length);
+  if (remaining > 0 && extFlat.length > 0) {
+    for (const addr of sampleDeterministic(extFlat, remaining + 6, `${seedKey}:ext`)) {
+      if (out.length >= limit) break;
+      pushAddr(addr);
+    }
+  }
+
+  // Fill any leftover slots from MiLi's pools if external sources were empty or slow
+  if (out.length < limit && isIpv4Preset) {
+    for (const addr of sampleDeterministic(miliTagged.concat(miliClean), limit, `${seedKey}:fill`)) {
+      if (out.length >= limit) break;
+      pushAddr(addr);
+    }
+  }
 
   return out.slice(0, limit);
 }

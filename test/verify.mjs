@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.6');
+  assert.equal(ovJson.version, '7.7.7');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -551,7 +551,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 }
 
 
-// v7.7.6 UUID-based Clean IP sharding & Quick-Create sticky_ip verification
+// v7.7.7 UUID-based Clean IP sharding & Quick-Create sticky_ip verification
 const m1Res = await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
   body: JSON.stringify({ preset: 'multi' })
@@ -570,4 +570,35 @@ assert.ok(c1.includes('st=1') && c2.includes('st=1'), 'Quick multi preset missin
 const s1 = [...c1.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
 const s2 = [...c2.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
 assert.notEqual(s1, s2, 'UUID sharding must produce distinct endpoint order per user');
-console.log('[PASS] v7.7.6 UUID-based Clean IP sharding & 117+ scanned IP pool verified');
+console.log('[PASS] v7.7.7 UUID-based Clean IP sharding & 117+ scanned IP pool verified');
+
+
+// v7.7.7 Ports enforcement, Balanced MiLi IPv4 + Domain + IPv6 mix & Edit persistence verification
+const u777Res = await worker.fetch(new Request('https://mili.example.com/api/users', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({
+    username: 'balanced-v777', protocol: 'vless', limit_gb: 0, expiry_days: 0,
+    proxy_country: 'MULTI:DE,NL,US',
+    ports: '443,2053,2083,8443,80,8080',
+    clean_ips: '89.117.1.150:443\n178.104.73.80:443',
+    ech_enabled: 0,
+    extra_cfg: JSON.stringify({ online_ip_enabled: true, online_ip_preset: 'cf_ipv6', node_count: 30, tcp_fast_open: false })
+  })
+}), env, ctx);
+assert.equal(u777Res.status, 201);
+const u777 = (await u777Res.json()).user;
+const raw777 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${u777.uuid}?format=raw`), env, ctx)).text();
+assert.ok(raw777.includes(':2053?') && raw777.includes(':2083?') && raw777.includes(':8443?') && raw777.includes(':8080?'), 'User-selected ports were not applied to generated links');
+assert.ok(/@\[[0-9a-f:]+\]:\d+/i.test(raw777), 'Balanced subscription missing IPv6 nodes when cf_ipv6 enabled');
+assert.ok(/@[a-z0-9.-]+\.[a-z]{2,}:/i.test(raw777), 'Balanced subscription missing Edge domain nodes');
+const clash777 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${u777.uuid}?format=clash`), env, ctx)).text();
+assert.ok(clash777.includes('tfo: false'), 'Clash output did not respect tcp_fast_open: false');
+const put777 = await worker.fetch(new Request(`https://mili.example.com/api/users/${u777.uuid}`, {
+  method: 'PUT', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({ expiry_days: 0, ports: '2053,8443' })
+}), env, ctx);
+assert.equal(put777.status, 200);
+const upd777 = (await put777.json()).user;
+assert.equal(upd777.expiry_ts, 0, 'Unlimited expiry_ts was not preserved on edit');
+assert.equal(upd777.ports, '2053,8443', 'Updated ports not persisted');
+console.log('[PASS] v7.7.7 Ports enforcement, Balanced MiLi IPv4/Domain/IPv6 mix & Edit persistence verified');

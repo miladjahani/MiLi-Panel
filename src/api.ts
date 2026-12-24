@@ -446,7 +446,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.7.6',
+      version: '7.7.7',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -657,6 +657,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
       const patch: Record<string, unknown> = {};
       if (body.username !== undefined) patch.username = String(body.username).trim();
+      if (body.uuid !== undefined && String(body.uuid).trim().length >= 8) patch.uuid = String(body.uuid).trim();
       if (body.protocol !== undefined) patch.protocol = String(body.protocol);
       if (body.limit_gb !== undefined) patch.limit_gb = Math.max(0, Number(body.limit_gb));
       if (body.expiry_days !== undefined) {
@@ -1166,7 +1167,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.7.6';
+    const current = '7.7.7';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

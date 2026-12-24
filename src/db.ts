@@ -356,9 +356,9 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
   const merged: UserRecord = { ...existing, ...patch, id };
   if (env.DB) {
     const runUpdate = () => env.DB!.prepare(
-      `UPDATE users SET username=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=?, extra_cfg=? WHERE id=?`
+      `UPDATE users SET username=?, uuid=?, protocol=?, limit_gb=?, used_bytes=?, expiry_ts=?, is_active=?, proxy_country=?, custom_proxy_ip=?, clean_ips=?, ports=?, fragment_enabled=?, ech_enabled=?, note=?, extra_cfg=? WHERE id=?`
     ).bind(
-      merged.username, merged.protocol, merged.limit_gb, merged.used_bytes,
+      merged.username, merged.uuid, merged.protocol, merged.limit_gb, merged.used_bytes,
       merged.expiry_ts, merged.is_active, merged.proxy_country, merged.custom_proxy_ip,
       merged.clean_ips, merged.ports, merged.fragment_enabled, merged.ech_enabled,
       merged.note, merged.extra_cfg || '{}', id
@@ -375,6 +375,7 @@ export async function updateUser(env: Env, id: number, patch: Partial<UserRecord
       }
     }
   } else {
+    if (existing.uuid !== merged.uuid) memUsers.delete(existing.uuid);
     memUsers.set(merged.uuid, merged);
   }
   return merged;

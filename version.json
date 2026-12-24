@@ -1,6 +1,6 @@
 {
-  "version": "7.7.6",
+  "version": "7.7.7",
   "released_at": "2026-12-24",
   "released": "2026-12-24",
-  "notes": "Add 117 scanned clean IPs to built-in pool, add deterministic UUID-based Clean IP sharding & ProxyIP sticky sharding across all quick-create presets (multi/edge/smart/stealth/turbo), and widen Tier-2 ProxyIP pool slice to 30 per region"
+  "notes": "Fix user-selected ports ignored by :443 default, add balanced UUID-sharded mix (MiLi IPv4 priority + Edge domains + Online API + IPv6), fix edit modal unlimited expiry reset & extra_cfg/UUID persistence, and respect TFO & default ECH domain"
 }
