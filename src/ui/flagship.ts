@@ -169,8 +169,9 @@ export const FLAGSHIP_STYLES = `
   transition: opacity 220ms cubic-bezier(0.4, 0, 1, 1), filter 220ms cubic-bezier(0.4, 0, 1, 1), transform 220ms cubic-bezier(0.4, 0, 1, 1);
 }
 
-/* Rail toggle button (hidden on mobile/tablet, visible on desktop >= 1024px) */
-.rail-toggle { display: none; }
+/* Rail toggle & gliding pill indicator (hidden outside Flagship UI so CSS grids stay 4-column) */
+.rail-toggle,
+.m3-pill-ind { display: none; }
 [data-ui="flagship"] .dock {
   position: relative;
   isolation: isolate;
@@ -178,6 +179,7 @@ export const FLAGSHIP_STYLES = `
 [data-ui="flagship"] .dock .m3-pill-ind,
 [data-ui="flagship"] .u-tabs .m3-pill-ind,
 [data-ui="flagship"] #uiModes .m3-pill-ind {
+  display: block;
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;

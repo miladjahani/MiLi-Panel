@@ -1,6 +1,6 @@
 {
-  "version": "7.7.2",
+  "version": "7.7.3",
   "released_at": "2026-12-23",
   "released": "2026-12-23",
-  "notes": "Add Primary UI switcher card + auto-switch on classic theme click, and sync User Status Page fully with active theme & UI mode in both UIs"
+  "notes": "Fix Classic UI 4-tab grid wrap caused by hidden .m3-pill-ind element remaining in grid flow"
 }
