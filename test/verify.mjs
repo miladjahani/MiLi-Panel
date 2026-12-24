@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.6');
+  assert.equal(ovJson.version, '7.7.8');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -551,7 +551,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 }
 
 
-// v7.7.6 UUID-based Clean IP sharding & Quick-Create sticky_ip verification
+// v7.7.8 UUID-based Clean IP sharding & Quick-Create sticky_ip verification
 const m1Res = await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
   body: JSON.stringify({ preset: 'multi' })
@@ -570,4 +570,4 @@ assert.ok(c1.includes('st=1') && c2.includes('st=1'), 'Quick multi preset missin
 const s1 = [...c1.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
 const s2 = [...c2.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
 assert.notEqual(s1, s2, 'UUID sharding must produce distinct endpoint order per user');
-console.log('[PASS] v7.7.6 UUID-based Clean IP sharding & 117+ scanned IP pool verified');
+console.log('[PASS] v7.7.8 UUID-based Clean IP sharding & 117+ scanned IP pool verified');
