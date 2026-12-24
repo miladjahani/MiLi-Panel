@@ -429,7 +429,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const postRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify([{ ip: '162.159.198.2', port: 443, name: 'Scan-1' }, { ip: '188.114.99.2', port: 8443, name: 'Scan-2' }])
+    body: JSON.stringify([{ ip: '141.101.90.2', port: 443, name: 'Scan-1' }, { ip: '188.114.99.2', port: 8443, name: 'Scan-2' }])
   }), env, ctx);
   assert.equal(postRes.status, 200);
   const postJson = await postRes.json();
@@ -439,10 +439,10 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const getRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}`), env, ctx);
   assert.equal(getRes.status, 200);
   const getJson = await getRes.json();
-  assert.ok(getJson.count >= 2 && getJson.data.some((x) => x.ip === '162.159.198.2'));
+  assert.ok(getJson.count >= 2 && getJson.data.some((x) => x.ip === '141.101.90.2'));
 
   // External DELETE removes one IP
-  const delRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}&ip=162.159.198.2`, {
+  const delRes = await worker.fetch(new Request(`https://mili.example.com/api/preferred-ips?user=${user.username}&ip=141.101.90.2`, {
     method: 'DELETE'
   }), env, ctx);
   assert.equal(delRes.status, 200);
@@ -678,17 +678,17 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
       protocol: 'vless',
       proxy_country: 'DE',
       ports: '2053',
-      clean_ips: '162.159.198.1',
+      clean_ips: '141.101.90.1',
       extra_cfg: JSON.stringify({ manual_zero: true, adblock_enabled: false, anti_sanction: false, bypass_ir: false, tcp_fast_open: false })
     })
   }), env, ctx)).json()).user;
   const sub1 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u1.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
   assert.strictEqual(sub1.length, 1, 'Scenario 1 must emit EXACTLY 1 node, got ' + sub1.length);
-  assert.ok(sub1[0].includes('@162.159.198.1:2053?'), 'Scenario 1 must use ONLY 162.159.198.1:2053: ' + sub1[0]);
+  assert.ok(sub1[0].includes('@141.101.90.1:2053?'), 'Scenario 1 must use ONLY 141.101.90.1:2053: ' + sub1[0]);
   const sb1 = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u1.uuid}?format=singbox`), env, ctx)).text());
   const sb1Nodes = sb1.outbounds.filter((o) => o.server);
   assert.strictEqual(sb1Nodes.length, 1, 'Scenario 1 Sing-Box must have EXACTLY 1 proxy outbound');
-  assert.strictEqual(sb1Nodes[0].server, '162.159.198.1');
+  assert.strictEqual(sb1Nodes[0].server, '141.101.90.1');
   assert.strictEqual(sb1Nodes[0].server_port, 2053);
 
   // Scenario 2: 2 custom IPs + ONLY HTTP ports (80,8080)
@@ -700,7 +700,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
       protocol: 'vless',
       proxy_country: 'NL',
       ports: '80,8080',
-      clean_ips: '162.159.198.1\n162.159.198.2',
+      clean_ips: '141.101.90.1\n141.101.90.2',
       extra_cfg: JSON.stringify({ manual_zero: true })
     })
   }), env, ctx)).json()).user;
@@ -726,7 +726,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.strictEqual(sub3.length, 1, 'Scenario 3 (empty IP + empty port) must emit EXACTLY 1 node (Worker domain:443), got ' + sub3.length);
   assert.ok(sub3[0].includes('@mili.example.com:443?'), 'Scenario 3 must be strictly Worker domain:443, got: ' + sub3[0]);
 
-  // Scenario 4: Explicit custom port on clean IP (162.159.198.5:2087) honored
+  // Scenario 4: Explicit custom port on clean IP (141.101.90.5:2087) honored
   const u4 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
     method: 'POST',
     headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
@@ -734,13 +734,13 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
       username: 'zero_explicit_port',
       protocol: 'vless',
       ports: '2053',
-      clean_ips: '162.159.198.5:2087',
+      clean_ips: '141.101.90.5:2087',
       extra_cfg: JSON.stringify({ manual_zero: true })
     })
   }), env, ctx)).json()).user;
   const sub4 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${u4.uuid}`), env, ctx)).text(), 'base64').toString('utf8').trim().split('\n').filter(Boolean);
   assert.strictEqual(sub4.length, 1);
-  assert.ok(sub4[0].includes('@162.159.198.5:2087?'), 'Scenario 4 must honor explicit :2087 port on custom IP');
+  assert.ok(sub4[0].includes('@141.101.90.5:2087?'), 'Scenario 4 must honor explicit :2087 port on custom IP');
 
   // Scenario 5: Multi-country + AdBlock + ECH + 2 custom IPs + 2 custom ports (443,8443)
   const u5 = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
@@ -751,13 +751,13 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
       protocol: 'vless',
       proxy_country: 'MULTI:DE,NL',
       ports: '443,8443',
-      clean_ips: '162.159.198.10\n162.159.198.11',
+      clean_ips: '141.101.90.10\n141.101.90.11',
       ech_enabled: 1,
       extra_cfg: JSON.stringify({ manual_zero: true, adblock_enabled: true })
     })
   }), env, ctx)).json()).user;
   const clash5 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${u5.uuid}?format=clash`), env, ctx)).text();
-  assert.ok(clash5.includes('162.159.198.10') && clash5.includes('162.159.198.11'), 'Scenario 5 must use user custom IPs');
+  assert.ok(clash5.includes('141.101.90.10') && clash5.includes('141.101.90.11'), 'Scenario 5 must use user custom IPs');
   assert.ok(clash5.includes('RULE-SET,mili-ads-meta,REJECT') && clash5.includes('ech-opts:'), 'Scenario 5 must include AdBlock + ECH');
   fs.writeFileSync('/tmp/audit_zero_clash.yaml', clash5);
 
@@ -768,7 +768,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     body: JSON.stringify({ note: 'edited-only-note' })
   }), env, ctx)).json()).user;
   assert.strictEqual(u5Edit.ports, '443,8443');
-  assert.strictEqual(u5Edit.clean_ips, '162.159.198.10\n162.159.198.11');
+  assert.strictEqual(u5Edit.clean_ips, '141.101.90.10\n141.101.90.11');
   assert.strictEqual(u5Edit.ech_enabled, 1);
   assert.strictEqual(JSON.parse(u5Edit.extra_cfg).adblock_enabled, true);
 
