@@ -11,6 +11,11 @@ const P_XH = () => atob('eGh0dHA=');
 
 const TLS_PORTS = new Set([443, 2053, 2083, 2087, 2096, 8443]);
 const SUB_PROFILE_NAME = '@miliconfig';
+const CJK_RE = /[\u2E80-\u2EFF\u3000-\u303F\u3040-\u30FF\u31C0-\u31EF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]+/g;
+const SPAM_LABEL_RE = /(VPS789|cfyx|bestcf|kejiland|t\.me|@|http|\.com|\.xyz|\.top|\.cn|\.net|\.org)/i;
+function stripCjkText(raw: string): string {
+  return (raw || '').replace(CJK_RE, '').replace(/\s{2,}/g, ' ').trim();
+}
 const DEFAULT_DOH_URL = 'https://cloudflare-dns.com/dns-query';
 const FALLBACK_DIAL_MODE = 'Decoy222.auto.chatgpt.com';
 
@@ -144,7 +149,7 @@ function isIpEndpointHost(h: string): boolean {
 function parseEndpoints(
   raw: string,
   fallbackHost: string,
-  opts: { includeDomains?: boolean; includeIps?: boolean; includeBuiltin?: boolean } = {}
+  opts: { includeDomains?: boolean; includeIps?: boolean; includeBuiltin?: boolean; allowAnycast?: boolean } = {}
 ): ParsedEndpoint[] {
   const items = (raw || '')
     .split(/[\n,]+/)
@@ -155,7 +160,7 @@ function parseEndpoints(
 
   const pushUnique = (host: string, port?: number, label?: string) => {
     const key = `${host}:${port || ''}`;
-    if (!host || isCloudflareAnycastIp(host) || seen.has(key)) return;
+    if (!host || (!opts.allowAnycast && isCloudflareAnycastIp(host)) || seen.has(key)) return;
     seen.add(key);
     out.push({ host, port, label });
   };
@@ -284,13 +289,14 @@ function buildNodePlan(
   if (hasOnline) baseParts.push(onlineEndpoints.join('\n'));
   if (incIps || incDom) {
     if (userCleanTrim) baseParts.push(userCleanTrim);
-    if (!strictUserClean && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
+    if (!strictUserClean && !hasOnline && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
   const endpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
-    includeBuiltin: !strictUserClean && (incIps || incDom)
+    includeBuiltin: !strictUserClean && !hasOnline && (incIps || incDom),
+    allowAnycast: isManualZero || hasOnline
   });
   const ports = userPortsTrim
     ? parsePorts(userPortsTrim)
@@ -316,7 +322,7 @@ function buildNodePlan(
   const edSetting = (settings.ws_early_data ?? '2560').trim();
   const defaultWsPath = edSetting && edSetting !== '0' ? `/?ed=${edSetting}` : '/';
   const baseWsPath = (extra.ws_path || defaultWsPath).trim() || defaultWsPath;
-  const brandPrefix = (settings.node_prefix || SUB_PROFILE_NAME).trim().slice(0, 24) || SUB_PROFILE_NAME;
+  const brandPrefix = stripCjkText(settings.node_prefix || SUB_PROFILE_NAME).slice(0, 24) || SUB_PROFILE_NAME;
   const globalMaxNodes = Math.min(120, Math.max(8, parseInt(settings.max_sub_nodes || '42', 10) || 42));
   const baseXhPath = (extra.xh_path || (extra as Record<string, unknown>)[P_XH() + '_path'] as string || atob('L3hodHRwLw==')).trim() || atob('L3hodHRwLw==');
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
@@ -361,9 +367,11 @@ function buildNodePlan(
     }
   }
   const sanitizeLabel = (raw?: string, idx = 0): string => {
-    const s = (raw || '').trim();
+    const s = stripCjkText(raw || '');
+    if (!s || SPAM_LABEL_RE.test(s)) return `N${idx + 1}`;
     if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
-    return `N${idx + 1}`;
+    const cleaned = s.replace(/[^a-zA-Z0-9\u0600-\u06FF _.-]/g, '').trim().slice(0, 20);
+    return cleaned || `N${idx + 1}`;
   };
   const strictCount = strictUserClean ? Math.min(globalMaxNodes, Math.max(1, endpoints.length * ports.length)) : 0;
   const count = customCount || strictCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
@@ -469,34 +477,49 @@ export function buildUserLinks(
       links.push(`${tr}://${encodeURIComponent(user.uuid)}@${slot.ep.host}:${slot.port}?${params.toString()}#${encodeURIComponent(slot.labelBase + ' TR')}`);
     }
 
-    if (wantXh && slot.isTls) {
-      const params = new URLSearchParams({
-        encryption: 'none',
-        security: 'tls',
-        sni: sniHost,
-        fp,
-        type: 'ws',
-        host,
-        path: slot.xhPathRaw,
-        packetEncoding: 'xudp'
-      });
-      if (alpnWs) params.set('alpn', alpnWs);
-      if (echValue) params.set('ech', echValue);
-      if (user.fragment_enabled === 1) {
-        params.set('fragment', `${fragLen},${fragInt},tlshello`);
+    if (wantXh) {
+      const params = new URLSearchParams(
+        slot.isTls
+          ? {
+              encryption: 'none',
+              security: 'tls',
+              sni: sniHost,
+              fp,
+              type: 'ws',
+              host,
+              path: slot.xhPathRaw,
+              packetEncoding: 'xudp'
+            }
+          : {
+              encryption: 'none',
+              security: 'none',
+              type: 'ws',
+              host,
+              path: slot.xhPathRaw,
+              packetEncoding: 'xudp'
+            }
+      );
+      if (slot.isTls) {
+        if (alpnWs) params.set('alpn', alpnWs);
+        if (echValue) params.set('ech', echValue);
+        if (user.fragment_enabled === 1) {
+          params.set('fragment', `${fragLen},${fragInt},tlshello`);
+        }
+        if (activeDialMode) {
+          params.set('dialMode', activeDialMode);
+        }
       }
       if (extra.xpadding_enabled === true) {
         params.set('xPaddingBytes', (extra.xpadding_bytes || '100-1000').trim() || '100-1000');
       }
-      if (activeDialMode) {
-        params.set('dialMode', activeDialMode);
-      }
       links.push(`${vl}://${user.uuid}@${slot.ep.host}:${slot.port}?${params.toString()}#${encodeURIComponent(slot.labelBase + ' ' + xh.toUpperCase())}`);
     }
 
-    if (wantSs && slot.isTls) {
+    if (wantSs) {
       const userInfo = utf8ToBase64(`aes-256-gcm:${user.uuid}`);
-      const pluginOpts = `v2ray-plugin;mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`;
+      const pluginOpts = slot.isTls
+        ? `v2ray-plugin;mode=websocket;tls;host=${host};path=${slot.ssPathRaw}`
+        : `v2ray-plugin;mode=websocket;host=${host};path=${slot.ssPathRaw}`;
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
@@ -750,7 +773,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
       );
     }
 
-    if (includeSs && slot.isTls && idx < 20) {
+    if (includeSs && idx < 20) {
       const ssName = `${slot.labelBase} SS #${idx + 1}`;
       names.push(ssName);
       nodes.push(
@@ -765,7 +788,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     plugin: v2ray-plugin
     plugin-opts:
       mode: websocket
-      tls: true
+      tls: ${slot.isTls ? 'true' : 'false'}
       mux: false
       host: ${host}
       path: "${slot.ssPathRaw}"`
@@ -910,7 +933,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
       });
     }
 
-    if (includeSs && slot.isTls && idx < 20) {
+    if (includeSs && idx < 20) {
       const ssTag = `${slot.labelBase} SS #${idx + 1}`;
       tags.push(ssTag);
       outbounds.push({
@@ -921,7 +944,9 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         method: 'aes-256-gcm',
         password: user.uuid,
         plugin: 'v2ray-plugin',
-        plugin_opts: `mode=websocket;mux=0;tls;host=${host};path=${slot.ssPathRaw}`
+        plugin_opts: slot.isTls
+          ? `mode=websocket;mux=0;tls;host=${host};path=${slot.ssPathRaw}`
+          : `mode=websocket;mux=0;host=${host};path=${slot.ssPathRaw}`
       });
     }
   }

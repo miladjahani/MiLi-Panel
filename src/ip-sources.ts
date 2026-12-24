@@ -592,90 +592,156 @@ export async function fetchLiveFromRepos(
 }
 
 // Hidden server-side online clean-IP preset URLs (base64-encoded, NEVER exposed in UI)
+export function stripEndpointPort(raw: string): string {
+  const base = (raw || '').split('#')[0].split(/[\s,|]/)[0].trim();
+  if (!base) return '';
+  if (base.startsWith('[')) {
+    const end = base.indexOf(']');
+    return end > 1 ? base.slice(0, end + 1) : '';
+  }
+  const firstColon = base.indexOf(':');
+  const lastColon = base.lastIndexOf(':');
+  if (firstColon > 0 && firstColon === lastColon) {
+    return base.slice(0, firstColon).trim();
+  }
+  if (firstColon >= 0 && lastColon > firstColon) {
+    return base.includes('/') ? '' : `[${base}]`;
+  }
+  return base;
+}
+
+const isStrictIpv4 = (h: string): boolean => {
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return false;
+  return h.split('.').every((n) => Number(n) >= 0 && Number(n) <= 255);
+};
+const isStrictIpv6 = (h: string): boolean => {
+  const s = h.replace(/^\[|\]$/g, '');
+  return s.includes(':') && !s.includes('/') && /^[0-9a-fA-F:]+$/.test(s) && s.length >= 4;
+};
+const isStrictCleanDomain = (h: string): boolean => {
+  const s = h.toLowerCase();
+  return (
+    !isStrictIpv4(s) &&
+    !s.includes(':') &&
+    !s.includes('/') &&
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(s) &&
+    !/\.(exe|zip|txt|json|yaml|yml)$/i.test(s)
+  );
+};
+
 const ONLINE_PRESET_B64: Record<string, string[]> = {
   auto_fast: [
-    'aHR0cHM6Ly9iZXN0Y2YucGFnZXMuZGV2L3Zwczc4OS90b3AxMC50eHQ=',
-    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, '')
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, ''),
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, '')
   ],
   cf_top20: [
-    'aHR0cHM6Ly9iZXN0Y2YucGFnZXMuZGV2L3Zwczc4OS90b3AxMC50eHQ=',
-    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, '')
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, ''),
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, '')
   ],
   cf_top100: [
     'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vYmVzdGNmLnR4dA=='.replace(/\s+/g, ''),
     'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY0LnR4dA=='.replace(/\s+/g, '')
   ],
   edge_domains: [
-    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3F3ZXItc2VhcmNoL2Jlc3RpcC9yZWZzL2hlYWRzL21haW4va2VqaWxhbmRiZXN0aXAudHh0'
+    'aHR0cHM6Ly9iZXN0Y2YucGFnZXMuZGV2L3Zwczc4OS90b3AxMC50eHQ='
   ],
   cf_ipv6: [
-    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENG L2Jlc3RjZnY2LnR4dA=='.replace(/\s+/g, ''),
-    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL1hJVTUvQ2xvdWRmbGFyZVNwZWVkVGVzdC9tYXN0ZXIvaXB2Ni50eHQ='
+    'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3lteXV1dS9JUERC L21haW4vQmVzdENGL2Jlc3RjZnY2LnR4dA=='.replace(/\s+/g, '')
   ]
 };
 
 export async function fetchOnlineIpPreset(
-  preset = 'auto_fast',
+  presetRaw = 'auto_fast',
   customUrlRaw = '',
   limit = 24
 ): Promise<string[]> {
-  const out: string[] = [];
-  const seen = new Set<string>();
-  const pushAddr = (raw: string) => {
-    const clean = (raw || '').trim();
-    if (!clean || clean.length < 4 || seen.has(clean)) return;
-    seen.add(clean);
-    out.push(clean);
+  const presets = Array.from(
+    new Set(
+      (presetRaw || 'auto_fast')
+        .split(/[,\s]+/)
+        .map((x) => x.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
+  if (presets.length === 0) presets.push('auto_fast');
+  const perPresetCap = Math.max(4, Math.ceil(limit / presets.length));
+
+  const fetchLines = async (urls: string[], cap: number, accept: (h: string) => boolean): Promise<string[]> => {
+    const items: string[] = [];
+    const seen = new Set<string>();
+    const add = (raw: string) => {
+      const host = stripEndpointPort(raw);
+      if (!host || !accept(host) || seen.has(host)) return;
+      seen.add(host);
+      items.push(host);
+    };
+    await Promise.allSettled(
+      urls.slice(0, 3).map(async (u) => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2400);
+          const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const txt = await res.text();
+          for (const rawLine of txt.split(/\r?\n/)) {
+            if (items.length >= cap) break;
+            const line = rawLine.trim();
+            if (!line || line.startsWith('#')) continue;
+            add(line);
+          }
+        } catch {}
+      })
+    );
+    return items.slice(0, cap);
   };
 
-  // For auto_fast / cf_top20 / cf_top100 / cf_ipv6, also pull from signed edge API first
-  if (preset === 'auto_fast' || preset === 'cf_top20' || preset === 'cf_top100' || preset === 'cf_ipv6') {
-    const apiKind = preset === 'cf_ipv6' ? 'ipv6' : 'ipv4';
-    const apiItems = await fetchSignedEdgeApiIps(apiKind, Math.min(limit, 16));
-    for (const it of apiItems) pushAddr(it.address);
-  }
-
-  const urls: string[] = [];
-  if (preset === 'custom' && customUrlRaw) {
-    for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
-      if (/^https?:\/\//i.test(u)) urls.push(u);
-    }
-  } else {
-    const b64List = ONLINE_PRESET_B64[preset] || ONLINE_PRESET_B64.auto_fast;
-    for (const b of b64List) {
-      const u = D(b);
-      if (u) urls.push(u);
-    }
-    if (customUrlRaw) {
-      for (const u of customUrlRaw.split(/[\r\n,]+/).map((s) => s.trim()).filter(Boolean)) {
-        if (/^https?:\/\//i.test(u)) urls.push(u);
+  const buckets = await Promise.all(
+    presets.map(async (p) => {
+      if (p === 'edge_domains') {
+        const urls = (ONLINE_PRESET_B64.edge_domains || []).map((b) => D(b)).filter(Boolean);
+        const liveDoms = await fetchLines(urls, perPresetCap, isStrictCleanDomain);
+        const merged = Array.from(new Set([...liveDoms, ...VERIFIED_EDGE_DOMAINS.map((d) => d.host)]));
+        return merged.slice(0, perPresetCap);
       }
-    }
-  }
-
-  await Promise.allSettled(
-    urls.slice(0, 3).map(async (u) => {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2400);
-        const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) return;
-        const txt = await res.text();
-        const lines = txt.split(/\r?\n/);
-        for (const rawLine of lines) {
-          if (out.length >= limit) break;
-          const line = rawLine.trim();
-          if (!line || line.startsWith('#')) continue;
-          const [addrPart] = line.split('#');
-          const addr = (addrPart || '').split(/[\s,|]/)[0].trim();
-          if (!addr || addr.length < 4) continue;
-          pushAddr(addr);
-        }
-      } catch {}
+      if (p === 'cf_ipv6') {
+        const apiItems = await fetchSignedEdgeApiIps('ipv6', Math.min(perPresetCap, 10)).catch(() => []);
+        const urls = (ONLINE_PRESET_B64.cf_ipv6 || []).map((b) => D(b)).filter(Boolean);
+        const liveV6 = await fetchLines(urls, perPresetCap, isStrictIpv6);
+        const seeded = apiItems.map((it) => stripEndpointPort(it.address)).filter(isStrictIpv6);
+        const merged = Array.from(new Set([...seeded, ...liveV6, ...BUILTIN_IPV6_ENDPOINTS.map(stripEndpointPort).filter(isStrictIpv6)]));
+        return merged.slice(0, perPresetCap);
+      }
+      if (p === 'custom') {
+        const urls = (customUrlRaw || '')
+          .split(/[\r\n,]+/)
+          .map((u) => u.trim())
+          .filter((u) => /^https?:\/\//i.test(u));
+        if (urls.length === 0) return [];
+        return fetchLines(urls, perPresetCap, (h) => isStrictIpv4(h) || isStrictIpv6(h) || isStrictCleanDomain(h));
+      }
+      const apiItems = await fetchSignedEdgeApiIps('ipv4', Math.min(perPresetCap, 10)).catch(() => []);
+      const urls = (ONLINE_PRESET_B64[p] || ONLINE_PRESET_B64.auto_fast).map((b) => D(b)).filter(Boolean);
+      const liveV4 = await fetchLines(urls, perPresetCap, isStrictIpv4);
+      const seeded = apiItems.map((it) => stripEndpointPort(it.address)).filter(isStrictIpv4);
+      return Array.from(new Set([...seeded, ...liveV4])).slice(0, perPresetCap);
     })
   );
 
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const maxLen = Math.max(0, ...buckets.map((b) => b.length));
+  for (let i = 0; i < maxLen && out.length < limit; i++) {
+    for (const b of buckets) {
+      if (i < b.length && out.length < limit) {
+        const v = b[i];
+        if (!seen.has(v)) {
+          seen.add(v);
+          out.push(v);
+        }
+      }
+    }
+  }
   return out.slice(0, limit);
 }
 

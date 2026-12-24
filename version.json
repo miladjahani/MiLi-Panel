@@ -1,6 +1,7 @@
 {
-  "version": "7.8.3",
+  "version": "7.8.4",
   "released_at": "2026-12-25",
   "released": "2026-12-25",
-  "notes": "Create User starts cleanly from zero (no pre-filled ports/IPs/toggles), strictly honors user-supplied clean IPs & ports without injecting defaults, while preserving Edit User and Quick-Create presets"
+  "notes": "Create User starts cleanly from zero (no pre-filled ports/IPs/toggles), strictly honors user-supplied clean IPs & ports without injecting defaults, while preserving Edit User and Quick-Create presets",
+  "changelog": "ورودی هوشمند چندخطی و چندفرمتی آی‌پی تمیز و ProxyIP (با الزام پورت برای ProxyIP)، حذف پورت از آی‌پی تمیز تصادفی برای اعمال کامل پورت‌های TLS و بدون TLS، پشتیبانی پورت بدون TLS روی XHTTP و Shadowsocks، اصلاح استخر آنلاین دامنه‌های لبه و IPv6 با انتخاب هم‌زمان چند منبع، حفظ برچسب امن ادمین با حذف کامل کاراکترهای چینی/CJK، و رفع تغییر ناخواسته تاریخ انقضا و قفل UUID در ویرایش کاربر."
 }

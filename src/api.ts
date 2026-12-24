@@ -32,6 +32,7 @@ import {
 import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos,
   fetchSignedEdgeApiIps,
+  stripEndpointPort,
   fetchLiveProxyChainByCountry, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
@@ -446,7 +447,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.8.3',
+      version: '7.8.4',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -861,7 +862,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({
       ok: true,
       count: items.length,
-      ips: items.map((x) => x.address),
+      ips: Array.from(new Set(items.map((x) => stripEndpointPort(x.address)).filter(Boolean))),
       items
     });
   }
@@ -885,7 +886,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
     } else {
       const live = await fetchLiveFromRepos('ipv4', 'DE', 30).catch(() => ({ items: [] }));
-      candidates = [...live.items.map((x) => x.address), ...PREFERRED_EDGE_DOMAINS];
+      candidates = [...live.items.map((x) => stripEndpointPort(x.address)), ...PREFERRED_EDGE_DOMAINS.map(stripEndpointPort)].filter(Boolean);
     }
     // Fisher-Yates shuffle
     for (let i = candidates.length - 1; i > 0; i--) {
@@ -1166,7 +1167,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.8.3';
+    const current = '7.8.4';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

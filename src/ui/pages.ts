@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.3 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.8.4 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.3</span>
+          <span class="brand-name">MiLiOS v7.8.4</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.3 | Edge Panel</title>
+<title>MiLiOS v7.8.4 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.3 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.8.4 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.3 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.4 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.3</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.4</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1030,10 +1030,12 @@ ${AI_TRAP_HTML_HEAD}
 
         <div class="field">
           <label data-i18n="u_cleanips">لیست آی‌پی‌های تمیز کاربر</label>
-          <div style="display:flex;gap:7px">
-            <input type="text" id="uCleanInput" class="mono" placeholder="162.159.198.1:443">
-            <button class="btn sm" type="button" onclick="addCleanIpChip()">${SVG.plus}</button>
-            <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
+          <div style="display:flex;gap:7px;align-items:flex-start">
+            <textarea id="uCleanInput" class="mono" rows="2" placeholder="آی‌پی یا دامنه (زیر هم، با کاما، با یا بدون :پورت و #تگ)&#10;مثلاً: 162.159.198.1, 141.101.90.1:2053#DE" style="flex:1;min-height:46px;resize:vertical;line-height:1.45"></textarea>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <button class="btn sm" type="button" onclick="addCleanIpChip()" title="افزودن">${SVG.plus}</button>
+              <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
+            </div>
           </div>
           <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:4px"></div>
         </div>
@@ -1110,8 +1112,8 @@ ${AI_TRAP_HTML_HEAD}
         </div>
         <div class="field">
           <label data-i18n="u_proxyip">لیست ProxyIP چندلوکیشن (انتخاب هم‌زمان چند کشور)</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <input type="text" id="uProxyIp" class="mono" placeholder="ip:port#DE or mesh:DE" style="flex:1;min-width:140px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">
+            <textarea id="uProxyIp" class="mono" rows="2" placeholder="حتماً با پورت (زیر هم یا با کاما، با یا بدون #کشور)&#10;مثلاً: 1.2.3.4:443#DE, 5.6.7.8:8443" style="flex:1;min-width:170px;min-height:46px;resize:vertical;line-height:1.45"></textarea>
             <button class="btn sm" type="button" onclick="addProxyIpChip()" title="Add">${SVG.plus}</button>
             <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">افزودن با پرچم</span></button>
             <button class="btn sm" type="button" onclick="addSmartMeshProxy()" title="Auto-Mesh">${SVG.globe}<span>Auto-Mesh</span></button>
@@ -1213,11 +1215,12 @@ ${AI_TRAP_HTML_HEAD}
         </div>
         <div id="onlineIpOpts" class="form-grid" style="display:none">
           <div class="field" style="grid-column:1/-1">
-            <label>پروفایل استخر آنلاین میلی (منابع مخفی و امن)</label>
-            <div class="m3-dd" id="dd-uOnlinePreset"></div>
+            <label>منابع استخر آنلاین میلی (امکان انتخاب هم‌زمان چند منبع)</label>
+            <div class="port-grid" id="onlinePresetGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            <input type="hidden" id="uOnlinePresetsVal" value="auto_fast">
           </div>
           <div class="field" id="uOnlineCustomWrap" style="display:none;grid-column:1/-1">
-            <label>لینک متنی دلخواه (اختیاری — چند لینک با کاما)</label>
+            <label>لینک متنی دلخواه (چند لینک با کاما یا زیر هم)</label>
             <input type="text" id="uOnlineUrl" class="mono" placeholder="https://example.com/ips.txt">
           </div>
         </div>
@@ -1364,7 +1367,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.3</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.4</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -2006,7 +2009,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.3 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.8.4 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2164,13 +2167,54 @@ function renderProxyChips(){
     </div>\`;
   }).join('');
 }
+function stripCleanPortUi(raw){
+  const base = (raw || '').split('#')[0].trim();
+  if (!base) return '';
+  if (base.startsWith('[')) {
+    const end = base.indexOf(']');
+    return end > 1 ? base.slice(0, end + 1) : '';
+  }
+  const fc = base.indexOf(':'), lc = base.lastIndexOf(':');
+  if (fc > 0 && fc === lc) return base.slice(0, fc).trim();
+  return base;
+}
+function parseCleanInputList(raw){
+  return (raw || '').split(/[\\r\\n,;]+/).map(s => s.trim()).filter(Boolean);
+}
+function isValidProxyWithPort(entry){
+  const addr = (entry || '').split('#')[0].trim();
+  if (!addr) return false;
+  if (/^mesh:/i.test(addr)) return true;
+  if (addr.startsWith('[')) {
+    const m = addr.match(/^\\[[^\\]]+\\]:(\\d{1,5})$/);
+    return !!(m && Number(m[1]) > 0 && Number(m[1]) <= 65535);
+  }
+  const idx = addr.lastIndexOf(':');
+  if (idx <= 0) return false;
+  const port = Number(addr.slice(idx + 1));
+  return Number.isInteger(port) && port > 0 && port <= 65535;
+}
+function parseProxyInputList(raw){
+  const items = (raw || '').split(/[\\r\\n,;]+/).map(s => s.trim()).filter(Boolean);
+  const valid = [], invalid = [];
+  for (const it of items) {
+    if (isValidProxyWithPort(it)) valid.push(it);
+    else invalid.push(it);
+  }
+  return { valid, invalid };
+}
 function addProxyIpChip(){
   const inp = document.getElementById('uProxyIp');
-  const val = (inp.value || '').trim();
-  if (!val) return;
-  if (!STATE.proxyChips.includes(val)) STATE.proxyChips.push(val);
-  inp.value = '';
+  const { valid, invalid } = parseProxyInputList(inp.value || '');
+  if (!valid.length && !invalid.length) return;
+  let added = 0;
+  for (const v of valid) {
+    if (!STATE.proxyChips.includes(v)) { STATE.proxyChips.push(v); added++; }
+  }
+  inp.value = invalid.join('\\n');
   renderProxyChips();
+  if (invalid.length) toast('ProxyIP حتماً باید دارای پورت معتبر باشد (مثلاً ip:443): ' + invalid[0]);
+  else if (added > 1) toast('+' + added + ' ProxyIP اضافه شد');
 }
 function removeProxyChip(i){ STATE.proxyChips.splice(i, 1); renderProxyChips(); }
 async function fetchRandomProxyByCountry(cc){
@@ -2184,10 +2228,52 @@ async function fetchRandomProxyByCountry(cc){
   toast('+' + cc + ': ' + raw);
 }
 
+const ONLINE_PRESET_ITEMS = [
+  { value:'auto_fast', label:'IPv4 پرسرعت (هوشمند)' },
+  { value:'cf_top20', label:'برترین ۲۰ IPv4' },
+  { value:'cf_top100', label:'استخر گسترده IPv4' },
+  { value:'edge_domains', label:'دامنه‌های تمیز لبه' },
+  { value:'cf_ipv6', label:'استخر IPv6 تمیز' },
+  { value:'custom', label:'لینک دلخواه' }
+];
+function getSelectedOnlinePresets(){
+  const raw = (document.getElementById('uOnlinePresetsVal') && document.getElementById('uOnlinePresetsVal').value) || 'auto_fast';
+  const arr = raw.split(',').map(s => s.trim()).filter(Boolean);
+  return arr.length ? arr : ['auto_fast'];
+}
+function setSelectedOnlinePresets(raw){
+  const list = Array.from(new Set(String(raw || 'auto_fast').split(/[\\s,]+/).map(s => s.trim()).filter(Boolean)));
+  const finalList = list.length ? list : ['auto_fast'];
+  const hid = document.getElementById('uOnlinePresetsVal');
+  if (hid) hid.value = finalList.join(',');
+  renderOnlinePresetChips();
+}
+function renderOnlinePresetChips(){
+  const box = document.getElementById('onlinePresetGrid');
+  if (!box) return;
+  const sel = new Set(getSelectedOnlinePresets());
+  box.innerHTML = ONLINE_PRESET_ITEMS.map(it => \`<button type="button" class="port-chip \${sel.has(it.value) ? 'on' : ''}" onclick="toggleOnlinePresetChip('\${it.value}')">\${it.label}</button>\`).join('');
+  const w = document.getElementById('uOnlineCustomWrap');
+  if (w) w.style.display = sel.has('custom') ? '' : 'none';
+}
+function toggleOnlinePresetChip(val){
+  const cur = getSelectedOnlinePresets();
+  const idx = cur.indexOf(val);
+  if (idx >= 0) {
+    if (cur.length > 1) cur.splice(idx, 1);
+  } else {
+    cur.push(val);
+  }
+  setSelectedOnlinePresets(cur.join(','));
+}
+
 function renderCleanChips(){
   const box = document.getElementById('uCleanList');
   if (!STATE.cleanChips.length) {
-    box.innerHTML = '<div style="font-size:11.5px;color:var(--muted);padding:6px">Default panel endpoints active</div>';
+    const isEdit = Boolean(document.getElementById('uEditUuid') && document.getElementById('uEditUuid').value);
+    box.innerHTML = isEdit
+      ? '<div style="font-size:11.5px;color:var(--muted);padding:6px">لیست آی‌پی تمیز کاربر خالی است</div>'
+      : '<div style="font-size:11.5px;color:var(--muted);padding:6px">خالی = اتصال مستقیم روی دامنه ورکر (پورت 443 در صورت خالی بودن پورت)</div>';
     return;
   }
   box.innerHTML = STATE.cleanChips.map((ip, i) => \`
@@ -2199,19 +2285,27 @@ function renderCleanChips(){
 }
 function addCleanIpChip(){
   const inp = document.getElementById('uCleanInput');
-  const val = inp.value.trim();
-  if (!val) return;
-  if (!STATE.cleanChips.includes(val)) STATE.cleanChips.push(val);
+  const items = parseCleanInputList(inp.value || '');
+  if (!items.length) return;
+  let added = 0;
+  for (const val of items) {
+    if (!STATE.cleanChips.includes(val)) { STATE.cleanChips.push(val); added++; }
+  }
   inp.value = '';
   renderCleanChips();
+  if (added > 1) toast('+' + added + ' آی‌پی تمیز اضافه شد');
 }
 function removeCleanChip(i){ STATE.cleanChips.splice(i, 1); renderCleanChips(); }
 async function pickRandomCleanForUser(){
   const r = await api('/api/random-ips?kind=clean&country=DE&count=3');
   if (!r.ok || !r.ips || !r.ips.length) return toast(r.error || 'No IPs found');
-  for (const ip of r.ips) { if (!STATE.cleanChips.includes(ip)) STATE.cleanChips.push(ip); }
+  let added = 0;
+  for (const rawIp of r.ips) {
+    const ip = stripCleanPortUi(rawIp);
+    if (ip && !STATE.cleanChips.includes(ip)) { STATE.cleanChips.push(ip); added++; }
+  }
   renderCleanChips();
-  toast('+' + r.ips.length + ' Clean IPs');
+  toast('+' + added + ' آی‌پی تمیز بدون پورت اضافه شد');
 }
 
 function syncUserApiEndpoint(){}
@@ -2227,8 +2321,9 @@ async function fetchOnlineApiIpsToUser(){
   const r = await api('/api/preferred-ips/fetch-online', { method: 'POST', body: JSON.stringify({ kind: 'ipv4', limit: 12 }) });
   if (!r.ok || !r.ips || !r.ips.length) return toast('پاسخی از API آنلاین دریافت نشد');
   let added = 0;
-  for (const ip of r.ips) {
-    if (!STATE.cleanChips.includes(ip)) { STATE.cleanChips.push(ip); added++; }
+  for (const rawIp of r.ips) {
+    const ip = stripCleanPortUi(rawIp);
+    if (ip && !STATE.cleanChips.includes(ip)) { STATE.cleanChips.push(ip); added++; }
   }
   renderCleanChips();
   toast('+' + added + ' آی‌پی تمیز از API آنلاین اضافه شد');
@@ -2292,10 +2387,16 @@ function openUserModal(uuid, ev){
   document.getElementById('uEditUuid').value = u ? u.uuid : '';
   document.getElementById('userModalTitle').textContent = u ? (t('edit') + ': ' + u.username) : t('create_user');
   document.getElementById('uName').value = u ? u.username : 'mili-' + Math.random().toString(36).slice(2, 6);
-  document.getElementById('uUuidField').value = u ? u.uuid : (crypto.randomUUID ? crypto.randomUUID() : '');
+  const uuidEl = document.getElementById('uUuidField');
+  uuidEl.value = u ? u.uuid : (crypto.randomUUID ? crypto.randomUUID() : '');
+  uuidEl.readOnly = Boolean(u);
+  uuidEl.style.opacity = u ? '0.72' : '1';
   setDD('uProto', u ? u.protocol : 'both');
   document.getElementById('uLimit').value = u ? u.limit_gb : 0;
-  document.getElementById('uExp').value = u ? (u.expiry_ts > 0 ? Math.max(1, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 0) : 0;
+  const expEl = document.getElementById('uExp');
+  const initExp = u ? (u.expiry_ts > 0 ? Math.max(0, Math.round((u.expiry_ts - Date.now()) / 86400000)) : 0) : 0;
+  expEl.value = initExp;
+  expEl.dataset.origExp = String(initExp);
   setDD('uCountry', u ? (u.proxy_country || 'AUTO') : 'AUTO');
   document.getElementById('uPorts').value = u ? (u.ports || '') : '';
   syncPortChipsFromInput();
@@ -2341,9 +2442,8 @@ function openUserModal(uuid, ev){
   toggleSwitch('swNat64', null, extra.nat64_enabled === true);
   toggleSwitch('swFreeCpu', null, extra.free_cpu === true);
   toggleSwitch('swOnlineIp', 'onlineIpOpts', extra.online_ip_enabled === true);
-  setDD('uOnlinePreset', extra.online_ip_preset || 'auto_fast');
+  setSelectedOnlinePresets(extra.online_ip_preset || 'auto_fast');
   document.getElementById('uOnlineUrl').value = extra.online_ip_url || '';
-  document.getElementById('uOnlineCustomWrap').style.display = (extra.online_ip_preset === 'custom') ? '' : 'none';
   toggleSwitch('swXpad', 'xpadOpts', extra.xpadding_enabled === true);
   document.getElementById('uXpadBytes').value = extra.xpadding_bytes || '100-1000';
   toggleSwitch('swMetaEch', null, extra.meta_ech_template === true);
@@ -2387,22 +2487,28 @@ async function saveUser(){
     ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://cloudflare-dns.com/dns-query',
     free_cpu: document.getElementById('swFreeCpu').classList.contains('on'),
     online_ip_enabled: document.getElementById('swOnlineIp').classList.contains('on'),
-    online_ip_preset: getDD('uOnlinePreset') || 'auto_fast',
+    online_ip_preset: getSelectedOnlinePresets().join(','),
     online_ip_url: document.getElementById('uOnlineUrl').value.trim(),
     xpadding_enabled: document.getElementById('swXpad').classList.contains('on'),
     xpadding_bytes: document.getElementById('uXpadBytes').value.trim() || '100-1000',
     meta_ech_template: document.getElementById('swMetaEch').classList.contains('on')
   });
+  const parsedProxyText = parseProxyInputList((document.getElementById('uProxyIp').value || ''));
+  if (parsedProxyText.invalid.length) {
+    return toast('ProxyIP حتماً باید دارای پورت معتبر باشد (مثلاً ip:443): ' + parsedProxyText.invalid[0]);
+  }
+  const expEl = document.getElementById('uExp');
+  const expChanged = !editUuid || String(expEl.value) !== String(expEl.dataset.origExp || '');
   const payload = {
     username: document.getElementById('uName').value.trim(),
-    uuid: document.getElementById('uUuidField').value.trim() || undefined,
+    uuid: editUuid ? undefined : (document.getElementById('uUuidField').value.trim() || undefined),
     protocol: getDD('uProto') || 'both',
     limit_gb: Number(document.getElementById('uLimit').value) || 0,
-    expiry_days: Number(document.getElementById('uExp').value) || 0,
+    ...(expChanged ? { expiry_days: Number(expEl.value) || 0 } : {}),
     proxy_country: getDD('uCountry') || 'AUTO',
     ports: document.getElementById('uPorts').value.trim(),
-    custom_proxy_ip: Array.from(new Set([...STATE.proxyChips, ...((document.getElementById('uProxyIp').value || '').split(/[\\n,]+/).map(s => s.trim()).filter(Boolean))])).join('\\n'),
-    clean_ips: Array.from(new Set([...STATE.cleanChips, ...(((document.getElementById('uCleanInput') && document.getElementById('uCleanInput').value) || '').split(/[\\n,]+/).map(s => s.trim()).filter(Boolean))])).join('\\n'),
+    custom_proxy_ip: Array.from(new Set([...STATE.proxyChips, ...parsedProxyText.valid])).join('\\n'),
+    clean_ips: Array.from(new Set([...STATE.cleanChips, ...parseCleanInputList((document.getElementById('uCleanInput') && document.getElementById('uCleanInput').value) || '')])).join('\\n'),
     fragment_enabled: document.getElementById('swFrag').classList.contains('on') ? 1 : 0,
     ech_enabled: document.getElementById('swEch').classList.contains('on') ? 1 : 0,
     extra_cfg,
@@ -2786,7 +2892,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.3';
+  const cur = r.current || '7.8.4';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');
@@ -3018,17 +3124,7 @@ async function runLiveHealthDiag(){
     { value:'aws:ap-northeast-1', label:'توکیو ژاپن (ap-northeast-1)' }
   ], 'aws:eu-central-1');
 
-  mountDD('uOnlinePreset', [
-    { value:'auto_fast', label:'هوشمند پرسرعت میلی (ترکیبی IPv4 + Edge)' },
-    { value:'cf_top20', label:'برترین ۲۰ آی‌پی پرسرعت میلی (زنده)' },
-    { value:'cf_top100', label:'استخر گسترده ۱۰۰ آی‌پی میلی (زنده)' },
-    { value:'edge_domains', label:'دامنه‌های تمیز پرسرعت لبه' },
-    { value:'cf_ipv6', label:'استخر IPv6 تمیز میلی (زنده)' },
-    { value:'custom', label:'لینک اختصاصی دلخواه (Custom URL)' }
-  ], 'auto_fast', v => {
-    const w = document.getElementById('uOnlineCustomWrap');
-    if (w) w.style.display = v === 'custom' ? '' : 'none';
-  });
+  renderOnlinePresetChips();
 
     mountDD('uAlpn', [
     { value:'http/1.1', label:'http/1.1 (Recommended WS)' },
