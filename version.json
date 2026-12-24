@@ -1,6 +1,6 @@
 {
-  "version": "7.8.0",
+  "version": "7.8.1",
   "released_at": "2026-12-25",
   "released": "2026-12-25",
-  "notes": "Add real multi-layer per-user AdBlock (Android in-app SDKs, web & Iranian ad networks, YouTube ad endpoints) across Edge Worker, AdGuard DoH, Clash rule-providers, Sing-Box .srs rule_set, and Xray geosite:category-ads-all"
+  "notes": "Add YouTube Ad-Free Split Exit (AL/MD live SOCKS5 & HTTP relays from panel-zeus + proxifly with 5-min verified cache & 2.2s instant fallback to main exit) alongside 5-layer AdBlock"
 }

@@ -65,6 +65,8 @@ export interface UserExtraConfig {
   sticky_ip?: boolean;
   nat64_enabled?: boolean;
   adblock_enabled?: boolean;
+  yt_adfree_exit?: boolean;
+  yt_proxy?: string;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {

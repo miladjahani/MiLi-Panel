@@ -1,11 +1,11 @@
-import { ADGUARD_DOH, isAdDomain } from './adblock';
+import { ADGUARD_DOH, getVerifiedYouTubeAdFreeRelays, isAdDomain, isYouTubeDomain } from './adblock';
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
 import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
-import { dialViaProxyChain, resolveSmartChainProxies } from './proxy-chain';
+import { dialViaProxyChain, parseProxyChainList, resolveSmartChainProxies } from './proxy-chain';
 import { fetchLiveProxyChainByCountry } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
@@ -625,6 +625,30 @@ export async function handleWebSocketUpgrade(
     }
     const failoverChain = baseFailover;
 
+    // YouTube Ad-Free Split Exit (AL / MD SOCKS5 & HTTP with 2.2s cap + instant fallback to main exit)
+    if (extra.adblock_enabled === true && extra.yt_adfree_exit !== false && isYouTubeDomain(parsed.address)) {
+      try {
+        const customYt = extra.yt_proxy ? parseProxyChainList(extra.yt_proxy) : [];
+        const ytRelays = customYt.length > 0 ? customYt : await getVerifiedYouTubeAdFreeRelays(5);
+        if (ytRelays.length > 0) {
+          const ytSock = await Promise.race([
+            dialViaProxyChain(ytRelays.slice(0, 3), parsed.address, parsed.port),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 2200))
+          ]);
+          if (ytSock) {
+            remoteSocket = ytSock;
+            remoteWriter = ytSock.writable.getWriter();
+            if (initialPayload.byteLength > 0 && remoteWriter) {
+              await remoteWriter.write(initialPayload);
+              traffic.add(initialPayload.byteLength);
+            }
+            ctx.waitUntil(pumpRemoteToWs(ytSock, parsed.responsePrefix, failoverChain, initialPayload));
+            return;
+          }
+        }
+      } catch {}
+    }
+
     const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
     const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
     const useChainFirst =
@@ -833,6 +857,21 @@ export async function handleXhttpRequest(
               return;
             }
 
+            // 2.5 YouTube Ad-Free Split Exit (AL / MD SOCKS5 & HTTP with 2.2s cap + instant fallback)
+            let ytPreconnectedSock: any = null;
+            if (extra.adblock_enabled === true && extra.yt_adfree_exit !== false && isYouTubeDomain(parsed.address)) {
+              try {
+                const customYt = extra.yt_proxy ? parseProxyChainList(extra.yt_proxy) : [];
+                const ytRelays = customYt.length > 0 ? customYt : await getVerifiedYouTubeAdFreeRelays(5);
+                if (ytRelays.length > 0) {
+                  ytPreconnectedSock = await Promise.race([
+                    dialViaProxyChain(ytRelays.slice(0, 3), parsed.address, parsed.port),
+                    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2200))
+                  ]);
+                }
+              } catch {}
+            }
+
             // 3. Residential Proxy Chain (SOCKS5 / HTTP / HTTPS) + 4-Tier ProxyIP Failover
             const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
             const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
@@ -895,6 +934,12 @@ export async function handleXhttpRequest(
               try { reader.releaseLock(); } catch {}
               return receivedAny;
             };
+
+            if (ytPreconnectedSock) {
+              try {
+                if (await pumpSocket(ytPreconnectedSock, false)) return;
+              } catch {}
+            }
 
             if (useChainFirst) {
               const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);

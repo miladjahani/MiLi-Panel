@@ -1,3 +1,4 @@
+import { ParsedChainProxy, verifyChainCandidates } from './proxy-chain';
 // MiLi-Panel World-Class Multi-Layer AdBlock Engine
 // Layers:
 //  1) Edge Worker direct hostname + keyword drop (works even on plain VLESS/Trojan/SS URIs)
@@ -275,4 +276,105 @@ export function isAdDomain(hostname: string): boolean {
     if (h.includes(ADBLOCK_KEYWORDS[i])) return true;
   }
   return false;
+}
+
+
+// YouTube domains eligible for Ad-Free Country Split Exit (Albania AL / Moldova MD)
+// Strictly scoped to YouTube media/API hosts so Google login, Play Store & Gemini stay on main exit.
+export const YOUTUBE_SPLIT_DOMAINS: readonly string[] = [
+  'youtube.com',
+  'youtu.be',
+  'googlevideo.com',
+  'ytimg.com',
+  'youtubei.googleapis.com',
+  'youtube-nocookie.com',
+  'yt3.ggpht.com',
+  'ggpht.com'
+];
+
+const YOUTUBE_SPLIT_SET = new Set(YOUTUBE_SPLIT_DOMAINS);
+
+export function isYouTubeDomain(hostname: string): boolean {
+  const h = (hostname || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!h || h.includes(':') || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return false;
+  if (YOUTUBE_SPLIT_SET.has(h)) return true;
+  let idx = h.indexOf('.');
+  while (idx !== -1) {
+    const parent = h.slice(idx + 1);
+    if (YOUTUBE_SPLIT_SET.has(parent)) return true;
+    idx = h.indexOf('.', idx + 1);
+  }
+  return false;
+}
+
+const YT_ADFREE_SOURCES: ReadonlyArray<{ cc: string; url: string }> = [
+  { cc: 'AL', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy_vip/AL.txt' },
+  { cc: 'MD', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy_vip/MD.txt' },
+  { cc: 'AL', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy/AL.txt' },
+  { cc: 'MD', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy/MD.txt' },
+  { cc: 'AL', url: 'https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/AL/data.txt' },
+  { cc: 'MD', url: 'https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/MD/data.txt' }
+];
+
+const YT_RELAY_TTL_MS = 5 * 60 * 1000;
+let ytRelayCache: { ts: number; proxies: ParsedChainProxy[] } | null = null;
+
+export function parseYouTubeRelayText(
+  txt: string,
+  cc: string
+): Array<{ url: string; country: string; protocol: 'socks5' | 'http' }> {
+  const out: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }> = [];
+  const seen = new Set<string>();
+  for (const rawLine of (txt || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || /^socks4:/i.test(line)) continue;
+    const m = line.match(/^(socks5|http|https):\/\/(\d{1,3}(?:\.\d{1,3}){3}:\d{2,5})/i);
+    if (!m) continue;
+    const scheme = m[1].toLowerCase();
+    const proto: 'socks5' | 'http' = scheme === 'socks5' ? 'socks5' : 'http';
+    const full = `${scheme}://${m[2]}`;
+    if (seen.has(full)) continue;
+    seen.add(full);
+    out.push({ url: full, country: cc, protocol: proto });
+  }
+  return out;
+}
+
+export async function getVerifiedYouTubeAdFreeRelays(maxAlive = 5): Promise<ParsedChainProxy[]> {
+  if (ytRelayCache && Date.now() - ytRelayCache.ts < YT_RELAY_TTL_MS) {
+    return ytRelayCache.proxies;
+  }
+  const socksList: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }> = [];
+  const httpList: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }> = [];
+  const seen = new Set<string>();
+
+  await Promise.allSettled(
+    YT_ADFREE_SOURCES.map(async (src) => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2200);
+        const res = await fetch(src.url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const parsed = parseYouTubeRelayText(await res.text(), src.cc);
+        for (const item of parsed) {
+          if (seen.has(item.url)) continue;
+          seen.add(item.url);
+          if (item.protocol === 'socks5') socksList.push(item);
+          else httpList.push(item);
+        }
+      } catch {}
+    })
+  );
+
+  // Prioritize SOCKS5 relays first, then HTTP CONNECT relays
+  const candidates = [...socksList.slice(0, 10), ...httpList.slice(0, 6)].slice(0, 14);
+  if (candidates.length === 0) {
+    ytRelayCache = { ts: Date.now(), proxies: [] };
+    return [];
+  }
+  const verified = await verifyChainCandidates(candidates, maxAlive, 1600).catch(() => []);
+  const proxies = verified.map((v) => v.proxy);
+  ytRelayCache = { ts: Date.now(), proxies };
+  return proxies;
 }
