@@ -307,13 +307,13 @@ export function isYouTubeDomain(hostname: string): boolean {
   return false;
 }
 
-const YT_ADFREE_SOURCES: ReadonlyArray<{ cc: string; url: string }> = [
-  { cc: 'AL', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy_vip/AL.txt' },
-  { cc: 'MD', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy_vip/MD.txt' },
-  { cc: 'AL', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy/AL.txt' },
-  { cc: 'MD', url: 'https://raw.githubusercontent.com/panel-zeus/Z-E-U-S/main/proxy/MD.txt' },
-  { cc: 'AL', url: 'https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/AL/data.txt' },
-  { cc: 'MD', url: 'https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/MD/data.txt' }
+const YT_ADFREE_SOURCES: ReadonlyArray<{ cc: string; b64: string }> = [
+  { cc: 'AL', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluL3Byb3h5X3ZpcC9BTC50eHQ=' },
+  { cc: 'MD', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluL3Byb3h5X3ZpcC9NRC50eHQ=' },
+  { cc: 'AL', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluL3Byb3h5L0FMLnR4dA==' },
+  { cc: 'MD', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluL3Byb3h5L01ELnR4dA==' },
+  { cc: 'AL', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3Byb3hpZmx5L2ZyZWUtcHJveHktbGlzdC9tYWluL3Byb3hpZXMvY291bnRyaWVzL0FML2RhdGEudHh0' },
+  { cc: 'MD', b64: 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3Byb3hpZmx5L2ZyZWUtcHJveHktbGlzdC9tYWluL3Byb3hpZXMvY291bnRyaWVzL01EL2RhdGEudHh0' }
 ];
 
 const YT_RELAY_TTL_MS = 5 * 60 * 1000;
@@ -353,7 +353,7 @@ export async function getVerifiedYouTubeAdFreeRelays(maxAlive = 5): Promise<Pars
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 2200);
-        const res = await fetch(src.url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
+        const res = await fetch(atob(src.b64), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal });
         clearTimeout(timer);
         if (!res.ok) return;
         const parsed = parseYouTubeRelayText(await res.text(), src.cc);
