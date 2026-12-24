@@ -1,5 +1,5 @@
 import { PanelSettings, UserRecord } from './types';
-import { BUILTIN_CLEAN_ENDPOINTS, BUILTIN_IPV6_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
+import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
@@ -284,124 +284,6 @@ function shardEndpointsByUuid(list: ParsedEndpoint[], uuid: string): ParsedEndpo
   return out;
 }
 
-function isIpv6EndpointHost(h: string): boolean {
-  const s = (h || '').trim();
-  return (s.startsWith('[') && s.endsWith(']') && s.includes(':')) || (s.includes(':') && !s.includes('.'));
-}
-
-function buildBalancedEndpoints(
-  user: UserRecord,
-  host: string,
-  settings: PanelSettings,
-  extra: UserExtraConfig,
-  onlineEndpoints: string[]
-): ParsedEndpoint[] {
-  const incDom = extra.sub_include_domains !== false;
-  const incIps = extra.sub_include_ips !== false;
-  const incOnline = extra.sub_include_online !== false && extra.online_ip_enabled === true;
-
-  const miliRaw = [user.clean_ips || '', settings.default_clean_ips || ''].filter(Boolean).join('\n');
-  const miliParsed = parseEndpoints(miliRaw, host, { includeDomains: incDom, includeIps: incIps, includeBuiltin: incIps || incDom });
-
-  const seenAll = new Set<string>();
-  const dedupPush = (arr: ParsedEndpoint[], ep: ParsedEndpoint) => {
-    const k = `${ep.host.toLowerCase()}:${ep.port || 0}`;
-    if (seenAll.has(k)) return;
-    seenAll.add(k);
-    arr.push(ep);
-  };
-
-  const miliIpv4: ParsedEndpoint[] = [];
-  const miliDomains: ParsedEndpoint[] = [];
-  const ipv6Bucket: ParsedEndpoint[] = [];
-
-  for (const ep of miliParsed) {
-    if (isIpv6EndpointHost(ep.host)) {
-      if (incIps) dedupPush(ipv6Bucket, ep);
-    } else if (isIpEndpointHost(ep.host)) {
-      if (incIps) dedupPush(miliIpv4, ep);
-    } else {
-      if (incDom) dedupPush(miliDomains, ep);
-    }
-  }
-
-  const onlineBucket: ParsedEndpoint[] = [];
-  if (incOnline && onlineEndpoints.length > 0) {
-    const onlineParsed = parseEndpoints(onlineEndpoints.join('\n'), host, { includeDomains: incDom, includeIps: incIps, includeBuiltin: false });
-    for (const ep of onlineParsed) {
-      if (ep.host.toLowerCase() === host.toLowerCase() && ep.label === 'Direct') continue;
-      if (isIpv6EndpointHost(ep.host)) {
-        if (incIps) dedupPush(ipv6Bucket, ep);
-      } else if (isIpEndpointHost(ep.host)) {
-        if (incIps) dedupPush(onlineBucket, ep);
-      } else if (incDom) {
-        dedupPush(onlineBucket, ep);
-      }
-    }
-  }
-
-  const wantIpv6 = incIps && (extra.online_ip_preset === 'cf_ipv6' || ipv6Bucket.length > 0);
-  if (wantIpv6) {
-    for (const v6 of BUILTIN_IPV6_ENDPOINTS) {
-      const clean = v6.startsWith('[') ? v6 : `[${v6}]`;
-      dedupPush(ipv6Bucket, { host: clean, label: 'MiLi-IPv6' });
-    }
-  }
-
-  const sMiliV4 = shardEndpointsByUuid(miliIpv4, user.uuid + ':v4');
-  const sMiliDom = shardEndpointsByUuid(miliDomains, user.uuid + ':dom');
-  const sOnline = shardEndpointsByUuid(onlineBucket, user.uuid + ':on');
-  const sIpv6 = shardEndpointsByUuid(ipv6Bucket, user.uuid + ':v6');
-
-  // Weighted balanced interleaving with MiLi priority:
-  // 50% MiLi IPv4 | 20% MiLi Edge Domains | 20% Online/API | 10% IPv6 (when active)
-  const pattern: Array<'v4' | 'dom' | 'on' | 'v6'> = ['v4', 'v4', 'dom', 'v4', 'on', 'v4', 'v6', 'dom', 'v4', 'on'];
-  const cursors = { v4: 0, dom: 0, on: 0, v6: 0 };
-  const buckets = { v4: sMiliV4, dom: sMiliDom, on: sOnline, v6: sIpv6 };
-  const totalUnique = sMiliV4.length + sMiliDom.length + sOnline.length + sIpv6.length;
-
-  const balanced: ParsedEndpoint[] = [];
-  const emitted = new Set<string>();
-  const targetLen = Math.min(120, Math.max(totalUnique, 1));
-  let guard = 0;
-
-  while (balanced.length < targetLen && guard < targetLen * 12) {
-    const kind = pattern[guard % pattern.length];
-    guard++;
-    const arr = buckets[kind];
-    if (!arr.length || cursors[kind] >= arr.length) continue;
-    const item = arr[cursors[kind]++];
-    const k = `${item.host.toLowerCase()}:${item.port || 0}`;
-    if (!emitted.has(k)) {
-      emitted.add(k);
-      balanced.push(item);
-    }
-  }
-
-  for (const kind of ['v4', 'dom', 'on', 'v6'] as const) {
-    const arr = buckets[kind];
-    while (cursors[kind] < arr.length && balanced.length < 160) {
-      const item = arr[cursors[kind]++];
-      const k = `${item.host.toLowerCase()}:${item.port || 0}`;
-      if (!emitted.has(k)) {
-        emitted.add(k);
-        balanced.push(item);
-      }
-    }
-  }
-
-  if (balanced.length === 0) {
-    balanced.push({ host, port: 443, label: 'Direct' });
-  }
-  return balanced;
-}
-
-function pickNodePort(ep: ParsedEndpoint, ports: number[], idx: number): number {
-  const customNonDefault = Boolean(ep.port && ep.port !== 443 && !ports.includes(ep.port));
-  if (customNonDefault) return ep.port!;
-  return ports[idx % ports.length] || ep.port || 443;
-}
-
 function buildNodePlan(
   user: UserRecord,
   host: string,
@@ -410,7 +292,22 @@ function buildNodePlan(
   targetCount = 42,
   onlineEndpoints: string[] = []
 ): NodeSlot[] {
-  const endpoints = buildBalancedEndpoints(user, host, settings, extra, onlineEndpoints);
+  const incDom = extra.sub_include_domains !== false;
+  const incIps = extra.sub_include_ips !== false;
+  const incOnline = extra.sub_include_online !== false;
+  const baseParts: string[] = [];
+  if (incOnline && onlineEndpoints.length > 0) baseParts.push(onlineEndpoints.join('\n'));
+  if (incIps || incDom) {
+    if (user.clean_ips) baseParts.push(user.clean_ips);
+    if (settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
+  }
+  const mergedRaw = baseParts.filter(Boolean).join('\n');
+  const rawEndpoints = parseEndpoints(mergedRaw, host, {
+    includeDomains: incDom,
+    includeIps: incIps,
+    includeBuiltin: incIps || incDom
+  });
+  const endpoints = shardEndpointsByUuid(rawEndpoints, user.uuid);
   const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
   let countries = resolveUserCountries(user.proxy_country);
   if (countries.length === 1 && countries[0] === 'AUTO' && user.custom_proxy_ip) {
@@ -429,6 +326,7 @@ function buildNodePlan(
   const baseWsPath = (extra.ws_path || defaultWsPath).trim() || defaultWsPath;
   const brandPrefix = (settings.node_prefix || SUB_PROFILE_NAME).trim().slice(0, 24) || SUB_PROFILE_NAME;
   const globalMaxNodes = Math.min(120, Math.max(8, parseInt(settings.max_sub_nodes || '42', 10) || 42));
+  const baseXhPath = (extra.xh_path || (extra as Record<string, unknown>)[P_XH() + '_path'] as string || atob('L3hodHRwLw==')).trim() || atob('L3hodHRwLw==');
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
   const slots: NodeSlot[] = [];
 
@@ -445,7 +343,7 @@ function buildNodePlan(
       const cc = countries[ci];
       for (let k = 0; k < perCountry; k++) {
         const ep = endpoints[idx % endpoints.length];
-        const port = pickNodePort(ep, ports, idx);
+        const port = ep.port || ports[idx % ports.length] || 443;
         const isTls = TLS_PORTS.has(port);
         const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
         const xhPathRaw = buildXhPath(user.uuid, cc, extra);
@@ -472,13 +370,13 @@ function buildNodePlan(
   }
   const sanitizeLabel = (raw?: string, idx = 0): string => {
     const s = (raw || '').trim();
-    if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|MiLi-IPv6|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
+    if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
     return `N${idx + 1}`;
   };
   const count = customCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
   for (let i = 0; i < count; i++) {
     const ep = endpoints[i % endpoints.length];
-    const port = pickNodePort(ep, ports, i);
+    const port = i < endpoints.length && ep.port ? ep.port : ports[i % ports.length] || 443;
     const isTls = TLS_PORTS.has(port);
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
     const xhPathRaw = buildXhPath(user.uuid, cc, extra);
@@ -512,7 +410,7 @@ export function buildUserLinks(
   const activeDialMode = resolveDialMode(extra, host, defaultDialMode);
   const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
   const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
-  const echDom = (extra.ech_domain || settings.ech_domain || (user.ech_enabled === 1 ? 'cloudflare-ech.com' : '')).trim();
+  const echDom = (extra.ech_domain || settings.ech_domain || '').trim();
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const echDoh = (extra.ech_doh || dnsPreset.doh || DEFAULT_DOH_URL).trim() || DEFAULT_DOH_URL;
   const echValue = user.ech_enabled === 1 && echDom ? `${echDom}+${echDoh}` : '';
@@ -840,7 +738,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     uuid: ${user.uuid}
     tls: ${slot.isTls ? 'true' : 'false'}
     udp: true
-    tfo: ${extra.tcp_fast_open !== false ? 'true' : 'false'}
+    tfo: true
     ${slot.isTls ? `servername: ${sniHost}\n    client-fingerprint: ${fp}${alpnYaml}${echYaml}` : `skip-cert-verify: true`}
     network: ws
     ws-opts:
@@ -861,7 +759,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     cipher: aes-256-gcm
     password: "${user.uuid}"
     udp: true
-    tfo: ${extra.tcp_fast_open !== false ? 'true' : 'false'}
+    tfo: true
     plugin: v2ray-plugin
     plugin-opts:
       mode: websocket
@@ -979,7 +877,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         server: serverHost,
         server_port: slot.port,
         uuid: user.uuid,
-        tcp_fast_open: extra.tcp_fast_open !== false,
+        tcp_fast_open: true,
         ...(slot.isTls
           ? {
               tls: {
@@ -1082,7 +980,7 @@ export async function buildSubResponse(
 ): Promise<Response> {
   const extraSub = parseExtraCfg(user.extra_cfg);
   const onlineEndpoints = extraSub.online_ip_enabled === true
-    ? await fetchOnlineIpPreset(extraSub.online_ip_preset || 'auto_fast', extraSub.online_ip_url || '', 24, user.uuid || user.username)
+    ? await fetchOnlineIpPreset(extraSub.online_ip_preset || 'auto_fast', extraSub.online_ip_url || '', 24)
     : [];
   const totalBytes = user.limit_gb > 0 ? Math.floor(user.limit_gb * 1024 * 1024 * 1024) : 0;
   const expireSec = user.expiry_ts > 0 ? Math.floor(user.expiry_ts / 1000) : 0;
