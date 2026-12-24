@@ -361,7 +361,7 @@ export const SANCTIONED_DOMAINS: string[] = [
   'anthropic.com', 'claude.ai', 'claude.com', 'api.anthropic.com', 'copilot.microsoft.com', 'gemini.google.com', 'bard.google.com', 'aistudio.google.com',
   'makersuite.google.com', 'generativelanguage.googleapis.com', 'proactivebackend-pa.googleapis.com',
   'geller-pa.googleapis.com', 'alkalimakersuite-pa.clients6.google.com', 'robinfrontend-pa.googleapis.com',
-  'assistant-s3-pa.googleapis.com', 'deepmind.google', 'labs.google', 'notebooklm.google.com', 'ai.google.dev', 'copilot.github.com', 'cursor.sh', 'cursor.com',
+  'assistant-s3-pa.googleapis.com', 'signaler-pa.clients6.google.com', 'waa-pa.clients6.google.com', 'lh3.googleusercontent.com', 'people-pa.googleapis.com', 'deepmind.google', 'labs.google', 'jules.google.com', 'notebooklm.google.com', 'ai.google.dev', 'copilot.github.com', 'cursor.sh', 'cursor.com',
   'huggingface.co', 'perplexity.ai', 'midjourney.com', 'grok.com', 'x.ai',
   'github.com', 'githubusercontent.com', 'docker.io', 'docker.com',
   'npmjs.org', 'jetbrains.com', 'nvidia.com', 'cloud.google.com', 'firebase.google.com',

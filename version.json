@@ -1,6 +1,6 @@
 {
-  "version": "7.7.3",
-  "released_at": "2026-12-23",
-  "released": "2026-12-23",
-  "notes": "Fix Classic UI 4-tab grid wrap caused by hidden .m3-pill-ind element remaining in grid flow"
+  "version": "7.7.4",
+  "released_at": "2026-12-24",
+  "released": "2026-12-24",
+  "notes": "Fix Mihomo/FlClash respect-rules error (add proxy-server-nameserver), expand Gemini Live/mobile domains, add Sing-Box dns-remote address_resolver & gemini keyword routing, and tune AI-stable urltest tolerance"
 }

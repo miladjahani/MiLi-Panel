@@ -109,12 +109,18 @@ assert.ok(decoded.includes('vless://') && decoded.includes('trojan://'), 'Subscr
 
 const subClash = await worker.fetch(new Request(`https://mili.example.com/sub/${user.uuid}?format=clash`), env, ctx);
 assert.equal(subClash.status, 200);
-assert.ok((await subClash.text()).includes('@miliconfig Auto'));
+const clashText = await subClash.text();
+assert.ok(clashText.includes('@miliconfig Auto'));
+assert.ok(clashText.includes('respect-rules: true') && clashText.includes('proxy-server-nameserver:'), 'Clash DNS missing proxy-server-nameserver for respect-rules');
+assert.ok(clashText.includes('signaler-pa.clients6.google.com'), 'Clash rules missing Gemini Live domain');
+assert.ok(clashText.includes('tolerance: 120'), 'Clash url-test missing AI-stable tolerance');
 
 const subSing = await worker.fetch(new Request(`https://mili.example.com/sub/${user.uuid}?format=singbox`), env, ctx);
 assert.equal(subSing.status, 200);
 const singJson = await subSing.json();
 assert.ok(Array.isArray(singJson.outbounds));
+assert.equal(singJson.dns.servers[0].address_resolver, 'dns-local', 'Sing-Box dns-remote missing address_resolver');
+assert.ok(singJson.route.rules.some(r => Array.isArray(r.domain_keyword) && r.domain_keyword.includes('gemini')), 'Sing-Box missing gemini domain_keyword rule');
 
 const statusPage = await worker.fetch(new Request(`https://mili.example.com/status/${user.uuid}`), env, ctx);
 assert.equal(statusPage.status, 200);
@@ -397,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.3');
+  assert.equal(ovJson.version, '7.7.4');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);

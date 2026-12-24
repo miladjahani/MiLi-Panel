@@ -782,6 +782,10 @@ dns:
   default-nameserver:
     - ${dnsPreset.primary}
     - 1.1.1.1
+  proxy-server-nameserver:
+    - ${dnsPreset.primary}
+    - 1.1.1.1
+    - 8.8.8.8
   nameserver:
 ${primaryNs}
   fallback:
@@ -798,8 +802,8 @@ proxy-groups:
   - name: "${SUB_PROFILE_NAME} Auto"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
-    interval: 180
-    tolerance: 30
+    interval: 300
+    tolerance: 120
     proxies:
 ${nameList}
   - name: "${SUB_PROFILE_NAME}"
@@ -810,6 +814,9 @@ ${nameList}
 rules:
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,3479)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,5349)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,5350)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT
 ${sanctionRules}
 ${irRules}  - GEOIP,PRIVATE,DIRECT,no-resolve
@@ -895,6 +902,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
     { protocol: 'quic', outbound: 'block' },
     { network: 'udp', port: [443, 3478, 3479, 5349, 5350, 19302], outbound: 'block' },
     { domain_suffix: SANCTIONED_DOMAINS, outbound: SUB_PROFILE_NAME },
+    { domain_keyword: ['gemini', 'alkalimakersuite', 'proactivebackend'], outbound: SUB_PROFILE_NAME },
     { ip_is_private: true, outbound: 'direct' }
   ];
   if (bypassIr) {
@@ -906,7 +914,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
       log: { level: 'warn' },
       dns: {
         servers: [
-          { tag: 'dns-remote', address: remoteDoh, detour: SUB_PROFILE_NAME },
+          { tag: 'dns-remote', address: remoteDoh, address_resolver: 'dns-local', detour: SUB_PROFILE_NAME },
           { tag: 'dns-local', address: localDns, detour: 'direct' }
         ],
         rules: [
@@ -919,7 +927,7 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
       },
       outbounds: [
         { type: 'selector', tag: SUB_PROFILE_NAME, outbounds: [`${SUB_PROFILE_NAME} Auto`, ...tags], default: `${SUB_PROFILE_NAME} Auto` },
-        { type: 'urltest', tag: `${SUB_PROFILE_NAME} Auto`, outbounds: tags, url: 'https://www.gstatic.com/generate_204', interval: '3m', tolerance: 30 },
+        { type: 'urltest', tag: `${SUB_PROFILE_NAME} Auto`, outbounds: tags, url: 'https://www.gstatic.com/generate_204', interval: '5m', tolerance: 120 },
         ...outbounds,
         { type: 'direct', tag: 'direct' },
         { type: 'block', tag: 'block' },
