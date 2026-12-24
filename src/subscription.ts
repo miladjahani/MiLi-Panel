@@ -778,7 +778,7 @@ dns:
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  respect-rules: true
+  respect-rules: false
   default-nameserver:
     - ${dnsPreset.primary}
     - 1.1.1.1

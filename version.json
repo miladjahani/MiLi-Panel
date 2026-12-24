@@ -1,6 +1,6 @@
 {
-  "version": "7.7.4",
+  "version": "7.7.5",
   "released_at": "2026-12-24",
   "released": "2026-12-24",
-  "notes": "Fix Mihomo/FlClash respect-rules error (add proxy-server-nameserver), expand Gemini Live/mobile domains, add Sing-Box dns-remote address_resolver & gemini keyword routing, and tune AI-stable urltest tolerance"
+  "notes": "Set Clash DNS respect-rules: false (keeping proxy-server-nameserver) for zero-error compatibility across FlClash (even with Override DNS enabled), Mihomo, Stash, and Milinovpn"
 }

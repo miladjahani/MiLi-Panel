@@ -111,7 +111,7 @@ const subClash = await worker.fetch(new Request(`https://mili.example.com/sub/${
 assert.equal(subClash.status, 200);
 const clashText = await subClash.text();
 assert.ok(clashText.includes('@miliconfig Auto'));
-assert.ok(clashText.includes('respect-rules: true') && clashText.includes('proxy-server-nameserver:'), 'Clash DNS missing proxy-server-nameserver for respect-rules');
+assert.ok(clashText.includes('respect-rules: false') && clashText.includes('proxy-server-nameserver:'), 'Clash DNS missing proxy-server-nameserver for respect-rules');
 assert.ok(clashText.includes('signaler-pa.clients6.google.com'), 'Clash rules missing Gemini Live domain');
 assert.ok(clashText.includes('tolerance: 120'), 'Clash url-test missing AI-stable tolerance');
 
@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.4');
+  assert.equal(ovJson.version, '7.7.5');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
