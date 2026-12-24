@@ -1,3 +1,4 @@
+import { ADGUARD_DOH, isAdDomain } from './adblock';
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
 import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
@@ -590,8 +591,15 @@ export async function handleWebSocketUpgrade(
 
     if (parsed.isUdp && parsed.port === 53) {
       const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
-      const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+      const workerDoh = extra.adblock_enabled === true
+        ? ADGUARD_DOH
+        : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query');
       await handleDnsOverHttps(initialPayload, server, parsed.responsePrefix, workerDoh);
+      closeAll();
+      return;
+    }
+
+    if (extra.adblock_enabled === true && isAdDomain(parsed.address)) {
       closeAll();
       return;
     }
@@ -803,7 +811,9 @@ export async function handleXhttpRequest(
             // 2. UDP:53 DoH over XHTTP
             if (parsed.isUdp && parsed.port === 53) {
               const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
-              const workerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+              const workerDoh = extra.adblock_enabled === true
+                ? ADGUARD_DOH
+                : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query');
               const ans = await resolveDohBytes(initialPayload, workerDoh);
               if (ans) {
                 const out = new Uint8Array(responsePrefix.byteLength + 2 + ans.byteLength);
@@ -814,6 +824,11 @@ export async function handleXhttpRequest(
                 controller.enqueue(out);
                 traffic.add(initialPayload.byteLength + out.byteLength);
               }
+              closeAll();
+              return;
+            }
+
+            if (extra.adblock_enabled === true && isAdDomain(parsed.address)) {
               closeAll();
               return;
             }

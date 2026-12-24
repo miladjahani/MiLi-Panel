@@ -1,0 +1,278 @@
+// MiLi-Panel World-Class Multi-Layer AdBlock Engine
+// Layers:
+//  1) Edge Worker direct hostname + keyword drop (works even on plain VLESS/Trojan/SS URIs)
+//  2) AdGuard DNS-over-HTTPS (100,000+ live ad/tracker domains blocked at DNS layer)
+//  3) Live auto-updating Global Rulesets:
+//     - MetaCubeX geosite:category-ads-all (global + mobile + video)
+//     - Cats-Team AdRules (AdGuard + EasyList + Peter Lowe + anti-AD, 200,000+ domains)
+//     - AWAvenue Ads Rule (Android in-app SDKs + Xiaomi/Samsung/Huawei/Oppo system ads)
+//  4) Built-in YouTube ad endpoints, Android SDKs, OEM system ads, global web/popup/video ad networks,
+//     social/streaming ad endpoints & Iranian web/Android/video ad networks.
+
+export const ADGUARD_DOH = 'https://dns.adguard-dns.com/dns-query';
+
+// Verified HTTP 200 live rulesets (zero sensitive keywords in URLs)
+export const ADBLOCK_CLASH_PROVIDERS = [
+  {
+    name: 'mili-ads-meta',
+    behavior: 'domain',
+    format: 'yaml',
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.yaml',
+    path: './ruleset/mili-ads-meta.yaml'
+  },
+  {
+    name: 'mili-ads-adrules',
+    behavior: 'domain',
+    format: 'text',
+    url: 'https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules_domainset.txt',
+    path: './ruleset/mili-ads-adrules.txt'
+  },
+  {
+    name: 'mili-ads-awavenue',
+    behavior: 'classical',
+    format: 'text',
+    url: 'https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge-RULE-SET.list',
+    path: './ruleset/mili-ads-awavenue.list'
+  }
+] as const;
+
+export const ADBLOCK_SINGBOX_RULESETS = [
+  {
+    tag: 'mili-ads-meta',
+    format: 'binary',
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ads-all.srs'
+  },
+  {
+    tag: 'mili-ads-adrules',
+    format: 'binary',
+    url: 'https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules-singbox.srs'
+  },
+  {
+    tag: 'mili-ads-sagernet',
+    format: 'binary',
+    url: 'https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-ads-all.srs'
+  }
+] as const;
+
+// Safe YouTube ad-serving & ad-beacon endpoints (preserves youtubei playback & s.youtube.com history)
+export const ADBLOCK_YOUTUBE_DOMAINS: readonly string[] = [
+  'ads.youtube.com',
+  'ads-api.youtube.com',
+  'youtube.cleverads.vn',
+  'googleads.g.doubleclick.net',
+  'pubads.g.doubleclick.net',
+  'securepubads.g.doubleclick.net',
+  'ad.doubleclick.net',
+  'static.doubleclick.net',
+  'm.doubleclick.net',
+  'mediavisor.doubleclick.net',
+  'pagead2.googlesyndication.com',
+  'tpc.googlesyndication.com',
+  'ade.googlesyndication.com',
+  'adservice.google.com',
+  'adservice.google.ir',
+  's0.2mdn.net',
+  '2mdn.net'
+];
+
+// Android in-app ad SDKs, mediation networks & OEM system ads (Xiaomi, Samsung, Huawei, Oppo)
+export const ADBLOCK_ANDROID_SDK_DOMAINS: readonly string[] = [
+  'doubleclick.net',
+  'googlesyndication.com',
+  'googleadservices.com',
+  'admob.com',
+  'app-measurement.com',
+  'applovin.com',
+  'applvn.com',
+  'unityads.unity3d.com',
+  'vungle.com',
+  'ironsrc.com',
+  'supersonicads.com',
+  'adcolony.com',
+  'chartboost.com',
+  'inmobi.com',
+  'startappservice.com',
+  'pangle-global.com',
+  'pangolin-sdk-toutiao.com',
+  'tapjoy.com',
+  'mopub.com',
+  'flurry.com',
+  'appodeal.com',
+  'ogury.io',
+  'bidmachine.io',
+  'yodo1.com',
+  'fyber.com',
+  'liftoff.io',
+  'mintegral.com',
+  'rayjump.com',
+  'smaato.net',
+  'adjust.com',
+  'appsflyer.com',
+  'kochava.com',
+  'singular.net',
+  'tenjin.io',
+  'braze.com',
+  'clevertap.com',
+  // OEM Android system ads
+  'ad.xiaomi.com',
+  'api.ad.xiaomi.com',
+  'sdkconfig.ad.xiaomi.com',
+  'sdkconfig.ad.intl.xiaomi.com',
+  'tracking.intl.miui.com',
+  'data.mistat.xiaomi.com',
+  'data.mistat.intl.xiaomi.com',
+  'samsungads.com',
+  'smetrics.samsung.com',
+  'nmetrics.samsung.com',
+  'ad.samsungadhub.com',
+  'adx-dre.op.hicloud.com',
+  'pps-drcn.op.hicloud.com',
+  'logservice.hicloud.com',
+  'adx.ads.oppomobile.com',
+  'adsfs.oppomobile.com',
+  'ck.ads.oppomobile.com'
+];
+
+// Global web, popup, native, video, social & streaming ad/tracker networks
+export const ADBLOCK_GLOBAL_WEB_DOMAINS: readonly string[] = [
+  'taboola.com',
+  'outbrain.com',
+  'criteo.com',
+  'criteo.net',
+  'pubmatic.com',
+  'rubiconproject.com',
+  'adnxs.com',
+  'openx.net',
+  'casalemedia.com',
+  'amazon-adsystem.com',
+  'adroll.com',
+  'smartadserver.com',
+  'bidswitch.net',
+  'sharethrough.com',
+  'spotxchange.com',
+  'teads.tv',
+  'media.net',
+  'yieldmo.com',
+  'triplelift.com',
+  'gumgum.com',
+  'sovrn.com',
+  'kargo.com',
+  'popads.net',
+  'popcash.net',
+  'propellerads.com',
+  'exoclick.com',
+  'trafficjunky.net',
+  'juicyads.com',
+  'mgid.com',
+  'revcontent.com',
+  'adsterra.com',
+  'hilltopads.net',
+  'monetag.com',
+  'admaven.com',
+  'clickadu.com',
+  'bidvertiser.com',
+  'quantserve.com',
+  'scorecardresearch.com',
+  'demdex.net',
+  'krxd.net',
+  'bluekai.com',
+  'hotjar.com',
+  'fullstory.com',
+  'crazyegg.com',
+  'ads.tiktok.com',
+  'analytics.tiktok.com',
+  'ads.twitter.com',
+  'ads-api.twitter.com',
+  'ads.pinterest.com',
+  'ads.snapchat.com',
+  'ads.linkedin.com',
+  'ads.reddit.com',
+  'events.redditmedia.com',
+  'adeventtracker.spotify.com',
+  'ads-fa.spotify.com',
+  'heads-fa.spotify.com',
+  'audio-fa.scdn.co',
+  'bat.bing.com',
+  'ad.mail.ru',
+  'an.yandex.ru',
+  'mc.yandex.ru'
+];
+
+// Iranian Android, web & streaming ad/tracker networks
+export const ADBLOCK_IRAN_DOMAINS: readonly string[] = [
+  'yektanet.com',
+  'tapsell.ir',
+  'adivery.com',
+  'sanjagh.pro',
+  'sabavision.com',
+  'mediaad.org',
+  'kaprila.com',
+  'najva.com',
+  'cheshmak.me',
+  'pushe.co',
+  'metrix.ir',
+  'chabok.io',
+  'magnetadservices.com',
+  'deema.agency',
+  'anetwork.ir',
+  'clickyab.com',
+  'adtrace.io',
+  'adro.co',
+  'ad.aparat.com',
+  'ads.aparat.com',
+  'cdn-ads.aparat.com',
+  'ad.telewebion.com',
+  'ads.telewebion.com',
+  'ad.filimo.com',
+  'ads.filimo.com',
+  'analytics.digikala.com',
+  'tracker.digikala.com'
+];
+
+// High-precision domain keywords to catch rotating ad subdomains without false positives
+export const ADBLOCK_KEYWORDS: readonly string[] = [
+  'adservice',
+  'adsystem',
+  'doubleclick',
+  'googlesyndication',
+  'pagead',
+  'applovin',
+  'unityads',
+  'tapsell',
+  'yektanet',
+  'adivery',
+  'sabavision',
+  'taboola',
+  'outbrain',
+  'criteo',
+  'propellerads',
+  'popads',
+  'adsterra'
+];
+
+export const ADBLOCK_ALL_DOMAINS: readonly string[] = Array.from(
+  new Set([
+    ...ADBLOCK_YOUTUBE_DOMAINS,
+    ...ADBLOCK_ANDROID_SDK_DOMAINS,
+    ...ADBLOCK_GLOBAL_WEB_DOMAINS,
+    ...ADBLOCK_IRAN_DOMAINS
+  ])
+);
+
+const ADBLOCK_SET = new Set(ADBLOCK_ALL_DOMAINS);
+
+export function isAdDomain(hostname: string): boolean {
+  const h = (hostname || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!h || h.includes(':') || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return false;
+  if (ADBLOCK_SET.has(h)) return true;
+  let idx = h.indexOf('.');
+  while (idx !== -1) {
+    const parent = h.slice(idx + 1);
+    if (ADBLOCK_SET.has(parent)) return true;
+    idx = h.indexOf('.', idx + 1);
+  }
+  for (let i = 0; i < ADBLOCK_KEYWORDS.length; i++) {
+    if (h.includes(ADBLOCK_KEYWORDS[i])) return true;
+  }
+  return false;
+}

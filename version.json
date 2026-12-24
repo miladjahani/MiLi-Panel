@@ -1,6 +1,6 @@
 {
-  "version": "7.7.9",
-  "released_at": "2026-12-24",
-  "released": "2026-12-24",
-  "notes": "Set Clash DNS respect-rules: false (keeping proxy-server-nameserver) for zero-error compatibility across FlClash (even with Override DNS enabled), Mihomo, Stash, and Milinovpn"
+  "version": "7.8.0",
+  "released_at": "2026-12-25",
+  "released": "2026-12-25",
+  "notes": "Add real multi-layer per-user AdBlock (Android in-app SDKs, web & Iranian ad networks, YouTube ad endpoints) across Edge Worker, AdGuard DoH, Clash rule-providers, Sing-Box .srs rule_set, and Xray geosite:category-ads-all"
 }

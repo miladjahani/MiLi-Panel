@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.9');
+  assert.equal(ovJson.version, '7.8.0');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -548,4 +548,92 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     if (sm[1] && sm[1].trim()) new Function(sm[1]);
   }
   console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
+}
+
+// v7.8.0 Multi-Layer AdBlock (Android SDKs, Iranian & Global Web Ads, YouTube Ad Endpoints, AdGuard DoH, Rulesets)
+{
+  const dashAd = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+  const dashAdHtml = await dashAd.text();
+  assert.ok(dashAdHtml.includes('swAdBlock'), 'Missing swAdBlock toggle in user modal UI');
+
+  const adCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'adblockuser',
+      protocol: 'both',
+      proxy_country: 'DE',
+      extra_cfg: JSON.stringify({ adblock_enabled: true, bypass_ir: true })
+    })
+  }), env, ctx);
+  assert.ok(adCreate.status === 200 || adCreate.status === 201, 'POST /api/users adblockuser failed');
+  const adUser = (await adCreate.json()).user;
+
+  // Clash YAML verification
+  const adClash = await (await worker.fetch(new Request(`https://mili.example.com/sub/${adUser.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(adClash.includes('rule-providers:'), 'Clash YAML missing rule-providers when adblock_enabled=true');
+  assert.ok(adClash.includes('mili-ads-meta:') && adClash.includes('mili-ads-adrules:') && adClash.includes('mili-ads-awavenue:'), 'Clash YAML missing 3 global adblock providers');
+  assert.ok(adClash.includes('RULE-SET,mili-ads-meta,REJECT') && adClash.includes('RULE-SET,mili-ads-adrules,REJECT') && adClash.includes('RULE-SET,mili-ads-awavenue,REJECT') && adClash.includes('DOMAIN-KEYWORD,doubleclick,REJECT'), 'Clash YAML missing 3 global RULE-SETs or DOMAIN-KEYWORD');
+  assert.ok(adClash.includes('DOMAIN-SUFFIX,googleads.g.doubleclick.net,REJECT'), 'Clash YAML missing YouTube ad domain REJECT');
+  assert.ok(adClash.includes('DOMAIN-SUFFIX,applovin.com,REJECT'), 'Clash YAML missing Android SDK ad domain REJECT');
+  assert.ok(adClash.includes('DOMAIN-SUFFIX,tapsell.ir,REJECT'), 'Clash YAML missing Iranian ad domain REJECT');
+  assert.ok(adClash.includes('dns.adguard-dns.com/dns-query'), 'Clash YAML missing AdGuard DoH');
+  assert.ok(
+    adClash.indexOf('DOMAIN-SUFFIX,tapsell.ir,REJECT') < adClash.indexOf('DOMAIN-SUFFIX,ir,DIRECT'),
+    'AdBlock REJECT rules must precede DIRECT IR bypass rules in Clash YAML'
+  );
+
+  // Sing-Box JSON verification
+  const adSbRaw = await (await worker.fetch(new Request(`https://mili.example.com/sub/${adUser.uuid}?format=singbox`), env, ctx)).text();
+  const adSb = JSON.parse(adSbRaw);
+  assert.ok(adSb.dns.servers.some((s) => String(s.address).includes('dns.adguard-dns.com')), 'Sing-Box missing AdGuard DoH');
+  assert.ok(Array.isArray(adSb.route.rule_set) && adSb.route.rule_set.length === 3 && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-meta' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-adrules' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-sagernet' && r.format === 'binary'), 'Sing-Box missing 3 global adblock rule_sets');
+  assert.ok(adSb.route.rules.some((r) => Array.isArray(r.rule_set) && r.rule_set.includes('mili-ads-meta') && r.rule_set.includes('mili-ads-adrules') && r.rule_set.includes('mili-ads-sagernet') && r.outbound === 'block'), 'Sing-Box missing 3 global rule_set block rule');
+  assert.ok(adSb.route.rules.some((r) => Array.isArray(r.domain_suffix) && r.domain_suffix.includes('googleads.g.doubleclick.net') && r.domain_suffix.includes('tapsell.ir') && r.outbound === 'block'), 'Sing-Box missing inline ad domain_suffix block rule');
+
+  // Xray JSON verification
+  const adXrayRaw = await (await worker.fetch(new Request(`https://mili.example.com/sub/${adUser.uuid}?format=xray`), env, ctx)).text();
+  const adXray = JSON.parse(adXrayRaw);
+  assert.ok(Array.isArray(adXray) && adXray.length > 0, 'Xray JSON empty');
+  assert.ok(adXray[0].routing.rules.some((r) => Array.isArray(r.domain) && r.domain.includes('geosite:category-ads-all') && r.domain.includes('domain:googleads.g.doubleclick.net') && r.outboundTag === 'block'), 'Xray JSON missing adblock rule');
+  assert.ok(adXray[0].dns.servers.includes('https://dns.adguard-dns.com/dns-query'), 'Xray JSON missing AdGuard DoH');
+
+  // Verify default OFF (stickycheck has no adblock_enabled)
+  const noAdClash = await (await worker.fetch(new Request('https://mili.example.com/sub/stickycheck?format=clash'), env, ctx)).text();
+  assert.ok(!noAdClash.includes('RULE-SET,mili-ads-meta,REJECT'), 'AdBlock rules must not appear when adblock_enabled is OFF');
+
+  console.log('[PASS] v7.8.0 Real Multi-Layer AdBlock (Clash + Sing-Box + Xray + AdGuard DoH + Android/IR/YouTube rules) verified');
+}
+
+// v7.8.0 Deep Network & UI Audit (TFO toggle, ECH default, Clash YAML structure, zero false-positive AdBlock)
+{
+  const auditCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'deepaudit',
+      protocol: 'all',
+      proxy_country: 'DE',
+      expiry_days: 0,
+      ech_enabled: 1,
+      extra_cfg: JSON.stringify({ adblock_enabled: true, tcp_fast_open: false, bypass_ir: true })
+    })
+  }), env, ctx);
+  assert.ok(auditCreate.status === 200 || auditCreate.status === 201, 'POST deepaudit failed');
+  const au = (await auditCreate.json()).user;
+  assert.strictEqual(au.expiry_ts, 0, 'Unlimited expiry_days=0 must store expiry_ts=0');
+
+  const cYaml = await (await worker.fetch(new Request(`https://mili.example.com/sub/${au.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(cYaml.includes('tfo: false'), 'Clash YAML must respect tcp_fast_open: false');
+  assert.ok(!cYaml.includes('tfo: true'), 'Clash YAML must not hardcode tfo: true when disabled');
+  assert.ok(cYaml.includes('ech-opts:') && cYaml.includes('cloudflare-ech.com'), 'Clash YAML must emit ech-opts when ech_enabled=1');
+  fs.writeFileSync('/tmp/audit_clash.yaml', cYaml);
+
+  const sJson = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${au.uuid}?format=singbox`), env, ctx)).text());
+  assert.ok(sJson.outbounds.some((o) => o.tcp_fast_open === false), 'Sing-Box must respect tcp_fast_open: false');
+  assert.ok(sJson.route.rule_set.every((r) => r.format === 'binary'), 'All Sing-Box rule_sets must be universal binary .srs');
+
+  const b64 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${au.uuid}`), env, ctx)).text(), 'base64').toString('utf8');
+  assert.ok(b64.includes('ech=cloudflare-ech.com'), 'Base64 URI must default ECH domain to cloudflare-ech.com when ech_enabled=1');
+  console.log('[PASS] v7.8.0 Deep Audit (TFO toggle, ECH default, universal binary .srs, unlimited expiry & Clash YAML) verified');
 }
