@@ -55,15 +55,22 @@ const BG_AND_FX_SCRIPT = `
     obsidian:'#0b0d12', oled:'#000000', slate:'#0a101d', dusk:'#151110', frost:'#f4f6f9', sand:'#fbf6ee',
     'flagship-amoled':'#000000', 'flagship-tonal':'#0b0e18', 'flagship-ember':'#100c0b', 'flagship-daylight':'#f3f6fb'
   };
-  const srvTheme = root.getAttribute('data-theme') || '';
+  const normTh = (t) => t === 'emerald' ? 'obsidian' : (themeColors[t] ? t : '');
+  const isStatusPage = root.hasAttribute('data-status-page');
+  const srvTheme = normTh(root.getAttribute('data-theme') || '');
   const srvUi = root.getAttribute('data-ui') || '';
-  const savedTheme = localStorage.getItem('mili_theme') || (themeColors[srvTheme] ? srvTheme : 'obsidian');
-  const savedUi = localStorage.getItem('mili_ui') || srvUi || 'expressive';
+  const lsTheme = normTh(localStorage.getItem('mili_theme') || '');
+  const lsUi = localStorage.getItem('mili_ui') || '';
+  const finalTheme = isStatusPage ? (srvTheme || lsTheme || 'obsidian') : (srvTheme || lsTheme || 'obsidian');
+  const finalUi = isStatusPage ? (srvUi || lsUi || 'expressive') : (srvUi || lsUi || 'expressive');
   const savedFont = localStorage.getItem('mili_font') || 'vazirmatn';
   const savedFs = localStorage.getItem('mili_fs') || '13.5px';
-  const finalTheme = themeColors[savedTheme] ? savedTheme : 'obsidian';
   root.setAttribute('data-theme', finalTheme);
-  root.setAttribute('data-ui', savedUi);
+  root.setAttribute('data-ui', finalUi);
+  if (!isStatusPage) {
+    localStorage.setItem('mili_theme', finalTheme);
+    localStorage.setItem('mili_ui', finalUi);
+  }
   root.setAttribute('data-font', savedFont);
   root.style.setProperty('--fs', savedFs);
   const meta = document.getElementById('themeMeta');
@@ -115,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.7.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.7.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -125,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.7.1</span>
+          <span class="brand-name">MiLiOS v7.7.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -269,7 +276,7 @@ export function renderClientStatusPage(
   const pDailyEqGb = (pDailyReq / 1024).toFixed(2);
 
   return `<!doctype html>
-<html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}" data-ui="${esc(uiMode || 'expressive')}">
+<html lang="fa" dir="rtl" data-status-page="1" data-theme="${esc(theme === 'emerald' || !theme ? 'obsidian' : theme)}" data-ui="${esc(uiMode || 'expressive')}">
 <head>
 <meta charset="utf-8">
 ${AI_TRAP_HTML_HEAD}
@@ -281,10 +288,10 @@ ${AI_TRAP_HTML_HEAD}
 <style>
 ${PANEL_STYLES}
 /* === MiLi Status v7.2 — Cinematic Fire & Lightning Intro + 60fps Lightweight Reveal === */
-body{background:#07090f;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .st-splash{
   position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 45%,#181024 0%,#07090f 68%);
+  background:radial-gradient(circle at 50% 45%,var(--surface-2) 0%,var(--bg) 70%);
   cursor:pointer;contain:layout paint style;will-change:opacity,transform;
   animation:stSplashOut .45s cubic-bezier(.4,0,.2,1) 1.25s forwards;
 }
@@ -305,7 +312,7 @@ body{background:#07090f;overflow-x:hidden}
 }
 .st-logo-wrap{
   position:relative;z-index:2;width:104px;height:104px;border-radius:28px;overflow:hidden;
-  border:2px solid rgba(255,183,3,.55);background:#0c101a;
+  border:2px solid var(--border-hi);background:var(--surface-1);
   box-shadow:0 0 28px rgba(255,106,0,.38),0 0 12px rgba(56,189,248,.28);
   will-change:transform,opacity;
   animation:stLogoPop .65s cubic-bezier(.22,1.28,.36,1) forwards;
@@ -369,24 +376,24 @@ body{background:#07090f;overflow-x:hidden}
 }
 body.st-ready .st-card{opacity:1;transform:translate3d(0,0,0) scale(1)}
 .st-hero{
-  background:linear-gradient(145deg,rgba(16,185,129,.12),rgba(56,189,248,.06) 55%,var(--surface-1) 100%);
-  border-color:rgba(16,185,129,.26);
+  background:linear-gradient(145deg,var(--accent-soft),var(--surface-1) 68%);
+  border-color:var(--border-hi);
 }
 .st-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .st-id{display:flex;align-items:center;gap:11px;min-width:0}
 .st-emblem{
   width:48px;height:48px;border-radius:16px;overflow:hidden;flex:0 0 48px;
-  border:1.5px solid var(--accent);background:#0c101a;
-  box-shadow:0 4px 16px rgba(16,185,129,.22);
+  border:1.5px solid var(--accent);background:var(--surface-2);
+  box-shadow:0 4px 16px var(--accent-soft);
 }
 .st-emblem img{width:100%;height:100%;object-fit:cover;display:block}
 .st-uname{font-size:17px;font-weight:800;color:var(--text);line-height:1.2;word-break:break-all}
 .st-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
 .st-dot{
-  width:8px;height:8px;border-radius:50%;display:inline-block;background:#10b981;
-  box-shadow:0 0 0 3px rgba(16,185,129,.22);
+  width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
 }
-.st-dot.off{background:#fb7185;box-shadow:0 0 0 3px rgba(251,113,133,.22)}
+.st-dot.off{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 24%,transparent)}
 .st-sec-title{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:10px;
@@ -398,7 +405,7 @@ body.st-ready .st-card{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 .st-prog-fill{
   height:100%;border-radius:999px;transform-origin:right center;
-  background:linear-gradient(90deg,#10b981,#38bdf8);
+  background:linear-gradient(90deg,var(--accent),var(--c-tg,var(--accent)));
   transform:scaleX(0);transition:transform .85s cubic-bezier(.22,1,.36,1) .35s;
 }
 .st-prog-fill.warn{background:linear-gradient(90deg,#f59e0b,#f97316)}
@@ -438,13 +445,13 @@ body.st-ready .st-prog-fill{transform:scaleX(1)}
 }
 .st-social-btn:hover{transform:translateY(-2px)}
 .st-social-btn:active{transform:scale(.97)}
-.st-social-btn.chan{border-color:rgba(56,189,248,.32);background:linear-gradient(135deg,rgba(56,189,248,.13),var(--surface-2))}
-.st-social-btn.bot{border-color:rgba(16,185,129,.34);background:linear-gradient(135deg,rgba(16,185,129,.14),var(--surface-2))}
+.st-social-btn.chan{border-color:color-mix(in srgb,var(--c-chan,var(--accent)) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--c-chan,var(--accent)) 14%,transparent),var(--surface-2))}
+.st-social-btn.bot{border-color:var(--border-hi);background:linear-gradient(135deg,var(--accent-soft),var(--surface-2))}
 .st-social-ico{
   width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 36px;
 }
-.st-social-btn.chan .st-social-ico{background:rgba(56,189,248,.18);color:#38bdf8}
-.st-social-btn.bot .st-social-ico{background:rgba(16,185,129,.18);color:#10b981}
+.st-social-btn.chan .st-social-ico{background:color-mix(in srgb,var(--c-chan,var(--accent)) 18%,transparent);color:var(--c-chan,var(--accent))}
+.st-social-btn.bot .st-social-ico{background:var(--accent-soft);color:var(--accent)}
 .st-social-ico svg{width:18px;height:18px}
 .st-social-txt{display:flex;flex-direction:column;min-width:0}
 .st-social-txt b{font-size:12.5px;font-weight:800;direction:ltr;text-align:right}
@@ -694,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.7.1 | Edge Panel</title>
+<title>MiLiOS v7.7.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -706,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.7.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.7.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -727,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.7.1 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.7.2 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -770,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.7.1</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.7.2</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1350,7 +1357,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.7.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.7.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1371,14 +1378,23 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="field">
-        <label>رابط کاربری ثانویه (پنل + صفحه وضعیت کاربر)</label>
-        <button class="ui-sec-card" type="button" id="uiFlagshipBtn" data-ui="flagship" onclick="setUiMode('flagship')">
-          <div class="ui-sec-meta">
-            <b>Flagship M3E Motion</b>
-            <span>موتور فنری ۶۰ فریم، شیت لمسی موبایل، نوار کناری دسکتاپ و DigitRoll</span>
-          </div>
-          <span class="ui-sec-tag">ثانویه</span>
-        </button>
+        <label>انتخاب رابط کاربری (پنل + صفحه وضعیت کاربر)</label>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="ui-sec-card" type="button" id="uiClassicBtn" onclick="selectPrimaryUi()">
+            <div class="ui-sec-meta">
+              <b>رابط کاربری اصلی (MiLiOS Classic)</b>
+              <span>طراحی سبک و سریع اصلی با ۶ تم کلاسیک و ۳ چیدمان قابل انتخاب</span>
+            </div>
+            <span class="ui-sec-tag">اصلی</span>
+          </button>
+          <button class="ui-sec-card" type="button" id="uiFlagshipBtn" data-ui="flagship" onclick="setUiMode('flagship')">
+            <div class="ui-sec-meta">
+              <b>Flagship M3E Motion</b>
+              <span>موتور فنری ۶۰ فریم، نوار پایین موبایل، نوار کناری دسکتاپ و DigitRoll</span>
+            </div>
+            <span class="ui-sec-tag">ثانویه</span>
+          </button>
+        </div>
       </div>
       <div class="field">
         <label>تم‌های اختصاصی رابط کاربری ثانویه (Flagship M3E)</label>
@@ -1850,8 +1866,14 @@ function syncAppearanceUI(){
   document.querySelectorAll('#uiModes button').forEach(b => b.classList.toggle('btn-prim', b.dataset.ui === ui));
   const flBtn = document.getElementById('uiFlagshipBtn');
   if (flBtn) flBtn.classList.toggle('on', ui === 'flagship');
+  const clBtn = document.getElementById('uiClassicBtn');
+  if (clBtn) clBtn.classList.toggle('on', ui !== 'flagship');
   setDD('fontSelect', fn);
   setDD('fsSelect', fs);
+}
+function selectPrimaryUi(){
+  const clUi = localStorage.getItem('mili_classic_ui') || 'expressive';
+  setUiMode(clUi === 'flagship' ? 'expressive' : clUi);
 }
 function setTheme(name){
   if (!THEME_BG[name]) name = 'obsidian';
@@ -1862,11 +1884,21 @@ function setTheme(name){
   else localStorage.setItem('mili_classic_theme', name);
   const meta = document.getElementById('themeMeta');
   if (meta) meta.content = THEME_BG[name];
-  const payload = { theme: name };
-  if (isFlTheme && document.documentElement.getAttribute('data-ui') !== 'flagship') {
+  const curUi = document.documentElement.getAttribute('data-ui') || 'expressive';
+  const payload = { theme: name, ui_mode: curUi };
+  if (isFlTheme && curUi !== 'flagship') {
     document.documentElement.setAttribute('data-ui', 'flagship');
     localStorage.setItem('mili_ui', 'flagship');
     payload.ui_mode = 'flagship';
+  } else if (!isFlTheme && curUi === 'flagship') {
+    const clUi = localStorage.getItem('mili_classic_ui') || 'expressive';
+    const nextUi = clUi === 'flagship' ? 'expressive' : clUi;
+    document.documentElement.setAttribute('data-ui', nextUi);
+    localStorage.setItem('mili_ui', nextUi);
+    payload.ui_mode = nextUi;
+  }
+  if (payload.ui_mode !== 'flagship') {
+    document.querySelectorAll('.m3-pill-ind').forEach(el => { el.style.opacity = '0'; });
   }
   syncAppearanceUI();
   if (window.__miliMotion) {
@@ -1878,8 +1910,9 @@ function setTheme(name){
 function setUiMode(mode){
   document.documentElement.setAttribute('data-ui', mode);
   localStorage.setItem('mili_ui', mode);
+  if (mode !== 'flagship') localStorage.setItem('mili_classic_ui', mode);
   const curTh = document.documentElement.getAttribute('data-theme') || 'obsidian';
-  const payload = { ui_mode: mode };
+  const payload = { ui_mode: mode, theme: curTh };
   if (mode === 'flagship' && !curTh.startsWith('flagship-')) {
     const flTh = localStorage.getItem('mili_flagship_theme') || 'flagship-amoled';
     document.documentElement.setAttribute('data-theme', flTh);
@@ -1894,6 +1927,9 @@ function setUiMode(mode){
     const meta = document.getElementById('themeMeta');
     if (meta) meta.content = THEME_BG[clTh] || '#0b0d12';
     payload.theme = clTh;
+  }
+  if (mode !== 'flagship') {
+    document.querySelectorAll('.m3-pill-ind').forEach(el => { el.style.opacity = '0'; });
   }
   syncAppearanceUI();
   if (window.__miliMotion) {
@@ -1963,7 +1999,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.7.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.7.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2734,7 +2770,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.7.1';
+  const cur = r.current || '7.7.2';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

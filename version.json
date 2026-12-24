@@ -1,6 +1,6 @@
 {
-  "version": "7.7.1",
+  "version": "7.7.2",
   "released_at": "2026-12-23",
   "released": "2026-12-23",
-  "notes": "Fix mobile fixed bottom tab bar in Flagship UI + pin tabs & lock fixed window height on all tabbed modals (#userModal & #helpGuideModal)"
+  "notes": "Add Primary UI switcher card + auto-switch on classic theme click, and sync User Status Page fully with active theme & UI mode in both UIs"
 }
