@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.8.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.1</span>
+          <span class="brand-name">MiLiOS v7.8.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.1 | Edge Panel</title>
+<title>MiLiOS v7.8.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.1 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.8.2 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.1 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.2 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.1</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.2</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1070,23 +1070,10 @@ ${AI_TRAP_HTML_HEAD}
         </div>
         <div class="sw-row">
           <div>
-            <div style="font-size:12.5px;font-weight:600">مسدودسازی کامل تبلیغات (AdBlock + YouTube)</div>
-            <div style="font-size:11px;color:var(--muted)">حذف تبلیغات اپ‌های اندروید، سایت‌های ایرانی و خارجی و اندپوینت‌های تبلیغاتی یوتیوب (AdGuard DNS + Ruleset + فیلتر لبه)</div>
+            <div style="font-size:12.5px;font-weight:600">مسدودسازی کامل تبلیغات (MiLi AdBlock)</div>
+            <div style="font-size:11px;color:var(--muted)">حذف هوشمند تبلیغات اپ‌های اندروید، سایت‌ها و یوتیوب بدون نیاز به تنظیمات اضافه</div>
           </div>
-          <button type="button" class="m3-sw" id="swAdBlock" onclick="toggleSwitch('swAdBlock','adblockOpts')"></button>
-        </div>
-        <div id="adblockOpts" style="display:none;flex-direction:column;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);margin-bottom:6px">
-          <div class="sw-row" style="margin:0;padding:4px 2px;border:none;background:transparent">
-            <div>
-              <div style="font-size:12px;font-weight:600">خروج بدون تبلیغ یوتیوب (آلبانی / مولداوی)</div>
-              <div style="font-size:10.5px;color:var(--muted)">فقط ترافیک یوتیوب از پروکسی زنده AL/MD عبور می‌کند (با Fallback فوری به سرور اصلی)</div>
-            </div>
-            <button type="button" class="m3-sw on" id="swYtAdFree" onclick="toggleSwitch('swYtAdFree')"></button>
-          </div>
-          <div class="field" style="margin:0">
-            <label>پروکسی اختصاصی یوتیوب AL/MD (اختیاری — خالی = خودکار از لیست زنده)</label>
-            <input type="text" id="uYtProxy" class="mono" placeholder="socks5://user:pass@al-ip:1080">
-          </div>
+          <button type="button" class="m3-sw" id="swAdBlock" onclick="toggleSwitch('swAdBlock')"></button>
         </div>
         <div class="stealth-card" id="sanctionCard">
           <div class="stealth-head">
@@ -1377,7 +1364,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.1</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.2</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -2019,7 +2006,7 @@ async function loadAll(){
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.1 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.8.2 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2333,9 +2320,7 @@ function openUserModal(uuid, ev){
   document.getElementById('uXhPath').value = (extra.xh_path || extra.xhttp_path) || '/xhttp/';
   toggleSwitch('swTfo', null, extra.tcp_fast_open !== false);
   toggleSwitch('swStickyIp', null, extra.sticky_ip === true);
-  toggleSwitch('swAdBlock', 'adblockOpts', extra.adblock_enabled === true);
-  toggleSwitch('swYtAdFree', null, extra.yt_adfree_exit !== false);
-  document.getElementById('uYtProxy').value = extra.yt_proxy || '';
+  toggleSwitch('swAdBlock', null, extra.adblock_enabled === true);
   toggleSwitch('swAntiSanction', 'sanctionBody', extra.anti_sanction !== false);
   setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
   setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
@@ -2394,8 +2379,7 @@ async function saveUser(){
     fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
     sticky_ip: document.getElementById('swStickyIp').classList.contains('on'),
     adblock_enabled: document.getElementById('swAdBlock').classList.contains('on'),
-    yt_adfree_exit: document.getElementById('swYtAdFree').classList.contains('on'),
-    yt_proxy: document.getElementById('uYtProxy').value.trim(),
+    yt_adfree_exit: document.getElementById('swAdBlock').classList.contains('on'),
     nat64_enabled: document.getElementById('swNat64').classList.contains('on'),
     ech_domain: document.getElementById('uEchDom').value.trim(),
     ech_doh: document.getElementById('uEchDoh').value.trim() || 'https://cloudflare-dns.com/dns-query',
@@ -2800,7 +2784,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.1';
+  const cur = r.current || '7.8.2';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

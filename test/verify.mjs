@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.1');
+  assert.equal(ovJson.version, '7.8.2');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -550,7 +550,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
 }
 
-// v7.8.1 Multi-Layer AdBlock (Android SDKs, Iranian & Global Web Ads, YouTube Ad Endpoints, AdGuard DoH, Rulesets)
+// v7.8.2 Multi-Layer AdBlock (Android SDKs, Iranian & Global Web Ads, YouTube Ad Endpoints, AdGuard DoH, Rulesets)
 {
   const dashAd = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dashAdHtml = await dashAd.text();
@@ -602,10 +602,10 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const noAdClash = await (await worker.fetch(new Request('https://mili.example.com/sub/stickycheck?format=clash'), env, ctx)).text();
   assert.ok(!noAdClash.includes('RULE-SET,mili-ads-meta,REJECT'), 'AdBlock rules must not appear when adblock_enabled is OFF');
 
-  console.log('[PASS] v7.8.1 Real Multi-Layer AdBlock (Clash + Sing-Box + Xray + AdGuard DoH + Android/IR/YouTube rules) verified');
+  console.log('[PASS] v7.8.2 Real Multi-Layer AdBlock (Clash + Sing-Box + Xray + AdGuard DoH + Android/IR/YouTube rules) verified');
 }
 
-// v7.8.1 Deep Network & UI Audit (TFO toggle, ECH default, Clash YAML structure, zero false-positive AdBlock)
+// v7.8.2 Deep Network & UI Audit (TFO toggle, ECH default, Clash YAML structure, zero false-positive AdBlock)
 {
   const auditCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
     method: 'POST',
@@ -635,16 +635,16 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 
   const b64 = Buffer.from(await (await worker.fetch(new Request(`https://mili.example.com/sub/${au.uuid}`), env, ctx)).text(), 'base64').toString('utf8');
   assert.ok(b64.includes('ech=cloudflare-ech.com'), 'Base64 URI must default ECH domain to cloudflare-ech.com when ech_enabled=1');
-  console.log('[PASS] v7.8.1 Deep Audit (TFO toggle, ECH default, universal binary .srs, unlimited expiry & Clash YAML) verified');
+  console.log('[PASS] v7.8.2 Deep Audit (TFO toggle, ECH default, universal binary .srs, unlimited expiry & Clash YAML) verified');
 }
 
-// v7.8.1 YouTube Ad-Free Split Exit UI + extra_cfg persistence check
+// v7.8.2 YouTube Ad-Free Split Exit UI + extra_cfg persistence check
 {
   const dashYt = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dashYtHtml = await dashYt.text();
-  for (const id of ['adblockOpts', 'swYtAdFree', 'uYtProxy']) {
-    assert.ok(dashYtHtml.includes(id), 'v7.8.1 missing UI element: ' + id);
-  }
+  assert.ok(dashYtHtml.includes('swAdBlock'), 'v7.8.2 missing unified swAdBlock toggle');
+  assert.ok(!dashYtHtml.includes('swYtAdFree'), 'v7.8.2 must unify into single swAdBlock switch');
+  assert.ok(!dashYtHtml.includes('آلبانی') && !dashYtHtml.includes('مولداوی'), 'v7.8.2 UI must stay clean without exposing routing details');
   const ytCreate = await worker.fetch(new Request('https://mili.example.com/api/users', {
     method: 'POST',
     headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
@@ -660,5 +660,5 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const parsedEx = JSON.parse(ytu.extra_cfg);
   assert.strictEqual(parsedEx.yt_adfree_exit, true, 'yt_adfree_exit must persist');
   assert.strictEqual(parsedEx.yt_proxy, 'socks5://147.45.221.115:1082', 'yt_proxy must persist');
-  console.log('[PASS] v7.8.1 YouTube Ad-Free Split Exit (AL/MD UI + extra_cfg persistence) verified');
+  console.log('[PASS] v7.8.2 YouTube Ad-Free Split Exit (AL/MD UI + extra_cfg persistence) verified');
 }

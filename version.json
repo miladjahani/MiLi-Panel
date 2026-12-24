@@ -1,6 +1,6 @@
 {
-  "version": "7.8.1",
+  "version": "7.8.2",
   "released_at": "2026-12-25",
   "released": "2026-12-25",
-  "notes": "Add YouTube Ad-Free Split Exit (AL/MD live SOCKS5 & HTTP relays with 5-min verified cache & 2.2s instant fallback to main exit) alongside 5-layer AdBlock"
+  "notes": "Unify MiLi AdBlock into a single clean toggle switch in the user modal"
 }
