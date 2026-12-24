@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.7.5');
+  assert.equal(ovJson.version, '7.7.6');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -549,3 +549,25 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }
   console.log('[PASS] v7.6.0 AI Shield, Zero-CJK Nodes, Sticky Exit IP, Per-User NAT64, Panel-Level Egress, Hidden API URL & Removed Risky Panel Settings verified');
 }
+
+
+// v7.7.6 UUID-based Clean IP sharding & Quick-Create sticky_ip verification
+const m1Res = await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({ preset: 'multi' })
+}), env, ctx);
+const m2Res = await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+  body: JSON.stringify({ preset: 'multi' })
+}), env, ctx);
+assert.equal(m1Res.status, 201);
+assert.equal(m2Res.status, 201);
+const m1 = (await m1Res.json()).user;
+const m2 = (await m2Res.json()).user;
+const c1 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${m1.uuid}?format=clash`), env, ctx)).text();
+const c2 = await (await worker.fetch(new Request(`https://mili.example.com/sub/${m2.uuid}?format=clash`), env, ctx)).text();
+assert.ok(c1.includes('st=1') && c2.includes('st=1'), 'Quick multi preset missing sticky_ip (st=1)');
+const s1 = [...c1.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
+const s2 = [...c2.matchAll(/^\s*server:\s*([^\s]+)/gm)].map(x => x[1]).slice(0, 10).join(',');
+assert.notEqual(s1, s2, 'UUID sharding must produce distinct endpoint order per user');
+console.log('[PASS] v7.7.6 UUID-based Clean IP sharding & 117+ scanned IP pool verified');

@@ -259,6 +259,31 @@ function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig): string 
   return `/ss/${uuid}${cleanCc}`;
 }
 
+
+function shardEndpointsByUuid(list: ParsedEndpoint[], uuid: string): ParsedEndpoint[] {
+  if (list.length <= 1 || !uuid) return list;
+  const out = [...list];
+  let h = 2166136261;
+  for (let i = 0; i < uuid.length; i++) {
+    h ^= uuid.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let state = (h >>> 0) || 0x9e3779b9;
+  const nextRand = () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    const tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+  }
+  return out;
+}
+
 function buildNodePlan(
   user: UserRecord,
   host: string,
@@ -277,11 +302,12 @@ function buildNodePlan(
     if (settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
-  const endpoints = parseEndpoints(mergedRaw, host, {
+  const rawEndpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
     includeBuiltin: incIps || incDom
   });
+  const endpoints = shardEndpointsByUuid(rawEndpoints, user.uuid);
   const ports = parsePorts(user.ports || settings.default_ports || '443,2053,2083,2087,2096,8443');
   let countries = resolveUserCountries(user.proxy_country);
   if (countries.length === 1 && countries[0] === 'AUTO' && user.custom_proxy_ip) {

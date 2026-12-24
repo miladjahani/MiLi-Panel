@@ -771,7 +771,7 @@ export async function pickProxyFailoverChain(
   const pool = await getProxyPool(env, effectiveCc);
   if (pool.length > 0) {
     // Prefer the top 10 fastest/highest-ranked entries for low latency & jitter
-    const topSlice = pool.slice(0, Math.min(10, pool.length));
+    const topSlice = pool.slice(0, Math.min(30, pool.length));
     const idx1 = pickIdx(topSlice.length, 3);
     pushUnique(topSlice[idx1].address);
     if (topSlice.length > 1) {
@@ -779,7 +779,7 @@ export async function pickProxyFailoverChain(
     }
   } else if (DEFAULT_PROXY_POOL[effectiveCc]?.length) {
     const arr = DEFAULT_PROXY_POOL[effectiveCc];
-    const sliceLen = Math.min(8, arr.length);
+    const sliceLen = Math.min(20, arr.length);
     pushUnique(arr[pickIdx(sliceLen, 4)]);
   }
 

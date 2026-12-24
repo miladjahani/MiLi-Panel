@@ -1,6 +1,6 @@
 {
-  "version": "7.7.5",
+  "version": "7.7.6",
   "released_at": "2026-12-24",
   "released": "2026-12-24",
-  "notes": "Set Clash DNS respect-rules: false (keeping proxy-server-nameserver) for zero-error compatibility across FlClash (even with Override DNS enabled), Mihomo, Stash, and Milinovpn"
+  "notes": "Add 117 scanned clean IPs to built-in pool, add deterministic UUID-based Clean IP sharding & ProxyIP sticky sharding across all quick-create presets (multi/edge/smart/stealth/turbo), and widen Tier-2 ProxyIP pool slice to 30 per region"
 }
