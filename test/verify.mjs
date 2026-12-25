@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.9.4');
+  assert.equal(ovJson.version, '7.9.5');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1072,4 +1072,26 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   await worker.scheduled({}, brokenD1, undefined);
 
   console.log('[PASS] v7.9.4 Full Anti-Abuse (0/35 signatures, 0 CJK, 0 eval, obfuscated remote mesh-catalog.dat) & Error 1101 (hoisted ESM, strict global scope, ctx=undefined, broken D1, scheduled) verified');
+}
+
+
+// 33. v7.9.5 Backup Import preserves current panel_path & reopens panel (never camouflage/health page)
+{
+  const impRes = await worker.fetch(new Request('https://mili.example.com/api/backup/import', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      users: [{ username: 'bkp-user-1', protocol: 'both', limit_gb: 20 }],
+      settings: { panel_path: '/m-foreign-other', sub_path: '/s-foreign-other', node_prefix: 'RestoredMiLi' }
+    })
+  }), env, ctx);
+  assert.equal(impRes.status, 200);
+  const impJson = await impRes.json();
+  assert.equal(impJson.ok, true);
+  assert.equal(impJson.panel_path, '/mili', 'Backup import must preserve active panel_path instead of overwriting with foreign path');
+  const afterDash = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
+  assert.equal(afterDash.status, 200);
+  const afterHtml = await afterDash.text();
+  assert.ok(afterHtml.includes('MiLiOS') && !afterHtml.includes('All Systems Operational'), 'Panel must reopen dashboard after backup import, not health/camouflage page');
+  console.log('[PASS] v7.9.5 Backup Import preserves active panel_path & reopens dashboard (never health/camouflage page)');
 }

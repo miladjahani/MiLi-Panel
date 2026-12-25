@@ -450,7 +450,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.9.4',
+      version: '7.9.5',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -1001,17 +1001,22 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         } catch {}
       }
     }
+    const PRESERVED_LOCAL_KEYS = new Set([
+      'panel_path', 'sub_path', 'cf_api_token', 'cf_account_id',
+      'worker_name', 'deploy_target', 'password_hash', 'session_secret'
+    ]);
     let restoredSettings = 0;
     if (payload.settings && typeof payload.settings === 'object') {
       const safe: Record<string, string> = {};
       for (const [k, v] of Object.entries(payload.settings)) {
-        if (!k.startsWith('__') && k !== 'cf_api_token' && v !== undefined && v !== null) {
+        if (!k.startsWith('__') && !PRESERVED_LOCAL_KEYS.has(k) && v !== undefined && v !== null) {
           safe[k] = String(v);
           restoredSettings++;
         }
       }
       if (Object.keys(safe).length > 0) await setSettingsBulk(env, safe);
     }
+    const activeSettings = await getAllSettings(env);
     let restoredTgProxy = false;
     const tp = payload.telegram_proxy || payload.telegramProxy;
     if (tp && tp.secret && tgpIsValidSecret(String(tp.secret))) {
@@ -1028,7 +1033,9 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       created_users: createdUsers,
       updated_users: updatedUsers,
       restored_settings: restoredSettings,
-      restored_tg_proxy: restoredTgProxy
+      restored_tg_proxy: restoredTgProxy,
+      panel_path: activeSettings.panel_path || '/mili',
+      sub_path: activeSettings.sub_path || '/sub'
     });
   }
 
@@ -1203,7 +1210,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.9.4';
+    const current = '7.9.5';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
