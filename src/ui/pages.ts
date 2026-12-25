@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.9 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.9.0 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.9</span>
+          <span class="brand-name">MiLiOS v7.9.0</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.9 | Edge Panel</title>
+<title>MiLiOS v7.9.0 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.9 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.9.0 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.9 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.9.0 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.9</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.9.0</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -968,7 +968,7 @@ ${AI_TRAP_HTML_HEAD}
   </div>
 </div>
 
-<!-- MODAL 2: 5-TAB CLEAN CATEGORIZED USER STUDIO -->
+<!-- MODAL 2: 5-TAB FLAGSHIP M3E USER STUDIO -->
 <div class="modal-bg" id="userModal" onclick="bgClose(event,'userModal')">
   <div class="modal-card">
     <div class="modal-head">
@@ -977,41 +977,43 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-tabs-wrap">
       <div class="u-tabs" id="uTabs">
-        <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')" data-i18n="ut_info">مشخصات</button>
-        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')" data-i18n="ut_net">شبکه و آی‌پی</button>
-        <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')" data-i18n="ut_proxy">پروکسی</button>
-        <button type="button" class="u-tab" data-utab="route" onclick="switchUserTab('route')">مسیریابی</button>
-        <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')" data-i18n="ut_adv">پیشرفته</button>
+        <button type="button" class="u-tab on" data-utab="info" onclick="switchUserTab('info')">${SVG.users}<span data-i18n="ut_info">مشخصات</span></button>
+        <button type="button" class="u-tab" data-utab="net" onclick="switchUserTab('net')">${SVG.bolt}<span data-i18n="ut_net">شبکه</span></button>
+        <button type="button" class="u-tab" data-utab="proxy" onclick="switchUserTab('proxy')">${SVG.globe}<span data-i18n="ut_proxy">پروکسی</span></button>
+        <button type="button" class="u-tab" data-utab="route" onclick="switchUserTab('route')">${SVG.shield}<span data-i18n="ut_route">مسیریابی</span></button>
+        <button type="button" class="u-tab" data-utab="adv" onclick="switchUserTab('adv')">${SVG.spark}<span data-i18n="ut_adv">پیشرفته</span></button>
       </div>
     </div>
     <div class="modal-body">
       <input type="hidden" id="uEditUuid">
 
-      <!-- TAB 1: INFO (Identity & Quota) -->
+      <!-- TAB 1: INFO -->
       <div class="u-pane on" id="upane-info">
         <div class="u-grp">
-          <div class="u-grp-hd"><span>هویت و سهمیه کاربر</span><span class="u-grp-tag">پایه</span></div>
-          <div class="form-grid">
-            <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" placeholder="mili-user" oninput="syncUserApiEndpoint()"></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>هویت و سهمیه کاربر</span><span class="u-grp-tag">پایه</span></div>
+          <div class="u-pair">
+            <div class="field"><label data-i18n="u_name">نام کاربری</label><input type="text" id="uName" class="mono" dir="ltr" placeholder="mili-user" oninput="syncUserApiEndpoint()"></div>
             <div class="field"><label data-i18n="u_proto">پروتکل</label><div class="m3-dd" id="dd-uProto"></div></div>
-            <div class="field"><label data-i18n="u_limit">حجم مجاز (GB · 0 نامحدود)</label><input type="number" id="uLimit" value="50" min="0"></div>
-            <div class="field"><label data-i18n="u_exp">انقضا (روز · 0 نامحدود)</label><input type="number" id="uExp" value="30" min="0"></div>
+          </div>
+          <div class="u-pair">
+            <div class="field"><label data-i18n="u_limit">حجم (GB · 0 نامحدود)</label><input type="number" id="uLimit" dir="ltr" value="50" min="0"></div>
+            <div class="field"><label data-i18n="u_exp">انقضا (روز · 0 نامحدود)</label><input type="number" id="uExp" dir="ltr" value="30" min="0"></div>
           </div>
           <div class="field">
             <label>UUID</label>
             <div style="display:flex;gap:7px">
-              <input type="text" id="uUuidField" class="mono" placeholder="auto-generated">
+              <input type="text" id="uUuidField" class="mono" dir="ltr" placeholder="auto-generated">
               <button class="btn sm" type="button" onclick="genRandomUuid()" title="Random UUID">${SVG.refresh}</button>
             </div>
           </div>
-          <div class="field"><label data-i18n="u_note">یادداشت</label><input type="text" id="uNote" placeholder="اختیاری"></div>
+          <div class="field"><label data-i18n="u_note">یادداشت</label><input type="text" id="uNote" placeholder="یادداشت اختیاری برای این کاربر"></div>
         </div>
       </div>
 
-      <!-- TAB 2: NETWORK, PORTS, CLEAN IPs & STEALTH -->
+      <!-- TAB 2: NETWORK & CLEAN IPs -->
       <div class="u-pane" id="upane-net">
         <div class="u-grp">
-          <div class="u-grp-hd"><span>پورت‌های اتصال</span><span class="u-grp-tag">TLS / HTTP</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>پورت‌های اتصال</span><span class="u-grp-tag">TLS / HTTP</span></div>
           <div class="field">
             <label data-i18n="u_ports_tls">پورت‌های TLS</label>
             <div class="port-grid" id="tlsPortsGrid"></div>
@@ -1022,22 +1024,20 @@ ${AI_TRAP_HTML_HEAD}
           </div>
           <div class="field">
             <label data-i18n="u_ports">پورت‌های انتخاب‌شده</label>
-            <input type="text" id="uPorts" class="mono" value="" placeholder="مثلاً 443,2053,8443" oninput="syncPortChipsFromInput()">
+            <input type="text" id="uPorts" class="mono" value="" dir="ltr" placeholder="443,2053,8443" oninput="syncPortChipsFromInput()">
           </div>
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>آی‌پی‌های تمیز کاربر</span><span class="u-grp-tag">دستی + آنلاین</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>آی‌پی‌های تمیز کاربر</span><span class="u-grp-tag">دستی + آنلاین</span></div>
           <div class="field">
-            <label data-i18n="u_cleanips">لیست دستی آی‌پی تمیز</label>
-            <div style="display:flex;gap:7px;align-items:flex-start">
-              <textarea id="uCleanInput" class="mono" rows="2" placeholder="آی‌پی یا دامنه (زیر هم یا با کاما)&#10;مثلاً: 162.159.198.1, 141.101.90.1:2053#DE" style="flex:1;min-height:46px;resize:vertical;line-height:1.45"></textarea>
-              <div style="display:flex;flex-direction:column;gap:5px">
-                <button class="btn sm" type="button" onclick="addCleanIpChip()" title="افزودن">${SVG.plus}</button>
-                <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">تصادفی</span></button>
-              </div>
+            <label data-i18n="u_cleanips">آی‌پی یا دامنه تمیز (با کاما یا زیر هم)</label>
+            <textarea id="uCleanInput" class="mono u-textarea" rows="2" placeholder="162.159.198.1, 141.101.90.1:2053#DE"></textarea>
+            <div class="u-act-bar">
+              <button class="btn sm" type="button" onclick="addCleanIpChip()">${SVG.plus}<span>افزودن به لیست</span></button>
+              <button class="btn sm btn-prim" type="button" onclick="pickRandomCleanForUser()">${SVG.spark}<span data-i18n="rnd_clean">انتخاب تصادفی</span></button>
             </div>
-            <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:4px"></div>
+            <div class="ui-list" id="uCleanList" style="max-height:110px;margin-top:6px"></div>
           </div>
 
           <div class="sw-row">
@@ -1055,24 +1055,19 @@ ${AI_TRAP_HTML_HEAD}
             </div>
             <div class="field" id="uOnlineCustomWrap" style="display:none;grid-column:1/-1">
               <label>لینک متنی دلخواه</label>
-              <input type="text" id="uOnlineUrl" class="mono" placeholder="https://example.com/ips.txt">
+              <input type="text" id="uOnlineUrl" class="mono" dir="ltr" placeholder="https://example.com/ips.txt">
             </div>
           </div>
 
-          <div class="stealth-card" id="userApiCard" style="margin:2px 0 0">
-            <div class="stealth-head">
-              <div class="stealth-title">
-                <span class="stealth-ico">${SVG.bolt}</span>
-                <span>API همگام‌سازی آی‌پی تمیز</span>
-              </div>
-              <button type="button" class="m3-sw" id="swUserApi" onclick="toggleUserApiSwitch()"></button>
+          <div class="sw-row" id="userApiCard">
+            <div>
+              <div style="font-size:12.5px;font-weight:600">API همگام‌سازی آی‌پی تمیز</div>
+              <div style="font-size:11px;color:var(--muted)">همگام‌سازی اختصاصی آی‌پی‌های تمیز این کاربر در ساب</div>
             </div>
-            <div class="stealth-body" id="userApiBody">
-              <div style="display:flex;gap:7px;flex-wrap:wrap">
-                <button class="btn sm btn-prim" type="button" onclick="fetchOnlineApiIpsToUser()">${SVG.spark} دریافت زنده آی‌پی تمیز میلی</button>
-              </div>
-              <div class="stealth-note">همگام‌سازی خودکار آی‌پی‌های تمیز اختصاصی این کاربر در لینک اشتراک.</div>
-            </div>
+            <button type="button" class="m3-sw" id="swUserApi" onclick="toggleUserApiSwitch()"></button>
+          </div>
+          <div class="stealth-body" id="userApiBody" style="margin-top:-2px">
+            <button class="btn sm btn-prim" type="button" onclick="fetchOnlineApiIpsToUser()" style="width:100%;justify-content:center">${SVG.spark}<span>دریافت زنده آی‌پی تمیز میلی</span></button>
           </div>
         </div>
 
@@ -1092,9 +1087,9 @@ ${AI_TRAP_HTML_HEAD}
             </div>
             <div class="field">
               <label data-i18n="stealth_val">مقدار اختصاصی (قابل ویرایش)</label>
-              <input type="text" id="uDialMode" class="mono" value="Decoy222.auto.chatgpt.com" oninput="syncStealthFromInput()">
+              <input type="text" id="uDialMode" class="mono" dir="ltr" value="Decoy222.auto.chatgpt.com" oninput="syncStealthFromInput()">
             </div>
-            <div class="stealth-note" data-i18n="stealth_note">اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS).</div>
+            <div class="stealth-note" data-i18n="stealth_note">اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط پورت‌های TLS).</div>
           </div>
         </div>
       </div>
@@ -1102,7 +1097,7 @@ ${AI_TRAP_HTML_HEAD}
       <!-- TAB 3: PROXY, LOCATION, CHAIN & ANTI-SANCTION DNS -->
       <div class="u-pane" id="upane-proxy">
         <div class="u-grp">
-          <div class="u-grp-hd"><span>کشور و خروجی</span><span class="u-grp-tag">لوکیشن</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>کشور و خروجی</span><span class="u-grp-tag">لوکیشن</span></div>
           <div class="field">
             <label data-i18n="u_country">کشور / چندلوکیشن اشتراک</label>
             <div class="m3-dd" id="dd-uCountry"></div>
@@ -1117,15 +1112,16 @@ ${AI_TRAP_HTML_HEAD}
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>ProxyIP چندلوکیشن</span><span class="u-grp-tag">Failover</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>ProxyIP چندلوکیشن</span><span class="u-grp-tag">Failover</span></div>
           <div class="field">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">
-              <textarea id="uProxyIp" class="mono" rows="2" placeholder="1.2.3.4:443#DE, 5.6.7.8:8443" style="flex:1;min-width:170px;min-height:46px;resize:vertical;line-height:1.45"></textarea>
-              <button class="btn sm" type="button" onclick="addProxyIpChip()" title="Add">${SVG.plus}</button>
-              <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">پرچم</span></button>
-              <button class="btn sm" type="button" onclick="addSmartMeshProxy()" title="Auto-Mesh">${SVG.globe}<span>Auto-Mesh</span></button>
+            <label>آدرس ProxyIP (با پورت و تگ کشور اختیاری)</label>
+            <textarea id="uProxyIp" class="mono u-textarea" rows="2" placeholder="1.2.3.4:443#DE, 5.6.7.8:8443#NL"></textarea>
+            <div class="u-act-bar">
+              <button class="btn sm" type="button" onclick="addProxyIpChip()">${SVG.plus}<span>افزودن</span></button>
+              <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">انتخاب با پرچم</span></button>
+              <button class="btn sm" type="button" onclick="addSmartMeshProxy()">${SVG.globe}<span>Auto-Mesh</span></button>
             </div>
-            <div class="ui-list" id="uProxyList" style="max-height:120px;margin-top:5px"></div>
+            <div class="ui-list" id="uProxyList" style="max-height:120px;margin-top:6px"></div>
           </div>
           <div class="cc-picker-box" id="proxyCcPicker">
             <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
@@ -1137,16 +1133,16 @@ ${AI_TRAP_HTML_HEAD}
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>زنجیره پروکسی (SOCKS5 / HTTP)</span><span class="u-grp-tag">اختیاری</span></div>
-          <div class="form-grid">
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>زنجیره پروکسی (SOCKS5 / HTTP)</span><span class="u-grp-tag">اختیاری</span></div>
+          <div class="u-pair">
             <div class="field"><label>حالت زنجیره</label><div class="m3-dd" id="dd-uChainMode"></div></div>
-            <div class="field"><label>آدرس دستی پروکسی</label><input type="text" id="uProxyChain" class="mono" placeholder="socks5://user:pass@ip:port"></div>
+            <div class="field"><label>آدرس دستی پروکسی</label><input type="text" id="uProxyChain" class="mono" dir="ltr" placeholder="socks5://user:pass@ip:port"></div>
           </div>
-          <div class="form-grid">
+          <div class="u-pair">
             <div class="field"><label>کشور پروکسی زنده</label><div class="m3-dd" id="dd-uChainCc"></div></div>
             <div class="field"><label>پروتکل</label><div class="m3-dd" id="dd-uChainProto"></div></div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div class="u-act-bar">
             <button class="btn sm btn-prim" type="button" onclick="fetchLiveChainProxies()">${SVG.spark}<span>تست و دریافت زنده</span></button>
             <button class="btn sm" type="button" onclick="activateAutoHealChain()">${SVG.shield}<span>هوشمند خودکار</span></button>
             <button class="btn sm" type="button" onclick="document.getElementById('uProxyChain').value='';document.getElementById('uChainLiveList').innerHTML=''">پاک‌سازی</button>
@@ -1164,22 +1160,22 @@ ${AI_TRAP_HTML_HEAD}
             <button type="button" class="m3-sw on" id="swAntiSanction" onclick="toggleSwitch('swAntiSanction','sanctionBody')" aria-label="Toggle Anti-Sanction"></button>
           </div>
           <div class="stealth-body on" id="sanctionBody" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-            <div class="form-grid">
-              <div class="field"><label data-i18n="sanction_mode">حالت خروج تحریم‌شکن</label><div class="m3-dd" id="dd-uSanctionMode"></div></div>
+            <div class="u-pair">
+              <div class="field"><label data-i18n="sanction_mode">حالت تحریم‌شکن</label><div class="m3-dd" id="dd-uSanctionMode"></div></div>
               <div class="field"><label data-i18n="u_dns_preset">DNS تحریم‌شکن</label><div class="m3-dd" id="dd-uDnsPreset"></div></div>
             </div>
             <div class="field" id="uCustomDnsWrap" style="display:none">
               <label data-i18n="u_custom_dns">آدرس DNS یا DoH اختصاصی</label>
-              <input type="text" id="uCustomDns" class="mono" placeholder="https://dns.403.online/dns-query">
+              <input type="text" id="uCustomDns" class="mono" dir="ltr" placeholder="https://dns.403.online/dns-query">
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 4: ROUTING & FILTERING (3 Clean Categories, Zero Duplicates) -->
+      <!-- TAB 4: ROUTING & FILTERING -->
       <div class="u-pane" id="upane-route">
         <div class="u-grp">
-          <div class="u-grp-hd"><span>فیلتر محتوا و امنیت</span><span class="u-grp-tag">حفاظت</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>فیلتر محتوا و امنیت</span><span class="u-grp-tag">حفاظت</span></div>
           <div class="sw-row">
             <div>
               <div style="font-size:12.5px;font-weight:600">مسدودسازی تبلیغات (MiLi AdBlock)</div>
@@ -1204,7 +1200,7 @@ ${AI_TRAP_HTML_HEAD}
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>مسیرهای شبکه و کشور</span><span class="u-grp-tag">Routing</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>مسیرهای شبکه و کشور</span><span class="u-grp-tag">Routing</span></div>
           <div class="sw-row">
             <div>
               <div style="font-size:12.5px;font-weight:600" data-i18n="bypass_ir_title">بایپس ایران (دامنه .ir و GeoIP ایران)</div>
@@ -1236,7 +1232,7 @@ ${AI_TRAP_HTML_HEAD}
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>ضدنشت و خودترمیمی</span><span class="u-grp-tag">پایداری</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>ضدنشت و خودترمیمی</span><span class="u-grp-tag">پایداری</span></div>
           <div class="sw-row">
             <div>
               <div style="font-size:12.5px;font-weight:600">مسدودسازی QUIC (UDP 443)</div>
@@ -1268,22 +1264,26 @@ ${AI_TRAP_HTML_HEAD}
         </div>
       </div>
 
-      <!-- TAB 5: ADVANCED (Transport, TLS, Fragment, ECH & System) -->
+      <!-- TAB 5: ADVANCED -->
       <div class="u-pane" id="upane-adv">
         <div class="u-grp">
-          <div class="u-grp-hd"><span>لایه انتقال و مسیرها</span><span class="u-grp-tag">Transport</span></div>
-          <div class="form-grid">
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>لایه انتقال و مسیرها</span><span class="u-grp-tag">Transport</span></div>
+          <div class="u-pair">
             <div class="field"><label>Fingerprint (uTLS)</label><div class="m3-dd" id="dd-uFp"></div></div>
             <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
-            <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" value="/?ed=2560"></div>
-            <div class="field"><label>XHTTP Path (stream-one)</label><input type="text" id="uXhPath" class="mono" value="/xhttp/"></div>
-            <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 = خودکار)</label><input type="number" id="uNodeCount" value="0" min="0" max="120"></div>
-            <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" placeholder="host default"></div>
+          </div>
+          <div class="u-pair">
+            <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" dir="ltr" value="/?ed=2560"></div>
+            <div class="field"><label>XHTTP Path</label><input type="text" id="uXhPath" class="mono" dir="ltr" value="/xhttp/"></div>
+          </div>
+          <div class="u-pair">
+            <div class="field"><label data-i18n="u_nodes_cnt">تعداد نود (0 خودکار)</label><input type="number" id="uNodeCount" dir="ltr" value="0" min="0" max="120"></div>
+            <div class="field"><label>Custom SNI (اختیاری)</label><input type="text" id="uSni" class="mono" dir="ltr" placeholder="host default"></div>
           </div>
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>ضدفیلترینگ و رمزنگاری</span><span class="u-grp-tag">TLS / DPI</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>ضدفیلترینگ و رمزنگاری</span><span class="u-grp-tag">TLS / DPI</span></div>
           <div class="sw-row">
             <div>
               <div style="font-size:12.5px;font-weight:600">TCP Fast Open + Keep-Alive</div>
@@ -1298,9 +1298,9 @@ ${AI_TRAP_HTML_HEAD}
             </div>
             <button type="button" class="m3-sw" id="swFrag" onclick="toggleSwitch('swFrag','fragOpts')"></button>
           </div>
-          <div id="fragOpts" class="form-grid" style="display:none">
-            <div class="field"><label>Fragment Length</label><input type="text" id="uFragLen" class="mono" value="10-20"></div>
-            <div class="field"><label>Fragment Interval (ms)</label><input type="text" id="uFragInt" class="mono" value="10-20"></div>
+          <div id="fragOpts" class="u-pair" style="display:none">
+            <div class="field"><label>Fragment Length</label><input type="text" id="uFragLen" class="mono" dir="ltr" value="10-20"></div>
+            <div class="field"><label>Interval (ms)</label><input type="text" id="uFragInt" class="mono" dir="ltr" value="10-20"></div>
           </div>
           <div class="sw-row">
             <div>
@@ -1309,9 +1309,9 @@ ${AI_TRAP_HTML_HEAD}
             </div>
             <button type="button" class="m3-sw" id="swEch" onclick="toggleSwitch('swEch','echOpts')"></button>
           </div>
-          <div id="echOpts" class="form-grid" style="display:none">
-            <div class="field"><label>ECH Domain</label><input type="text" id="uEchDom" class="mono" placeholder="cloudflare-ech.com"></div>
-            <div class="field"><label>DoH Resolver</label><input type="text" id="uEchDoh" class="mono" value="https://cloudflare-dns.com/dns-query"></div>
+          <div id="echOpts" class="u-pair" style="display:none">
+            <div class="field"><label>ECH Domain</label><input type="text" id="uEchDom" class="mono" dir="ltr" placeholder="cloudflare-ech.com"></div>
+            <div class="field"><label>DoH Resolver</label><input type="text" id="uEchDoh" class="mono" dir="ltr" value="https://cloudflare-dns.com/dns-query"></div>
           </div>
           <div class="sw-row">
             <div>
@@ -1327,13 +1327,14 @@ ${AI_TRAP_HTML_HEAD}
             </div>
             <button type="button" class="m3-sw" id="swXpad" onclick="toggleSwitch('swXpad','xpadOpts')"></button>
           </div>
-          <div id="xpadOpts" class="form-grid" style="display:none">
-            <div class="field" style="grid-column:1/-1"><label>بازه بایت پدینگ (xPaddingBytes)</label><input type="text" id="uXpadBytes" class="mono" value="100-1000"></div>
+          <div id="xpadOpts" class="field" style="display:none">
+            <label>بازه بایت پدینگ (xPaddingBytes)</label>
+            <input type="text" id="uXpadBytes" class="mono" dir="ltr" value="100-1000">
           </div>
         </div>
 
         <div class="u-grp">
-          <div class="u-grp-hd"><span>موتورهای کمکی</span><span class="u-grp-tag">سیستم</span></div>
+          <div class="u-grp-hd"><span class="u-grp-title"><span class="u-grp-dot"></span>موتورهای کمکی</span><span class="u-grp-tag">سیستم</span></div>
           <div class="sw-row">
             <div>
               <div style="font-size:12.5px;font-weight:600">موتور کمکی NAT64 میلی</div>
@@ -1352,8 +1353,8 @@ ${AI_TRAP_HTML_HEAD}
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn" type="button" onclick="closeModal('userModal')" data-i18n="cancel">انصراف</button>
       <button class="btn btn-prim" type="button" onclick="saveUser()">${SVG.shield}<span data-i18n="save">ذخیره</span></button>
+      <button class="btn" type="button" onclick="closeModal('userModal')" data-i18n="cancel">انصراف</button>
     </div>
   </div>
 </div>
@@ -1473,7 +1474,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.9</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.9.0</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1809,7 +1810,7 @@ const I18N = {
     menu_title:'مرکز کنترل MiLiOS', ps_title:'تنظیمات جامع MiLiOS', hg_title:'راهنمای جامع MiLiOS', opt_settings:'تنظیمات جامع پنل', opt_help:'راهنمای جامع (۶ بخش)', guide:'راهنما', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
     opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
     open:'باز کردن', change:'تغییر', check:'بررسی',
-    ut_info:'مشخصات', ut_net:'پورت و عبور هوشمند', ut_proxy:'پروکسی و تحریم‌شکن', sanction_title:'موتور تحریم‌شکن (Anti-Sanction)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
+    ut_info:'مشخصات', ut_net:'شبکه', ut_proxy:'پروکسی', ut_route:'مسیریابی', sanction_title:'موتور تحریم‌شکن (Anti-Sanction)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
     u_name:'نام کاربری', u_proto:'پروتکل', u_limit:'حجم مجاز (GB · 0 نامحدود)', u_exp:'انقضا (روز · 0 نامحدود)',
     u_country:'کشور / چندلوکیشن اشتراک', u_ports:'پورت‌های انتخاب‌شده', u_ports_tls:'پورت‌های TLS (کلیک برای انتخاب)',
     u_ports_http:'پورت‌های بدون TLS (HTTP)', u_proxyip:'ProxyIP اختصاصی (اختیاری)',
@@ -1840,7 +1841,7 @@ const I18N = {
     menu_title:'MiLiOS Control Center', ps_title:'MiLiOS Panel Settings', hg_title:'MiLiOS Complete Guide', opt_settings:'Panel Settings Studio', opt_help:'Complete Guide (6 Tabs)', guide:'Guide', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
     opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
     open:'Open', change:'Change', check:'Check',
-    ut_info:'Profile', ut_net:'Ports & Stealth', ut_proxy:'Proxy & Anti-Sanction', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
+    ut_info:'Profile', ut_net:'Network', ut_proxy:'Proxy', ut_route:'Routing', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB · 0 Unlimited)', u_exp:'Expiry (Days · 0 Never)',
     u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
     u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
@@ -2122,7 +2123,7 @@ async function loadAll(){
     if (healSw) healSw.classList.toggle('on', healOn);
     refreshDeadBadge();
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.9 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.9.0 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -3062,7 +3063,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.9';
+  const cur = r.current || '7.9.0';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');
