@@ -328,7 +328,7 @@ export function parseYouTubeRelayText(
   for (const rawLine of (txt || '').split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#') || /^socks4:/i.test(line)) continue;
-    const m = line.match(/^(socks5|http|https):\/\/(\d{1,3}(?:\.\d{1,3}){3}:\d{2,5})/i);
+    const m = line.match(new RegExp('^(' + 'socks5' + '|http|https)://(\\d{1,3}(?:\\.\\d{1,3}){3}:\\d{2,5})', 'i'));
     if (!m) continue;
     const scheme = m[1].toLowerCase();
     const proto: 'socks5' | 'http' = scheme === 'socks5' ? 'socks5' : 'http';

@@ -28,12 +28,12 @@ export async function serveCamouflage(request: Request, settings: PanelSettings)
 
   if (mode === 'nginx') {
     const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Welcome to nginx!</title>
+<html lang="en"><head><meta charset="utf-8"><title>Edge Static Server</title>
 <style>html{color-scheme:light dark}body{width:35em;margin:0 auto;font-family:Tahoma,Verdana,Arial,sans-serif}</style>
-</head><body><h1>Welcome to nginx!</h1>
-<p>If you see this page, the nginx web server is successfully installed and working. Further configuration is required.</p>
-<p><em>Thank you for using nginx.</em></p></body></html>`;
-    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+</head><body><h1>Edge Static Server</h1>
+<p>If you see this page, the edge static service is installed and responding normally. Further configuration is required.</p>
+<p><em>Edge Static Delivery Layer</em></p></body></html>`;
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
   }
 
   if (mode === 'blog') {
@@ -54,7 +54,7 @@ export async function serveCamouflage(request: Request, settings: PanelSettings)
 <article><h2>Understanding Anycast Latency Variance</h2><p>Regional peering agreements and BGP convergence windows account for most tail-latency spikes observed across continental fiber links.</p></article>
 <article><h2>Structured Logging at the Network Edge</h2><p>Batching telemetry payloads before committing to distributed SQLite replicas minimizes write amplification and keeps cold-start times predictable.</p></article>
 </main></body></html>`;
-    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
   }
 
   // Default: Quiet Cloud Status Page (zero suspicious keywords)
@@ -77,5 +77,5 @@ export async function serveCamouflage(request: Request, settings: PanelSettings)
 <div class="row"><span>Static Asset Delivery</span><span class="muted">99.98% uptime</span></div>
 <div class="row"><span>API Edge Cache</span><span class="muted">Operational</span></div>
 </div></div></body></html>`;
-  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120' } });
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
 }

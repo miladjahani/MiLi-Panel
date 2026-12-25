@@ -2,7 +2,7 @@ import { connect } from 'cloudflare:sockets';
 import { Env, PanelSettings, UserRecord } from './types';
 import { getSetting, setSetting, updateUser } from './db';
 import { DEFAULT_PROXY_POOL } from './proxy-data';
-import { fetchLiveProxyChainByCountry, getCountryDynamicProxies, OFFICIAL_MOTHER_IPV4 } from './ip-sources';
+import { fetchLiveProxyChainByCountry, ensureMeshCatalogLoaded, getCountryDynamicProxies, OFFICIAL_MOTHER_IPV4 } from './ip-sources';
 import { verifyChainCandidates } from './proxy-chain';
 
 export interface QuarantineEntry {
@@ -410,7 +410,7 @@ export function maybeScheduleBackgroundSweep(
   const now = Date.now();
   if (now - lastBgSweepAt < BG_SWEEP_COOLDOWN_MS) return false;
   lastBgSweepAt = now;
-  ctx.waitUntil(
+  ctx?.waitUntil?.(
     sweepCleanEndpoints(env, rawEndpoints, { maxProbe: 8, concurrency: 4, timeoutMs: 1400, forcePersist: false }).catch(
       () => {}
     )
@@ -486,6 +486,7 @@ export async function recordProxyFailureAndHeal(
       // proxyKind === 'custom' (user.custom_proxy_ip)
       const currentCustom = (user.custom_proxy_ip || '').trim();
       if (!currentCustom || !currentCustom.includes(cleanFailed)) return;
+      await ensureMeshCatalogLoaded();
       const poolCandidates = [
         ...getCountryDynamicProxies(cc),
         ...(DEFAULT_PROXY_POOL[cc] || []),
@@ -521,7 +522,7 @@ export async function recordProxyFailureAndHeal(
   })();
 
   if (ctx) {
-    ctx.waitUntil(task);
+    ctx?.waitUntil?.(task);
   } else {
     await task;
   }

@@ -26,6 +26,14 @@ import {
   renderServiceWorkerJs
 } from './ui/pages';
 
+function safeWaitUntil(ctx: ExecutionContext | undefined, p: Promise<unknown>): void {
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(Promise.resolve(p).catch(() => {}));
+  } else {
+    Promise.resolve(p).catch(() => {});
+  }
+}
+
 function normalizePath(p: string, fallback: string): string {
   const s = (p || fallback).trim();
   if (!s.startsWith('/')) return '/' + s;
@@ -134,7 +142,7 @@ export default {
 
       // 6. REST API (Block AI scrapers & automated crawlers while keeping normal browsers & panel intact)
       if (pathname.startsWith('/api/')) {
-        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
+        safeWaitUntil(ctx, recordPanelRequest(env, 1, 0, false));
         if (pathname !== '/api/health' && isBlockedBotOrAiUa(ua)) {
           return buildBotBlockedResponse(ua);
         }
@@ -143,7 +151,7 @@ export default {
 
       // 7. Subscription Endpoint: /sub/:uuid OR /sub/:username (Always allow VPN clients!)
       if (pathname.startsWith(subPath + '/')) {
-        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
+        safeWaitUntil(ctx, recordPanelRequest(env, 1, 0, false));
         const ident = decodeURIComponent(pathname.slice(subPath.length + 1).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
         if (!user || !user.is_active) {
@@ -166,7 +174,7 @@ export default {
       //    Smart Client Auto-Detect: if opened by a VPN client (v2rayNG, Hiddify, Clash, Sing-Box, Streisand, Happ, etc.)
       //    or with ?format=..., serve the subscription directly so pasting /status/:user into ANY client works!
       if (pathname.startsWith('/status/')) {
-        ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
+        safeWaitUntil(ctx, recordPanelRequest(env, 1, 0, false));
         const ident = decodeURIComponent(pathname.slice('/status/'.length).split('/')[0] || '');
         const user = await resolveUserByIdentifier(env, ident);
         if (!user) {
@@ -219,7 +227,7 @@ export default {
   },
 
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(
+    safeWaitUntil(ctx, 
       (async () => {
         try {
           await ensureSchema(env);

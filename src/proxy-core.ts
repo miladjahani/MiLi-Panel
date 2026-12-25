@@ -135,7 +135,7 @@ function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
     const toWrite = pending;
     pending = 0;
     lastFlush = now;
-    ctx.waitUntil(recordTraffic(env, uuid, toWrite, force));
+    ctx?.waitUntil?.(recordTraffic(env, uuid, toWrite, force));
   };
 
   return {
@@ -584,7 +584,7 @@ export async function handleWebSocketUpgrade(
     }
 
     traffic.setUuid(user.uuid);
-    ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
+    ctx?.waitUntil?.(recordPanelRequest(env, 1, 0, false));
     initialized = true;
     const initialPayload = effectiveChunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
@@ -649,7 +649,7 @@ export async function handleWebSocketUpgrade(
               await remoteWriter.write(initialPayload);
               traffic.add(initialPayload.byteLength);
             }
-            ctx.waitUntil(pumpRemoteToWs(ytSock, parsed.responsePrefix, failoverChain, initialPayload));
+            ctx?.waitUntil?.(pumpRemoteToWs(ytSock, parsed.responsePrefix, failoverChain, initialPayload));
             return;
           }
         }
@@ -672,7 +672,7 @@ export async function handleWebSocketUpgrade(
           await remoteWriter.write(initialPayload);
           traffic.add(initialPayload.byteLength);
         }
-        ctx.waitUntil(pumpRemoteToWs(chainSock, parsed.responsePrefix, chainMode === 'global' ? [] : failoverChain, initialPayload));
+        ctx?.waitUntil?.(pumpRemoteToWs(chainSock, parsed.responsePrefix, chainMode === 'global' ? [] : failoverChain, initialPayload));
         return;
       }
       if (autoHealEnabled && chainProxies[0]) {
@@ -696,7 +696,7 @@ export async function handleWebSocketUpgrade(
         await remoteWriter.write(initialPayload);
         traffic.add(initialPayload.byteLength);
       }
-      ctx.waitUntil(pumpRemoteToWs(sock, parsed!.responsePrefix, restProxies, initialPayload));
+      ctx?.waitUntil?.(pumpRemoteToWs(sock, parsed!.responsePrefix, restProxies, initialPayload));
     };
 
     if (preferProxyFirst) {
@@ -720,7 +720,7 @@ export async function handleWebSocketUpgrade(
             await remoteWriter.write(initialPayload);
             traffic.add(initialPayload.byteLength);
           }
-          ctx.waitUntil(pumpRemoteToWs(chainSock, parsed.responsePrefix, [], initialPayload));
+          ctx?.waitUntil?.(pumpRemoteToWs(chainSock, parsed.responsePrefix, [], initialPayload));
           return;
         }
       }
@@ -744,7 +744,7 @@ export async function handleWebSocketUpgrade(
       const data = event.data;
       const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new TextEncoder().encode(String(data));
       wsQueue = wsQueue.then(() => processChunk(bytes)).catch(() => closeAll());
-      ctx.waitUntil(wsQueue);
+      ctx?.waitUntil?.(wsQueue);
     } catch {
       closeAll();
     }
@@ -757,7 +757,7 @@ export async function handleWebSocketUpgrade(
     const earlyBytes = base64ToUint8Array(earlyDataHeader);
     if (earlyBytes && earlyBytes.byteLength > 0) {
       wsQueue = wsQueue.then(() => processChunk(earlyBytes)).catch(() => closeAll());
-      ctx.waitUntil(wsQueue);
+      ctx?.waitUntil?.(wsQueue);
     }
   }
 
@@ -789,7 +789,7 @@ export async function handleXhttpRequest(
   // CFnew-style non-blocking ReadableStream over HTTP/2 POST (stream-one) with X-Accel-Buffering: no
   const readable = new ReadableStream<Uint8Array>({
     start(controller) {
-      ctx.waitUntil(
+      ctx?.waitUntil?.(
         (async () => {
           let remoteSocket: any = null;
           let remoteWriter: any = null;
@@ -842,7 +842,7 @@ export async function handleXhttpRequest(
             }
 
             traffic.setUuid(user.uuid);
-            ctx.waitUntil(recordPanelRequest(env, 1, 0, false));
+            ctx?.waitUntil?.(recordPanelRequest(env, 1, 0, false));
             const initialPayload = headBuf.subarray(parsed.payloadOffset);
             const extra = parseExtraCfg(user.extra_cfg);
             if (extra.free_cpu === true) traffic.enableFreeCpu(closeAll);
@@ -902,7 +902,7 @@ export async function handleXhttpRequest(
               (chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
 
             const startUplink = () => {
-              ctx.waitUntil(
+              ctx?.waitUntil?.(
                 (async () => {
                   try {
                     while (!closed) {

@@ -1,6 +1,6 @@
 import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
 import { CURATED_CLEAN_IPV4, DEFAULT_PROXY_POOL } from './proxy-data';
-import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, getCountryDynamicProxies, getGlobalDynamicProxies, isCloudflareAnycastIp, resolveMeshToken } from './ip-sources';
+import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, ensureMeshCatalogLoaded, getCountryDynamicProxies, getGlobalDynamicProxies, isCloudflareAnycastIp, resolveMeshToken } from './ip-sources';
 import { randomHex } from './crypto';
 
 export const DEFAULT_SETTINGS: PanelSettings = {
@@ -769,6 +769,8 @@ export async function pickProxyFailoverChain(
     }
   }
 
+  await ensureMeshCatalogLoaded();
+
   // Tier 2 (Primary): Live Anycast DNS per-country ProxyIP mesh (10-50 rotating IPs per country)
   const countryDynamic = getCountryDynamicProxies(effectiveCc);
   for (const dyn of countryDynamic) {
@@ -847,6 +849,7 @@ export async function pickProxyIp(env: Env, preferredCountry: string, customProx
       }
     }
   }
+  await ensureMeshCatalogLoaded();
   const dynCc = cc === 'AUTO' || cc === 'ALL' ? 'DE' : cc;
   const dynList = getCountryDynamicProxies(dynCc);
   if (dynList.length > 0) return dynList[0];

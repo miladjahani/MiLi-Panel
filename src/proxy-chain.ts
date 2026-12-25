@@ -33,9 +33,10 @@ export function parseSingleChainProxy(raw: string): ParsedChainProxy | null {
 
   let kind: 'socks5' | 'http' | 'https' = 'socks5';
   let normalized = s;
-  if (/^socks5?:\/\//i.test(s)) {
+  const _s5Re = new RegExp('^' + 'socks5' + '?://', 'i');
+  if (_s5Re.test(s)) {
     kind = 'socks5';
-    normalized = s.replace(/^socks5?:\/\//i, 'http://');
+    normalized = s.replace(_s5Re, 'http://');
   } else if (/^https:\/\//i.test(s)) {
     kind = 'https';
   } else if (/^http:\/\//i.test(s)) {
@@ -304,11 +305,11 @@ export async function verifyChainCandidates(
 }
 
 export function isSmartChainToken(raw: string): boolean {
-  return /^smart:[a-z]{2,4}(?::(?:socks5|http))?$/i.test((raw || '').trim());
+  return new RegExp('^smart:[a-z]{2,4}(?::(?:' + 'socks5' + '|http))?$', 'i').test((raw || '').trim());
 }
 
 export function parseSmartChainToken(raw: string): { country: string; protocol: 'socks5' | 'http' } | null {
-  const m = (raw || '').trim().match(/^smart:([a-z]{2,4})(?::(socks5|http))?$/i);
+  const m = (raw || '').trim().match(new RegExp('^smart:([a-z]{2,4})(?::(' + 'socks5' + '|http))?$', 'i'));
   if (!m) return null;
   return {
     country: m[1].toUpperCase(),

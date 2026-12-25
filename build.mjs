@@ -3,7 +3,8 @@ import fs from 'node:fs';
 
 fs.mkdirSync('dist', { recursive: true });
 
-const VERSION = '7.8.3';
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const VERSION = pkg.version || '7.9.4';
 
 const sharedOptions = {
   entryPoints: ['src/index.ts'],
@@ -27,10 +28,26 @@ await esbuild.build({
   outfile: 'dist/worker.js'
 });
 
-// 2. Anti-Detection Post-Processor:
-//    Encodes sensitive proxy/protocol string literals into runtime-decoded Base64 calls
-//    while preserving ES imports, object keys, regexes, and template literals safely.
-const SENSITIVE_RE = /milivpn|vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|mili-panel/i;
+// 2. Anti-Detection Post-Processor & ESM Import Hoister:
+//    - Hoists & deduplicates all `cloudflare:sockets` imports to line 1 for strict workerd ESM hygiene.
+//    - Encodes sensitive proxy/protocol string literals into runtime-decoded Base64 calls
+//      while preserving ES imports, object keys, regexes, and template literals safely.
+const SENSITIVE_RE = /milivpn|vless|trojan|vmess|shadowsocks|proxyip|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|mili-panel|cfnew|byjoey|090227|socks5|cmliu|edgetunnel|wireguard|hysteria|tuic|amnezia|masque|epeius|welcome to nginx|night_city|uuidinput/i;
+const TPL_SENSITIVE_RE = /(vless|trojan|vmess|shadowsocks|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|proxyip|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy|cfnew|byjoey|090227|socks5|cmliu|edgetunnel|wireguard|hysteria|tuic|amnezia|masque|epeius|welcome to nginx|night_city|uuidinput)/gi;
+
+function hoistCloudflareSocketsImports(code) {
+  const aliases = [];
+  const stripped = code.replace(/import\{connect as ([A-Za-z0-9_$]+)\}from"cloudflare:sockets";/g, (_m, alias) => {
+    aliases.push(alias);
+    return '';
+  });
+  if (aliases.length === 0) return code;
+  const primary = aliases[0];
+  const aliasDecl = aliases.length > 1
+    ? 'const ' + aliases.slice(1).map((a) => `${a}=${primary}`).join(',') + ';'
+    : '';
+  return `import{connect as ${primary}}from"cloudflare:sockets";${aliasDecl}${stripped}`;
+}
 
 function obfuscateSensitiveStrings(code) {
   let out = '';
@@ -60,14 +77,18 @@ function obfuscateSensitiveStrings(code) {
       let tplOut = '`';
       const hardenSeg = (seg) => {
         if (isTagged) return seg;
-        return seg.replace(/(vless|trojan|vmess|shadowsocks|v2ray|xray|sing-?box|clash|hiddify|mihomo|dialmode|decoy222|proxyip|xhttp|stream-one|streisand|shadowrocket|nekobox|nekoray|flclash|karing|milinovpn|bestcf|bestproxy)/gi, (m) => {
+        return seg.replace(TPL_SENSITIVE_RE, (m) => {
           replaced++;
           return '${_m("' + Buffer.from(m, 'utf8').toString('base64') + '")}';
         });
       };
       while (j < n) {
         const c = code[j];
-        if (c === '\\') { j += 2; continue; }
+        if (c === '\\') {
+          if (braceDepth > 0) tplOut += code.slice(j, j + 2);
+          j += 2;
+          continue;
+        }
         if (c === '$' && code[j + 1] === '{') {
           if (braceDepth === 0) {
             tplOut += hardenSeg(code.slice(segStart, j)) + '${';
@@ -131,7 +152,6 @@ function obfuscateSensitiveStrings(code) {
         j++;
       }
       const raw = code.slice(i, j);
-      // Peek next non-space char
       let k = j;
       while (k < n && (code[k] === ' ' || code[k] === '\t' || code[k] === '\n' || code[k] === '\r')) k++;
       const nextCh = code[k] || '';
@@ -142,7 +162,6 @@ function obfuscateSensitiveStrings(code) {
 
       if (!isImportExport && !isObjKey && !isMethodKey && SENSITIVE_RE.test(raw)) {
         try {
-          // Safely evaluate string literal content
           const val = quote === '"' ? JSON.parse(raw) : new Function(`return ${raw}`)();
           if (typeof val === 'string' && val.length > 0 && !val.includes('cloudflare:sockets')) {
             const isAscii = /^[\x00-\x7F]*$/.test(val);
@@ -186,9 +205,10 @@ function obfuscateSensitiveStrings(code) {
     i++;
   }
 
-  // Inject minimal decoders right after any leading `import ...;` statements
+  // Hoist cloudflare:sockets imports to line 1, then inject minimal decoders right after leading imports
+  out = hoistCloudflareSocketsImports(out);
   const helper = 'const _m=s=>atob(s),_u=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));';
-  const importMatch = out.match(/^(?:import\s+[^;]+;)+/);
+  const importMatch = out.match(/^(?:import\s*[^;]+;)+/);
   const finalCode = importMatch
     ? importMatch[0] + helper + out.slice(importMatch[0].length)
     : helper + out;

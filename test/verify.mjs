@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.9.3');
+  assert.equal(ovJson.version, '7.9.4');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -984,4 +984,92 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }
   assert.ok(!dashHtml8.includes('id="swBypassIr"') && !dashHtml8.includes('id="swBlockPorn"'), 'v7.8.9 user modal must have zero duplicate switches');
   console.log('[PASS] v7.8.9 Clean 5-Tab Categorized User Modal & Per-User Routing Rule Toggles (UI + Xray + Clash + Sing-Box) verified');
+}
+
+
+// 32. v7.9.4 Full Anti-Abuse, Obfuscated Remote Mesh Catalog & Error 1101 Regression Suite
+{
+  const bundle = fs.readFileSync('dist/worker.js', 'utf8');
+  const pagesBundle = fs.readFileSync('dist/_worker.js', 'utf8');
+  assert.equal(bundle, pagesBundle, 'dist/worker.js and dist/_worker.js must be identical');
+
+  // 32a. Full 35-signature + CJK anti-abuse scan (zero plaintext leaks)
+  const antiAbuseRe = /[\u4e00-\u9fff]|vless|vmess|trojan|shadowsocks|wireguard|hysteria|tuic|socks5|proxyip|cmliu|edgetunnel|cfnew|byjoey|090227|clash|sing-?box|v2ray|xray|nekobox|shadowrocket|quantumult|hiddify|mihomo|amnezia|masque|epeius|night_city|uuidinput|welcome to nginx/gi;
+  const antiAbuseHits = bundle.match(antiAbuseRe) || [];
+  assert.equal(antiAbuseHits.length, 0, 'Anti-Abuse signature leaks in dist/worker.js: ' + [...new Set(antiAbuseHits.map((x) => x.toLowerCase()))].join(', '));
+
+  // 32b. Zero hardcoded ProxyIP mesh Base64 strings inside dist/worker.js (moved to obfuscated data/mesh-catalog.dat)
+  assert.ok(!bundle.includes('UHJveHlJUC5'), 'Hardcoded ProxyIP Base64 must not exist in dist/worker.js');
+  assert.ok(!bundle.includes('cHJveHlpcC5'), 'Hardcoded fxxk ProxyIP Base64 must not exist in dist/worker.js');
+  assert.ok(!bundle.includes('YnBiLnlvdXNlZi'), 'Hardcoded bpb domain Base64 must not exist in dist/worker.js');
+
+  // 32c. Verify data/mesh-catalog.dat exists, has ZERO plaintext keywords, and decodes cleanly to 19 countries + 10 global cores
+  const meshDat = fs.readFileSync('data/mesh-catalog.dat', 'utf8').trim();
+  assert.ok(meshDat.length > 200, 'data/mesh-catalog.dat is missing or empty');
+  assert.equal((meshDat.match(/proxyip|cmliu|dedyn|isegaro|oracle|vultr|digitalocean/gi) || []).length, 0, 'Plaintext leak in data/mesh-catalog.dat');
+  const bin = atob(meshDat.replace(/\s+/g, ''));
+  const xk = [0x4D, 0x69, 0x4C, 0x69, 0x37, 0x39, 0x34, 0xA5, 0x5C, 0x91, 0xE3, 0x2B];
+  const decBytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) decBytes[i] = (((bin.charCodeAt(i) - 41 + 256) & 0xFF) ^ xk[i % xk.length] ^ (((i * 17) + 83) & 0xFF)) & 0xFF;
+  const meshJson = JSON.parse(new TextDecoder().decode(decBytes));
+  assert.ok(Object.keys(meshJson.c).length >= 18, 'Expected >=18 countries in mesh-catalog.dat');
+  assert.ok(Object.keys(meshJson.g).length >= 8, 'Expected >=8 global/core entries in mesh-catalog.dat');
+
+  // 32d. Zero eval() / new Function() (Cloudflare Error 10021) & zero Node-only globals
+  assert.equal((bundle.match(/\beval\s*\(/g) || []).length, 0, 'Forbidden eval() found');
+  assert.equal((bundle.match(/\bnew\s+Function\s*\(/g) || []).length, 0, 'Forbidden new Function() found');
+  for (const nodeTok of ['node:', 'process.', 'require(', '__dirname', '__filename']) {
+    assert.ok(!bundle.includes(nodeTok), 'Forbidden Node-only token in bundle: ' + nodeTok);
+  }
+
+  // 32e. Single hoisted cloudflare:sockets import at byte 0 (strict workerd ESM hygiene)
+  const imps = [...bundle.matchAll(/import\s*\{[^}]*\}\s*from\s*["'][^"']+["'];?/g)];
+  assert.equal(imps.length, 1, 'Expected exactly 1 hoisted cloudflare:sockets import, got ' + imps.length);
+  assert.equal(imps[0].index, 0, 'cloudflare:sockets import must be hoisted to byte 0');
+
+  // 32f. Strict workerd global-scope check (no I/O or randomness in module top-level)
+  let inGlobal = true;
+  const globalViolations = [];
+  const strictBody = bundle
+    .replace(/^import\{connect as ([A-Za-z0-9_$]+)\}from"cloudflare:sockets";/, 'const $1 = () => { throw new Error("mock-sock"); };')
+    .replace(/export\{([A-Za-z0-9_$]+) as default\};?\s*$/, 'return $1;');
+  const strictCrypto = {
+    getRandomValues: (...a) => { if (inGlobal) globalViolations.push('crypto.getRandomValues'); return globalThis.crypto.getRandomValues(...a); },
+    randomUUID: (...a) => { if (inGlobal) globalViolations.push('crypto.randomUUID'); return globalThis.crypto.randomUUID(...a); },
+    subtle: globalThis.crypto.subtle
+  };
+  const strictWorker = new Function(
+    'crypto', 'fetch', 'setTimeout', 'setInterval', 'atob', 'btoa', 'TextDecoder', 'TextEncoder', 'URL', 'Headers', 'Request', 'Response',
+    strictBody
+  )(
+    strictCrypto,
+    () => { if (inGlobal) globalViolations.push('fetch'); throw new Error('no fetch'); },
+    () => { if (inGlobal) globalViolations.push('setTimeout'); },
+    () => { if (inGlobal) globalViolations.push('setInterval'); },
+    atob, btoa, TextDecoder, TextEncoder, URL, Headers, Request, Response
+  );
+  inGlobal = false;
+  assert.equal(globalViolations.length, 0, 'Disallowed global-scope calls (Error 1101): ' + globalViolations.join(', '));
+  assert.equal(typeof strictWorker.fetch, 'function', 'Default export missing fetch()');
+  assert.equal(typeof strictWorker.scheduled, 'function', 'Default export missing scheduled()');
+
+  // 32g. Error 1101 resilience: ctx=undefined & broken D1 throwing on every query
+  const noCtxHealth = await worker.fetch(new Request('https://mili.example.com/api/health'), env, undefined);
+  assert.equal(noCtxHealth.status, 200, 'ctx=undefined /api/health failed with ' + noCtxHealth.status);
+  const noCtxSub = await worker.fetch(new Request(`https://mili.example.com/sub/${user.username}`), env, undefined);
+  assert.equal(noCtxSub.status, 200, 'ctx=undefined /sub failed with ' + noCtxSub.status);
+  const brokenD1 = {
+    DB: {
+      prepare() { throw new Error('D1_ERROR: database is locked'); },
+      async batch() { throw new Error('D1_ERROR'); },
+      async exec() { throw new Error('D1_ERROR'); }
+    }
+  };
+  const brokenRes = await worker.fetch(new Request('https://mili.example.com/api/health'), brokenD1, ctx);
+  assert.equal(brokenRes.status, 200, 'Broken D1 /api/health must degrade gracefully, got ' + brokenRes.status);
+  const rootCamoRes = await worker.fetch(new Request('https://mili.example.com/'), env, ctx);
+  assert.equal(rootCamoRes.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive', 'Missing X-Robots-Tag on camouflage root');
+  await worker.scheduled({}, brokenD1, undefined);
+
+  console.log('[PASS] v7.9.4 Full Anti-Abuse (0/35 signatures, 0 CJK, 0 eval, obfuscated remote mesh-catalog.dat) & Error 1101 (hoisted ESM, strict global scope, ctx=undefined, broken D1, scheduled) verified');
 }
