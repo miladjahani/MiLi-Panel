@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.5');
+  assert.equal(ovJson.version, '7.8.6');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -531,7 +531,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(sub76Dec.includes('st%3D1') || sub76Dec.includes('st=1'), 'Missing sticky IP parameter st=1 in sub links');
   assert.ok(!/[\u4E00-\u9FFF\u3040-\u30FF]/.test(sub76Dec), 'Subscription must contain ZERO CJK/Japanese/Chinese characters');
   assert.ok(!/VPS789|cfyx|分享免/i.test(sub76Dec), 'Subscription must contain ZERO third-party node labels');
-  assert.ok(!/@(188\.114\.|104\.(1[6-9]|2[0-9]|3[01])\.|172\.6[4-9]\.|172\.7[01]\.|162\.15[89]\.)/.test(sub76Dec), 'Subscription must contain ZERO Cloudflare Anycast IPs');
+  assert.ok(/@(104\.16\.132\.229|104\.17\.148\.22):443/.test(sub76Dec), 'v7.8.6 must preserve user-provided Cloudflare Mother/Anycast IPs');
 
   const dash76Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dash76Html = await dash76Res.text();
@@ -783,4 +783,24 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(sub7.length >= 10, 'Scenario 7 Quick-Create must retain its full multi-location node pool');
 
   console.log('[PASS] v7.8.4 7-Scenario Create-From-Zero (incl. Worker-domain:443 on empty) + Edit & Quick-Create Preservation verified');
+}
+
+// v7.8.6 Cloudflare Mother-IP Engine + Mixed-Case SNI on pages.dev + FNV-1a Per-User Distribution + Live GLOBAL3
+{
+  const mUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preset: 'auto' })
+  }), env, ctx)).json()).user;
+  const mPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${mUser.uuid}?format=raw`), env, ctx);
+  const mPagesRaw = await mPages.text();
+  assert.ok(!mPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.6 must never emit filtered *.pages.dev in Address');
+  assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesRaw), 'v7.8.6 must emit Mixed-Case anti-filter SNI on pages.dev');
+  assert.ok(!mPagesRaw.includes('sni=demo-app.pages.dev&'), 'v7.8.6 SNI on pages.dev must not remain all-lowercase');
+  assert.ok(/@(172\.71\.|162\.158\.|172\.69\.|104\.(1[6-9]|2[0-7])\.|172\.6[4-7]\.|162\.159\.|188\.114\.9[67]\.)/.test(mPagesRaw), 'v7.8.6 default pool must include Cloudflare Mother IPs');
+  // Also verify empty-config user on *.pages.dev swaps filtered fallbackHost to a Cloudflare Mother IP
+  const zPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`), env, ctx);
+  const zPagesRaw = await zPages.text();
+  assert.ok(!zPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.6 empty-config user on pages.dev must swap Address to Mother IP');
+  console.log('[PASS] v7.8.6 Cloudflare Mother-IP Engine, pages.dev Origin Bypass, Mixed-Case SNI & FNV-1a Distribution verified');
 }

@@ -1,6 +1,6 @@
 import { ADBLOCK_ALL_DOMAINS, ADBLOCK_CLASH_PROVIDERS, ADBLOCK_KEYWORDS, ADBLOCK_SINGBOX_RULESETS, ADGUARD_DOH } from './adblock';
 import { PanelSettings, UserRecord } from './types';
-import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
+import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, OFFICIAL_MOTHER_IPV4, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
 const P_VL = () => atob('dmxlc3M=');
@@ -124,6 +124,50 @@ function utf8ToBase64(input: string): string {
   return btoa(bin);
 }
 
+function fnv1aHash(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function isFilteredPagesOrWorkersHost(host = ''): boolean {
+  const clean = (host || '').trim().toLowerCase().replace(/\.+$/, '');
+  return clean.endsWith('.pages.dev') || clean.endsWith('.workers.dev');
+}
+
+// Deterministic Mixed-Case SNI for *.pages.dev / *.workers.dev to bypass literal DPI SNI matching
+export function buildAntiFilterSni(host: string, seed = ''): string {
+  const clean = (host || '').trim();
+  if (!isFilteredPagesOrWorkersHost(clean)) return clean;
+  let state = fnv1aHash(`${clean.toLowerCase()}|${seed}`) || 0x9e3779b9;
+  let out = '';
+  let changed = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+      state = Math.imul(state ^ (i + 1), 16777619) >>> 0;
+      const upper = (state & 1) === 1;
+      const next = upper ? ch.toUpperCase() : ch.toLowerCase();
+      if (next !== ch) changed = true;
+      out += next;
+    } else {
+      out += ch;
+    }
+  }
+  if (!changed && out.length > 0) {
+    out = out[0].toUpperCase() + out.slice(1);
+  }
+  return out;
+}
+
+function pickMotherIpForSeed(seed: string): string {
+  const idx = fnv1aHash(seed || 'mili') % OFFICIAL_MOTHER_IPV4.length;
+  return OFFICIAL_MOTHER_IPV4[idx]?.host || '172.71.218.190';
+}
+
 interface ParsedEndpoint {
   host: string;
   port?: number;
@@ -149,7 +193,7 @@ function isIpEndpointHost(h: string): boolean {
 function parseEndpoints(
   raw: string,
   fallbackHost: string,
-  opts: { includeDomains?: boolean; includeIps?: boolean; includeBuiltin?: boolean; allowAnycast?: boolean } = {}
+  opts: { includeDomains?: boolean; includeIps?: boolean; includeBuiltin?: boolean; allowAnycast?: boolean; seed?: string } = {}
 ): ParsedEndpoint[] {
   const items = (raw || '')
     .split(/[\n,]+/)
@@ -160,7 +204,7 @@ function parseEndpoints(
 
   const pushUnique = (host: string, port?: number, label?: string) => {
     const key = `${host}:${port || ''}`;
-    if (!host || (!opts.allowAnycast && isCloudflareAnycastIp(host)) || seen.has(key)) return;
+    if (!host || (opts.allowAnycast === false && isCloudflareAnycastIp(host)) || seen.has(key)) return;
     seen.add(key);
     out.push({ host, port, label });
   };
@@ -205,9 +249,12 @@ function parseEndpoints(
     if (!isIp && !incDom) return false;
     return true;
   });
+  const safeFallback = isFilteredPagesOrWorkersHost(fallbackHost)
+    ? pickMotherIpForSeed(`${opts.seed || ''}|${fallbackHost}`)
+    : fallbackHost;
   if (filtered.length === 0) {
-    filtered.push({ host: fallbackHost, port: undefined, label: 'Direct' });
-  } else if (opts.includeBuiltin !== false && incDom && !filtered.some((e) => e.host === fallbackHost)) {
+    filtered.push({ host: safeFallback, port: undefined, label: isFilteredPagesOrWorkersHost(fallbackHost) ? 'CF-Mother' : 'Direct' });
+  } else if (opts.includeBuiltin !== false && incDom && !isFilteredPagesOrWorkersHost(fallbackHost) && !filtered.some((e) => e.host === fallbackHost)) {
     filtered.push({ host: fallbackHost, port: undefined, label: 'Direct' });
   }
   return filtered;
@@ -292,12 +339,35 @@ function buildNodePlan(
     if (!strictUserClean && !hasOnline && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
-  const endpoints = parseEndpoints(mergedRaw, host, {
+  const rawEndpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
     includeBuiltin: !strictUserClean && !hasOnline && (incIps || incDom),
-    allowAnycast: isManualZero || hasOnline
+    allowAnycast: true,
+    seed: user.uuid
   });
+  // Deterministic per-user FNV-1a rotation: rotate Mother/Anycast IPs and other endpoints separately, then interleave
+  // so every user always gets Cloudflare Mother IPs in their first slots without sharing the same starting IP
+  const endpoints = (!strictUserClean && rawEndpoints.length > 2)
+    ? (() => {
+        const mothers = rawEndpoints.filter((e) => isCloudflareAnycastIp(e.host));
+        const others = rawEndpoints.filter((e) => !isCloudflareAnycastIp(e.host));
+        const rotate = <T,>(arr: T[], salt: string): T[] => {
+          if (arr.length <= 1) return arr;
+          const off = fnv1aHash(`${user.uuid}|${host}|${salt}`) % arr.length;
+          return [...arr.slice(off), ...arr.slice(0, off)];
+        };
+        const rM = rotate(mothers, 'm');
+        const rO = rotate(others, 'o');
+        const mixed: ParsedEndpoint[] = [];
+        const max = Math.max(rM.length, rO.length);
+        for (let i = 0; i < max; i++) {
+          if (i < rM.length) mixed.push(rM[i]);
+          if (i < rO.length) mixed.push(rO[i]);
+        }
+        return mixed;
+      })()
+    : rawEndpoints;
   const ports = userPortsTrim
     ? parsePorts(userPortsTrim)
     : isManualZero
@@ -369,7 +439,7 @@ function buildNodePlan(
   const sanitizeLabel = (raw?: string, idx = 0): string => {
     const s = stripCjkText(raw || '');
     if (!s || SPAM_LABEL_RE.test(s)) return `N${idx + 1}`;
-    if (/^(CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
+    if (/^(CF-Mother-\d+|CF-Mother|CF-Whitelist-\d+|Edge-\d+|MiLi-\d+|VIP-\d+|N\d+|M\d+)$/i.test(s)) return s;
     const cleaned = s.replace(/[^a-zA-Z0-9\u0600-\u06FF _.-]/g, '').trim().slice(0, 20);
     return cleaned || `N${idx + 1}`;
   };
@@ -407,7 +477,8 @@ export function buildUserLinks(
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const alpnWs = resolveAlpnValue(extra.alpn, 'ws');
   const alpnXh = resolveAlpnValue(extra.alpn, 'xh');
-  const sniHost = (extra.sni || host).trim() || host;
+  const rawSniHost = (extra.sni || host).trim() || host;
+  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
   const activeDialMode = resolveDialMode(extra, host, defaultDialMode);
   const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
   const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
@@ -537,7 +608,8 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
   const tr = P_TR();
   const xh = P_XH();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
-  const sniHost = (extra.sni || host).trim() || host;
+  const rawSniHost = (extra.sni || host).trim() || host;
+  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
   const tcpFastOpen = extra.tcp_fast_open !== false;
@@ -735,7 +807,8 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const vl = P_VL();
   const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
-  const sniHost = (extra.sni || host).trim() || host;
+  const rawSniHost = (extra.sni || host).trim() || host;
+  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
   const alpnArr = resolveAlpnList(extra.alpn, 'ws');
   const alpnYaml = alpnArr ? `\n    alpn:\n${alpnArr.map((a) => `      - ${a}`).join('\n')}` : '';
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
@@ -891,7 +964,8 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
   const ssFull = P_SS_FULL();
   const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
-  const sniHost = (extra.sni || host).trim() || host;
+  const rawSniHost = (extra.sni || host).trim() || host;
+  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
   const alpnArr = resolveAlpnList(extra.alpn, 'ws');
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;

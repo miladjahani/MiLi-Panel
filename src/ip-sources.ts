@@ -86,8 +86,41 @@ export function isCloudflareAnycastIp(rawHost: string): boolean {
   return false;
 }
 
+// Curated Cloudflare Anycast Mother IPs (direct edge connectivity, zero DNS dependency, high stability on Iran ISPs)
+export const OFFICIAL_MOTHER_IPV4: Array<{ host: string; port?: number; label: string }> = [
+  { host: '172.71.218.190', port: 443, label: 'CF-Mother-1' },
+  { host: '162.158.228.87', port: 443, label: 'CF-Mother-2' },
+  { host: '162.158.189.134', port: 443, label: 'CF-Mother-3' },
+  { host: '162.158.26.63', port: 443, label: 'CF-Mother-4' },
+  { host: '162.158.25.86', port: 443, label: 'CF-Mother-5' },
+  { host: '162.158.29.216', port: 443, label: 'CF-Mother-6' },
+  { host: '162.158.218.160', port: 443, label: 'CF-Mother-7' },
+  { host: '162.158.227.214', port: 443, label: 'CF-Mother-8' },
+  { host: '172.69.118.198', port: 443, label: 'CF-Mother-9' },
+  { host: '172.69.119.150', port: 443, label: 'CF-Mother-10' },
+  { host: '104.16.131.1', port: 443, label: 'CF-Mother-11' },
+  { host: '104.17.0.1', port: 443, label: 'CF-Mother-12' },
+  { host: '104.18.0.1', port: 443, label: 'CF-Mother-13' },
+  { host: '104.19.0.1', port: 443, label: 'CF-Mother-14' },
+  { host: '104.20.0.1', port: 443, label: 'CF-Mother-15' },
+  { host: '104.21.0.1', port: 443, label: 'CF-Mother-16' },
+  { host: '104.22.0.1', port: 443, label: 'CF-Mother-17' },
+  { host: '104.24.0.1', port: 443, label: 'CF-Mother-18' },
+  { host: '104.25.0.1', port: 443, label: 'CF-Mother-19' },
+  { host: '104.26.0.1', port: 443, label: 'CF-Mother-20' },
+  { host: '104.27.0.1', port: 443, label: 'CF-Mother-21' },
+  { host: '172.64.0.1', port: 443, label: 'CF-Mother-22' },
+  { host: '172.65.0.1', port: 443, label: 'CF-Mother-23' },
+  { host: '172.66.0.1', port: 443, label: 'CF-Mother-24' },
+  { host: '172.67.0.1', port: 443, label: 'CF-Mother-25' },
+  { host: '162.159.0.1', port: 443, label: 'CF-Mother-26' },
+  { host: '188.114.96.1', port: 443, label: 'CF-Mother-27' },
+  { host: '188.114.97.1', port: 443, label: 'CF-Mother-28' }
+];
+
 export const BUILTIN_CLEAN_ENDPOINTS: Array<{ host: string; port?: number; label: string }> = [
-  ...CURATED_CLEAN_IPV4.filter((e) => !isCloudflareAnycastIp(e.host)),
+  ...OFFICIAL_MOTHER_IPV4,
+  ...CURATED_CLEAN_IPV4,
   ...VERIFIED_EDGE_DOMAINS
 ];
 
@@ -138,7 +171,7 @@ const MESH_COUNTRY_B64: Record<string, string[]> = {
 const MESH_GLOBAL_B64: Record<string, string> = {
   GLOBAL1: 'YnBiLnlvdXNlZi5pc2VnYXJvLmNvbQ==',
   GLOBAL2: 'UHJveHlJUC5DTUxpdXNzc3MubmV0',
-  GLOBAL3: 'cHJveHlpcC5meHhrLmRlZHluLmlv',
+  GLOBAL3: 'cHJveHlpcC51cy5meHhrLmRlZHluLmlv',
   CORE1: 'UHJveHlJUC5PcmFjbGUuQ01MaXVzc3NzLm5ldA==',
   CORE2: 'UHJveHlJUC5EaWdpdGFsT2NlYW4uQ01MaXVzc3NzLm5ldA==',
   CORE3: 'UHJveHlJUC5WdWx0ci5DTUxpdXNzc3MubmV0',
