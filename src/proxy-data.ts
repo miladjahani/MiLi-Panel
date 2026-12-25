@@ -428,114 +428,114 @@ export const CURATED_CLEAN_IPV4: Array<{ host: string; port: number; label: stri
     "label": "CF-Iran-4"
   },
   {
-    "host": "89.117.1.150",
+    "host": "104.16.123.96",
     "port": 443,
-    "label": "DE-1"
+    "label": "CF-Edge-1"
   },
   {
-    "host": "89.127.220.63",
+    "host": "104.17.25.14",
     "port": 443,
-    "label": "DE-2"
+    "label": "CF-Edge-2"
   },
   {
-    "host": "78.17.229.103",
+    "host": "104.18.12.229",
     "port": 443,
-    "label": "NL-1"
+    "label": "CF-Edge-3"
   },
   {
-    "host": "89.110.101.137",
+    "host": "104.18.42.163",
     "port": 443,
-    "label": "NL-2"
+    "label": "CF-Edge-4"
   },
   {
-    "host": "2.26.66.193",
+    "host": "104.19.222.79",
     "port": 443,
-    "label": "FI-1"
+    "label": "CF-Edge-5"
   },
   {
-    "host": "31.76.19.8",
+    "host": "104.20.157.5",
     "port": 443,
-    "label": "FI-2"
+    "label": "CF-Edge-6"
   },
   {
-    "host": "31.97.58.104",
+    "host": "104.21.71.249",
     "port": 443,
-    "label": "GB-1"
+    "label": "CF-Edge-7"
   },
   {
-    "host": "206.189.118.129",
+    "host": "104.22.10.228",
     "port": 443,
-    "label": "GB-2"
+    "label": "CF-Edge-8"
   },
   {
-    "host": "185.252.233.195",
+    "host": "104.24.10.1",
     "port": 443,
-    "label": "FR-1"
+    "label": "CF-Edge-9"
   },
   {
-    "host": "157.173.121.92",
+    "host": "104.26.4.60",
     "port": 443,
-    "label": "FR-2"
+    "label": "CF-Edge-10"
   },
   {
-    "host": "196.196.5.26",
+    "host": "104.26.13.140",
     "port": 443,
-    "label": "SE-1"
+    "label": "CF-Edge-11"
   },
   {
-    "host": "153.92.126.18",
+    "host": "104.27.194.1",
     "port": 443,
-    "label": "SE-2"
+    "label": "CF-Edge-12"
   },
   {
-    "host": "199.68.196.28",
+    "host": "172.64.145.93",
     "port": 443,
-    "label": "CH-1"
+    "label": "CF-Edge-13"
   },
   {
-    "host": "152.67.85.239",
+    "host": "172.64.146.66",
     "port": 443,
-    "label": "CH-2"
+    "label": "CF-Edge-14"
   },
   {
-    "host": "45.63.6.185",
+    "host": "172.66.140.62",
     "port": 443,
-    "label": "US-1"
+    "label": "CF-Edge-15"
   },
   {
-    "host": "217.28.130.23",
+    "host": "172.67.68.157",
     "port": 443,
-    "label": "US-2"
+    "label": "CF-Edge-16"
   },
   {
-    "host": "167.99.77.156",
+    "host": "172.67.75.194",
     "port": 443,
-    "label": "SG-1"
+    "label": "CF-Edge-17"
   },
   {
-    "host": "5.34.176.32",
+    "host": "172.67.172.155",
     "port": 443,
-    "label": "SG-2"
+    "label": "CF-Edge-18"
   },
   {
-    "host": "8.222.185.236",
+    "host": "162.159.130.234",
     "port": 443,
-    "label": "JP-1"
+    "label": "CF-Edge-19"
   },
   {
-    "host": "91.200.243.254",
+    "host": "162.159.135.234",
     "port": 443,
-    "label": "JP-2"
+    "label": "CF-Edge-20"
   },
   {
-    "host": "89.45.45.144",
+    "host": "188.114.96.15",
     "port": 443,
-    "label": "TR-1"
+    "label": "CF-Iran-5"
   },
   {
-    "host": "203.202.232.154",
+    "host": "188.114.97.25",
     "port": 443,
-    "label": "TR-2"
+    "label": "CF-Iran-6"
   }
 ];
 

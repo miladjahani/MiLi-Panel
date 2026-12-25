@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.9.6');
+  assert.equal(ovJson.version, '7.9.7');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1095,3 +1095,78 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(afterHtml.includes('MiLiOS') && !afterHtml.includes('All Systems Operational'), 'Panel must reopen dashboard after backup import, not health/camouflage page');
   console.log('[PASS] v7.9.5 Backup Import preserves active panel_path & reopens dashboard (never health/camouflage page)');
 }
+
+// 34. v7.9.7 Zero Red-Ping Subscription Purity (Clean CF Anycast IPs, Non-CF Alt-Port Guard & Canonical Workers.dev SNI)
+{
+  const qMulti = await worker.fetch(
+    new Request('https://web-portal-test.edge-r3oj4s.workers.dev/api/users/quick', {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset: 'multi' })
+    }),
+    env,
+    ctx
+  );
+  assert.equal(qMulti.status, 200, 'Quick multi preset failed');
+  const qMultiJson = await qMulti.json();
+  const subUrl = new URL(qMultiJson.sub_url);
+  const subRes = await worker.fetch(new Request(`https://web-portal-test.edge-r3oj4s.workers.dev${subUrl.pathname}`), env, ctx);
+  assert.equal(subRes.status, 200, 'Workers.dev multi subscription failed');
+  const subLines = Buffer.from((await subRes.text()).trim(), 'base64').toString('utf8').split(/\r?\n/).filter(Boolean);
+  assert.ok(subLines.length >= 48, 'Expected >=48 nodes in multi subscription, got ' + subLines.length);
+
+  const isCfV4 = (h) => {
+    const m = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+    if (!m) return false;
+    const [a, b, c] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    return (
+      (a === 104 && b >= 16 && b <= 31) ||
+      (a === 172 && b >= 64 && b <= 67) ||
+      (a === 162 && b === 159) ||
+      (a === 188 && b === 114 && c >= 96 && c <= 111)
+    );
+  };
+  const badNonCfDomains = new Set(['pyip.ygkkk.dpdns.org', 'speed.marisalnc.com', 'bestcf.top']);
+
+  for (const line of subLines) {
+    const u = new URL(line);
+    const host = u.hostname;
+    const sni = u.searchParams.get('sni') || '';
+    const alpn = u.searchParams.get('alpn') || '';
+    assert.equal(sni, 'web-portal-test.edge-r3oj4s.workers.dev', 'v7.9.7 workers.dev SNI must stay canonical lowercase, got: ' + sni);
+    assert.equal(alpn, 'http/1.1', 'v7.9.7 ALPN must stay http/1.1, got: ' + alpn);
+    assert.ok(!badNonCfDomains.has(host.toLowerCase()), 'Dead/non-CF domain leaked into subscription: ' + host);
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      assert.ok(isCfV4(host), 'Non-CF or CF-Egress IP leaked into default clean subscription: ' + host);
+    }
+  }
+
+  // Also verify manual non-CF IP is pinned to port 443 and never assigned CF alt-ports (2053/2083/2087/2096/8443)
+  const manualNonCf = await worker.fetch(
+    new Request('https://web-portal-test.edge-r3oj4s.workers.dev/api/users', {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'noncf-pin-test',
+        protocol: 'vless',
+        clean_ips: '45.63.6.185',
+        ports: '443,2053,2083,2087,2096,8443',
+        proxy_country: 'DE'
+      })
+    }),
+    env,
+    ctx
+  );
+  assert.equal(manualNonCf.status, 200);
+  const manualSubRes = await worker.fetch(new Request('https://web-portal-test.edge-r3oj4s.workers.dev/sub/noncf-pin-test'), env, ctx);
+  const manualLines = Buffer.from((await manualSubRes.text()).trim(), 'base64').toString('utf8').split(/\r?\n/).filter(Boolean);
+  assert.ok(manualLines.length > 0);
+  for (const l of manualLines) {
+    const u = new URL(l);
+    if (u.hostname === '45.63.6.185') {
+      assert.equal(u.port || '443', '443', 'Manual non-CF IP must stay pinned on port 443, got :' + u.port);
+    }
+  }
+  console.log('[PASS] v7.9.7 Zero Red-Ping Subscription Purity (100% CF Anycast IPs, Non-CF Alt-Port Guard & Canonical Workers.dev SNI) verified');
+}
+

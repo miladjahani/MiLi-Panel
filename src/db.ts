@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   panel_path: '/mili',
   sub_path: '/sub',
   default_proxy_country: 'AUTO',
-  default_clean_ips: [...CURATED_CLEAN_IPV4.filter((x) => !isCloudflareAnycastIp(x.host)).slice(0, 6).map((x) => `${x.host}:${x.port}`), 'cloudflare.182682.xyz', 'cf.090227.xyz', 'www.speedtest.net'].join('\n'),
+  default_clean_ips: [...CURATED_CLEAN_IPV4.filter((x) => isCloudflareAnycastIp(x.host)).slice(0, 8).map((x) => `${x.host}:${x.port}`), 'cloudflare.182682.xyz', 'cf.090227.xyz', 'www.speedtest.net'].join('\n'),
   fragment_length: '10-20',
   fragment_interval: '10-20',
   fragment_packets: 'tlshello',

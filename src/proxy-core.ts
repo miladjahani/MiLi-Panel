@@ -72,7 +72,8 @@ const CF_PROXIED_HOSTS = [
   'anthropic.com', 'claude.ai', 'claude.com', 'api.anthropic.com', 'discord.com', 'discordapp.com',
   'perplexity.ai', 'cursor.sh', 'cursor.com', 'midjourney.com',
   'grok.com', 'x.ai', 'npmjs.org', 'gitlab.com', 'canva.com',
-  'binance.com', 'coinbase.com', 'tradingview.com', 'speedtest.net'
+  'binance.com', 'coinbase.com', 'tradingview.com', 'speedtest.net',
+  'cp.cloudflare.com', 'cloudflare.com'
 ];
 
 function isCfProxiedHost(host: string): boolean {

@@ -148,9 +148,11 @@ export function isFilteredPagesOrWorkersHost(host = ''): boolean {
   return clean.endsWith('.pages.dev') || clean.endsWith('.workers.dev');
 }
 
-// Deterministic Mixed-Case SNI for *.pages.dev / *.workers.dev to bypass literal DPI SNI matching
-export function buildAntiFilterSni(host: string, seed = ''): string {
+// Deterministic Mixed-Case SNI (applied automatically on *.pages.dev; canonical lowercase kept on *.workers.dev for maximum client TLS/ping stability)
+export function buildAntiFilterSni(host: string, seed = '', forceMixed = false): string {
   const clean = (host || '').trim();
+  const low = clean.toLowerCase().replace(/\.+$/, '');
+  if (!forceMixed && !low.endsWith('.pages.dev')) return clean;
   if (!isFilteredPagesOrWorkersHost(clean)) return clean;
   let state = fnv1aHash(`${clean.toLowerCase()}|${seed}`) || 0x9e3779b9;
   let out = '';
@@ -175,7 +177,7 @@ export function buildAntiFilterSni(host: string, seed = ''): string {
 
 function pickMotherIpForSeed(seed: string): string {
   const idx = fnv1aHash(seed || 'mili') % OFFICIAL_MOTHER_IPV4.length;
-  return OFFICIAL_MOTHER_IPV4[idx]?.host || '172.71.218.190';
+  return OFFICIAL_MOTHER_IPV4[idx]?.host || '104.16.132.229';
 }
 
 interface ParsedEndpoint {
@@ -400,9 +402,11 @@ function buildNodePlan(
     ? [443]
     : parsePorts(settings.default_ports || '443,2053,2083,8443,80,2086,2095');
   const pickNodePort = (ep: ParsedEndpoint, idx: number): number => {
-    // Only pin ep.port when an endpoint explicitly specifies a non-443 port (e.g. ip:2053).
-    // Default :443 endpoints rotate evenly across all configured TLS & Non-TLS ports.
+    // Pin explicit non-443 ports, and NEVER assign CF alternate ports (2053/2083/2087/2096/8443) to non-Cloudflare IPs
     if (ep.port && ep.port !== 443) return ep.port;
+    if (isIpEndpointHost(ep.host) && !isCloudflareAnycastIp(ep.host) && !ep.host.startsWith('[')) {
+      return ep.port || 443;
+    }
     return ports[idx % ports.length] || 443;
   };
   let countries = resolveUserCountries(user.proxy_country);

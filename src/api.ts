@@ -80,7 +80,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     protocol: 'both',
     country: 'MULTI:DE,NL,FI',
     ports: '443,2053,2083,8443',
-    fragment_enabled: 0,
+    fragment_enabled: 1,
     extra_cfg: { fp: 'firefox', alpn: 'http/1.1', ws_path: '/?ed=2048', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پلیسمنت هوشمند + فرگمنت'
   },
@@ -450,7 +450,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.9.6',
+      version: '7.9.7',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -1210,7 +1210,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.9.6';
+    const current = '7.9.7';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

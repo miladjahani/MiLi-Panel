@@ -49,12 +49,12 @@ export const LIVE_REPO_SOURCES = {
 
 // DoH-verified high-speed Cloudflare edge domains + user's dual-scanner verified clean IPv4s
 const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string }> = [
-  { host: 'pyip.ygkkk.dpdns.org', port: 443, label: 'Edge-1' },
-  { host: 'cloudflare.182682.xyz', port: 443, label: 'Edge-2' },
-  { host: 'cf.090227.xyz', port: 443, label: 'Edge-3' },
-  { host: 'cf.877774.xyz', port: 443, label: 'Edge-4' },
-  { host: 'skk.moe', port: 443, label: 'Edge-5' },
-  { host: 'saas.sin.fan', port: 443, label: 'Edge-6' },
+  { host: 'cloudflare.182682.xyz', port: 443, label: 'Edge-1' },
+  { host: 'cf.090227.xyz', port: 443, label: 'Edge-2' },
+  { host: 'cf.877774.xyz', port: 443, label: 'Edge-3' },
+  { host: 'skk.moe', port: 443, label: 'Edge-4' },
+  { host: 'saas.sin.fan', port: 443, label: 'Edge-5' },
+  { host: 'www.visa.com', port: 443, label: 'Edge-6' },
   { host: 'www.visa.com.sg', port: 443, label: 'Edge-7' },
   { host: 'www.visa.com.tw', port: 443, label: 'Edge-8' },
   { host: 'www.visakorea.com', port: 443, label: 'Edge-9' },
@@ -63,11 +63,11 @@ const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string 
   { host: 'japan.com', port: 443, label: 'Edge-12' },
   { host: 'singapore.com', port: 443, label: 'Edge-13' },
   { host: 'cf.vvhan.com', port: 443, label: 'Edge-14' },
-  { host: 'speed.marisalnc.com', port: 443, label: 'Edge-15' },
+  { host: 'cdnjs.cloudflare.com', port: 443, label: 'Edge-15' },
   { host: 'www.speedtest.net', port: 443, label: 'Edge-16' },
   { host: 'icook.hk', port: 443, label: 'Edge-17' },
   { host: 'time.is', port: 443, label: 'Edge-18' },
-  { host: 'bestcf.top', port: 443, label: 'Edge-19' },
+  { host: 'www.udemy.com', port: 443, label: 'Edge-19' },
   { host: 'cf.0sm.com', port: 443, label: 'Edge-20' }
 ];
 
@@ -98,16 +98,16 @@ export function isCloudflareAnycastIp(rawHost: string): boolean {
 
 // Curated Cloudflare Anycast Mother IPs (direct edge connectivity, zero DNS dependency, high stability on Iran ISPs)
 export const OFFICIAL_MOTHER_IPV4: Array<{ host: string; port?: number; label: string }> = [
-  { host: '172.71.218.190', port: 443, label: 'CF-Mother-1' },
-  { host: '162.158.228.87', port: 443, label: 'CF-Mother-2' },
-  { host: '162.158.189.134', port: 443, label: 'CF-Mother-3' },
-  { host: '162.158.26.63', port: 443, label: 'CF-Mother-4' },
-  { host: '162.158.25.86', port: 443, label: 'CF-Mother-5' },
-  { host: '162.158.29.216', port: 443, label: 'CF-Mother-6' },
-  { host: '162.158.218.160', port: 443, label: 'CF-Mother-7' },
-  { host: '162.158.227.214', port: 443, label: 'CF-Mother-8' },
-  { host: '172.69.118.198', port: 443, label: 'CF-Mother-9' },
-  { host: '172.69.119.150', port: 443, label: 'CF-Mother-10' },
+  { host: '104.16.132.229', port: 443, label: 'CF-Mother-1' },
+  { host: '104.17.147.22', port: 443, label: 'CF-Mother-2' },
+  { host: '104.18.14.19', port: 443, label: 'CF-Mother-3' },
+  { host: '104.18.42.175', port: 443, label: 'CF-Mother-4' },
+  { host: '104.21.89.181', port: 443, label: 'CF-Mother-5' },
+  { host: '104.26.12.54', port: 443, label: 'CF-Mother-6' },
+  { host: '172.64.144.250', port: 443, label: 'CF-Mother-7' },
+  { host: '172.67.174.37', port: 443, label: 'CF-Mother-8' },
+  { host: '162.159.130.234', port: 443, label: 'CF-Mother-9' },
+  { host: '188.114.96.10', port: 443, label: 'CF-Mother-10' },
   { host: '104.16.131.1', port: 443, label: 'CF-Mother-11' },
   { host: '104.17.0.1', port: 443, label: 'CF-Mother-12' },
   { host: '104.18.0.1', port: 443, label: 'CF-Mother-13' },
