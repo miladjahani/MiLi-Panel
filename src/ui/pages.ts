@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.7 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.8.8 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.7</span>
+          <span class="brand-name">MiLiOS v7.8.8</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.7 | Edge Panel</title>
+<title>MiLiOS v7.8.8 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.7 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.8.8 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.7 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.8 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.7</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.8</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1096,7 +1096,7 @@ ${AI_TRAP_HTML_HEAD}
             <div style="font-size:12.5px;font-weight:600">فیلتر محتوای بزرگسالان + SafeSearch</div>
             <div style="font-size:11px;color:var(--muted)">مسدودسازی سایت‌های غیراخلاقی، DNS خانواده و فعال‌سازی SafeSearch در گوگل، یوتیوب و بینگ</div>
           </div>
-          <button type="button" class="m3-sw" id="swBlockPorn" onclick="toggleSwitch('swBlockPorn')"></button>
+          <button type="button" class="m3-sw" id="swBlockPorn" onclick="syncRouteSwitch('swBlockPorn','swRtBlockPorn')"></button>
         </div>
         <div class="stealth-card" id="sanctionCard">
           <div class="stealth-head">
@@ -1127,7 +1127,7 @@ ${AI_TRAP_HTML_HEAD}
                 <div style="font-size:12px;font-weight:600" data-i18n="bypass_ir_title">بایپس سایت‌های ایرانی (Direct IR)</div>
                 <div style="font-size:10.5px;color:var(--muted)" data-i18n="bypass_ir_desc">سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی</div>
               </div>
-              <button type="button" class="m3-sw on" id="swBypassIr" onclick="toggleSwitch('swBypassIr')"></button>
+              <button type="button" class="m3-sw on" id="swBypassIr" onclick="syncRouteSwitch('swBypassIr','swRtBypassIr')"></button>
             </div>
           </div>
         </div>
@@ -1264,6 +1264,88 @@ ${AI_TRAP_HTML_HEAD}
           </div>
           <button type="button" class="m3-sw" id="swMetaEch" onclick="toggleSwitch('swMetaEch')"></button>
         </div>
+
+        <div class="stealth-card" id="routingRulesCard" style="margin-top:8px">
+          <div class="stealth-head">
+            <div class="stealth-title">
+              <span class="stealth-ico">${SVG.shield}</span>
+              <span>قوانین مسیریابی پیشرفته (به تفکیک)</span>
+              <span class="stealth-tag">Routing</span>
+            </div>
+          </div>
+          <div class="stealth-body on" style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">بایپس ایران (دامنه .ir و GeoIP ایران)</div>
+                <div style="font-size:10.5px;color:var(--muted)">عبور مستقیم سایت‌ها، بانک‌ها و اپ‌های داخلی ایران بدون مصرف پروکسی</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtBypassIr" onclick="syncRouteSwitch('swRtBypassIr','swBypassIr')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">عبور مستقیم شبکه محلی (LAN / Private)</div>
+                <div style="font-size:10.5px;color:var(--muted)">اتصال مستقیم به مودم، روتر و دستگاه‌های شبکه داخلی</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtBypassLan" onclick="toggleSwitch('swRtBypassLan')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">مسدودسازی QUIC (UDP 443)</div>
+                <div style="font-size:10.5px;color:var(--muted)">جلوگیری از نشت UDP و افزایش پایداری در یوتیوب و مرورگرها</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtBlockQuic" onclick="toggleSwitch('swRtBlockQuic')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">مسدودسازی نشت WebRTC / STUN</div>
+                <div style="font-size:10.5px;color:var(--muted)">بستن پورت‌های STUN برای جلوگیری از لو رفتن آی‌پی واقعی</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtBlockWebrtc" onclick="toggleSwitch('swRtBlockWebrtc')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">مسدودسازی فیشینگ و بدافزار (Malware)</div>
+                <div style="font-size:10.5px;color:var(--muted)">مسدودسازی دامنه‌های آلوده و فیشینگ در هسته Xray</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtBlockMalware" onclick="toggleSwitch('swRtBlockMalware')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">شنود هوشمند دامنه (Domain Sniffer)</div>
+                <div style="font-size:10.5px;color:var(--muted)">تشخیص دقیق دامنه واقعی روی HTTP/TLS/QUIC برای اعمال درست قوانین</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtSniffer" onclick="toggleSwitch('swRtSniffer')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">هدایت اجباری هوش مصنوعی و تحریمی از پروکسی</div>
+                <div style="font-size:10.5px;color:var(--muted)">اجبار عبور Gemini، ChatGPT، Claude و سرویس‌های تحریمی از نود خارجی</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtForceAi" onclick="toggleSwitch('swRtForceAi')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">فیلتر محتوای بزرگسالان + SafeSearch</div>
+                <div style="font-size:10.5px;color:var(--muted)">مسدودسازی سایت‌های غیراخلاقی، DNS خانواده و SafeSearch گوگل و یوتیوب</div>
+              </div>
+              <button type="button" class="m3-sw" id="swRtBlockPorn" onclick="syncRouteSwitch('swRtBlockPorn','swBlockPorn')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">حذف خودکار آی‌پی‌های مرده از ساب کاربر</div>
+                <div style="font-size:10.5px;color:var(--muted)">پاکسازی خودکار آی‌پی‌های ازکارافتاده با پشتیبانی آی‌پی مادر</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtAutoPrune" onclick="toggleSwitch('swRtAutoPrune')"></button>
+            </div>
+            <div class="sw-row" style="margin:0;padding:6px 9px">
+              <div>
+                <div style="font-size:12px;font-weight:600">جایگزینی خودکار پروکسی خراب کاربر</div>
+                <div style="font-size:10.5px;color:var(--muted)">تعویض خودکار پروکسی/زنجیره خراب با نود زنده در پس‌زمینه</div>
+              </div>
+              <button type="button" class="m3-sw on" id="swRtAutoHeal" onclick="toggleSwitch('swRtAutoHeal')"></button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1388,7 +1470,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.7</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.8</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -2037,7 +2119,7 @@ async function loadAll(){
     if (healSw) healSw.classList.toggle('on', healOn);
     refreshDeadBadge();
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.7 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.8.8 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2117,6 +2199,12 @@ function switchUserTab(tab){
 }
 function genRandomUuid(){
   if (crypto.randomUUID) document.getElementById('uUuidField').value = crypto.randomUUID();
+}
+function syncRouteSwitch(srcId, mirrorId){
+  toggleSwitch(srcId);
+  const src = document.getElementById(srcId);
+  const mir = document.getElementById(mirrorId);
+  if (src && mir) mir.classList.toggle('on', src.classList.contains('on'));
 }
 function toggleSwitch(swId, boxId, force){
   const sw = document.getElementById(swId);
@@ -2496,7 +2584,17 @@ function openUserModal(uuid, ev){
   setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
   document.getElementById('uCustomDns').value = extra.custom_dns || '';
   document.getElementById('uCustomDnsWrap').style.display = (extra.dns_preset === 'custom') ? '' : 'none';
-  toggleSwitch('swBypassIr', null, u ? extra.bypass_ir !== false : false);
+  toggleSwitch('swBypassIr', null, u ? extra.bypass_ir !== false : true);
+  toggleSwitch('swRtBypassIr', null, u ? extra.bypass_ir !== false : true);
+  toggleSwitch('swRtBypassLan', null, u ? extra.route_bypass_lan !== false : true);
+  toggleSwitch('swRtBlockQuic', null, u ? extra.route_block_quic !== false : true);
+  toggleSwitch('swRtBlockWebrtc', null, u ? extra.route_block_webrtc !== false : true);
+  toggleSwitch('swRtBlockMalware', null, u ? extra.route_block_malware !== false : true);
+  toggleSwitch('swRtSniffer', null, u ? extra.route_sniffer !== false : true);
+  toggleSwitch('swRtForceAi', null, u ? extra.route_force_ai !== false : true);
+  toggleSwitch('swRtBlockPorn', null, u ? extra.block_porn === true : false);
+  toggleSwitch('swRtAutoPrune', null, u ? extra.auto_prune_dead !== false : true);
+  toggleSwitch('swRtAutoHeal', null, u ? extra.auto_heal_proxy !== false : true);
   setDD('uChainMode', extra.proxy_chain_mode || 'off');
   document.getElementById('uProxyChain').value = extra.proxy_chain || '';
   document.getElementById('uNodeCount').value = extra.node_count || 0;
@@ -2549,7 +2647,15 @@ async function saveUser(){
     fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
     sticky_ip: document.getElementById('swStickyIp').classList.contains('on'),
     adblock_enabled: document.getElementById('swAdBlock').classList.contains('on'),
-    block_porn: document.getElementById('swBlockPorn').classList.contains('on'),
+    block_porn: document.getElementById('swRtBlockPorn').classList.contains('on'),
+    route_bypass_lan: document.getElementById('swRtBypassLan').classList.contains('on'),
+    route_block_quic: document.getElementById('swRtBlockQuic').classList.contains('on'),
+    route_block_webrtc: document.getElementById('swRtBlockWebrtc').classList.contains('on'),
+    route_block_malware: document.getElementById('swRtBlockMalware').classList.contains('on'),
+    route_sniffer: document.getElementById('swRtSniffer').classList.contains('on'),
+    route_force_ai: document.getElementById('swRtForceAi').classList.contains('on'),
+    auto_prune_dead: document.getElementById('swRtAutoPrune').classList.contains('on'),
+    auto_heal_proxy: document.getElementById('swRtAutoHeal').classList.contains('on'),
     yt_adfree_exit: document.getElementById('swAdBlock').classList.contains('on'),
     nat64_enabled: document.getElementById('swNat64').classList.contains('on'),
     ech_domain: document.getElementById('uEchDom').value.trim(),
@@ -2961,7 +3067,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.7';
+  const cur = r.current || '7.8.8';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

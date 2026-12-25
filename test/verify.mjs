@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.7');
+  assert.equal(ovJson.version, '7.8.8');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -926,4 +926,58 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(famSb.dns.servers.some((s) => String(s.address).includes('family.adguard-dns.com')), 'v7.8.7 Sing-Box must use Family DoH');
 
   console.log('[PASS] v7.8.7 Enhanced Routing (Clash Sniffer, GEOIP,LAN, Sing-Box geoip-ir.srs) & Family/Adult Filter + SafeSearch verified');
+}
+
+// v7.8.8 Per-User Individual Routing Rule Toggles in Advanced Tab (Xray + Clash + Sing-Box + Dashboard UI)
+{
+  const dashHtml8 = await (await worker.fetch(new Request('https://mili.example.com/mili', {
+    headers: { Cookie: cookieHeader }
+  }), env, ctx)).text();
+  for (const swId of ['swRtBypassIr', 'swRtBypassLan', 'swRtBlockQuic', 'swRtBlockWebrtc', 'swRtBlockMalware', 'swRtSniffer', 'swRtForceAi', 'swRtBlockPorn', 'swRtAutoPrune', 'swRtAutoHeal']) {
+    assert.ok(dashHtml8.includes(`id="${swId}"`), `v7.8.8 dashboard Advanced tab missing routing switch ${swId}`);
+  }
+
+  const offUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'v788_routes_off',
+      protocol: 'vless',
+      ports: '443',
+      clean_ips: '141.101.90.40',
+      extra_cfg: JSON.stringify({
+        manual_zero: true,
+        bypass_ir: false,
+        route_bypass_lan: false,
+        route_block_quic: false,
+        route_block_webrtc: false,
+        route_block_malware: false,
+        route_sniffer: false,
+        route_force_ai: false,
+        block_porn: false
+      })
+    })
+  }), env, ctx)).json()).user;
+
+  const offClash = await (await worker.fetch(new Request(`https://mili.example.com/sub/${offUser.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(!offClash.includes('sniffer:'), 'v7.8.8 Clash must omit sniffer when route_sniffer=false');
+  assert.ok(!offClash.includes('GEOIP,LAN,DIRECT'), 'v7.8.8 Clash must omit GEOIP,LAN when route_bypass_lan=false');
+  assert.ok(!offClash.includes('GEOIP,IR,DIRECT'), 'v7.8.8 Clash must omit GEOIP,IR when bypass_ir=false');
+  assert.ok(!offClash.includes('(DST-PORT,443)),REJECT'), 'v7.8.8 Clash must omit QUIC block when route_block_quic=false');
+  assert.ok(!offClash.includes('(DST-PORT,3478)),REJECT'), 'v7.8.8 Clash must omit WebRTC block when route_block_webrtc=false');
+  assert.ok(!offClash.includes('DOMAIN-KEYWORD,gemini'), 'v7.8.8 Clash must omit AI force-proxy when route_force_ai=false');
+
+  const offXray = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${offUser.uuid}?format=xray`), env, ctx)).text());
+  const xRulesStr = JSON.stringify(offXray[0].routing.rules);
+  assert.ok(!xRulesStr.includes('geosite:malware'), 'v7.8.8 Xray must omit malware block when route_block_malware=false');
+  assert.ok(!xRulesStr.includes('geoip:private'), 'v7.8.8 Xray must omit private LAN bypass when route_bypass_lan=false');
+  assert.ok(!xRulesStr.includes('"port":"443"'), 'v7.8.8 Xray must omit UDP 443 QUIC block when route_block_quic=false');
+
+  const offSb = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${offUser.uuid}?format=singbox`), env, ctx)).text());
+  const sbRulesStr = JSON.stringify(offSb.route.rules);
+  assert.ok(!sbRulesStr.includes('"protocol":"quic"'), 'v7.8.8 Sing-Box must omit QUIC block when route_block_quic=false');
+  assert.ok(!sbRulesStr.includes('ip_is_private'), 'v7.8.8 Sing-Box must omit private LAN bypass when route_bypass_lan=false');
+  assert.ok(!sbRulesStr.includes('mili-geoip-ir'), 'v7.8.8 Sing-Box must omit geoip-ir when bypass_ir=false');
+
+  console.log('[PASS] v7.8.8 Per-User Individual Routing Rule Toggles (UI + Xray + Clash + Sing-Box) verified');
 }

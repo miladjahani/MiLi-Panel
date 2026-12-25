@@ -77,6 +77,12 @@ export interface UserExtraConfig {
   manual_zero?: boolean;
   auto_prune_dead?: boolean;
   auto_heal_proxy?: boolean;
+  route_bypass_lan?: boolean;
+  route_block_quic?: boolean;
+  route_block_webrtc?: boolean;
+  route_block_malware?: boolean;
+  route_sniffer?: boolean;
+  route_force_ai?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -639,6 +645,11 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
 
   const adblockEnabled = extra.adblock_enabled === true;
   const blockPorn = extra.block_porn === true;
+  const rtBypassLan = extra.route_bypass_lan !== false;
+  const rtBlockQuic = extra.route_block_quic !== false;
+  const rtBlockWebrtc = extra.route_block_webrtc !== false;
+  const rtBlockMalware = extra.route_block_malware !== false;
+  const rtForceAi = extra.route_force_ai !== false;
   const baseXrayDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
     ? dnsPreset.doh
     : 'https://cloudflare-dns.com/dns-query';
@@ -755,18 +766,22 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
 
     const rules: Record<string, unknown>[] = [
       { type: 'field', inboundTag: ['socks'], port: '53', outboundTag: 'dns-out' },
-      { type: 'field', network: 'udp', port: '443', outboundTag: 'block' },
-      { type: 'field', network: 'udp', port: '3478-3479,5349-5350,19302-19309', outboundTag: 'block' },
-      { type: 'field', domain: ['geosite:phishing', 'geosite:malware'], outboundTag: 'block' },
+      ...(rtBlockQuic ? [{ type: 'field', network: 'udp', port: '443', outboundTag: 'block' }] : []),
+      ...(rtBlockWebrtc ? [{ type: 'field', network: 'udp', port: '3478-3479,5349-5350,19302-19309', outboundTag: 'block' }] : []),
+      ...(rtBlockMalware ? [{ type: 'field', domain: ['geosite:phishing', 'geosite:malware'], outboundTag: 'block' }] : []),
       ...(adblockEnabled
         ? [{ type: 'field', domain: ['geosite:category-ads-all', ...ADBLOCK_ALL_DOMAINS.map((d) => `domain:${d}`), ...ADBLOCK_KEYWORDS], outboundTag: 'block' }]
         : []),
       ...(blockPorn
         ? [{ type: 'field', domain: ['geosite:category-porn', ...ADULT_BLOCK_DOMAINS.map((d) => `domain:${d}`)], outboundTag: 'block' }]
         : []),
-      { type: 'field', domain: ['geosite:google', ...SANCTIONED_DOMAINS.map((d) => `domain:${d}`)], outboundTag: 'proxy' },
-      { type: 'field', ip: ['geoip:private'], outboundTag: 'direct' },
-      { type: 'field', domain: ['geosite:private'], outboundTag: 'direct' }
+      ...(rtForceAi ? [{ type: 'field', domain: ['geosite:google', ...SANCTIONED_DOMAINS.map((d) => `domain:${d}`)], outboundTag: 'proxy' }] : []),
+      ...(rtBypassLan
+        ? [
+            { type: 'field', ip: ['geoip:private'], outboundTag: 'direct' },
+            { type: 'field', domain: ['geosite:private'], outboundTag: 'direct' }
+          ]
+        : [])
     ];
     if (bypassIr) {
       rules.push(
@@ -784,8 +799,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
         tag: 'dns-module',
         queryStrategy: 'UseIPv4',
         hosts: {
-          'geosite:phishing': '127.0.0.1',
-          'geosite:malware': '127.0.0.1',
+          ...(rtBlockMalware ? { 'geosite:phishing': '127.0.0.1', 'geosite:malware': '127.0.0.1' } : {}),
           ...(adblockEnabled ? { 'geosite:category-ads-all': '127.0.0.1' } : {}),
           ...(blockPorn ? { 'geosite:category-porn': '127.0.0.1', 'www.google.com': 'forcesafesearch.google.com', 'www.bing.com': 'strict.bing.com', 'duckduckgo.com': 'safe.duckduckgo.com', 'www.youtube.com': 'restrict.youtube.com' } : {}),
           'cloudflare-dns.com': ['104.16.248.249', '104.16.249.249'],
@@ -840,6 +854,11 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const bypassIr = extra.bypass_ir !== false;
   const adblockEnabled = extra.adblock_enabled === true;
   const blockPorn = extra.block_porn === true;
+  const rtBypassLan = extra.route_bypass_lan !== false;
+  const rtBlockQuic = extra.route_block_quic !== false;
+  const rtBlockWebrtc = extra.route_block_webrtc !== false;
+  const rtClashSniffer = extra.route_sniffer !== false;
+  const rtForceAi = extra.route_force_ai !== false;
   const tfoOn = extra.tcp_fast_open !== false;
   const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
   const useMetaEch = user.ech_enabled === 1 || extra.meta_ech_template === true;
@@ -932,6 +951,16 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const pornRulesYaml = blockPorn
     ? `${ADULT_BLOCK_DOMAINS.map((d) => `  - DOMAIN-SUFFIX,${d},REJECT`).join('\n')}\n`
     : '';
+  const clashSnifferYaml = rtClashSniffer
+    ? `sniffer:\n  enable: true\n  force-dns-mapping: true\n  parse-pure-ip: true\n  override-destination: true\n  sniff:\n    HTTP:\n      ports: [80, 8080-8880]\n    TLS:\n      ports: [443]\n    QUIC:\n      ports: [443]\n`
+    : '';
+  const clashQuicYaml = rtBlockQuic ? `  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT\n` : '';
+  const clashWebrtcYaml = rtBlockWebrtc
+    ? `  - AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT\n  - AND,((NETWORK,UDP),(DST-PORT,3479)),REJECT\n  - AND,((NETWORK,UDP),(DST-PORT,5349)),REJECT\n  - AND,((NETWORK,UDP),(DST-PORT,5350)),REJECT\n  - AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT\n`
+    : '';
+  const clashLanHeadYaml = rtBypassLan ? `  - GEOIP,LAN,DIRECT\n` : '';
+  const clashLanTailYaml = rtBypassLan ? `  - GEOIP,PRIVATE,DIRECT,no-resolve\n` : '';
+  const clashSanctionYaml = rtForceAi ? `${sanctionRules}\n` : '';
 
   return `port: 7890
 socks-port: 7891
@@ -941,19 +970,7 @@ log-level: warning
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 15
-sniffer:
-  enable: true
-  force-dns-mapping: true
-  parse-pure-ip: true
-  override-destination: true
-  sniff:
-    HTTP:
-      ports: [80, 8080-8880]
-    TLS:
-      ports: [443]
-    QUIC:
-      ports: [443]
-dns:
+${clashSnifferYaml}dns:
   enable: true
   ipv6: false
   enhanced-mode: fake-ip
@@ -992,16 +1009,7 @@ ${nameList}
       - "${SUB_PROFILE_NAME} Auto"
 ${nameList}
 ${adblockProviderYaml}rules:
-  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,3479)),REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,5349)),REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,5350)),REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT
-  - GEOIP,LAN,DIRECT
-${adblockRulesYaml}${pornRulesYaml}${sanctionRules}
-${irRules}  - GEOIP,PRIVATE,DIRECT,no-resolve
-  - MATCH,${SUB_PROFILE_NAME}
+${clashQuicYaml}${clashWebrtcYaml}${clashLanHeadYaml}${adblockRulesYaml}${pornRulesYaml}${clashSanctionYaml}${irRules}${clashLanTailYaml}  - MATCH,${SUB_PROFILE_NAME}
 `;
 }
 
@@ -1075,6 +1083,10 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
 
   const adblockEnabled = extra.adblock_enabled === true;
   const blockPorn = extra.block_porn === true;
+  const rtBypassLan = extra.route_bypass_lan !== false;
+  const rtBlockQuic = extra.route_block_quic !== false;
+  const rtBlockWebrtc = extra.route_block_webrtc !== false;
+  const rtForceAi = extra.route_force_ai !== false;
   const baseRemoteDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
     ? dnsPreset.doh
     : 'https://cloudflare-dns.com/dns-query';
@@ -1085,10 +1097,14 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
     ? '178.22.122.100'
     : '1.1.1.1';
 
+  const sbUdpBlockPorts: number[] = [
+    ...(rtBlockQuic ? [443] : []),
+    ...(rtBlockWebrtc ? [3478, 3479, 5349, 5350, 19302] : [])
+  ];
   const routeRules: Record<string, unknown>[] = [
     { protocol: 'dns', outbound: 'dns-out' },
-    { protocol: 'quic', outbound: 'block' },
-    { network: 'udp', port: [443, 3478, 3479, 5349, 5350, 19302], outbound: 'block' },
+    ...(rtBlockQuic ? [{ protocol: 'quic', outbound: 'block' }] : []),
+    ...(sbUdpBlockPorts.length > 0 ? [{ network: 'udp', port: sbUdpBlockPorts, outbound: 'block' }] : []),
     ...(adblockEnabled
       ? [
           { rule_set: ADBLOCK_SINGBOX_RULESETS.map((r) => r.tag), outbound: 'block' },
@@ -1101,9 +1117,13 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
           { domain_suffix: [...ADULT_BLOCK_DOMAINS], outbound: 'block' }
         ]
       : []),
-    { domain_suffix: SANCTIONED_DOMAINS, outbound: SUB_PROFILE_NAME },
-    { domain_keyword: ['gemini', 'alkalimakersuite', 'proactivebackend'], outbound: SUB_PROFILE_NAME },
-    { ip_is_private: true, outbound: 'direct' }
+    ...(rtForceAi
+      ? [
+          { domain_suffix: SANCTIONED_DOMAINS, outbound: SUB_PROFILE_NAME },
+          { domain_keyword: ['gemini', 'alkalimakersuite', 'proactivebackend'], outbound: SUB_PROFILE_NAME }
+        ]
+      : []),
+    ...(rtBypassLan ? [{ ip_is_private: true, outbound: 'direct' }] : [])
   ];
   if (bypassIr) {
     routeRules.push(
