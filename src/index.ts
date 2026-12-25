@@ -152,6 +152,15 @@ export default {
         return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
       }
 
+      const resolvePublicOrigin = (): string => {
+        const raw = (request.headers.get('x-edge-origin') || '').trim();
+        if (/^https:\/\/[a-z0-9][a-z0-9.-]{1,250}(?::\d{1,5})?$/i.test(raw)) {
+          return raw.toLowerCase();
+        }
+        return url.origin;
+      };
+      const publicOrigin = resolvePublicOrigin();
+
       // 8. Client Status Page: /status/:uuid OR /status/:username
       //    Smart Client Auto-Detect: if opened by a VPN client (v2rayNG, Hiddify, Clash, Sing-Box, Streisand, Happ, etc.)
       //    or with ?format=..., serve the subscription directly so pasting /status/:user into ANY client works!
@@ -172,7 +181,7 @@ export default {
         }
         if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const panelMetrics = await getPanelMetrics(env);
-        return new Response(renderClientStatusPage(user, url.origin, subPath, settings.theme, panelMetrics, settings.ui_mode), {
+        return new Response(renderClientStatusPage(user, publicOrigin, subPath, settings.theme, panelMetrics, settings.ui_mode), {
           headers: applySecurityHeaders(
             { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
             { isHtml: true }
@@ -195,7 +204,7 @@ export default {
         if (!authed) {
           return new Response(renderAuthPage('login', settings.theme, panelPath, settings.ui_mode), { headers: secHeaders });
         }
-        return new Response(renderDashboardPage(settings, url.origin, panelPath, subPath), { headers: secHeaders });
+        return new Response(renderDashboardPage(settings, publicOrigin, panelPath, subPath), { headers: secHeaders });
       }
 
       // 10. Default Anti-Abuse Camouflage Layer
