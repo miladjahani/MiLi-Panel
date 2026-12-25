@@ -598,17 +598,20 @@ html, body {
 }
 .m3-sw {
   position: relative; width: 42px; height: 24px; border-radius: 99px;
+  padding: 0; margin: 0; appearance: none; -webkit-appearance: none;
+  display: inline-block; vertical-align: middle; box-sizing: border-box;
   background: var(--surface-3); border: 0.5px solid var(--border-hi);
   cursor: pointer; flex-shrink: 0; transition: background var(--fx-fast), border-color var(--fx-fast);
 }
 .m3-sw::after {
-  content: ''; position: absolute; top: 3px; inset-inline-start: 3px;
+  content: ''; position: absolute; top: 50%; margin-top: -8px; left: 3px; right: auto;
   width: 16px; height: 16px; border-radius: 50%; background: var(--text-2);
   transition: transform var(--sp-fast), background var(--fx-fast);
 }
+[dir="rtl"] .m3-sw::after { left: auto; right: 3px; }
 .m3-sw.on { background: var(--sw-c, var(--accent)); border-color: transparent; }
-.m3-sw.on::after { transform: translateX(18px); background: #fff; }
-[dir="rtl"] .m3-sw.on::after { transform: translateX(-18px); }
+.m3-sw.on::after { transform: translateX(19px); background: #fff; }
+[dir="rtl"] .m3-sw.on::after { transform: translateX(-19px); }
 
 /* MiLi Stealth Engine Bar — Ultra-Slim Minimal M3E Strip */
 .stealth-card {
@@ -635,9 +638,10 @@ html, body {
   background: var(--accent-soft); border: 0.5px solid var(--border);
 }
 .stealth-card .m3-sw { width: 34px; height: 19px; }
-.stealth-card .m3-sw::after { top: 2px; inset-inline-start: 2px; width: 13px; height: 13px; }
-.stealth-card .m3-sw.on::after { transform: translateX(15px); }
-[dir="rtl"] .stealth-card .m3-sw.on::after { transform: translateX(-15px); }
+.stealth-card .m3-sw::after { top: 50%; margin-top: -6.5px; left: 2px; right: auto; width: 13px; height: 13px; }
+[dir="rtl"] .stealth-card .m3-sw::after { left: auto; right: 2px; }
+.stealth-card .m3-sw.on::after { transform: translateX(16px); }
+[dir="rtl"] .stealth-card .m3-sw.on::after { transform: translateX(-16px); }
 .stealth-body {
   display: none; flex-direction: column; gap: 7px;
   padding-top: 7px; border-top: 0.5px solid var(--border);
@@ -779,7 +783,8 @@ input:focus, textarea:focus { border-color: var(--accent); }
 /* Toast */
 .toast {
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px);
-  z-index: 200; padding: 9px 16px; border-radius: 99px;
+  z-index: 200; padding: 9px 16px; border-radius: 18px;
+  max-width: min(92vw, 380px); text-align: center; line-height: 1.45;
   background: var(--surface-3); border: 0.5px solid var(--border-hi); color: var(--text);
   font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
   transition: opacity .2s, transform .2s;
@@ -1061,4 +1066,9 @@ html[dir="ltr"] .kpi-val{text-align:left}
 .kv-row{gap:12px}
 .kv-k{white-space:nowrap;flex-shrink:0}
 .kv-v{unicode-bidi:isolate;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[dir="ltr"] .kv-v{text-align:right}
+.kv-row.kv-ctrl{align-items:center;gap:10px;padding:7px 0}
+.kv-row.kv-ctrl .kv-k{white-space:normal;flex:1 1 auto;min-width:0;line-height:1.4}
+.kv-row.kv-ctrl .kv-v{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;overflow:visible;white-space:nowrap;direction:inherit;font-family:var(--font);text-align:start}
+.btn.btn-pill-xs{height:26px;padding:0 10px;font-size:11px;border-radius:99px;line-height:1}
 ${FLAGSHIP_STYLES}`;
