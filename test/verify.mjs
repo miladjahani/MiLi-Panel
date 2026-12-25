@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.8');
+  assert.equal(ovJson.version, '7.8.9');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -979,5 +979,9 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(!sbRulesStr.includes('ip_is_private'), 'v7.8.8 Sing-Box must omit private LAN bypass when route_bypass_lan=false');
   assert.ok(!sbRulesStr.includes('mili-geoip-ir'), 'v7.8.8 Sing-Box must omit geoip-ir when bypass_ir=false');
 
-  console.log('[PASS] v7.8.8 Per-User Individual Routing Rule Toggles (UI + Xray + Clash + Sing-Box) verified');
+  for (const paneId of ['upane-info', 'upane-net', 'upane-proxy', 'upane-route', 'upane-adv']) {
+    assert.ok(dashHtml8.includes(`id="${paneId}"`), `v7.8.9 clean 5-tab user modal missing ${paneId}`);
+  }
+  assert.ok(!dashHtml8.includes('id="swBypassIr"') && !dashHtml8.includes('id="swBlockPorn"'), 'v7.8.9 user modal must have zero duplicate switches');
+  console.log('[PASS] v7.8.9 Clean 5-Tab Categorized User Modal & Per-User Routing Rule Toggles (UI + Xray + Clash + Sing-Box) verified');
 }

@@ -847,7 +847,49 @@ input:focus, textarea:focus { border-color: var(--accent); }
   border-bottom: 0.5px solid var(--border);
   background: var(--surface-1);
 }
-.modal-tabs-wrap .u-tabs { margin: 0; flex-shrink: 0; }
+.modal-tabs-wrap .u-tabs { margin: 0; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; gap: 4px; flex-wrap: nowrap; }
+.modal-tabs-wrap .u-tabs::-webkit-scrollbar { display: none; }
+.modal-tabs-wrap .u-tab { white-space: nowrap; flex-shrink: 0; padding: 7px 11px; font-size: 12px; }
+.u-grp {
+  background: var(--card-soft, rgba(127, 127, 127, 0.05));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.u-grp-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.u-grp-hd .u-grp-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+}
+.u-grp > .sw-row {
+  margin: 0;
+  padding: 6px 2px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.u-grp > .sw-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
 #userModal .modal-card, #helpGuideModal .modal-card { height: min(620px, 84vh); }
 #userModal .modal-body, #helpGuideModal .modal-body { flex: 1 1 auto; min-height: 0; }
 @media (max-width: 520px) { #userModal .modal-card, #helpGuideModal .modal-card { height: 82vh; } }
