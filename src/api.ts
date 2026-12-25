@@ -59,7 +59,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI,GB,US,FR,SG,TR',
     ports: '443,2053,2083,2087,2096,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', node_count: 48, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    extra_cfg: { fp: 'chrome', alpn: 'h2,http/1.1', ws_path: '/?ed=2048', node_count: 48, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · چندلوکیشن ۸ کشور'
   },
   edge: {
@@ -70,7 +70,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'AUTO',
     ports: '443,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', node_count: 30, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    extra_cfg: { fp: 'chrome', alpn: 'h2,http/1.1', ws_path: '/?ed=2048', node_count: 30, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · اتصال مستقیم لبه کلودفلر'
   },
   smart: {
@@ -81,7 +81,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI',
     ports: '443,2053,2083,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'firefox', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    extra_cfg: { fp: 'firefox', alpn: 'h2,http/1.1', ws_path: '/?ed=2048', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'strict', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پلیسمنت هوشمند + فرگمنت'
   },
   stealth: {
@@ -96,10 +96,10 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
       dial_mode_enabled: true,
       dial_mode: 'Decoy222.auto.chatgpt.com',
       fp: 'chrome',
-      alpn: 'http/1.1',
+      alpn: 'h2,http/1.1',
       fragment_len: '10-20',
       fragment_interval: '10-20',
-      ws_path: '/?ed=2560',
+      ws_path: '/?ed=2048',
       node_count: 42,
       anti_sanction: true,
       anti_sanction_mode: 'strict',
@@ -116,7 +116,7 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     country: 'MULTI:DE,NL,FI,SE,CH',
     ports: '443,2053,2083,2087,2096,8443',
     fragment_enabled: 0,
-    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2560', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    extra_cfg: { fp: 'chrome', alpn: 'h2,http/1.1', ws_path: '/?ed=2048', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پرقدرت دوهسته‌ای ۶۰ نود'
   }
 };
@@ -448,7 +448,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.9.2',
+      version: '7.9.3',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -570,7 +570,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           proxy_country: country,
           custom_proxy_ip: '',
           clean_ips: '',
-          ports: settings.default_ports || '443,8443,2053,2083',
+          ports: settings.default_ports || '443,2053,2083,8443,80,2086,2095',
           fragment_enabled: 0,
           ech_enabled: 0,
           note: `ساخت دسته‌ای (${count} تایی)`,
@@ -610,7 +610,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         proxy_country: String(body.proxy_country || settings.default_proxy_country || 'AUTO').toUpperCase(),
         custom_proxy_ip: String(body.custom_proxy_ip || '').trim(),
         clean_ips: String(body.clean_ips || '').trim(),
-        ports: body.ports !== undefined ? String(body.ports).trim() : String(settings.default_ports || '443,8443,2053,2083').trim(),
+        ports: body.ports !== undefined ? String(body.ports).trim() : String(settings.default_ports || '443,2053,2083,8443,80,2086,2095').trim(),
         fragment_enabled: (body.fragment_enabled === true || body.fragment_enabled === 1) ? 1 : 0,
         ech_enabled: (body.ech_enabled === true || body.ech_enabled === 1) ? 1 : 0,
         note: String(body.note || '').trim(),
@@ -989,7 +989,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
             proxy_country: String(u.proxy_country || 'AUTO'),
             custom_proxy_ip: String(u.custom_proxy_ip || ''),
             clean_ips: String(u.clean_ips || ''),
-            ports: String(u.ports || '443,8443,2053,2083'),
+            ports: String(u.ports || '443,2053,2083,8443,80,2086,2095'),
             fragment_enabled: Number(u.fragment_enabled ?? 0) ? 1 : 0,
             ech_enabled: Number(u.ech_enabled ?? 0) ? 1 : 0,
             note: String(u.note || '')
@@ -1201,7 +1201,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.9.2';
+    const current = '7.9.3';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

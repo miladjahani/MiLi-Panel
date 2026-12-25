@@ -487,8 +487,9 @@ export async function recordProxyFailureAndHeal(
       const currentCustom = (user.custom_proxy_ip || '').trim();
       if (!currentCustom || !currentCustom.includes(cleanFailed)) return;
       const poolCandidates = [
-        ...(DEFAULT_PROXY_POOL[cc] || []),
         ...getCountryDynamicProxies(cc),
+        ...(DEFAULT_PROXY_POOL[cc] || []),
+        ...getCountryDynamicProxies('DE'),
         ...(DEFAULT_PROXY_POOL.DE || [])
       ]
         .map((c) => c.trim())

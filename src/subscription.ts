@@ -98,7 +98,7 @@ export function parseExtraCfg(raw?: string): UserExtraConfig {
 export function resolveAlpnValue(alpnRaw?: string, transport: 'ws' | 'xh' = 'ws'): string | null {
   const v = (alpnRaw || '').trim().toLowerCase();
   if (v === 'none') return null; // Explicit ALPN=none (omit ALPN extension for Iran anti-DPI)
-  if (!v || v === 'default') return transport === 'xh' ? 'h2' : 'http/1.1';
+  if (!v || v === 'default') return transport === 'xh' ? 'h2' : 'h2,http/1.1';
   if (transport === 'xh' && v === 'http/1.1') return 'h2';
   return v;
 }
@@ -271,11 +271,11 @@ function parseEndpoints(
 }
 
 function parsePorts(raw: string): number[] {
-  const arr = (raw || '443,2053,2083,2087,2096,8443')
+  const arr = (raw || '443,2053,2083,8443,80,2086,2095')
     .split(/[\n,\s]+/)
     .map((p) => Number(p.trim()))
     .filter((p) => Number.isInteger(p) && p > 0 && p <= 65535);
-  return arr.length > 0 ? arr : [443, 2053, 2083, 2087, 2096, 8443];
+  return arr.length > 0 ? arr : [443, 2053, 2083, 8443, 80, 2086, 2095];
 }
 
 export function resolveUserCountries(rawCountry: string): string[] {
@@ -311,7 +311,7 @@ function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig)
 }
 
 function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): string {
-  const clean = (basePath || '/?ed=2560').trim() || '/?ed=2560';
+  const clean = (basePath || '/?ed=2048').trim() || '/?ed=2048';
   return appendQueryParams(clean, cc, extra);
 }
 
@@ -398,9 +398,11 @@ function buildNodePlan(
     ? parsePorts(userPortsTrim)
     : isManualZero
     ? [443]
-    : parsePorts(settings.default_ports || '443,2053,2083,2087,2096,8443');
+    : parsePorts(settings.default_ports || '443,2053,2083,8443,80,2086,2095');
   const pickNodePort = (ep: ParsedEndpoint, idx: number): number => {
-    if (ep.port && (ports.includes(ep.port) || ep.port !== 443)) return ep.port;
+    // Only pin ep.port when an endpoint explicitly specifies a non-443 port (e.g. ip:2053).
+    // Default :443 endpoints rotate evenly across all configured TLS & Non-TLS ports.
+    if (ep.port && ep.port !== 443) return ep.port;
     return ports[idx % ports.length] || 443;
   };
   let countries = resolveUserCountries(user.proxy_country);
@@ -415,11 +417,11 @@ function buildNodePlan(
     );
     if (customTags.length > 0) countries = customTags;
   }
-  const edSetting = (settings.ws_early_data ?? '2560').trim();
+  const edSetting = (settings.ws_early_data ?? '2048').trim();
   const defaultWsPath = edSetting && edSetting !== '0' ? `/?ed=${edSetting}` : '/';
   const baseWsPath = (extra.ws_path || defaultWsPath).trim() || defaultWsPath;
   const brandPrefix = stripCjkText(settings.node_prefix || SUB_PROFILE_NAME).slice(0, 24) || SUB_PROFILE_NAME;
-  const globalMaxNodes = Math.min(120, Math.max(8, parseInt(settings.max_sub_nodes || '42', 10) || 42));
+  const globalMaxNodes = Math.min(120, Math.max(8, parseInt(settings.max_sub_nodes || '64', 10) || 64));
   const baseXhPath = (extra.xh_path || (extra as Record<string, unknown>)[P_XH() + '_path'] as string || atob('L3hodHRwLw==')).trim() || atob('L3hodHRwLw==');
   const customCount = extra.node_count && extra.node_count > 0 ? Math.min(120, Math.max(4, Math.floor(extra.node_count))) : 0;
   const slots: NodeSlot[] = [];

@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   fragment_length: '10-20',
   fragment_interval: '10-20',
   fragment_packets: 'tlshello',
-  default_ports: '443,8443,2053,2083',
+  default_ports: '443,2053,2083,8443,80,2086,2095',
   ech_domain: 'cloudflare-ech.com',
   doh_url: 'https://cloudflare-dns.com/dns-query',
   tg_proxy_enabled: '0',
@@ -27,9 +27,9 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   allow_preferred_api: '0',
   nat64_enabled: '0',
   nat64_prefix: '2602:fc59:b0:64::',
-  ws_early_data: '2560',
+  ws_early_data: '2048',
   node_prefix: 'MiLi',
-  max_sub_nodes: '42',
+  max_sub_nodes: '64',
   block_scanners: '1',
   worker_egress_region: 'AUTO',
   auto_prune_dead: '1',
@@ -769,27 +769,26 @@ export async function pickProxyFailoverChain(
     }
   }
 
-  // Tier 2: Dual-verified fast ProxyIPs for the selected country (top-ranked slice)
-  const pool = await getProxyPool(env, effectiveCc);
-  if (pool.length > 0) {
-    // Prefer the top 10 fastest/highest-ranked entries for low latency & jitter
-    const topSlice = pool.slice(0, Math.min(10, pool.length));
-    const idx1 = pickIdx(topSlice.length, 3);
-    pushUnique(topSlice[idx1].address);
-    if (topSlice.length > 1) {
-      pushUnique(topSlice[(idx1 + 1) % topSlice.length].address);
-    }
-  } else if (DEFAULT_PROXY_POOL[effectiveCc]?.length) {
-    const arr = DEFAULT_PROXY_POOL[effectiveCc];
-    const sliceLen = Math.min(8, arr.length);
-    pushUnique(arr[pickIdx(sliceLen, 4)]);
-  }
-
-  // Tier 3: Live DoH-verified per-country dynamic ProxyIP mesh
+  // Tier 2 (Primary): Live Anycast DNS per-country ProxyIP mesh (10-50 rotating IPs per country)
   const countryDynamic = getCountryDynamicProxies(effectiveCc);
   for (const dyn of countryDynamic) {
     if (chain.length >= maxCandidates) break;
     pushUnique(dyn);
+  }
+
+  // Tier 3 (Fast Backup / Primary for non-mesh regions like TR, AE, ES, IE): Dual-verified static ProxyIP pool
+  const pool = await getProxyPool(env, effectiveCc);
+  if (pool.length > 0 && chain.length < maxCandidates) {
+    const topSlice = pool.slice(0, Math.min(10, pool.length));
+    const idx1 = pickIdx(topSlice.length, 3);
+    pushUnique(topSlice[idx1].address);
+    if (topSlice.length > 1 && chain.length < maxCandidates) {
+      pushUnique(topSlice[(idx1 + 1) % topSlice.length].address);
+    }
+  } else if (DEFAULT_PROXY_POOL[effectiveCc]?.length && chain.length < maxCandidates) {
+    const arr = DEFAULT_PROXY_POOL[effectiveCc];
+    const sliceLen = Math.min(8, arr.length);
+    pushUnique(arr[pickIdx(sliceLen, 4)]);
   }
 
   // Tier 4: AI-safe European/US backup dynamic mesh (prevents HK/restricted fallback on AUTO)
@@ -848,6 +847,9 @@ export async function pickProxyIp(env: Env, preferredCountry: string, customProx
       }
     }
   }
+  const dynCc = cc === 'AUTO' || cc === 'ALL' ? 'DE' : cc;
+  const dynList = getCountryDynamicProxies(dynCc);
+  if (dynList.length > 0) return dynList[0];
   const candidates = cc === 'AUTO'
     ? await getProxyPool(env, 'DE')
     : await getProxyPool(env, cc);

@@ -1,7 +1,7 @@
 // Live IP, ProxyIP, Edge Domain, IPv6, Dynamic Mesh Backbones, and Anti-Sanction DNS Catalog
 // Strict category validation + dual-verified user scanner endpoints + zero third-party branding in UI
 
-import { CURATED_CLEAN_IPV4, CURATED_CLEAN_IPV6 } from './proxy-data';
+import { CURATED_CLEAN_IPV4, CURATED_CLEAN_IPV6, DEFAULT_PROXY_POOL } from './proxy-data';
 import { md5Hex } from './crypto';
 
 const MIRROR_BASE = () => atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3BhbmVsLXpldXMvWi1FLVUtUy9tYWluLw==');
@@ -49,16 +49,26 @@ export const LIVE_REPO_SOURCES = {
 
 // DoH-verified high-speed Cloudflare edge domains + user's dual-scanner verified clean IPv4s
 const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string }> = [
-  { host: 'cloudflare.182682.xyz', port: 443, label: 'Edge-1' },
-  { host: 'cf.090227.xyz', port: 443, label: 'Edge-2' },
-  { host: 'cf.877774.xyz', port: 443, label: 'Edge-3' },
-  { host: 'speed.marisalnc.com', port: 443, label: 'Edge-4' },
-  { host: 'www.speedtest.net', port: 443, label: 'Edge-5' },
-  { host: 'icook.hk', port: 443, label: 'Edge-6' },
-  { host: 'time.is', port: 443, label: 'Edge-7' },
-  { host: 'bestcf.top', port: 443, label: 'Edge-8' },
-  { host: 'cf.0sm.com', port: 443, label: 'Edge-9' },
-  { host: 'cloudflare.9jy.cc', port: 443, label: 'Edge-10' }
+  { host: 'pyip.ygkkk.dpdns.org', port: 443, label: 'Edge-1' },
+  { host: 'cloudflare.182682.xyz', port: 443, label: 'Edge-2' },
+  { host: 'cf.090227.xyz', port: 443, label: 'Edge-3' },
+  { host: 'cf.877774.xyz', port: 443, label: 'Edge-4' },
+  { host: 'skk.moe', port: 443, label: 'Edge-5' },
+  { host: 'saas.sin.fan', port: 443, label: 'Edge-6' },
+  { host: 'www.visa.com.sg', port: 443, label: 'Edge-7' },
+  { host: 'www.visa.com.tw', port: 443, label: 'Edge-8' },
+  { host: 'www.visakorea.com', port: 443, label: 'Edge-9' },
+  { host: 'www.shopify.com', port: 443, label: 'Edge-10' },
+  { host: 'www.wto.org', port: 443, label: 'Edge-11' },
+  { host: 'japan.com', port: 443, label: 'Edge-12' },
+  { host: 'singapore.com', port: 443, label: 'Edge-13' },
+  { host: 'cf.vvhan.com', port: 443, label: 'Edge-14' },
+  { host: 'speed.marisalnc.com', port: 443, label: 'Edge-15' },
+  { host: 'www.speedtest.net', port: 443, label: 'Edge-16' },
+  { host: 'icook.hk', port: 443, label: 'Edge-17' },
+  { host: 'time.is', port: 443, label: 'Edge-18' },
+  { host: 'bestcf.top', port: 443, label: 'Edge-19' },
+  { host: 'cf.0sm.com', port: 443, label: 'Edge-20' }
 ];
 
 // Entire panel uses user's dual-verified fast IPs + DoH-verified fast edge domains by default
@@ -150,6 +160,7 @@ const MESH_COUNTRY_B64: Record<string, string[]> = {
   NL: ['UHJveHlJUC5OTC5DTUxpdXNzc3MubmV0'],
   US: ['UHJveHlJUC5VUy5DTUxpdXNzc3MubmV0', 'cHJveHlpcC51cy5meHhrLmRlZHluLmlv'],
   GB: ['UHJveHlJUC5HQi5DTUxpdXNzc3MubmV0'],
+  UK: ['UHJveHlJUC5HQi5DTUxpdXNzc3MubmV0'],
   FI: ['UHJveHlJUC5GSS5DTUxpdXNzc3MubmV0'],
   FR: ['UHJveHlJUC5GUi5DTUxpdXNzc3MubmV0'],
   SE: ['UHJveHlJUC5TRS5DTUxpdXNzc3MubmV0'],
@@ -162,7 +173,6 @@ const MESH_COUNTRY_B64: Record<string, string[]> = {
   CA: ['UHJveHlJUC5DQS5DTUxpdXNzc3MubmV0'],
   AU: ['UHJveHlJUC5BVS5DTUxpdXNzc3MubmV0'],
   IN: ['UHJveHlJUC5JTi5DTUxpdXNzc3MubmV0'],
-  LV: ['UHJveHlJUC5MVi5DTUxpdXNzc3MubmV0'],
   BR: ['UHJveHlJUC5CUi5DTUxpdXNzc3MubmV0'],
   TW: ['UHJveHlJUC5UVy5DTUxpdXNzc3MubmV0']
 };
@@ -177,7 +187,8 @@ const MESH_GLOBAL_B64: Record<string, string> = {
   CORE3: 'UHJveHlJUC5WdWx0ci5DTUxpdXNzc3MubmV0',
   CORE4: 'UHJveHlJUC5BbGl5dW4uQ01MaXVzc3NzLm5ldA==',
   CORE5: 'cHJveHlpcC5vcmFjbGUuZnh4ay5kZWR5bi5pbw==',
-  CORE6: 'cHJveHlpcC5kaWdpdGFsb2NlYW4uZnh4ay5kZWR5bi5pbw=='
+  CORE6: 'cHJveHlpcC5kaWdpdGFsb2NlYW4uZnh4ay5kZWR5bi5pbw==',
+  CORE7: 'UHJveHlJUC5NdWx0YWNvbS5DTUxpdXNzc3MubmV0'
 };
 
 export function getCountryDynamicProxies(cc: string): string[] {
@@ -190,7 +201,7 @@ export function getCountryDynamicProxies(cc: string): string[] {
 }
 
 export function getGlobalDynamicProxies(): string[] {
-  const keys = ['GLOBAL1', 'GLOBAL2', 'GLOBAL3', 'CORE1', 'CORE2', 'CORE3', 'CORE5'];
+  const keys = ['GLOBAL1', 'GLOBAL2', 'GLOBAL3', 'CORE1', 'CORE2', 'CORE3', 'CORE7', 'CORE5'];
   return keys.map((k) => {
     const host = D(MESH_GLOBAL_B64[k]);
     return host ? `${host}:443` : '';
@@ -213,6 +224,10 @@ export function resolveMeshToken(raw: string): string {
     const list = MESH_COUNTRY_B64[key];
     const picked = D(list[Math.floor(Math.random() * list.length)]);
     return picked ? `${picked}:443` : '';
+  }
+  if (DEFAULT_PROXY_POOL[key]?.length) {
+    const arr = DEFAULT_PROXY_POOL[key];
+    return arr[Math.floor(Math.random() * arr.length)] || '';
   }
   const fallback = D(MESH_GLOBAL_B64.GLOBAL1);
   return fallback ? `${fallback}:443` : '';

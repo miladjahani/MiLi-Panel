@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.9.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.9.3 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.9.2</span>
+          <span class="brand-name">MiLiOS v7.9.3</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.9.2 | Edge Panel</title>
+<title>MiLiOS v7.9.3 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.9.2 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.9.3 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle" data-i18n="upd_ready">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.9.2 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.9.3 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" data-i18n="upd_btn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.9.2</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.9.3</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -1141,17 +1141,27 @@ ${AI_TRAP_HTML_HEAD}
         </div>
 
         <div class="u-grp">
-          <button type="button" class="u-grp-hd" onclick="toggleGrp(this)"><span class="u-grp-title"><span class="u-grp-dot"></span><span data-i18n="grp_proxyip">ProxyIP چندلوکیشن</span></span><span class="u-grp-right"><span class="u-grp-tag">Failover</span><span class="u-grp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></span></button>
+          <button type="button" class="u-grp-hd" onclick="toggleGrp(this)"><span class="u-grp-title"><span class="u-grp-dot"></span><span data-i18n="grp_proxyip">ProxyIP چندلوکیشن</span></span><span class="u-grp-right"><span class="u-grp-tag" data-i18n="tag_mesh20">۲۰ کشور هوشمند</span><span class="u-grp-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></span></button>
           <div class="u-grp-body">
             <div class="field">
-              <label data-i18n="u_proxyip_lbl">آدرس ProxyIP (با پورت و تگ کشور اختیاری)</label>
+              <label data-i18n="u_proxy_mesh_lbl">انتخاب کشور(های) ProxyIP هوشمند (تکی یا چندتایی با پرچم)</label>
+              <div class="m3-dd m3-dd-multi" id="dd-uProxyMesh">
+                <button type="button" class="m3-dd-btn" onclick="toggleProxyMeshDD(event)">
+                  <span class="m3-dd-val" id="uProxyMeshVal"></span>
+                  <svg class="m3-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="m3-dd-panel" id="uProxyMeshPanel" onclick="event.stopPropagation()"></div>
+              </div>
+            </div>
+            <div class="ui-list" id="uProxyList" style="max-height:130px"></div>
+            <div class="field" style="padding-top:4px;border-top:0.5px solid var(--border)">
+              <label data-i18n="u_proxyip_lbl">آدرس ProxyIP دستی (اختیاری)</label>
               <textarea id="uProxyIp" class="mono u-textarea" rows="2" placeholder="1.2.3.4:443#DE, 5.6.7.8:8443#NL"></textarea>
               <div class="u-act-bar">
                 <button class="btn sm" type="button" onclick="addProxyIpChip()">${SVG.plus}<span data-i18n="btn_add">افزودن</span></button>
                 <button class="btn sm btn-prim" type="button" onclick="toggleProxyCountryPicker()">${SVG.spark}<span data-i18n="rnd_proxy_cc">انتخاب با پرچم</span></button>
                 <button class="btn sm" type="button" onclick="addSmartMeshProxy()">${SVG.globe}<span>Auto-Mesh</span></button>
               </div>
-              <div class="ui-list" id="uProxyList" style="max-height:120px;margin-top:6px"></div>
             </div>
             <div class="cc-picker-box" id="proxyCcPicker">
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)">
@@ -1292,7 +1302,7 @@ ${AI_TRAP_HTML_HEAD}
               <div class="field"><label>ALPN</label><div class="m3-dd" id="dd-uAlpn"></div></div>
             </div>
             <div class="u-pair">
-              <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" dir="ltr" value="/?ed=2560"></div>
+              <div class="field"><label>WebSocket Path</label><input type="text" id="uWsPath" class="mono" dir="ltr" value="/?ed=2048"></div>
               <div class="field"><label>XHTTP Path</label><input type="text" id="uXhPath" class="mono" dir="ltr" value="/xhttp/"></div>
             </div>
             <div class="u-pair">
@@ -1498,7 +1508,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.9.2</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.9.3</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -1700,6 +1710,13 @@ const REGIONS = [
   ['KR','Korea'],['AE','UAE'],['IT','Italy'],['ES','Spain'],['AT','Austria'],['BR','Brazil']
 ];
 
+const PROXY_MESH_COUNTRIES = [
+  ['DE','آلمان','Germany'],['NL','هلند','Netherlands'],['CH','سوئیس','Switzerland'],['US','آمریکا','United States'],
+  ['GB','بریتانیا','United Kingdom'],['FR','فرانسه','France'],['FI','فنلاند','Finland'],['SE','سوئد','Sweden'],
+  ['PL','لهستان','Poland'],['CA','کانادا','Canada'],['SG','سنگاپور','Singapore'],['JP','ژاپن','Japan'],
+  ['KR','کره جنوبی','South Korea'],['HK','هنگ‌کنگ','Hong Kong'],['TW','تایوان','Taiwan'],['AU','استرالیا','Australia'],
+  ['IN','هند','India'],['BR','برزیل','Brazil'],['TR','ترکیه','Turkey'],['AE','امارات','UAE']
+];
 const TLS_PORTS_LIST = [443, 2053, 2083, 2087, 2096, 8443];
 const HTTP_PORTS_LIST = [80, 8080, 8880, 2052, 2082, 2086, 2095];
 
@@ -1851,7 +1868,7 @@ const I18N = {
     bkp_download:'دانلود فایل بکاپ JSON', bkp_imp_desc:'فایل بکاپ JSON را انتخاب یا جای‌گذاری کرده و بازیابی بزنید.',
     bkp_pick:'انتخاب فایل بکاپ (.json)', bkp_restore:'وارد کردن و بازیابی بکاپ', pass_new:'رمز عبور جدید',
     upd_cur:'نسخه فعلی', upd_lat:'آخرین نسخه', upd_apply:'اعمال آپدیت خودکار روی کلودفلر',
-    sub:'ساب', status:'وضعیت', edit:'ویرایش', more:'ابزارها', active:'فعال', disabled:'غیرفعال', copied:'کپی شد', region:'منطقه', upd_ready:'نسخه جدید آماده است', upd_btn:'آپدیت', core_d1_ops:'عملیات دیتابیس امروز (D1)', core_global_api:'API همگام‌سازی آی‌پی تمیز میلی (سراسری)', core_auto_prune:'حذف خودکار آی‌پی‌های مرده از ساب', core_auto_heal:'جایگزینی خودکار پروکسی خراب (Self-Heal)', btn_sweep_dead:'پاکسازی آنی', quarantine_unit:'قرنطینه', scanning_lbl:'در حال اسکن...', toast_prune_on:'حذف خودکار آی‌پی‌های مرده فعال شد', toast_prune_off:'حذف خودکار آی‌پی‌های مرده غیرفعال شد', toast_heal_on:'جایگزینی خودکار پروکسی خراب فعال شد', toast_heal_off:'جایگزینی خودکار پروکسی خراب غیرفعال شد', toast_sweep_done:'اسکن انجام شد', toast_sweep_alive:'سالم', toast_sweep_dead:'مرده قرنطینه شد', toast_sweep_err:'خطا در اسکن سلامت', pl_title:'منطقه خروج ورکر (سطح پنل · Placement)', pl_desc:'منطقه خروج پیش‌فرض کل ورکر را یک‌بار در سطح پنل تعیین کنید؛ برای کاربران در حالت خودکار (AUTO) اعمال می‌شود و در انتخاب کشور کاربر تکرار نمی‌شود.', pl_egress_lbl:'منطقه خروج پیش‌فرض ورکر (Egress)', pl_save_egress:'ذخیره منطقه خروج ورکر پنل', pl_smart_title:'مکان‌یابی هوشمند کلودفلر (Smart / Targeted Placement)', pl_mode_lbl:'حالت Placement', pl_dc_lbl:'دیتاسنتر هدف', pl_apply_cf:'اعمال Placement روی کلودفلر', grp_info:'هویت و سهمیه کاربر', tag_basic:'پایه', u_note_ph:'یادداشت اختیاری برای این کاربر', grp_ports:'پورت‌های اتصال', grp_clean:'آی‌پی‌های تمیز کاربر', tag_clean:'دستی + آنلاین', btn_add_list:'افزودن به لیست', u_online_pool_t:'استخر آنلاین آی‌پی تمیز میلی (زنده)', u_online_pool_d:'دریافت خودکار آی‌پی‌های تمیز زنده هنگام آپدیت ساب', u_online_src:'منابع استخر آنلاین', u_online_url:'لینک متنی دلخواه', u_api_sync_t:'API همگام‌سازی آی‌پی تمیز', u_api_sync_d:'همگام‌سازی اختصاصی آی‌پی‌های تمیز این کاربر در ساب', btn_fetch_api_ips:'دریافت زنده آی‌پی تمیز میلی', grp_country:'کشور و خروجی', tag_loc:'لوکیشن', u_sticky_t:'آی‌پی ثابت خروجی (Sticky Exit IP)', u_sticky_d:'ثابت ماندن آی‌پی و کشور خروجی کاربر در طول اتصال', grp_proxyip:'ProxyIP چندلوکیشن', u_proxyip_lbl:'آدرس ProxyIP (با پورت و تگ کشور اختیاری)', btn_add:'افزودن', grp_chain:'زنجیره پروکسی (SOCKS5 / HTTP)', tag_opt:'اختیاری', u_chain_mode:'حالت زنجیره', u_chain_addr:'آدرس دستی پروکسی', u_chain_cc:'کشور پروکسی زنده', btn_chain_live:'تست و دریافت زنده', btn_chain_auto:'هوشمند خودکار', btn_clear:'پاک‌سازی', grp_filter:'فیلتر محتوا و امنیت', tag_prot:'حفاظت', rt_adblock_t:'مسدودسازی تبلیغات (MiLi AdBlock)', rt_adblock_d:'حذف تبلیغات اپ‌های اندروید، سایت‌ها و یوتیوب', rt_porn_t:'فیلتر محتوای بزرگسالان + SafeSearch', rt_porn_d:'مسدودسازی سایت‌های غیراخلاقی، DNS خانواده و SafeSearch', rt_malware_t:'مسدودسازی فیشینگ و بدافزار (Malware)', rt_malware_d:'مسدودسازی دامنه‌های آلوده و فیشینگ', grp_netroute:'مسیرهای شبکه و کشور', rt_lan_t:'عبور مستقیم شبکه محلی (LAN / Private)', rt_lan_d:'اتصال مستقیم به مودم، روتر و شبکه داخلی', rt_ai_t:'هدایت اجباری هوش مصنوعی و تحریمی', rt_ai_d:'عبور اجباری Gemini، ChatGPT و سرویس‌های تحریمی از پروکسی', rt_sniff_t:'شنود هوشمند دامنه (Domain Sniffer)', rt_sniff_d:'تشخیص دقیق دامنه واقعی روی HTTP/TLS/QUIC', grp_leak:'ضدنشت و خودترمیمی', tag_stab:'پایداری', rt_quic_t:'مسدودسازی QUIC (UDP 443)', rt_quic_d:'جلوگیری از نشت UDP و افزایش پایداری مرورگر', rt_webrtc_t:'مسدودسازی نشت WebRTC / STUN', rt_webrtc_d:'بستن پورت‌های STUN برای جلوگیری از لو رفتن آی‌پی واقعی', rt_prune_t:'حذف خودکار آی‌پی‌های مرده از ساب', rt_prune_d:'پاکسازی آی‌پی‌های ازکارافتاده با پشتیبانی آی‌پی مادر', rt_heal_t:'جایگزینی خودکار پروکسی خراب', rt_heal_d:'تعویض خودکار پروکسی خراب با نود سالم در پس‌زمینه', grp_transport:'لایه انتقال و مسیرها', u_sni_lbl:'Custom SNI (اختیاری)', grp_anticensor:'ضدفیلترینگ و رمزنگاری', adv_tfo_d:'شتاب‌دهنده آپلود/دانلود و پایداری اتصال', adv_frag_d:'تکه‌تکه کردن ClientHello برای عبور از فیلترینگ', adv_ech_d:'رمزنگاری SNI در اتصال‌های TLS', adv_meta_ech_t:'تمپلیت ECH هسته‌های جدید (Meta)', adv_meta_ech_d:'تولید نودها با تنظیمات بومی ech-opts', adv_xpad_t:'پدینگ ضد‌فینگرپرینت XHTTP (xPadding)', adv_xpad_d:'افزودن پدینگ تصادفی برای عبور بهتر XHTTP از DPI', adv_xpad_bytes:'بازه بایت پدینگ (xPaddingBytes)', grp_helpers:'موتورهای کمکی', tag_sys:'سیستم', adv_nat64_t:'موتور کمکی NAT64 میلی', adv_nat64_d:'تبدیل هوشمند IPv4 به IPv6 در خطای اتصال (هماهنگ با سپر AI)', adv_cpu_t:'محافظت Free CPU میلی', adv_cpu_d:'جلوگیری از خطای 1102 در پلن رایگان برای کاربران پرمصرف', ui_select_lbl:'انتخاب رابط کاربری (پنل + صفحه وضعیت کاربر)', ui_classic_title:'رابط کاربری اصلی (MiLiOS Classic)', ui_classic_desc:'طراحی سبک و سریع اصلی با ۶ تم کلاسیک و ۳ چیدمان قابل انتخاب', ui_classic_tag:'اصلی', ui_flagship_desc:'موتور فنری ۶۰ فریم، نوار پایین موبایل، نوار کناری دسکتاپ و DigitRoll', ui_flagship_tag:'ثانویه', ui_flagship_themes:'تم‌های اختصاصی رابط کاربری ثانویه (Flagship M3E)', hg_t_dash:'۱. داشبورد', hg_t_users:'۲. کاربران', hg_t_adv:'۳. پیشرفته', hg_t_net:'۴. NAT64 و اسکنر', hg_t_sec:'۵. استتار و آپدیت', hg_t_fix:'۶. رفع خطاها', hg_got_it:'متوجه شدم', cfm_title:'تایید عملیات', cfm_msg:'آیا از انجام این عملیات مطمئن هستید؟', cfm_ok:'تایید و اجرا'
+    sub:'ساب', status:'وضعیت', edit:'ویرایش', more:'ابزارها', active:'فعال', disabled:'غیرفعال', copied:'کپی شد', region:'منطقه', upd_ready:'نسخه جدید آماده است', upd_btn:'آپدیت', core_d1_ops:'عملیات دیتابیس امروز (D1)', core_global_api:'API همگام‌سازی آی‌پی تمیز میلی (سراسری)', core_auto_prune:'حذف خودکار آی‌پی‌های مرده از ساب', core_auto_heal:'جایگزینی خودکار پروکسی خراب (Self-Heal)', btn_sweep_dead:'پاکسازی آنی', quarantine_unit:'قرنطینه', scanning_lbl:'در حال اسکن...', toast_prune_on:'حذف خودکار آی‌پی‌های مرده فعال شد', toast_prune_off:'حذف خودکار آی‌پی‌های مرده غیرفعال شد', toast_heal_on:'جایگزینی خودکار پروکسی خراب فعال شد', toast_heal_off:'جایگزینی خودکار پروکسی خراب غیرفعال شد', toast_sweep_done:'اسکن انجام شد', toast_sweep_alive:'سالم', toast_sweep_dead:'مرده قرنطینه شد', toast_sweep_err:'خطا در اسکن سلامت', pl_title:'منطقه خروج ورکر (سطح پنل · Placement)', pl_desc:'منطقه خروج پیش‌فرض کل ورکر را یک‌بار در سطح پنل تعیین کنید؛ برای کاربران در حالت خودکار (AUTO) اعمال می‌شود و در انتخاب کشور کاربر تکرار نمی‌شود.', pl_egress_lbl:'منطقه خروج پیش‌فرض ورکر (Egress)', pl_save_egress:'ذخیره منطقه خروج ورکر پنل', pl_smart_title:'مکان‌یابی هوشمند کلودفلر (Smart / Targeted Placement)', pl_mode_lbl:'حالت Placement', pl_dc_lbl:'دیتاسنتر هدف', pl_apply_cf:'اعمال Placement روی کلودفلر', grp_info:'هویت و سهمیه کاربر', tag_basic:'پایه', u_note_ph:'یادداشت اختیاری برای این کاربر', grp_ports:'پورت‌های اتصال', grp_clean:'آی‌پی‌های تمیز کاربر', tag_clean:'دستی + آنلاین', btn_add_list:'افزودن به لیست', u_online_pool_t:'استخر آنلاین آی‌پی تمیز میلی (زنده)', u_online_pool_d:'دریافت خودکار آی‌پی‌های تمیز زنده هنگام آپدیت ساب', u_online_src:'منابع استخر آنلاین', u_online_url:'لینک متنی دلخواه', u_api_sync_t:'API همگام‌سازی آی‌پی تمیز', u_api_sync_d:'همگام‌سازی اختصاصی آی‌پی‌های تمیز این کاربر در ساب', btn_fetch_api_ips:'دریافت زنده آی‌پی تمیز میلی', grp_country:'کشور و خروجی', tag_loc:'لوکیشن', u_sticky_t:'آی‌پی ثابت خروجی (Sticky Exit IP)', u_sticky_d:'ثابت ماندن آی‌پی و کشور خروجی کاربر در طول اتصال', grp_proxyip:'ProxyIP چندلوکیشن', u_proxyip_lbl:'آدرس ProxyIP (با پورت و تگ کشور اختیاری)', btn_add:'افزودن', grp_chain:'زنجیره پروکسی (SOCKS5 / HTTP)', tag_opt:'اختیاری', u_chain_mode:'حالت زنجیره', u_chain_addr:'آدرس دستی پروکسی', u_chain_cc:'کشور پروکسی زنده', btn_chain_live:'تست و دریافت زنده', btn_chain_auto:'هوشمند خودکار', btn_clear:'پاک‌سازی', grp_filter:'فیلتر محتوا و امنیت', tag_prot:'حفاظت', rt_adblock_t:'مسدودسازی تبلیغات (MiLi AdBlock)', rt_adblock_d:'حذف تبلیغات اپ‌های اندروید، سایت‌ها و یوتیوب', rt_porn_t:'فیلتر محتوای بزرگسالان + SafeSearch', rt_porn_d:'مسدودسازی سایت‌های غیراخلاقی، DNS خانواده و SafeSearch', rt_malware_t:'مسدودسازی فیشینگ و بدافزار (Malware)', rt_malware_d:'مسدودسازی دامنه‌های آلوده و فیشینگ', grp_netroute:'مسیرهای شبکه و کشور', rt_lan_t:'عبور مستقیم شبکه محلی (LAN / Private)', rt_lan_d:'اتصال مستقیم به مودم، روتر و شبکه داخلی', rt_ai_t:'هدایت اجباری هوش مصنوعی و تحریمی', rt_ai_d:'عبور اجباری Gemini، ChatGPT و سرویس‌های تحریمی از پروکسی', rt_sniff_t:'شنود هوشمند دامنه (Domain Sniffer)', rt_sniff_d:'تشخیص دقیق دامنه واقعی روی HTTP/TLS/QUIC', grp_leak:'ضدنشت و خودترمیمی', tag_stab:'پایداری', rt_quic_t:'مسدودسازی QUIC (UDP 443)', rt_quic_d:'جلوگیری از نشت UDP و افزایش پایداری مرورگر', rt_webrtc_t:'مسدودسازی نشت WebRTC / STUN', rt_webrtc_d:'بستن پورت‌های STUN برای جلوگیری از لو رفتن آی‌پی واقعی', rt_prune_t:'حذف خودکار آی‌پی‌های مرده از ساب', rt_prune_d:'پاکسازی آی‌پی‌های ازکارافتاده با پشتیبانی آی‌پی مادر', rt_heal_t:'جایگزینی خودکار پروکسی خراب', rt_heal_d:'تعویض خودکار پروکسی خراب با نود سالم در پس‌زمینه', grp_transport:'لایه انتقال و مسیرها', u_sni_lbl:'Custom SNI (اختیاری)', grp_anticensor:'ضدفیلترینگ و رمزنگاری', adv_tfo_d:'شتاب‌دهنده آپلود/دانلود و پایداری اتصال', adv_frag_d:'تکه‌تکه کردن ClientHello برای عبور از فیلترینگ', adv_ech_d:'رمزنگاری SNI در اتصال‌های TLS', adv_meta_ech_t:'تمپلیت ECH هسته‌های جدید (Meta)', adv_meta_ech_d:'تولید نودها با تنظیمات بومی ech-opts', adv_xpad_t:'پدینگ ضد‌فینگرپرینت XHTTP (xPadding)', adv_xpad_d:'افزودن پدینگ تصادفی برای عبور بهتر XHTTP از DPI', adv_xpad_bytes:'بازه بایت پدینگ (xPaddingBytes)', grp_helpers:'موتورهای کمکی', tag_sys:'سیستم', adv_nat64_t:'موتور کمکی NAT64 میلی', adv_nat64_d:'تبدیل هوشمند IPv4 به IPv6 در خطای اتصال (هماهنگ با سپر AI)', adv_cpu_t:'محافظت Free CPU میلی', adv_cpu_d:'جلوگیری از خطای 1102 در پلن رایگان برای کاربران پرمصرف', ui_select_lbl:'انتخاب رابط کاربری (پنل + صفحه وضعیت کاربر)', ui_classic_title:'رابط کاربری اصلی (MiLiOS Classic)', ui_classic_desc:'طراحی سبک و سریع اصلی با ۶ تم کلاسیک و ۳ چیدمان قابل انتخاب', ui_classic_tag:'اصلی', ui_flagship_desc:'موتور فنری ۶۰ فریم، نوار پایین موبایل، نوار کناری دسکتاپ و DigitRoll', ui_flagship_tag:'ثانویه', ui_flagship_themes:'تم‌های اختصاصی رابط کاربری ثانویه (Flagship M3E)', hg_t_dash:'۱. داشبورد', hg_t_users:'۲. کاربران', hg_t_adv:'۳. پیشرفته', hg_t_net:'۴. NAT64 و اسکنر', hg_t_sec:'۵. استتار و آپدیت', hg_t_fix:'۶. رفع خطاها', hg_got_it:'متوجه شدم', cfm_title:'تایید عملیات', cfm_msg:'آیا از انجام این عملیات مطمئن هستید؟', cfm_ok:'تایید و اجرا', tag_mesh20:'۲۰ کشور هوشمند', u_proxy_mesh_lbl:'انتخاب کشور(های) ProxyIP هوشمند (تکی یا چندتایی با پرچم)', mesh_dd_auto:'خودکار (استخر هوشمند ۲۰ کشور)', mesh_dd_selected:'کشور انتخاب‌شده', mesh_all_20:'همه ۲۰ کشور', mesh_empty_hint:'استخر هوشمند ۲۰ کشور فعال است — برای انتخاب تکی یا چندتایی از منوی بالا استفاده کنید'
   },
   en: {
     tab_dash:'Dashboard', tab_users:'Users', tab_scan:'Scanner', tab_multi:'Multi-Location',
@@ -1882,7 +1899,7 @@ const I18N = {
     bkp_download:'Download JSON Backup', bkp_imp_desc:'Choose a JSON backup file or paste JSON below to restore.',
     bkp_pick:'Choose Backup File (.json)', bkp_restore:'Import & Restore Backup', pass_new:'New Password (min 6 chars)',
     upd_cur:'Current Version', upd_lat:'Latest Version', upd_apply:'Apply 1-Click Cloudflare Update',
-    sub:'Sub', status:'Status', edit:'Edit', more:'Tools', active:'Active', disabled:'Disabled', copied:'Copied', region:'Region', upd_ready:'New version available', upd_btn:'Update', core_d1_ops:'Today DB Ops (D1)', core_global_api:'MiLi Clean IP Sync API (Global)', core_auto_prune:'Auto-Prune Dead IPs from Sub', core_auto_heal:'Auto-Heal Dead Proxy (Self-Heal)', btn_sweep_dead:'Sweep Now', quarantine_unit:'quarantined', scanning_lbl:'Scanning...', toast_prune_on:'Auto-prune dead IPs enabled', toast_prune_off:'Auto-prune dead IPs disabled', toast_heal_on:'Auto-heal dead proxy enabled', toast_heal_off:'Auto-heal dead proxy disabled', toast_sweep_done:'Sweep finished', toast_sweep_alive:'alive', toast_sweep_dead:'dead quarantined', toast_sweep_err:'Health sweep failed', pl_title:'Worker Egress Region (Panel · Placement)', pl_desc:'Set the default Worker egress region once at panel level; applies to AUTO users without repeating per user.', pl_egress_lbl:'Default Worker Egress Region', pl_save_egress:'Save Panel Worker Egress', pl_smart_title:'Cloudflare Placement (Smart / Targeted)', pl_mode_lbl:'Placement Mode', pl_dc_lbl:'Target Datacenter', pl_apply_cf:'Apply Placement on Cloudflare', grp_info:'User Identity & Quota', tag_basic:'Basic', u_note_ph:'Optional note for this user', grp_ports:'Connection Ports', grp_clean:'User Clean IPs', tag_clean:'Manual + Live', btn_add_list:'Add to List', u_online_pool_t:'MiLi Live Clean IP Pool', u_online_pool_d:'Automatically fetch live clean IPs on subscription update', u_online_src:'Online Pool Sources', u_online_url:'Custom Plain-Text URL', u_api_sync_t:'Clean IP Sync API', u_api_sync_d:'Dedicated clean IP sync endpoint for this user subscription', btn_fetch_api_ips:'Fetch Live MiLi Clean IPs', grp_country:'Country & Egress', tag_loc:'Location', u_sticky_t:'Sticky Exit IP', u_sticky_d:'Keep the user exit IP and country consistent across sessions', grp_proxyip:'Multi-Location ProxyIP', u_proxyip_lbl:'ProxyIP Address (optional port & country tag)', btn_add:'Add', grp_chain:'Proxy Chain (SOCKS5 / HTTP)', tag_opt:'Optional', u_chain_mode:'Chain Mode', u_chain_addr:'Manual Proxy Address', u_chain_cc:'Live Proxy Country', btn_chain_live:'Test & Fetch Live', btn_chain_auto:'Auto Smart', btn_clear:'Clear', grp_filter:'Content Filter & Security', tag_prot:'Shield', rt_adblock_t:'Ad Blocker (MiLi AdBlock)', rt_adblock_d:'Block Android app ads, web trackers, and video ads', rt_porn_t:'Adult Content Filter + SafeSearch', rt_porn_d:'Block adult domains, enforce Family DNS & SafeSearch', rt_malware_t:'Phishing & Malware Blocker', rt_malware_d:'Block malicious and phishing domains', grp_netroute:'Network & Country Routes', rt_lan_t:'Direct Local Network (LAN / Private)', rt_lan_d:'Direct connection to router, modem, and local subnet', rt_ai_t:'Force Proxy for AI & Sanctioned Apps', rt_ai_d:'Always route Gemini, ChatGPT, and sanctioned services via proxy', rt_sniff_t:'Domain Sniffer', rt_sniff_d:'Detect real target domains over HTTP/TLS/QUIC', grp_leak:'Leak Guard & Self-Healing', tag_stab:'Stability', rt_quic_t:'Block QUIC (UDP 443)', rt_quic_d:'Prevent UDP leaks and improve browser stability', rt_webrtc_t:'Block WebRTC / STUN Leaks', rt_webrtc_d:'Block STUN ports to prevent real IP exposure', rt_prune_t:'Auto-Prune Dead IPs from Sub', rt_prune_d:'Remove dead IPs automatically with Mother-IP fallback', rt_heal_t:'Auto-Heal Dead Proxy', rt_heal_d:'Replace failed proxies with healthy nodes in background', grp_transport:'Transport & Paths', u_sni_lbl:'Custom SNI (Optional)', grp_anticensor:'Anti-DPI & Encryption', adv_tfo_d:'Accelerate upload/download and connection stability', adv_frag_d:'Split TLS ClientHello packets to bypass DPI', adv_ech_d:'Encrypt SNI inside TLS handshakes', adv_meta_ech_t:'Modern Core ECH Template (Meta)', adv_meta_ech_d:'Generate nodes with native ech-opts configuration', adv_xpad_t:'XHTTP Anti-Fingerprint Padding (xPadding)', adv_xpad_d:'Add random padding for stronger XHTTP DPI evasion', adv_xpad_bytes:'Padding Byte Range (xPaddingBytes)', grp_helpers:'Helper Engines', tag_sys:'System', adv_nat64_t:'MiLi NAT64 Helper Engine', adv_nat64_d:'Smart IPv4-to-IPv6 fallback on connection errors (AI Shield synced)', adv_cpu_t:'MiLi Free CPU Guard', adv_cpu_d:'Prevent Cloudflare 1102 errors on Free plan for heavy users', ui_select_lbl:'Select Interface Mode (Panel + User Status Page)', ui_classic_title:'Primary UI (MiLiOS Classic)', ui_classic_desc:'Fast lightweight classic design with 6 themes and 3 layouts', ui_classic_tag:'Primary', ui_flagship_desc:'60fps spring motion, mobile bottom bar, desktop rail & DigitRoll', ui_flagship_tag:'Secondary', ui_flagship_themes:'Secondary UI Exclusive Themes (Flagship M3E)', hg_t_dash:'1. Dashboard', hg_t_users:'2. Users', hg_t_adv:'3. Advanced', hg_t_net:'4. NAT64 & Scanner', hg_t_sec:'5. Stealth & OTA', hg_t_fix:'6. Troubleshooting', hg_got_it:'Got it', cfm_title:'Confirm Action', cfm_msg:'Are you sure you want to proceed?', cfm_ok:'Confirm & Run'
+    sub:'Sub', status:'Status', edit:'Edit', more:'Tools', active:'Active', disabled:'Disabled', copied:'Copied', region:'Region', upd_ready:'New version available', upd_btn:'Update', core_d1_ops:'Today DB Ops (D1)', core_global_api:'MiLi Clean IP Sync API (Global)', core_auto_prune:'Auto-Prune Dead IPs from Sub', core_auto_heal:'Auto-Heal Dead Proxy (Self-Heal)', btn_sweep_dead:'Sweep Now', quarantine_unit:'quarantined', scanning_lbl:'Scanning...', toast_prune_on:'Auto-prune dead IPs enabled', toast_prune_off:'Auto-prune dead IPs disabled', toast_heal_on:'Auto-heal dead proxy enabled', toast_heal_off:'Auto-heal dead proxy disabled', toast_sweep_done:'Sweep finished', toast_sweep_alive:'alive', toast_sweep_dead:'dead quarantined', toast_sweep_err:'Health sweep failed', pl_title:'Worker Egress Region (Panel · Placement)', pl_desc:'Set the default Worker egress region once at panel level; applies to AUTO users without repeating per user.', pl_egress_lbl:'Default Worker Egress Region', pl_save_egress:'Save Panel Worker Egress', pl_smart_title:'Cloudflare Placement (Smart / Targeted)', pl_mode_lbl:'Placement Mode', pl_dc_lbl:'Target Datacenter', pl_apply_cf:'Apply Placement on Cloudflare', grp_info:'User Identity & Quota', tag_basic:'Basic', u_note_ph:'Optional note for this user', grp_ports:'Connection Ports', grp_clean:'User Clean IPs', tag_clean:'Manual + Live', btn_add_list:'Add to List', u_online_pool_t:'MiLi Live Clean IP Pool', u_online_pool_d:'Automatically fetch live clean IPs on subscription update', u_online_src:'Online Pool Sources', u_online_url:'Custom Plain-Text URL', u_api_sync_t:'Clean IP Sync API', u_api_sync_d:'Dedicated clean IP sync endpoint for this user subscription', btn_fetch_api_ips:'Fetch Live MiLi Clean IPs', grp_country:'Country & Egress', tag_loc:'Location', u_sticky_t:'Sticky Exit IP', u_sticky_d:'Keep the user exit IP and country consistent across sessions', grp_proxyip:'Multi-Location ProxyIP', u_proxyip_lbl:'ProxyIP Address (optional port & country tag)', btn_add:'Add', grp_chain:'Proxy Chain (SOCKS5 / HTTP)', tag_opt:'Optional', u_chain_mode:'Chain Mode', u_chain_addr:'Manual Proxy Address', u_chain_cc:'Live Proxy Country', btn_chain_live:'Test & Fetch Live', btn_chain_auto:'Auto Smart', btn_clear:'Clear', grp_filter:'Content Filter & Security', tag_prot:'Shield', rt_adblock_t:'Ad Blocker (MiLi AdBlock)', rt_adblock_d:'Block Android app ads, web trackers, and video ads', rt_porn_t:'Adult Content Filter + SafeSearch', rt_porn_d:'Block adult domains, enforce Family DNS & SafeSearch', rt_malware_t:'Phishing & Malware Blocker', rt_malware_d:'Block malicious and phishing domains', grp_netroute:'Network & Country Routes', rt_lan_t:'Direct Local Network (LAN / Private)', rt_lan_d:'Direct connection to router, modem, and local subnet', rt_ai_t:'Force Proxy for AI & Sanctioned Apps', rt_ai_d:'Always route Gemini, ChatGPT, and sanctioned services via proxy', rt_sniff_t:'Domain Sniffer', rt_sniff_d:'Detect real target domains over HTTP/TLS/QUIC', grp_leak:'Leak Guard & Self-Healing', tag_stab:'Stability', rt_quic_t:'Block QUIC (UDP 443)', rt_quic_d:'Prevent UDP leaks and improve browser stability', rt_webrtc_t:'Block WebRTC / STUN Leaks', rt_webrtc_d:'Block STUN ports to prevent real IP exposure', rt_prune_t:'Auto-Prune Dead IPs from Sub', rt_prune_d:'Remove dead IPs automatically with Mother-IP fallback', rt_heal_t:'Auto-Heal Dead Proxy', rt_heal_d:'Replace failed proxies with healthy nodes in background', grp_transport:'Transport & Paths', u_sni_lbl:'Custom SNI (Optional)', grp_anticensor:'Anti-DPI & Encryption', adv_tfo_d:'Accelerate upload/download and connection stability', adv_frag_d:'Split TLS ClientHello packets to bypass DPI', adv_ech_d:'Encrypt SNI inside TLS handshakes', adv_meta_ech_t:'Modern Core ECH Template (Meta)', adv_meta_ech_d:'Generate nodes with native ech-opts configuration', adv_xpad_t:'XHTTP Anti-Fingerprint Padding (xPadding)', adv_xpad_d:'Add random padding for stronger XHTTP DPI evasion', adv_xpad_bytes:'Padding Byte Range (xPaddingBytes)', grp_helpers:'Helper Engines', tag_sys:'System', adv_nat64_t:'MiLi NAT64 Helper Engine', adv_nat64_d:'Smart IPv4-to-IPv6 fallback on connection errors (AI Shield synced)', adv_cpu_t:'MiLi Free CPU Guard', adv_cpu_d:'Prevent Cloudflare 1102 errors on Free plan for heavy users', ui_select_lbl:'Select Interface Mode (Panel + User Status Page)', ui_classic_title:'Primary UI (MiLiOS Classic)', ui_classic_desc:'Fast lightweight classic design with 6 themes and 3 layouts', ui_classic_tag:'Primary', ui_flagship_desc:'60fps spring motion, mobile bottom bar, desktop rail & DigitRoll', ui_flagship_tag:'Secondary', ui_flagship_themes:'Secondary UI Exclusive Themes (Flagship M3E)', hg_t_dash:'1. Dashboard', hg_t_users:'2. Users', hg_t_adv:'3. Advanced', hg_t_net:'4. NAT64 & Scanner', hg_t_sec:'5. Stealth & OTA', hg_t_fix:'6. Troubleshooting', hg_got_it:'Got it', cfm_title:'Confirm Action', cfm_msg:'Are you sure you want to proceed?', cfm_ok:'Confirm & Run', tag_mesh20:'20 Smart Countries', u_proxy_mesh_lbl:'Select Smart ProxyIP Country(ies) (Single or Multi with Flags)', mesh_dd_auto:'Auto (20-Country Smart Pool)', mesh_dd_selected:'countries selected', mesh_all_20:'All 20 Countries', mesh_empty_hint:'20-country smart pool is active — use the dropdown above to pick one or multiple countries'
   }
 };
 
@@ -1920,6 +1937,7 @@ function applyLang(){
   }
   renderUsers();
   renderMultiGrid();
+  if (typeof renderProxyChips === 'function') renderProxyChips();
   if (window.__miliMotion && window.__miliMotion.syncAllPills) {
     requestAnimationFrame(() => window.__miliMotion.syncAllPills());
   }
@@ -2159,7 +2177,7 @@ async function loadAll(){
     if (healSw) healSw.classList.toggle('on', healOn);
     refreshDeadBadge();
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.9.2 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.9.3 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2303,20 +2321,99 @@ function toggleProxyCountryPicker(force){
   const open = typeof force === 'boolean' ? force : !box.classList.contains('open');
   box.classList.toggle('open', open);
 }
+function getMeshCountryName(cc){
+  const code = String(cc || '').toUpperCase();
+  const row = PROXY_MESH_COUNTRIES.find(r => r[0] === code);
+  if (!row) return code;
+  return STATE.lang === 'fa' ? row[1] : row[2];
+}
+function getSelectedProxyMeshSet(){
+  const set = new Set();
+  for (const item of STATE.proxyChips) {
+    const m = String(item || '').trim().match(/^mesh:([A-Za-z]{2})(?:#([A-Za-z]{2}))?$/i);
+    if (m) set.add((m[2] || m[1]).toUpperCase());
+  }
+  return set;
+}
+function toggleProxyMeshDD(ev){
+  if (ev) ev.stopPropagation();
+  const dd = document.getElementById('dd-uProxyMesh');
+  if (!dd) return;
+  const wasOpen = dd.classList.contains('open');
+  document.querySelectorAll('.m3-dd.open').forEach(x => x.classList.remove('open'));
+  if (!wasOpen) { renderProxyMeshDD(); dd.classList.add('open'); }
+}
+function toggleProxyMeshCc(cc){
+  const code = String(cc || '').toUpperCase();
+  const token = 'mesh:' + code + '#' + code;
+  const idx = STATE.proxyChips.findIndex(x => String(x || '').trim().toUpperCase().startsWith('MESH:' + code));
+  if (idx >= 0) STATE.proxyChips.splice(idx, 1);
+  else STATE.proxyChips.push(token);
+  renderProxyChips();
+  renderProxyMeshDD();
+}
+function selectAllProxyMesh(){
+  const nonMesh = STATE.proxyChips.filter(x => !/^mesh:[A-Za-z]{2}/i.test(String(x || '').trim()));
+  const allMesh = PROXY_MESH_COUNTRIES.map(r => 'mesh:' + r[0] + '#' + r[0]);
+  STATE.proxyChips = [...allMesh, ...nonMesh];
+  renderProxyChips();
+  renderProxyMeshDD();
+}
+function clearProxyMesh(){
+  STATE.proxyChips = STATE.proxyChips.filter(x => !/^mesh:[A-Za-z]{2}/i.test(String(x || '').trim()));
+  renderProxyChips();
+  renderProxyMeshDD();
+}
+function renderProxyMeshDD(){
+  const valEl = document.getElementById('uProxyMeshVal');
+  const panel = document.getElementById('uProxyMeshPanel');
+  const sel = getSelectedProxyMeshSet();
+  if (valEl) {
+    if (sel.size === 0) {
+      valEl.innerHTML = '<span>' + t('mesh_dd_auto') + '</span>';
+    } else {
+      const codes = Array.from(sel);
+      const flags = codes.slice(0, 5).map(c => svgFlag(c)).join('');
+      const lbl = codes.length === 1
+        ? getMeshCountryName(codes[0]) + ' (' + codes[0] + ')'
+        : codes.length + ' ' + t('mesh_dd_selected');
+      valEl.innerHTML = '<span class="m3-dd-flags">' + flags + '</span><span>' + lbl + '</span>';
+    }
+  }
+  if (!panel) return;
+  const bar = '<div class="m3-dd-multi-bar">'
+    + '<button type="button" class="btn sm btn-tonal" onclick="selectAllProxyMesh()">' + t('mesh_all_20') + '</button>'
+    + '<button type="button" class="btn sm" onclick="clearProxyMesh()">' + t('btn_clear') + '</button>'
+    + '</div>';
+  panel.innerHTML = bar + PROXY_MESH_COUNTRIES.map(([cc, faName, enName]) => {
+    const on = sel.has(cc) ? ' on' : '';
+    const nm = STATE.lang === 'fa' ? faName : enName;
+    return \`<button type="button" class="m3-dd-opt\${on}" onclick="toggleProxyMeshCc('\${cc}')">
+      <span class="m3-dd-opt-l">\${svgFlag(cc)}<span>\${nm}</span><span class="pill" style="font-size:10px;padding:1px 6px">\${cc}</span></span>
+      <span class="m3-dd-chk">\${on ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
+    </button>\`;
+  }).join('');
+}
 function renderProxyChips(){
   const box = document.getElementById('uProxyList');
+  renderProxyMeshDD();
   if (!box) return;
   if (!STATE.proxyChips.length) {
-    box.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:6px">Auto country pool active (tap flags below to add multi-location ProxyIPs)</div>';
+    box.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:6px">' + t('mesh_empty_hint') + '</div>';
     return;
   }
   box.innerHTML = STATE.proxyChips.map((item, i) => {
     const parts = item.split('#');
     const addr = parts[0] || item;
-    const cc = (parts[1] || 'AUTO').toUpperCase().slice(0, 2);
-    const hasCc = Boolean(parts[1]);
+    const isMesh = /^mesh:/i.test(addr);
+    const meshKey = isMesh ? addr.slice(5).trim().toUpperCase() : '';
+    const cc = (parts[1] || (meshKey.length === 2 ? meshKey : 'AUTO')).toUpperCase().slice(0, 2);
+    const hasCc = Boolean(parts[1]) || (isMesh && meshKey.length === 2);
+    const labelHtml = isMesh
+      ? '<span>' + (meshKey.length === 2 ? getMeshCountryName(cc) : 'Smart Mesh') + '</span><span class="pill">' + (hasCc ? cc : 'AUTO') + '</span>'
+      : '<span dir="ltr">' + addr + '</span>' + (hasCc ? '<span class="pill">' + cc + '</span>' : '');
     return \`<div class="ui-row">
-      <span class="ui-row-main" style="display:flex;align-items:center;gap:6px">\${svgFlag(hasCc ? cc : 'AUTO')}<span>\${addr}</span>\${hasCc ? '<span class="pill">' + cc + '</span>' : ''}</span>
+      <span class="ui-row-main" style="display:flex;align-items:center;gap:6px;direction:inherit;font-family:var(--font)">\${svgFlag(hasCc ? cc : 'AUTO')}\${labelHtml}</span>
       <button class="hdr-ico danger" style="width:26px;height:26px" type="button" onclick="removeProxyChip(\${i})">${SVG.close}</button>
     </div>\`;
   }).join('');
@@ -2614,8 +2711,8 @@ function openUserModal(uuid, ev){
   highlightDialPreset();
 
   setDD('uFp', extra.fp || 'chrome');
-  setDD('uAlpn', extra.alpn || 'http/1.1');
-  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2560';
+  setDD('uAlpn', extra.alpn || 'h2,http/1.1');
+  document.getElementById('uWsPath').value = extra.ws_path || '/?ed=2048';
   document.getElementById('uXhPath').value = (extra.xh_path || extra.xhttp_path) || '/xhttp/';
   toggleSwitch('swTfo', null, u ? extra.tcp_fast_open !== false : false);
   toggleSwitch('swStickyIp', null, u ? extra.sticky_ip === true : false);
@@ -2669,8 +2766,8 @@ async function saveUser(){
     api_enabled: document.getElementById('swUserApi').classList.contains('on'),
     dial_mode: document.getElementById('uDialMode').value.trim() || 'Decoy222.auto.chatgpt.com',
     fp: getDD('uFp') || 'chrome',
-    alpn: getDD('uAlpn') || 'http/1.1',
-    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2560',
+    alpn: getDD('uAlpn') || 'h2,http/1.1',
+    ws_path: document.getElementById('uWsPath').value.trim() || '/?ed=2048',
     xh_path: document.getElementById('uXhPath').value.trim() || '/xhttp/',
     xh_mode: 'stream-one',
     tcp_fast_open: document.getElementById('swTfo').classList.contains('on'),
@@ -3107,7 +3204,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.9.2';
+  const cur = r.current || '7.9.3';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

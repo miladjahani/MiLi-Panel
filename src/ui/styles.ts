@@ -471,6 +471,13 @@ html, body {
 .m3-dd-opt-l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .m3-dd-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; flex-shrink: 0; }
 .m3-dd-opt.on .m3-dd-dot { opacity: 1; }
+.m3-dd-multi .m3-dd-panel { max-height: 256px; overflow-y: auto; padding: 6px; gap: 3px; }
+.m3-dd-multi-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 2px 6px; border-bottom: 0.5px solid var(--border); margin-bottom: 3px; }
+.m3-dd-multi-bar .btn { flex: 1; justify-content: center; height: 26px; font-size: 11px; }
+.m3-dd-chk { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--border-hi); display: grid; place-items: center; flex-shrink: 0; font-size: 10px; color: transparent; transition: background var(--fx-fast), border-color var(--fx-fast), color var(--fx-fast); }
+.m3-dd-opt.on .m3-dd-chk { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+.m3-dd-flags { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; }
+.m3-dd-flags svg { width: 16px; height: 12px; border-radius: 2px; flex-shrink: 0; }
 
 /* KPI Grid */
 .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
