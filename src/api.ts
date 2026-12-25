@@ -1221,15 +1221,17 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       } as RequestInit);
       if (r.ok) {
         const j = (await r.json()) as { version?: string; notes?: string };
-        const latest = String(j.version || current).replace(/^v/i, '');
-        const isNewer = (() => {
-          const a = latest.split('.').map((n) => parseInt(n, 10) || 0);
+        const rawLatest = String(j.version || current).replace(/^v/i, '');
+        const cmp = (() => {
+          const a = rawLatest.split('.').map((n) => parseInt(n, 10) || 0);
           const b = current.split('.').map((n) => parseInt(n, 10) || 0);
           for (let i = 0; i < Math.max(a.length, b.length); i++) {
-            if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+            if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
           }
-          return false;
+          return 0;
         })();
+        const isNewer = cmp > 0;
+        const latest = cmp >= 0 ? rawLatest : current;
         return jsonResponse({ ok: true, current, latest, has_update: isNewer, has_token: hasToken, notes: j.notes || '' });
       }
     } catch {}

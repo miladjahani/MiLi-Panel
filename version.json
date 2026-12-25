@@ -1,7 +1,7 @@
 {
-  "version": "7.9.6",
+  "version": "7.9.7",
   "released_at": "2026-12-25",
   "released": "2026-12-25",
-  "notes": "Seamless unfiltered subscription & one-tap client import links on companion access domains while keeping VPN tunnel traffic on Pages origin.",
+  "notes": "رفع کامل قرمز شدن پینگ نودها (حذف آی‌پی‌ها و دامنه‌های غیرکلودفلری، پین پورت ۴۴۳، SNI استاندارد روی workers.dev، ALPN روی http/1.1 و همگام‌سازی خودکار version.json)",
   "changelog": "پشتیبانی کامل از آدرس بدون فیلتر برای لینک اشتراک و دکمه‌های ورود تک‌کلیکی کلاینت‌ها (v2rayNG، Hiddify، Happ، Clash و Sing-Box) در کنار حفظ ترافیک تانل روی هسته اصلی Pages."
 }

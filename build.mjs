@@ -231,3 +231,15 @@ if (fs.existsSync('assets/logo.jpg')) {
 
 const stat = fs.statSync('dist/worker.js');
 console.log(`[MiLi Build v${VERSION}] dist/worker.js & dist/_worker.js ready (${(stat.size / 1024).toFixed(2)} KB, ${replaced} sensitive literals hardened)`);
+
+// Auto-sync version.json with package.json
+try {
+  const pkgVer = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+  if (pkgVer && fs.existsSync('version.json')) {
+    const vj = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+    if (vj.version !== pkgVer) {
+      vj.version = pkgVer;
+      fs.writeFileSync('version.json', JSON.stringify(vj, null, 2) + '\n');
+    }
+  }
+} catch {}
