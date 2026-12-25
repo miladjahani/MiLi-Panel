@@ -1107,7 +1107,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     env,
     ctx
   );
-  assert.equal(qMulti.status, 200, 'Quick multi preset failed');
+  assert.equal(qMulti.status, 201, 'Quick multi preset failed');
   const qMultiJson = await qMulti.json();
   const subUrl = new URL(qMultiJson.sub_url);
   const subRes = await worker.fetch(new Request(`https://web-portal-test.edge-r3oj4s.workers.dev${subUrl.pathname}`), env, ctx);
@@ -1157,7 +1157,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     env,
     ctx
   );
-  assert.equal(manualNonCf.status, 200);
+  assert.equal(manualNonCf.status, 201);
   const manualSubRes = await worker.fetch(new Request('https://web-portal-test.edge-r3oj4s.workers.dev/sub/noncf-pin-test'), env, ctx);
   const manualLines = Buffer.from((await manualSubRes.text()).trim(), 'base64').toString('utf8').split(/\r?\n/).filter(Boolean);
   assert.ok(manualLines.length > 0);
