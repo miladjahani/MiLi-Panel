@@ -31,7 +31,9 @@ export const DEFAULT_SETTINGS: PanelSettings = {
   node_prefix: 'MiLi',
   max_sub_nodes: '42',
   block_scanners: '1',
-  worker_egress_region: 'AUTO'
+  worker_egress_region: 'AUTO',
+  auto_prune_dead: '1',
+  auto_heal_proxy: '1'
 };
 
 // In-isolate safety caches & memory fallback (prevents Error 1101 when D1 is unbound)

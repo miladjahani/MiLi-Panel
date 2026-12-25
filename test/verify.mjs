@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.8.6');
+  assert.equal(ovJson.version, '7.8.7');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -531,7 +531,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(sub76Dec.includes('st%3D1') || sub76Dec.includes('st=1'), 'Missing sticky IP parameter st=1 in sub links');
   assert.ok(!/[\u4E00-\u9FFF\u3040-\u30FF]/.test(sub76Dec), 'Subscription must contain ZERO CJK/Japanese/Chinese characters');
   assert.ok(!/VPS789|cfyx|分享免/i.test(sub76Dec), 'Subscription must contain ZERO third-party node labels');
-  assert.ok(/@(104\.16\.132\.229|104\.17\.148\.22):443/.test(sub76Dec), 'v7.8.6 must preserve user-provided Cloudflare Mother/Anycast IPs');
+  assert.ok(/@(104\.16\.132\.229|104\.17\.148\.22):443/.test(sub76Dec), 'v7.8.7 must preserve user-provided Cloudflare Mother/Anycast IPs');
 
   const dash76Res = await worker.fetch(new Request('https://mili.example.com/mili', { headers: { Cookie: cookieHeader } }), env, ctx);
   const dash76Html = await dash76Res.text();
@@ -587,7 +587,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const adSbRaw = await (await worker.fetch(new Request(`https://mili.example.com/sub/${adUser.uuid}?format=singbox`), env, ctx)).text();
   const adSb = JSON.parse(adSbRaw);
   assert.ok(adSb.dns.servers.some((s) => String(s.address).includes('dns.adguard-dns.com')), 'Sing-Box missing AdGuard DoH');
-  assert.ok(Array.isArray(adSb.route.rule_set) && adSb.route.rule_set.length === 3 && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-meta' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-adrules' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-sagernet' && r.format === 'binary'), 'Sing-Box missing 3 global adblock rule_sets');
+  assert.ok(Array.isArray(adSb.route.rule_set) && adSb.route.rule_set.length >= 3 && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-meta' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-adrules' && r.format === 'binary') && adSb.route.rule_set.some((r) => r.tag === 'mili-ads-sagernet' && r.format === 'binary'), 'Sing-Box missing 3 global adblock rule_sets');
   assert.ok(adSb.route.rules.some((r) => Array.isArray(r.rule_set) && r.rule_set.includes('mili-ads-meta') && r.rule_set.includes('mili-ads-adrules') && r.rule_set.includes('mili-ads-sagernet') && r.outbound === 'block'), 'Sing-Box missing 3 global rule_set block rule');
   assert.ok(adSb.route.rules.some((r) => Array.isArray(r.domain_suffix) && r.domain_suffix.includes('googleads.g.doubleclick.net') && r.domain_suffix.includes('tapsell.ir') && r.outbound === 'block'), 'Sing-Box missing inline ad domain_suffix block rule');
 
@@ -785,7 +785,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   console.log('[PASS] v7.8.4 7-Scenario Create-From-Zero (incl. Worker-domain:443 on empty) + Edit & Quick-Create Preservation verified');
 }
 
-// v7.8.6 Cloudflare Mother-IP Engine + Mixed-Case SNI on pages.dev + FNV-1a Per-User Distribution + Live GLOBAL3
+// v7.8.7 Cloudflare Mother-IP Engine + Mixed-Case SNI on pages.dev + FNV-1a Per-User Distribution + Live GLOBAL3
 {
   const mUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
     method: 'POST',
@@ -794,13 +794,136 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx)).json()).user;
   const mPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${mUser.uuid}?format=raw`), env, ctx);
   const mPagesRaw = await mPages.text();
-  assert.ok(!mPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.6 must never emit filtered *.pages.dev in Address');
-  assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesRaw), 'v7.8.6 must emit Mixed-Case anti-filter SNI on pages.dev');
-  assert.ok(!mPagesRaw.includes('sni=demo-app.pages.dev&'), 'v7.8.6 SNI on pages.dev must not remain all-lowercase');
-  assert.ok(/@(172\.71\.|162\.158\.|172\.69\.|104\.(1[6-9]|2[0-7])\.|172\.6[4-7]\.|162\.159\.|188\.114\.9[67]\.)/.test(mPagesRaw), 'v7.8.6 default pool must include Cloudflare Mother IPs');
+  assert.ok(!mPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.7 must never emit filtered *.pages.dev in Address');
+  assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesRaw), 'v7.8.7 must emit Mixed-Case anti-filter SNI on pages.dev');
+  assert.ok(!mPagesRaw.includes('sni=demo-app.pages.dev&'), 'v7.8.7 SNI on pages.dev must not remain all-lowercase');
+  assert.ok(/@(172\.71\.|162\.158\.|172\.69\.|104\.(1[6-9]|2[0-7])\.|172\.6[4-7]\.|162\.159\.|188\.114\.9[67]\.)/.test(mPagesRaw), 'v7.8.7 default pool must include Cloudflare Mother IPs');
   // Also verify empty-config user on *.pages.dev swaps filtered fallbackHost to a Cloudflare Mother IP
   const zPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`), env, ctx);
   const zPagesRaw = await zPages.text();
-  assert.ok(!zPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.6 empty-config user on pages.dev must swap Address to Mother IP');
-  console.log('[PASS] v7.8.6 Cloudflare Mother-IP Engine, pages.dev Origin Bypass, Mixed-Case SNI & FNV-1a Distribution verified');
+  assert.ok(!zPagesRaw.includes('@demo-app.pages.dev:'), 'v7.8.7 empty-config user on pages.dev must swap Address to Mother IP');
+  console.log('[PASS] v7.8.7 Cloudflare Mother-IP Engine, pages.dev Origin Bypass, Mixed-Case SNI & FNV-1a Distribution verified');
+}
+
+// v7.8.7 Self-Healing Dead-IP Auto-Pruning & Dead-Proxy Circuit Breaker Engine
+{
+  // 1. Verify /api/health/dead returns defaults (auto_prune_dead=true, auto_heal_proxy=true)
+  const deadInitRes = await worker.fetch(new Request('https://mili.example.com/api/health/dead', {
+    headers: { Cookie: cookieHeader }
+  }), env, ctx);
+  assert.strictEqual(deadInitRes.status, 200);
+  const deadInit = await deadInitRes.json();
+  assert.strictEqual(deadInit.ok, true);
+  assert.strictEqual(deadInit.auto_prune_dead, true, 'v7.8.7 auto_prune_dead must be ON by default');
+  assert.strictEqual(deadInit.auto_heal_proxy, true, 'v7.8.7 auto_heal_proxy must be ON by default');
+
+  // 2. Create user with 2 custom IPs: one alive (141.101.90.21), one dead (198.51.100.77)
+  const pruneUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'v787_prune_test',
+      protocol: 'vless',
+      ports: '443',
+      clean_ips: '198.51.100.77\n141.101.90.21',
+      extra_cfg: JSON.stringify({ manual_zero: true })
+    })
+  }), env, ctx)).json()).user;
+
+  // Quarantine 198.51.100.77 via /api/health/sweep (test env connect() rejects unreachable test IP -> auto-quarantined!)
+  const sweepRes = await worker.fetch(new Request('https://mili.example.com/api/health/sweep', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoints: ['198.51.100.77'], maxProbe: 1 })
+  }), env, ctx);
+  assert.strictEqual(sweepRes.status, 200);
+  const sweepJson = await sweepRes.json();
+  assert.strictEqual(sweepJson.ok, true);
+  assert.strictEqual(sweepJson.tested, 1);
+  assert.strictEqual(sweepJson.dead, 1, 'v7.8.7 unreachable IP must be detected as dead');
+  assert.ok(sweepJson.newlyQuarantined.includes('198.51.100.77'), 'v7.8.7 dead IP must enter quarantine');
+
+  // 3. Verify dead IP is automatically pruned from Raw, Clash, Sing-Box, and Xray subscriptions!
+  const rawPrunedRes = await worker.fetch(new Request(`https://mili.example.com/sub/${pruneUser.uuid}?format=raw`), env, ctx);
+  assert.ok(parseInt(rawPrunedRes.headers.get('X-MiLi-Dead-Pruned') || '0', 10) >= 1, 'v7.8.7 must emit X-MiLi-Dead-Pruned header');
+  const rawPruned = await rawPrunedRes.text();
+  assert.ok(!rawPruned.includes('198.51.100.77'), 'v7.8.7 must strip quarantined dead IP from raw links');
+  assert.ok(rawPruned.includes('141.101.90.21'), 'v7.8.7 must preserve live IP in raw links');
+
+  const clashPruned = await (await worker.fetch(new Request(`https://mili.example.com/sub/${pruneUser.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(!clashPruned.includes('198.51.100.77') && clashPruned.includes('141.101.90.21'), 'v7.8.7 must strip dead IP from Clash YAML');
+
+  const sbPruned = await (await worker.fetch(new Request(`https://mili.example.com/sub/${pruneUser.uuid}?format=singbox`), env, ctx)).text();
+  assert.ok(!sbPruned.includes('198.51.100.77') && sbPruned.includes('141.101.90.21'), 'v7.8.7 must strip dead IP from Sing-Box JSON');
+
+  // 4. Never-Empty Safety Floor: if ALL user IPs are dead, automatically fall back to Cloudflare Mother IPs!
+  const allDeadUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'v787_all_dead',
+      protocol: 'vless',
+      ports: '443',
+      clean_ips: '198.51.100.77',
+      extra_cfg: JSON.stringify({ manual_zero: true })
+    })
+  }), env, ctx)).json()).user;
+  const fallbackRaw = await (await worker.fetch(new Request(`https://mili.example.com/sub/${allDeadUser.uuid}?format=raw`), env, ctx)).text();
+  assert.ok(!fallbackRaw.includes('198.51.100.77'), 'v7.8.7 all-dead user must NOT receive dead IP');
+  assert.ok(/@(172\.71\.|162\.158\.|172\.69\.|104\.(1[6-9]|2[0-7])\.|172\.6[4-7]\.|162\.159\.|188\.114\.9[67]\.)/.test(fallbackRaw), 'v7.8.7 all-dead user must fall back to Cloudflare Mother IPs');
+
+  // 5. Clear quarantine via /api/health/clear and verify IP returns
+  const clearRes = await worker.fetch(new Request('https://mili.example.com/api/health/clear', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target: 'all' })
+  }), env, ctx);
+  const clearJson = await clearRes.json();
+  assert.strictEqual(clearJson.ok, true);
+  assert.ok(clearJson.cleared >= 1, 'v7.8.7 /api/health/clear must clear quarantined entries');
+  const afterClearRaw = await (await worker.fetch(new Request(`https://mili.example.com/sub/${allDeadUser.uuid}?format=raw`), env, ctx)).text();
+  assert.ok(afterClearRaw.includes('198.51.100.77'), 'v7.8.7 cleared IP must be restored in subscription');
+
+  console.log('[PASS] v7.8.7 Self-Healing Dead-IP Auto-Pruning, Never-Empty Mother-IP Safety Floor & /api/health/* verified');
+}
+
+// v7.8.7 Enhanced Routing (Clash Sniffer + GEOIP,LAN + Sing-Box geoip-ir.srs) & Family/Adult Filter + SafeSearch (preserving MiLi AdBlock)
+{
+  const famUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users', {
+    method: 'POST',
+    headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'v787_family_routing',
+      protocol: 'vless',
+      ports: '443',
+      clean_ips: '141.101.90.30',
+      extra_cfg: JSON.stringify({ manual_zero: true, adblock_enabled: true, block_porn: true, bypass_ir: true })
+    })
+  }), env, ctx)).json()).user;
+
+  // Clash YAML: Sniffer + GEOIP,LAN + MiLi AdBlock intact + Family DoH + Adult Reject
+  const famClash = await (await worker.fetch(new Request(`https://mili.example.com/sub/${famUser.uuid}?format=clash`), env, ctx)).text();
+  assert.ok(famClash.includes('sniffer:') && famClash.includes('force-dns-mapping: true'), 'v7.8.7 Clash must include sniffer block');
+  assert.ok(famClash.includes('- GEOIP,LAN,DIRECT'), 'v7.8.7 Clash must include GEOIP,LAN,DIRECT');
+  assert.ok(famClash.includes('RULE-SET,mili-ads-meta,REJECT'), 'v7.8.7 must preserve MiLi AdBlock rule-providers in Clash');
+  assert.ok(famClash.includes('family.adguard-dns.com') && famClash.includes('freedns.controld.com/family'), 'v7.8.7 AdBlock+Porn must use Family DoH in Clash');
+  assert.ok(famClash.includes('DOMAIN-SUFFIX,pornhub.com,REJECT'), 'v7.8.7 Clash must include adult domain reject rules');
+
+  // Xray JSON: MiLi AdBlock intact + category-porn + SafeSearch DNS hosts + Family DoH
+  const famXray = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${famUser.uuid}?format=xray`), env, ctx)).text());
+  const x0 = famXray[0];
+  assert.ok(JSON.stringify(x0.routing.rules).includes('geosite:category-ads-all'), 'v7.8.7 Xray must preserve MiLi AdBlock');
+  assert.ok(JSON.stringify(x0.routing.rules).includes('geosite:category-porn'), 'v7.8.7 Xray must block geosite:category-porn');
+  assert.strictEqual(x0.dns.hosts['www.google.com'], 'forcesafesearch.google.com', 'v7.8.7 Xray must enforce Google SafeSearch');
+  assert.ok(JSON.stringify(x0.dns.servers).includes('family.adguard-dns.com'), 'v7.8.7 Xray must use Family DoH');
+
+  // Sing-Box JSON: MiLi AdBlock intact + mili-adult-sb + mili-geoip-ir binary .srs + Family DoH
+  const famSb = JSON.parse(await (await worker.fetch(new Request(`https://mili.example.com/sub/${famUser.uuid}?format=singbox`), env, ctx)).text());
+  const sbRuleTags = (famSb.route.rule_set || []).map((r) => r.tag);
+  assert.ok(sbRuleTags.includes('mili-ads-meta'), 'v7.8.7 Sing-Box must preserve MiLi AdBlock rule-set');
+  assert.ok(sbRuleTags.includes('mili-adult-sb'), 'v7.8.7 Sing-Box must include geosite-category-porn.srs');
+  assert.ok(sbRuleTags.includes('mili-geoip-ir'), 'v7.8.7 Sing-Box must include geoip-ir.srs for accurate Iran bypass');
+  assert.ok(famSb.dns.servers.some((s) => String(s.address).includes('family.adguard-dns.com')), 'v7.8.7 Sing-Box must use Family DoH');
+
+  console.log('[PASS] v7.8.7 Enhanced Routing (Clash Sniffer, GEOIP,LAN, Sing-Box geoip-ir.srs) & Family/Adult Filter + SafeSearch verified');
 }

@@ -1,5 +1,6 @@
-import { ADBLOCK_ALL_DOMAINS, ADBLOCK_CLASH_PROVIDERS, ADBLOCK_KEYWORDS, ADBLOCK_SINGBOX_RULESETS, ADGUARD_DOH } from './adblock';
-import { PanelSettings, UserRecord } from './types';
+import { ADBLOCK_ALL_DOMAINS, ADBLOCK_CLASH_PROVIDERS, ADBLOCK_KEYWORDS, ADBLOCK_SINGBOX_RULESETS, ADGUARD_DOH, ADGUARD_FAMILY_DOH, ADULT_BLOCK_DOMAINS, ADULT_SINGBOX_RULESET, CLOUDFLARE_FAMILY_DOH, CONTROLD_FAMILY_DOH, IR_GEOIP_SINGBOX_RULESET, resolveFilteredDoh } from './adblock';
+import { Env, ExecutionContext, PanelSettings, UserRecord } from './types';
+import { getActiveDeadCleanSet, maybeScheduleBackgroundSweep, normalizeEndpointKey } from './health-engine';
 import { BUILTIN_CLEAN_ENDPOINTS, fetchOnlineIpPreset, isCloudflareAnycastIp, OFFICIAL_MOTHER_IPV4, resolveDnsPreset, SANCTIONED_DOMAINS } from './ip-sources';
 
 // Runtime-constructed protocol tokens (zero raw trigger literals in compiled worker bundle)
@@ -70,9 +71,12 @@ export interface UserExtraConfig {
   sticky_ip?: boolean;
   nat64_enabled?: boolean;
   adblock_enabled?: boolean;
+  block_porn?: boolean;
   yt_adfree_exit?: boolean;
   yt_proxy?: string;
   manual_zero?: boolean;
+  auto_prune_dead?: boolean;
+  auto_heal_proxy?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -322,7 +326,8 @@ function buildNodePlan(
   settings: PanelSettings,
   extra: UserExtraConfig,
   targetCount = 42,
-  onlineEndpoints: string[] = []
+  onlineEndpoints: string[] = [],
+  deadHosts?: Set<string>
 ): NodeSlot[] {
   const incDom = extra.sub_include_domains !== false;
   const incIps = extra.sub_include_ips !== false;
@@ -339,13 +344,28 @@ function buildNodePlan(
     if (!strictUserClean && !hasOnline && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
-  const rawEndpoints = parseEndpoints(mergedRaw, host, {
+  const parsedEndpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
     includeBuiltin: !strictUserClean && !hasOnline && (incIps || incDom),
     allowAnycast: true,
     seed: user.uuid
   });
+  // Self-Healing Dead-IP Auto-Pruning with Never-Empty Mother-IP Safety Floor
+  let rawEndpoints = parsedEndpoints;
+  if (deadHosts && deadHosts.size > 0) {
+    const aliveOnly = parsedEndpoints.filter((ep) => {
+      const hostLow = ep.host.toLowerCase();
+      const hostPortLow = ep.port && ep.port !== 443 ? `${hostLow}:${ep.port}` : hostLow;
+      return !deadHosts.has(hostLow) && !deadHosts.has(hostPortLow);
+    });
+    if (aliveOnly.length > 0) {
+      rawEndpoints = aliveOnly;
+    } else {
+      // Never-Empty Safety Floor: fall back to Cloudflare Official Mother IPs
+      rawEndpoints = OFFICIAL_MOTHER_IPV4.slice(0, 6).map((m) => ({ host: m.host, port: m.port, label: m.label }));
+    }
+  }
   // Deterministic per-user FNV-1a rotation: rotate Mother/Anycast IPs and other endpoints separately, then interleave
   // so every user always gets Cloudflare Mother IPs in their first slots without sharing the same starting IP
   const endpoints = (!strictUserClean && rawEndpoints.length > 2)
@@ -464,10 +484,11 @@ export function buildUserLinks(
   host: string,
   settings: PanelSettings,
   defaultDialMode = '',
-  onlineEndpoints: string[] = []
+  onlineEndpoints: string[] = [],
+  deadHosts?: Set<string>
 ): string[] {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 42, onlineEndpoints);
+  const slots = buildNodePlan(user, host, settings, extra, 42, onlineEndpoints, deadHosts);
   const vl = P_VL();
   const tr = P_TR();
   const ss = P_SS();
@@ -601,9 +622,9 @@ export function buildUserLinks(
  * Full Anti-Sanction Xray JSON Subscription (?format=xray or ?format=json)
  * Features: XHTTP/WS/Trojan/SS + Expanded ALPN (incl. none) + TCP Fast Open + Keep-Alive + TLS Fragment + Global DoH
  */
-export function buildXrayJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
+export function buildXrayJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = [], deadHosts?: Set<string>): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 24, onlineEndpoints).slice(0, 24);
+  const slots = buildNodePlan(user, host, settings, extra, 24, onlineEndpoints, deadHosts).slice(0, 24);
   const vl = P_VL();
   const tr = P_TR();
   const xh = P_XH();
@@ -617,11 +638,11 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
   const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
 
   const adblockEnabled = extra.adblock_enabled === true;
-  const remoteDoh = adblockEnabled
-    ? ADGUARD_DOH
-    : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
-      ? dnsPreset.doh
-      : 'https://cloudflare-dns.com/dns-query');
+  const blockPorn = extra.block_porn === true;
+  const baseXrayDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
+    ? dnsPreset.doh
+    : 'https://cloudflare-dns.com/dns-query';
+  const remoteDoh = resolveFilteredDoh(adblockEnabled, blockPorn, baseXrayDoh);
   const domesticDns = dnsPreset.kind === 'anti_sanction'
     ? dnsPreset.primary
     : dnsPreset.kind === 'smart'
@@ -737,8 +758,11 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
       { type: 'field', network: 'udp', port: '443', outboundTag: 'block' },
       { type: 'field', network: 'udp', port: '3478-3479,5349-5350,19302-19309', outboundTag: 'block' },
       { type: 'field', domain: ['geosite:phishing', 'geosite:malware'], outboundTag: 'block' },
-      ...(extra.adblock_enabled === true
+      ...(adblockEnabled
         ? [{ type: 'field', domain: ['geosite:category-ads-all', ...ADBLOCK_ALL_DOMAINS.map((d) => `domain:${d}`), ...ADBLOCK_KEYWORDS], outboundTag: 'block' }]
+        : []),
+      ...(blockPorn
+        ? [{ type: 'field', domain: ['geosite:category-porn', ...ADULT_BLOCK_DOMAINS.map((d) => `domain:${d}`)], outboundTag: 'block' }]
         : []),
       { type: 'field', domain: ['geosite:google', ...SANCTIONED_DOMAINS.map((d) => `domain:${d}`)], outboundTag: 'proxy' },
       { type: 'field', ip: ['geoip:private'], outboundTag: 'direct' },
@@ -762,7 +786,8 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
         hosts: {
           'geosite:phishing': '127.0.0.1',
           'geosite:malware': '127.0.0.1',
-          ...(extra.adblock_enabled === true ? { 'geosite:category-ads-all': '127.0.0.1' } : {}),
+          ...(adblockEnabled ? { 'geosite:category-ads-all': '127.0.0.1' } : {}),
+          ...(blockPorn ? { 'geosite:category-porn': '127.0.0.1', 'www.google.com': 'forcesafesearch.google.com', 'www.bing.com': 'strict.bing.com', 'duckduckgo.com': 'safe.duckduckgo.com', 'www.youtube.com': 'restrict.youtube.com' } : {}),
           'cloudflare-dns.com': ['104.16.248.249', '104.16.249.249'],
           'dns.google': ['8.8.8.8', '8.8.4.4'],
           'dns.quad9.net': ['9.9.9.9', '149.112.112.112'],
@@ -772,7 +797,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
         },
         servers: [
           { address: 'fakedns', domains: ['geosite:google', 'domain:ir', 'geosite:category-ir'] },
-          extra.adblock_enabled === true ? ADGUARD_DOH : remoteDoh,
+          remoteDoh,
           'https://dns.google/dns-query',
           {
             address: domesticDns,
@@ -801,9 +826,9 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
   return JSON.stringify(configs, null, 2);
 }
 
-export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
+export function buildClashYaml(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = [], deadHosts?: Set<string>): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints);
+  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints, deadHosts);
   const vl = P_VL();
   const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
@@ -814,6 +839,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
   const adblockEnabled = extra.adblock_enabled === true;
+  const blockPorn = extra.block_porn === true;
   const tfoOn = extra.tcp_fast_open !== false;
   const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
   const useMetaEch = user.ech_enabled === 1 || extra.meta_ech_template === true;
@@ -875,7 +901,13 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
     : dnsPreset.kind === 'smart'
     ? `    - 178.22.122.100\n    - 10.202.10.202`
     : `    - ${dnsPreset.doh}`;
-  const adguardLine = adblockEnabled ? `    - ${ADGUARD_DOH}\n` : '';
+  const adguardLine = (adblockEnabled && blockPorn)
+    ? `    - ${ADGUARD_FAMILY_DOH}\n    - ${CONTROLD_FAMILY_DOH}\n`
+    : blockPorn
+    ? `    - ${CLOUDFLARE_FAMILY_DOH}\n    - ${ADGUARD_FAMILY_DOH}\n`
+    : adblockEnabled
+    ? `    - ${ADGUARD_DOH}\n`
+    : '';
   const fallbackNs = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
     ? `${adguardLine}    - ${dnsPreset.doh}\n    - https://cloudflare-dns.com/dns-query\n    - https://dns.google/dns-query`
     : `${adguardLine}    - https://cloudflare-dns.com/dns-query\n    - https://dns.google/dns-query\n    - https://dns.quad9.net/dns-query`;
@@ -897,6 +929,9 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const adblockRulesYaml = adblockEnabled
     ? `${ADBLOCK_CLASH_PROVIDERS.map((p) => `  - RULE-SET,${p.name},REJECT`).join('\n')}\n${ADBLOCK_ALL_DOMAINS.map((d) => `  - DOMAIN-SUFFIX,${d},REJECT`).join('\n')}\n${ADBLOCK_KEYWORDS.map((k) => `  - DOMAIN-KEYWORD,${k},REJECT`).join('\n')}\n`
     : '';
+  const pornRulesYaml = blockPorn
+    ? `${ADULT_BLOCK_DOMAINS.map((d) => `  - DOMAIN-SUFFIX,${d},REJECT`).join('\n')}\n`
+    : '';
 
   return `port: 7890
 socks-port: 7891
@@ -906,6 +941,18 @@ log-level: warning
 unified-delay: true
 tcp-concurrent: true
 keep-alive-interval: 15
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443]
+    QUIC:
+      ports: [443]
 dns:
   enable: true
   ipv6: false
@@ -951,15 +998,16 @@ ${adblockProviderYaml}rules:
   - AND,((NETWORK,UDP),(DST-PORT,5349)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,5350)),REJECT
   - AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT
-${adblockRulesYaml}${sanctionRules}
+  - GEOIP,LAN,DIRECT
+${adblockRulesYaml}${pornRulesYaml}${sanctionRules}
 ${irRules}  - GEOIP,PRIVATE,DIRECT,no-resolve
   - MATCH,${SUB_PROFILE_NAME}
 `;
 }
 
-export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = []): string {
+export function buildSingBoxJson(user: UserRecord, host: string, settings: PanelSettings, onlineEndpoints: string[] = [], deadHosts?: Set<string>): string {
   const extra = parseExtraCfg(user.extra_cfg);
-  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints);
+  const slots = buildNodePlan(user, host, settings, extra, 40, onlineEndpoints, deadHosts);
   const vl = P_VL();
   const ssFull = P_SS_FULL();
   const ss = P_SS();
@@ -1026,11 +1074,11 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
   }
 
   const adblockEnabled = extra.adblock_enabled === true;
-  const remoteDoh = adblockEnabled
-    ? ADGUARD_DOH
-    : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
-      ? dnsPreset.doh
-      : 'https://cloudflare-dns.com/dns-query');
+  const blockPorn = extra.block_porn === true;
+  const baseRemoteDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom'
+    ? dnsPreset.doh
+    : 'https://cloudflare-dns.com/dns-query';
+  const remoteDoh = resolveFilteredDoh(adblockEnabled, blockPorn, baseRemoteDoh);
   const localDns = dnsPreset.kind === 'anti_sanction'
     ? dnsPreset.primary
     : dnsPreset.kind === 'smart'
@@ -1047,13 +1095,27 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
           { domain_suffix: [...ADBLOCK_ALL_DOMAINS], domain_keyword: [...ADBLOCK_KEYWORDS], outbound: 'block' }
         ]
       : []),
+    ...(blockPorn
+      ? [
+          { rule_set: [ADULT_SINGBOX_RULESET.tag], outbound: 'block' },
+          { domain_suffix: [...ADULT_BLOCK_DOMAINS], outbound: 'block' }
+        ]
+      : []),
     { domain_suffix: SANCTIONED_DOMAINS, outbound: SUB_PROFILE_NAME },
     { domain_keyword: ['gemini', 'alkalimakersuite', 'proactivebackend'], outbound: SUB_PROFILE_NAME },
     { ip_is_private: true, outbound: 'direct' }
   ];
   if (bypassIr) {
-    routeRules.push({ domain_suffix: ['.ir'], outbound: 'direct' });
+    routeRules.push(
+      { domain_suffix: ['.ir'], outbound: 'direct' },
+      { rule_set: [IR_GEOIP_SINGBOX_RULESET.tag], outbound: 'direct' }
+    );
   }
+  const singboxRuleSets = [
+    ...(adblockEnabled ? ADBLOCK_SINGBOX_RULESETS : []),
+    ...(blockPorn ? [ADULT_SINGBOX_RULESET] : []),
+    ...(bypassIr ? [IR_GEOIP_SINGBOX_RULESET] : [])
+  ];
 
   return JSON.stringify(
     {
@@ -1080,9 +1142,9 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
         { type: 'dns', tag: 'dns-out' }
       ],
       route: {
-        ...(adblockEnabled
+        ...(singboxRuleSets.length > 0
           ? {
-              rule_set: ADBLOCK_SINGBOX_RULESETS.map((r) => ({
+              rule_set: singboxRuleSets.map((r) => ({
                 tag: r.tag,
                 type: 'remote',
                 format: r.format,
@@ -1108,12 +1170,24 @@ export async function buildSubResponse(
   settings: PanelSettings,
   format: string,
   userAgent = '',
-  defaultDialMode = ''
+  defaultDialMode = '',
+  env?: Env,
+  ctx?: ExecutionContext
 ): Promise<Response> {
   const extraSub = parseExtraCfg(user.extra_cfg);
   const onlineEndpoints = extraSub.online_ip_enabled === true
     ? await fetchOnlineIpPreset(extraSub.online_ip_preset || 'auto_fast', extraSub.online_ip_url || '', 24)
     : [];
+  const autoPrune = settings.auto_prune_dead !== '0' && extraSub.auto_prune_dead !== false;
+  const deadHosts = autoPrune && env ? await getActiveDeadCleanSet(env) : new Set<string>();
+  if (autoPrune && env && ctx) {
+    const bgPool: string[] = [];
+    if (user.clean_ips) bgPool.push(...user.clean_ips.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean));
+    if (onlineEndpoints.length > 0) bgPool.push(...onlineEndpoints);
+    if (settings.default_clean_ips) bgPool.push(...settings.default_clean_ips.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean));
+    const dedup = Array.from(new Set(bgPool.map((x) => normalizeEndpointKey(x)).filter(Boolean)));
+    maybeScheduleBackgroundSweep(env, ctx, dedup, true);
+  }
   const totalBytes = user.limit_gb > 0 ? Math.floor(user.limit_gb * 1024 * 1024 * 1024) : 0;
   const expireSec = user.expiry_ts > 0 ? Math.floor(user.expiry_ts / 1000) : 0;
   const userInfoHeader = `upload=0; download=${user.used_bytes}; total=${totalBytes}; expire=${expireSec}`;
@@ -1127,11 +1201,12 @@ export async function buildSubResponse(
     'Support-Url': 'https://t.me/miliconfigbbot',
     'Profile-Web-Page-Url': `https://${host}/status/${encodeURIComponent(user.username)}`,
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*'
+    'Access-Control-Allow-Origin': '*',
+    'X-MiLi-Dead-Pruned': String(deadHosts.size)
   };
 
   if (fmt === 'xray' || fmt === 'json') {
-    return new Response(buildXrayJson(user, host, settings, onlineEndpoints), {
+    return new Response(buildXrayJson(user, host, settings, onlineEndpoints, deadHosts), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'application/json; charset=utf-8',
@@ -1141,7 +1216,7 @@ export async function buildSubResponse(
   }
 
   if (fmt === 'clash' || (!fmt && (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash')))) {
-    return new Response(buildClashYaml(user, host, settings, onlineEndpoints), {
+    return new Response(buildClashYaml(user, host, settings, onlineEndpoints, deadHosts), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'text/yaml; charset=utf-8',
@@ -1151,7 +1226,7 @@ export async function buildSubResponse(
   }
 
   if (fmt === 'singbox' || fmt === 'sfa' || fmt === 'sfi' || (!fmt && (ua.includes('sing-box') || ua.includes('sfa') || ua.includes('sfi') || ua.includes('karing')))) {
-    return new Response(buildSingBoxJson(user, host, settings, onlineEndpoints), {
+    return new Response(buildSingBoxJson(user, host, settings, onlineEndpoints, deadHosts), {
       headers: {
         ...baseHeaders,
         'Content-Type': 'application/json; charset=utf-8',
@@ -1160,7 +1235,7 @@ export async function buildSubResponse(
     });
   }
 
-  const links = buildUserLinks(user, host, settings, defaultDialMode, onlineEndpoints);
+  const links = buildUserLinks(user, host, settings, defaultDialMode, onlineEndpoints, deadHosts);
   const raw = links.join('\n');
 
   if (fmt === 'raw' || fmt === 'text') {

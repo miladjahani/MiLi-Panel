@@ -1,4 +1,4 @@
-import { ADGUARD_DOH, getVerifiedYouTubeAdFreeRelays, isAdDomain, isYouTubeDomain } from './adblock';
+import { getVerifiedYouTubeAdFreeRelays, isAdDomain, isAdultDomain, isYouTubeDomain, resolveFilteredDoh, resolveSafeSearchHost } from './adblock';
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
 import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
@@ -6,6 +6,7 @@ import { sha224Hex } from './crypto';
 import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
 import { dialViaProxyChain, parseProxyChainList, resolveSmartChainProxies } from './proxy-chain';
+import { recordProxyFailureAndHeal } from './health-engine';
 import { fetchLiveProxyChainByCountry } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
@@ -591,9 +592,8 @@ export async function handleWebSocketUpgrade(
 
     if (parsed.isUdp && parsed.port === 53) {
       const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
-      const workerDoh = extra.adblock_enabled === true
-        ? ADGUARD_DOH
-        : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query');
+      const baseWorkerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+      const workerDoh = resolveFilteredDoh(extra.adblock_enabled === true, extra.block_porn === true, baseWorkerDoh);
       await handleDnsOverHttps(initialPayload, server, parsed.responsePrefix, workerDoh);
       closeAll();
       return;
@@ -602,6 +602,13 @@ export async function handleWebSocketUpgrade(
     if (extra.adblock_enabled === true && isAdDomain(parsed.address)) {
       closeAll();
       return;
+    }
+    if (extra.block_porn === true) {
+      if (isAdultDomain(parsed.address)) {
+        closeAll();
+        return;
+      }
+      parsed.address = resolveSafeSearchHost(parsed.address);
     }
 
     const panelSettings = await getAllSettings(env);
@@ -655,6 +662,7 @@ export async function handleWebSocketUpgrade(
       chainProxies.length > 0 &&
       (chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
 
+    const autoHealEnabled = panelSettings?.auto_heal_proxy !== '0' && extra.auto_heal_proxy !== false;
     if (useChainFirst) {
       const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
       if (chainSock) {
@@ -666,6 +674,10 @@ export async function handleWebSocketUpgrade(
         }
         ctx.waitUntil(pumpRemoteToWs(chainSock, parsed.responsePrefix, chainMode === 'global' ? [] : failoverChain, initialPayload));
         return;
+      }
+      if (autoHealEnabled && chainProxies[0]) {
+        const failedChainUrl = `${chainProxies[0].kind}://${chainProxies[0].hostname}:${chainProxies[0].port}`;
+        void recordProxyFailureAndHeal(env, ctx, user, failedChainUrl, 'chain', effectiveCountry, true);
       }
     }
 
@@ -717,7 +729,11 @@ export async function handleWebSocketUpgrade(
           const target = parseHostPort(failoverChain[i]);
           await tryDial(target.hostname, target.port, failoverChain.slice(i + 1));
           return;
-        } catch {}
+        } catch {
+          if (autoHealEnabled && user.custom_proxy_ip && user.custom_proxy_ip.includes(failoverChain[i])) {
+            void recordProxyFailureAndHeal(env, ctx, user, failoverChain[i], 'custom', effectiveCountry, true);
+          }
+        }
       }
       closeAll();
     }
@@ -835,9 +851,8 @@ export async function handleXhttpRequest(
             // 2. UDP:53 DoH over XHTTP
             if (parsed.isUdp && parsed.port === 53) {
               const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
-              const workerDoh = extra.adblock_enabled === true
-                ? ADGUARD_DOH
-                : (dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query');
+              const baseWorkerDoh = dnsPreset.kind === 'global' || dnsPreset.kind === 'custom' ? dnsPreset.doh : 'https://cloudflare-dns.com/dns-query';
+              const workerDoh = resolveFilteredDoh(extra.adblock_enabled === true, extra.block_porn === true, baseWorkerDoh);
               const ans = await resolveDohBytes(initialPayload, workerDoh);
               if (ans) {
                 const out = new Uint8Array(responsePrefix.byteLength + 2 + ans.byteLength);
@@ -855,6 +870,13 @@ export async function handleXhttpRequest(
             if (extra.adblock_enabled === true && isAdDomain(parsed.address)) {
               closeAll();
               return;
+            }
+            if (extra.block_porn === true) {
+              if (isAdultDomain(parsed.address)) {
+                closeAll();
+                return;
+              }
+              parsed.address = resolveSafeSearchHost(parsed.address);
             }
 
             // 2.5 YouTube Ad-Free Split Exit (AL / MD SOCKS5 & HTTP with 2.2s cap + instant fallback)

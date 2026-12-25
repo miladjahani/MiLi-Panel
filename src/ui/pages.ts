@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.6 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v7.8.7 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v7.8.6</span>
+          <span class="brand-name">MiLiOS v7.8.7</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v7.8.6 | Edge Panel</title>
+<title>MiLiOS v7.8.7 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -713,7 +713,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
       <div class="brand-txt">
         <span class="brand-name">MiLiOS</span>
-        <span class="brand-sub" id="hdrSub">v7.8.6 · EDGE</span>
+        <span class="brand-sub" id="hdrSub">v7.8.7 · EDGE</span>
       </div>
     </div>
     <div class="hdr-actions">
@@ -734,7 +734,7 @@ ${AI_TRAP_HTML_HEAD}
       <span class="upd-b-ico">${SVG.download}</span>
       <div class="upd-b-txt">
         <span class="upd-b-title" id="updBannerTitle">نسخه جدید آماده است</span>
-        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.6 → ...</span>
+        <span class="upd-b-sub" id="updBannerSub" dir="ltr">v7.8.7 → ...</span>
       </div>
     </div>
     <button class="upd-b-btn" type="button" id="updBannerBtn" onclick="openUpdateModal(event)">آپدیت</button>
@@ -777,7 +777,7 @@ ${AI_TRAP_HTML_HEAD}
         <div class="kpi">
           <div class="kpi-top"><span data-i18n="kpi_pool">استخر پروکسی</span>${SVG.globe}</div>
           <div class="kpi-val" id="kpiPool" dir="ltr">0</div>
-          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.6</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
+          <div class="kpi-sub"><span class="pill" dir="ltr">v7.8.7</span><span id="kpiRegions" dir="ltr" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DE · NL · FI · US</span></div>
         </div>
       </div>
 
@@ -793,6 +793,20 @@ ${AI_TRAP_HTML_HEAD}
           <span class="kv-k">API همگام‌سازی آی‌پی تمیز میلی (سراسری)</span>
           <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
             <button type="button" class="m3-sw" id="swGlobalApi" onclick="toggleGlobalPreferredApi()"></button>
+          </span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">حذف خودکار آی‌پی‌های مرده از ساب</span>
+          <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
+            <span class="pill" id="deadPruneBadge" dir="ltr" style="font-size:11px">0 قرنطینه</span>
+            <button type="button" class="m3-sw on" id="swAutoPruneDead" onclick="toggleAutoPruneDead()"></button>
+          </span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">جایگزینی خودکار پروکسی خراب (Self-Heal)</span>
+          <span class="kv-v" style="display:inline-flex;align-items:center;gap:8px">
+            <button type="button" class="m3-btn" id="btnSweepDead" onclick="runDeadIpSweep()" style="padding:4px 10px;font-size:11px">پاکسازی آنی</button>
+            <button type="button" class="m3-sw on" id="swAutoHealProxy" onclick="toggleAutoHealProxy()"></button>
           </span>
         </div>
       </div>
@@ -1076,6 +1090,13 @@ ${AI_TRAP_HTML_HEAD}
             <div style="font-size:11px;color:var(--muted)">حذف هوشمند تبلیغات اپ‌های اندروید، سایت‌ها و یوتیوب بدون نیاز به تنظیمات اضافه</div>
           </div>
           <button type="button" class="m3-sw" id="swAdBlock" onclick="toggleSwitch('swAdBlock')"></button>
+        </div>
+        <div class="sw-row">
+          <div>
+            <div style="font-size:12.5px;font-weight:600">فیلتر محتوای بزرگسالان + SafeSearch</div>
+            <div style="font-size:11px;color:var(--muted)">مسدودسازی سایت‌های غیراخلاقی، DNS خانواده و فعال‌سازی SafeSearch در گوگل، یوتیوب و بینگ</div>
+          </div>
+          <button type="button" class="m3-sw" id="swBlockPorn" onclick="toggleSwitch('swBlockPorn')"></button>
         </div>
         <div class="stealth-card" id="sanctionCard">
           <div class="stealth-head">
@@ -1367,7 +1388,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="modal-body">
       <div class="kv-card">
-        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.6</span></div>
+        <div class="kv-row"><span class="kv-k" data-i18n="upd_cur">نسخه فعلی</span><span class="kv-v" id="updCur">v7.8.7</span></div>
         <div class="kv-row"><span class="kv-k" data-i18n="upd_lat">آخرین نسخه</span><span class="kv-v" id="updLat">...</span></div>
       </div>
       <div class="field">
@@ -2008,8 +2029,15 @@ async function loadAll(){
     const gApiOn = ov.settings && (ov.settings.allow_preferred_api === '1' || ov.settings.allow_preferred_api === 'yes');
     const gApiSw = document.getElementById('swGlobalApi');
     if (gApiSw) gApiSw.classList.toggle('on', Boolean(gApiOn));
+    const pruneOn = !ov.settings || ov.settings.auto_prune_dead !== '0';
+    const pruneSw = document.getElementById('swAutoPruneDead');
+    if (pruneSw) pruneSw.classList.toggle('on', pruneOn);
+    const healOn = !ov.settings || ov.settings.auto_heal_proxy !== '0';
+    const healSw = document.getElementById('swAutoHealProxy');
+    if (healSw) healSw.classList.toggle('on', healOn);
+    refreshDeadBadge();
     if (ov.settings && ov.settings.worker_egress_region) setDD('panelWkRegion', ov.settings.worker_egress_region);
-    document.getElementById('hdrSub').textContent = 'v7.8.6 · ' + (ov.colo || 'EDGE');
+    document.getElementById('hdrSub').textContent = 'v7.8.7 · ' + (ov.colo || 'EDGE');
   }
   if (pl.ok) {
     STATE.pool = pl.entries || pl.items || [];
@@ -2337,6 +2365,45 @@ async function toggleGlobalPreferredApi(){
   if (r.ok) toast(nextOn ? 'API مدیریت آی‌پی تمیز فعال شد' : 'API مدیریت آی‌پی تمیز غیرفعال شد');
   else { sw.classList.toggle('on', !nextOn); toast(r.error || 'Error'); }
 }
+async function refreshDeadBadge(){
+  const b = document.getElementById('deadPruneBadge');
+  if (!b) return;
+  const r = await api('/api/health/dead');
+  if (r.ok) b.textContent = ((r.totalClean || 0) + (r.totalProxy || 0)) + ' قرنطینه';
+}
+async function toggleAutoPruneDead(){
+  const sw = document.getElementById('swAutoPruneDead');
+  if (!sw) return;
+  const nextOn = !sw.classList.contains('on');
+  sw.classList.toggle('on', nextOn);
+  const r = await api('/api/settings', { method: 'POST', body: JSON.stringify({ auto_prune_dead: nextOn ? '1' : '0' }) });
+  if (r.ok) toast(nextOn ? 'حذف خودکار آی‌پی‌های مرده فعال شد' : 'حذف خودکار آی‌پی‌های مرده غیرفعال شد');
+  else { sw.classList.toggle('on', !nextOn); toast(r.error || 'Error'); }
+}
+async function toggleAutoHealProxy(){
+  const sw = document.getElementById('swAutoHealProxy');
+  if (!sw) return;
+  const nextOn = !sw.classList.contains('on');
+  sw.classList.toggle('on', nextOn);
+  const r = await api('/api/settings', { method: 'POST', body: JSON.stringify({ auto_heal_proxy: nextOn ? '1' : '0' }) });
+  if (r.ok) toast(nextOn ? 'جایگزینی خودکار پروکسی خراب فعال شد' : 'جایگزینی خودکار پروکسی خراب غیرفعال شد');
+  else { sw.classList.toggle('on', !nextOn); toast(r.error || 'Error'); }
+}
+async function runDeadIpSweep(){
+  const btn = document.getElementById('btnSweepDead');
+  if (btn) { btn.disabled = true; btn.textContent = 'در حال اسکن...'; }
+  try {
+    const r = await api('/api/health/sweep', { method: 'POST', body: JSON.stringify({ maxProbe: 10 }) });
+    if (r.ok) {
+      toast('اسکن انجام شد: ' + (r.alive || 0) + ' سالم / ' + (r.dead || 0) + ' مرده قرنطینه شد');
+      refreshDeadBadge();
+    } else {
+      toast(r.error || 'خطا در اسکن سلامت');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'پاکسازی آنی'; }
+  }
+}
 async function fetchLiveChainProxies(){
   const cc = getDD('uChainCc') || 'AUTO';
   const proto = getDD('uChainProto') || 'socks5';
@@ -2423,6 +2490,7 @@ function openUserModal(uuid, ev){
   toggleSwitch('swTfo', null, u ? extra.tcp_fast_open !== false : false);
   toggleSwitch('swStickyIp', null, u ? extra.sticky_ip === true : false);
   toggleSwitch('swAdBlock', null, u ? extra.adblock_enabled === true : false);
+  toggleSwitch('swBlockPorn', null, u ? extra.block_porn === true : false);
   toggleSwitch('swAntiSanction', 'sanctionBody', u ? extra.anti_sanction !== false : false);
   setDD('uSanctionMode', extra.anti_sanction_mode || 'smart');
   setDD('uDnsPreset', extra.dns_preset || 'smart_anti_sanction');
@@ -2481,6 +2549,7 @@ async function saveUser(){
     fragment_interval: document.getElementById('uFragInt').value.trim() || '10-20',
     sticky_ip: document.getElementById('swStickyIp').classList.contains('on'),
     adblock_enabled: document.getElementById('swAdBlock').classList.contains('on'),
+    block_porn: document.getElementById('swBlockPorn').classList.contains('on'),
     yt_adfree_exit: document.getElementById('swAdBlock').classList.contains('on'),
     nat64_enabled: document.getElementById('swNat64').classList.contains('on'),
     ech_domain: document.getElementById('uEchDom').value.trim(),
@@ -2892,7 +2961,7 @@ async function changePassword(){
   else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
-  const cur = r.current || '7.8.6';
+  const cur = r.current || '7.8.7';
   const lat = r.latest || cur;
   const hasUpd = Boolean(r.has_update);
   const dotBtn = document.getElementById('updBtn');

@@ -101,4 +101,6 @@ export interface PanelSettings {
   max_sub_nodes?: string;
   block_scanners?: string;
   worker_egress_region?: string;
+  auto_prune_dead?: string;
+  auto_heal_proxy?: string;
 }

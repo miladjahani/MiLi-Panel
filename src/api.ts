@@ -1,4 +1,5 @@
 import { verifyChainCandidates } from './proxy-chain';
+import { clearQuarantine, collectPanelCleanEndpoints, getQuarantineSnapshot, sweepCleanEndpoints } from './health-engine';
 import { connect } from 'cloudflare:sockets';
 import { handleTelegramProxyAdminApi, tgpLoadRow, tgpSaveRow, tgpIsValidSecret } from './telegram-proxy';
 import { Env } from './types';
@@ -447,7 +448,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.8.6',
+      version: '7.8.7',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -1076,6 +1077,39 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
   }
 
+  // Dead-IP & Self-Healing Health Engine Endpoints
+  if (path === '/api/health/dead' && method === 'GET') {
+    const settings = await getAllSettings(env);
+    const snap = await getQuarantineSnapshot(env);
+    return jsonResponse({
+      ok: true,
+      auto_prune_dead: settings.auto_prune_dead !== '0',
+      auto_heal_proxy: settings.auto_heal_proxy !== '0',
+      ...snap
+    });
+  }
+
+  if (path === '/api/health/sweep' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { endpoints?: string[]; maxProbe?: number };
+    const settings = await getAllSettings(env);
+    const list = Array.isArray(body.endpoints) && body.endpoints.length > 0
+      ? body.endpoints.map((x) => String(x || '').trim()).filter(Boolean)
+      : collectPanelCleanEndpoints(settings);
+    const report = await sweepCleanEndpoints(env, list, {
+      maxProbe: typeof body.maxProbe === 'number' ? body.maxProbe : 10,
+      concurrency: 4,
+      timeoutMs: 1400,
+      forcePersist: true
+    });
+    return jsonResponse({ ok: true, ...report });
+  }
+
+  if (path === '/api/health/clear' && method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { target?: string };
+    const res = await clearQuarantine(env, body.target);
+    return jsonResponse({ ok: true, ...res });
+  }
+
   // Settings
   if (path === '/api/settings' && method === 'GET') {
     const settings = await getAllSettings(env);
@@ -1092,7 +1126,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       'default_proxy_country', 'default_clean_ips', 'default_ports', 'fragment_length',
       'fragment_interval', 'fragment_packets', 'ech_domain', 'doh_url', 'anti_abuse_strict',
       'tg_proxy_enabled', 'tg_proxy_secret', 'cf_account_id', 'cf_api_token', 'worker_name',
-      'allow_preferred_api', 'nat64_enabled', 'nat64_prefix', 'ws_early_data', 'node_prefix', 'max_sub_nodes', 'block_scanners', 'worker_egress_region'
+      'allow_preferred_api', 'nat64_enabled', 'nat64_prefix', 'ws_early_data', 'node_prefix', 'max_sub_nodes', 'block_scanners', 'worker_egress_region', 'auto_prune_dead', 'auto_heal_proxy'
     ];
     const clean: Record<string, string> = {};
     for (const k of allowed) {
@@ -1167,7 +1201,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.8.6';
+    const current = '7.8.7';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

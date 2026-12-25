@@ -4,6 +4,7 @@ import { handleWebSocketUpgrade, handleXhttpRequest } from './proxy-core';
 import { serveCamouflage } from './camouflage';
 import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
 import { buildSubResponse } from './subscription';
+import { collectPanelCleanEndpoints, sweepCleanEndpoints } from './health-engine';
 import { MILI_LOGO_PNG_B64 } from './logo';
 import {
   applySecurityHeaders,
@@ -149,7 +150,7 @@ export default {
           return new Response('Subscription not found or inactive', { status: 404 });
         }
         const fmt = url.searchParams.get('format') || '';
-        return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
+        return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '', env, ctx);
       }
 
       const resolvePublicOrigin = (): string => {
@@ -177,7 +178,7 @@ export default {
           if (!user.is_active) {
             return new Response('Subscription inactive', { status: 404 });
           }
-          return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '');
+          return await buildSubResponse(user, url.host, settings, fmt, ua, env.DEFAULT_DIAL_MODE || '', env, ctx);
         }
         if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
         const panelMetrics = await getPanelMetrics(env);
@@ -226,6 +227,13 @@ export default {
             await env.DB.prepare(`UPDATE users SET is_active = 0 WHERE expiry_ts > 0 AND expiry_ts < ? AND is_active = 1`)
               .bind(Date.now())
               .run();
+          }
+          const cronSettings = await getAllSettings(env);
+          if (cronSettings.auto_prune_dead !== '0') {
+            const cleanList = collectPanelCleanEndpoints(cronSettings);
+            if (cleanList.length > 0) {
+              await sweepCleanEndpoints(env, cleanList, { maxProbe: 10, concurrency: 4, timeoutMs: 1400, forcePersist: true });
+            }
           }
         } catch {}
       })()

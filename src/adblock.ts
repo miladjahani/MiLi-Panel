@@ -378,3 +378,57 @@ export async function getVerifiedYouTubeAdFreeRelays(maxAlive = 5): Promise<Pars
   ytRelayCache = { ts: Date.now(), proxies };
   return proxies;
 }
+
+// Family / Adult Content Filter + SafeSearch Enforcement (pairs cleanly with MiLi AdBlock)
+export const ADGUARD_FAMILY_DOH = 'https://family.adguard-dns.com/dns-query';
+export const CONTROLD_FAMILY_DOH = 'https://freedns.controld.com/family';
+export const CLOUDFLARE_FAMILY_DOH = 'https://family.cloudflare-dns.com/dns-query';
+
+export const ADULT_BLOCK_DOMAINS: string[] = [
+  'xxx', 'porn', 'adult', 'sex',
+  'pornhub.com', 'xvideos.com', 'xnxx.com', 'xhamster.com', 'redtube.com',
+  'youporn.com', 'tube8.com', 'spankbang.com', 'eporner.com', 'txxx.com',
+  'motherless.com', 'brazzers.com', 'bangbros.com', 'onlyfans.com', 'chaturbate.com',
+  'stripchat.com', 'bongacams.com', 'livejasmin.com', 'cam4.com', 'myfreecams.com',
+  'hentaihaven.xxx', 'nhentai.net', 'rule34.xxx', 'e621.net', 'beeg.com',
+  'hqporner.com', 'tnaflix.com', 'drtuber.com', 'sunporno.com', 'porn.com',
+  'sex.com', 'xxnx.com', 'pornhd.com', 'youjizz.com', 'xtube.com', 'keezmovies.com'
+];
+
+export const ADULT_SINGBOX_RULESET = {
+  tag: 'mili-adult-sb',
+  format: 'binary',
+  url: 'https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-porn.srs'
+};
+
+export const IR_GEOIP_SINGBOX_RULESET = {
+  tag: 'mili-geoip-ir',
+  format: 'binary',
+  url: 'https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-ir.srs'
+};
+
+export function resolveFilteredDoh(adblockEnabled: boolean, blockPorn: boolean, fallbackDoh: string): string {
+  if (adblockEnabled && blockPorn) return ADGUARD_FAMILY_DOH;
+  if (blockPorn) return CLOUDFLARE_FAMILY_DOH;
+  if (adblockEnabled) return ADGUARD_DOH;
+  return fallbackDoh;
+}
+
+export function isAdultDomain(host: string): boolean {
+  const h = (host || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!h || h.indexOf('.') < 0) return false;
+  for (const d of ADULT_BLOCK_DOMAINS) {
+    if (h === d || h.endsWith('.' + d)) return true;
+  }
+  return false;
+}
+
+export function resolveSafeSearchHost(host: string): string {
+  const h = (host || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!h) return host;
+  if (/^(www\.|images\.)?google\.[a-z.]+$/i.test(h)) return 'forcesafesearch.google.com';
+  if (/^(www\.|m\.)?youtube\.com$/i.test(h)) return 'restrict.youtube.com';
+  if (/^(www\.|cn\.)?bing\.com$/i.test(h)) return 'strict.bing.com';
+  if (/^(www\.|html\.)?duckduckgo\.com$/i.test(h)) return 'safe.duckduckgo.com';
+  return host;
+}
