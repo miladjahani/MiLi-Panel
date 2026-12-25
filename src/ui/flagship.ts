@@ -205,8 +205,11 @@ export const FLAGSHIP_STYLES = `
   position: relative;
   isolation: isolate;
 }
-[data-ui="flagship"] .u-tab.on {
+[data-ui="flagship"] .u-tab.on,
+[data-ui="flagship"] .modal-tabs-wrap .u-tab.on {
   background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   color: var(--accent);
 }
 
