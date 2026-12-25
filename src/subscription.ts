@@ -98,7 +98,7 @@ export function parseExtraCfg(raw?: string): UserExtraConfig {
 export function resolveAlpnValue(alpnRaw?: string, transport: 'ws' | 'xh' = 'ws'): string | null {
   const v = (alpnRaw || '').trim().toLowerCase();
   if (v === 'none') return null; // Explicit ALPN=none (omit ALPN extension for Iran anti-DPI)
-  if (!v || v === 'default') return transport === 'xh' ? 'h2' : 'h2,http/1.1';
+  if (!v || v === 'default') return transport === 'xh' ? 'h2' : 'http/1.1';
   if (transport === 'xh' && v === 'http/1.1') return 'h2';
   return v;
 }
