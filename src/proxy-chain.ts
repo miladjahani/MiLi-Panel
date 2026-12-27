@@ -34,7 +34,7 @@ export function parseSingleChainProxy(raw: string): ParsedChainProxy | null {
 
   let kind: 'socks5' | 'http' | 'https' = 'socks5';
   let normalized = s;
-  const _s5Re = new RegExp('^' + 'socks5' + '?://', 'i');
+  const _s5Re = new RegExp('^' + 'socks' + '5?://', 'i');
   if (_s5Re.test(s)) {
     kind = 'socks5';
     normalized = s.replace(_s5Re, 'http://');
@@ -70,6 +70,35 @@ function concatBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
   out.set(a, 0);
   out.set(b, a.byteLength);
   return out;
+}
+
+// Wraps a socket so any bytes already buffered after SOCKS5/HTTP handshake are NEVER dropped (cfnew lossless rt pattern)
+function prependSocketBytes(sock: any, leftover: Uint8Array): any {
+  if (!leftover || leftover.byteLength === 0) return sock;
+  let innerReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  const copy = leftover.slice();
+  return {
+    readable: new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(copy);
+        innerReader = sock.readable.getReader();
+      },
+      async pull(controller) {
+        if (!innerReader) { controller.close(); return; }
+        const { value, done } = await innerReader.read();
+        if (done) { controller.close(); return; }
+        if (value) controller.enqueue(value);
+      },
+      cancel(reason) {
+        try { innerReader?.cancel(reason); } catch {}
+      }
+    }),
+    writable: sock.writable,
+    closed: sock.closed,
+    opened: sock.opened,
+    close: () => sock.close(),
+    startTls: typeof sock.startTls === 'function' ? (opts?: any) => sock.startTls(opts) : undefined
+  };
 }
 
 function parseIpv6Bytes(raw: string): Uint8Array | null {
@@ -207,7 +236,7 @@ async function dialViaSocks5(
 
     writer.releaseLock();
     reader.releaseLock();
-    return sock;
+    return buf.byteLength > 0 ? prependSocketBytes(sock, buf) : sock;
   };
 
   try {
@@ -273,13 +302,15 @@ async function dialViaHttpConnect(
     }
     if (headerEnd === -1) throw new Error('HTTP proxy bad header');
     const statusLine = new TextDecoder().decode(buf.subarray(0, headerEnd)).split('\r\n')[0] || '';
-    if (!/\s200\b/.test(statusLine)) {
+    const statusCode = Number((statusLine.split(' ')[1] || '').trim());
+    if (!(statusCode >= 200 && statusCode < 300)) {
       throw new Error(`HTTP CONNECT rejected: ${statusLine}`);
     }
+    const leftover = buf.subarray(headerEnd);
 
     writer.releaseLock();
     reader.releaseLock();
-    return sock;
+    return leftover.byteLength > 0 ? prependSocketBytes(sock, leftover) : sock;
   };
 
   try {

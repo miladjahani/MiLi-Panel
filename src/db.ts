@@ -793,13 +793,33 @@ export async function pickProxyFailoverChain(
     pushUnique(arr[pickIdx(sliceLen, 4)]);
   }
 
-  // Tier 4: AI-safe European/US backup dynamic mesh (prevents HK/restricted fallback on AUTO)
-  for (const safeCc of ['US', 'DE', 'NL']) {
+  // Tier 4: Geographic Proximity Region Failover Graph (cfnew-inspired, AI-safe regions only)
+  const NEARBY_REGIONS: Record<string, string[]> = {
+    DE: ['NL', 'GB', 'SE', 'FI', 'FR'],
+    NL: ['DE', 'GB', 'SE', 'FI', 'FR'],
+    FI: ['SE', 'DE', 'NL', 'GB'],
+    SE: ['DE', 'NL', 'FI', 'GB'],
+    GB: ['DE', 'NL', 'SE', 'FI', 'FR'],
+    FR: ['DE', 'NL', 'GB', 'CH'],
+    CH: ['DE', 'FR', 'NL', 'GB'],
+    PL: ['DE', 'NL', 'SE', 'FI'],
+    TR: ['DE', 'NL', 'GB', 'FI'],
+    US: ['SG', 'JP', 'GB', 'DE'],
+    CA: ['US', 'GB', 'DE', 'NL'],
+    SG: ['JP', 'US', 'DE', 'NL'],
+    JP: ['SG', 'US', 'DE', 'NL']
+  };
+  const nearbyList = (NEARBY_REGIONS[effectiveCc] || ['DE', 'NL', 'US', 'FI', 'GB']).filter(
+    (c) => c !== effectiveCc && !AI_RESTRICTED_COUNTRIES.has(c)
+  );
+  for (const safeCc of nearbyList) {
     if (chain.length >= maxCandidates) break;
-    if (safeCc === effectiveCc) continue;
     for (const dyn of getCountryDynamicProxies(safeCc)) {
       if (chain.length >= maxCandidates) break;
       pushUnique(dyn);
+    }
+    if (chain.length < maxCandidates && DEFAULT_PROXY_POOL[safeCc]?.length) {
+      pushUnique(DEFAULT_PROXY_POOL[safeCc][pickIdx(Math.min(6, DEFAULT_PROXY_POOL[safeCc].length), 5)]);
     }
   }
   const globalDynamic = getGlobalDynamicProxies();

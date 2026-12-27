@@ -54,7 +54,7 @@ export interface UserExtraConfig {
   anti_sanction_mode?: 'smart' | 'strict';
   bypass_ir?: boolean;
   proxy_chain?: string;
-  proxy_chain_mode?: 'off' | 'ai' | 'fallback' | 'global';
+  proxy_chain_mode?: 'off' | 'ai' | 'fallback' | 'global' | 'only';
   api_enabled?: boolean;
   free_cpu?: boolean;
   online_ip_enabled?: boolean;

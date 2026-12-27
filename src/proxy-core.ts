@@ -13,6 +13,188 @@ import { parseExtraCfg } from './subscription';
 const WS_READY_STATE_OPEN = 1;
 const TRAFFIC_FLUSH_BYTES = 262144; // 256 KB batch threshold for high-throughput upload/download
 const TRAFFIC_FLUSH_MS = 5000;
+const FIRST_BYTE_TIMEOUT_MS = 3500; // cfnew 3.5s first-byte watchdog for instant Iran-ISP failover
+const WS_COALESCE_SIZE = 32 * 1024;
+const WS_COALESCE_TAIL = 512;
+const BYOB_BUF_SIZE = 64 * 1024;
+const UPLOAD_BATCH_BYTES = 16 * 1024; // cfnew 16 KiB upload coalescing batch
+const UPLOAD_QUEUE_MAX_BYTES = 256 * 1024; // cfnew 256 KiB bounded upload ring buffer (prevents OOM/CPU spikes)
+const XHTTP_MAX_CONCURRENT = 32;
+const XHTTP_IDLE_TIMEOUT_MS = 45000; // cfnew 45s XHTTP idle watchdog (prevents zombie slots)
+const XHTTP_YIELD_EVERY = 8; // yield event loop every 8 chunks so V8 isolate never starves
+let activeXhttpConns = 0;
+
+// Bounded Upload Coalescing Ring Buffer (cfnew sn(16KB, 256KB) pattern)
+function createUploadQueue(batchBytes = UPLOAD_BATCH_BYTES, maxBytes = UPLOAD_QUEUE_MAX_BYTES) {
+  let chunks: Uint8Array[] = [];
+  let head = 0;
+  let queuedBytes = 0;
+  return {
+    push(chunk: Uint8Array): boolean {
+      if (chunk.byteLength === 0) return true;
+      if (queuedBytes + chunk.byteLength > maxBytes) return false;
+      chunks.push(chunk);
+      queuedBytes += chunk.byteLength;
+      return true;
+    },
+    shiftOne(): Uint8Array | null {
+      if (head >= chunks.length) return null;
+      const c = chunks[head++];
+      queuedBytes -= c.byteLength;
+      if (head > 32 && head * 2 >= chunks.length) {
+        chunks = chunks.slice(head);
+        head = 0;
+      }
+      return c;
+    },
+    takeBatch(): Uint8Array | null {
+      if (head >= chunks.length) return null;
+      const first = chunks[head];
+      if (first.byteLength >= batchBytes || head + 1 >= chunks.length) {
+        return this.shiftOne();
+      }
+      let total = 0;
+      let end = head;
+      while (end < chunks.length && total + chunks[end].byteLength <= batchBytes) {
+        total += chunks[end].byteLength;
+        end++;
+      }
+      if (end === head + 1) return this.shiftOne();
+      const merged = new Uint8Array(total);
+      let off = 0;
+      for (let i = head; i < end; i++) {
+        merged.set(chunks[i], off);
+        off += chunks[i].byteLength;
+      }
+      head = end;
+      queuedBytes -= total;
+      if (head > 32 && head * 2 >= chunks.length) {
+        chunks = chunks.slice(head);
+        head = 0;
+      }
+      return merged;
+    },
+    get size() {
+      return queuedBytes;
+    },
+    clear() {
+      chunks = [];
+      head = 0;
+      queuedBytes = 0;
+    }
+  };
+}
+
+// Happy-Eyeballs Dual-Dial Racing (opens 2 parallel sockets, picks fastest opened, closes loser immediately)
+async function connectRace(hostname: string, port: number, attempts = 2): Promise<any> {
+  const n = Math.max(1, attempts | 0);
+  const dialOne = async () => {
+    const s = connect({ hostname, port });
+    if (s && s.opened) await s.opened;
+    return s;
+  };
+  if (n <= 1) return dialOne();
+  const racers = Array.from({ length: n }, () => dialOne());
+  const winner = await Promise.any(racers);
+  for (const r of racers) {
+    r.then((s) => {
+      if (s !== winner) {
+        try { s.close(); } catch {}
+      }
+    }, () => {});
+  }
+  return winner;
+}
+
+// 32 KiB WebSocket Coalescing Flusher (batches tiny packets in 1ms microtask window -> lower Worker CPU & smoother Iran ISP throughput)
+function createWsCoalescer(ws: WebSocket) {
+  let buf = new Uint8Array(WS_COALESCE_SIZE);
+  let pos = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let scheduled = false;
+  let ticks = 0;
+  let lastTicks = 0;
+  let deferCount = 0;
+  const flush = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    scheduled = false;
+    if (pos > 0) {
+      if (ws.readyState === WS_READY_STATE_OPEN) {
+        try { ws.send(buf.subarray(0, pos).slice()); } catch {}
+      }
+      buf = new Uint8Array(WS_COALESCE_SIZE);
+      pos = 0;
+      deferCount = 0;
+    }
+  };
+  const schedule = () => {
+    if (timer || scheduled) return;
+    scheduled = true;
+    lastTicks = ticks;
+    queueMicrotask(() => {
+      scheduled = false;
+      if (pos === 0 || timer) return;
+      if (WS_COALESCE_SIZE - pos < WS_COALESCE_TAIL) { flush(); return; }
+      timer = setTimeout(() => {
+        timer = null;
+        if (pos === 0) return;
+        if (WS_COALESCE_SIZE - pos < WS_COALESCE_TAIL) { flush(); return; }
+        if (deferCount < 2 && (ticks !== lastTicks || pos < 4096)) {
+          deferCount++;
+          lastTicks = ticks;
+          schedule();
+          return;
+        }
+        flush();
+      }, 1);
+    });
+  };
+  return {
+    send(chunk: Uint8Array) {
+      let off = 0;
+      const len = chunk.byteLength;
+      while (off < len) {
+        if (pos === 0 && len - off >= WS_COALESCE_SIZE) {
+          const take = Math.min(WS_COALESCE_SIZE, len - off);
+          if (ws.readyState === WS_READY_STATE_OPEN) {
+            try { ws.send(off === 0 && take === len ? chunk : chunk.subarray(off, off + take)); } catch {}
+          }
+          off += take;
+          continue;
+        }
+        const take = Math.min(WS_COALESCE_SIZE - pos, len - off);
+        buf.set(chunk.subarray(off, off + take), pos);
+        pos += take;
+        off += take;
+        ticks++;
+        if (pos === WS_COALESCE_SIZE || WS_COALESCE_SIZE - pos < WS_COALESCE_TAIL) flush();
+        else schedule();
+      }
+    },
+    flush
+  };
+}
+
+function randomPaddingToken(minLen = 100, maxLen = 1000): string {
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const len = minLen + Math.floor(Math.random() * (maxLen - minLen + 1));
+  let out = '';
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function resolveEnvQjMode(env: Env): 'off' | 'fallback' | 'ai' | 'global' | 'only' | '' {
+  const raw = (env.QJ ?? env.qj ?? '').trim().toLowerCase();
+  if (raw === 'only') return 'only';
+  if (raw === 'no') return 'fallback';
+  if (raw === 'global' || raw === 'ai' || raw === 'fallback' || raw === 'off') return raw;
+  return '';
+}
+
+function resolveEnvBool(val?: string): boolean {
+  const s = (val || '').trim().toLowerCase();
+  return s === 'yes' || s === 'true' || s === '1' || s === 'on';
+}
 
 function ipv4ToNat64(ipv4: string, prefixRaw: string): string | null {
   const m = ipv4.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -45,19 +227,19 @@ async function resolveNat64Target(host: string, port: number, prefixRaw: string)
   }
 }
 
-function parseHostPort(raw: string): { hostname: string; port: number } {
+function parseHostPort(raw: string, fallbackPort = 443): { hostname: string; port: number } {
   const s = resolveMeshToken(raw).trim();
   if (s.startsWith('[')) {
     const end = s.indexOf(']');
     const hostname = s.slice(0, end + 1);
     const portPart = s.slice(end + 2);
-    return { hostname, port: Number(portPart) || 443 };
+    return { hostname, port: Number(portPart) || fallbackPort };
   }
   const idx = s.lastIndexOf(':');
-  if (idx > 0) {
-    return { hostname: s.slice(0, idx), port: Number(s.slice(idx + 1)) || 443 };
+  if (idx > 0 && s.indexOf(':') === idx) {
+    return { hostname: s.slice(0, idx), port: Number(s.slice(idx + 1)) || fallbackPort };
   }
-  return { hostname: s, port: 443 };
+  return { hostname: s, port: fallbackPort };
 }
 
 function isTlsClientHello(buf: Uint8Array): boolean {
@@ -402,30 +584,50 @@ export async function handleWebSocketUpgrade(
   const client = pair[0];
   const server = pair[1];
   server.accept();
+  try { (server as any).binaryType = 'arraybuffer'; } catch {}
 
   const url = new URL(request.url);
-  const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
+  const queryProxyIp = (url.searchParams.get('p') || url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '').trim();
+  const queryChainProxy = (url.searchParams.get('s') || '').trim();
   const ssFromUrl = extractSsFromUrl(url);
-  const queryCc = (url.searchParams.get('cc') || ssFromUrl.cc || '').trim().toUpperCase();
+  const queryCc = (url.searchParams.get('wk') || url.searchParams.get('cc') || ssFromUrl.cc || '').trim().toUpperCase();
+  const queryRmOff = (url.searchParams.get('rm') || env.RM || env.rm || '').trim().toLowerCase() === 'no';
   const ssUuidFromUrl = ssFromUrl.uuid;
   const earlyDataHeader = request.headers.get('sec-websocket-protocol') || '';
 
   const traffic = createTrafficBatcher(env, ctx);
-  let remoteSocket: any = null;
-  let remoteWriter: WritableStreamDefaultWriter<Uint8Array> | null = null;
+  // Socket-Identity Race Guard (cfnew c = { socket, writer } pattern):
+  // prevents a dying/timed-out socket #1 from closing or clobbering newly promoted failover socket #2
+  const activeConn: { socket: any; writer: WritableStreamDefaultWriter<Uint8Array> | null } = {
+    socket: null,
+    writer: null
+  };
+  const promoteSocket = (sock: any) => {
+    if (activeConn.socket && activeConn.socket !== sock) {
+      try { activeConn.writer?.releaseLock(); } catch {}
+      try { activeConn.socket?.close(); } catch {}
+    }
+    activeConn.socket = sock;
+    activeConn.writer = sock.writable.getWriter();
+    return activeConn.writer;
+  };
   let initialized = false;
   let closed = false;
   let ssDecoder: SsAeadDecoder | null = null;
   let ssEncoder: SsAeadEncoder | null = null;
   let ssInitBuf = new Uint8Array(0);
-  let wsQueue: Promise<void> = Promise.resolve();
+  const uploadQueue = createUploadQueue();
+  let drainingUpload = false;
 
   const closeAll = () => {
     if (closed) return;
     closed = true;
+    uploadQueue.clear();
     traffic.flushFinal();
-    try { remoteWriter?.releaseLock(); } catch {}
-    try { remoteSocket?.close(); } catch {}
+    try { activeConn.writer?.releaseLock(); } catch {}
+    try { activeConn.socket?.close(); } catch {}
+    activeConn.writer = null;
+    activeConn.socket = null;
     safeCloseWebSocket(server);
   };
 
@@ -440,106 +642,128 @@ export async function handleWebSocketUpgrade(
   ): Promise<void> => {
     let receivedAny = false;
     let headerSent = false;
+    const coalescer = ssEncoder ? null : createWsCoalescer(server);
+    const hasMoreFallbacks = remainingProxies.length > 0;
+    const watchdog = hasMoreFallbacks
+      ? setTimeout(() => {
+          if (!receivedAny && !closed && activeConn.socket === socket) {
+            try { socket.close?.(); } catch {}
+          }
+        }, FIRST_BYTE_TIMEOUT_MS)
+      : null;
     try {
-      const reader = socket.readable.getReader();
+      let reader: any = null;
+      let useByob = true;
+      let byobBuf = new ArrayBuffer(BYOB_BUF_SIZE);
+      try {
+        reader = socket.readable.getReader({ mode: 'byob' });
+      } catch {
+        useByob = false;
+        reader = socket.readable.getReader();
+      }
       while (!closed) {
-        const { value, done } = await reader.read();
-        if (done) break;
+        const res = useByob
+          ? await reader.read(new Uint8Array(byobBuf, 0, BYOB_BUF_SIZE))
+          : await reader.read();
+        if (res.done) break;
+        const value: Uint8Array | undefined = res.value;
+        if (useByob && value?.buffer instanceof ArrayBuffer && value.buffer.byteLength >= BYOB_BUF_SIZE) {
+          byobBuf = value.buffer;
+        }
         if (value && value.byteLength > 0) {
-          if (!receivedAny && remainingProxies.length > 0 && isTlsFatalAlert(value)) {
+          if (!receivedAny && hasMoreFallbacks && isTlsFatalAlert(value)) {
             break;
           }
-          receivedAny = true;
-          traffic.add(value.byteLength);
+          if (!receivedAny) {
+            receivedAny = true;
+            if (watchdog) clearTimeout(watchdog);
+          }
+          const copy = useByob ? value.slice() : value;
+          traffic.add(copy.byteLength);
           if (server.readyState !== WS_READY_STATE_OPEN) break;
           if (ssEncoder) {
-            const enc = await ssEncoder.encode(value);
+            const enc = await ssEncoder.encode(copy);
             if (server.readyState !== WS_READY_STATE_OPEN) break;
             server.send(enc);
           } else if (!headerSent && prefix) {
-            const combined = new Uint8Array(prefix.byteLength + value.byteLength);
+            const combined = new Uint8Array(prefix.byteLength + copy.byteLength);
             combined.set(prefix, 0);
-            combined.set(value, prefix.byteLength);
-            server.send(combined);
+            combined.set(copy, prefix.byteLength);
+            coalescer!.send(combined);
             headerSent = true;
           } else {
-            server.send(value);
+            coalescer!.send(copy);
           }
         }
       }
+      coalescer?.flush();
       try { reader.releaseLock(); } catch {}
-    } catch {}
+    } catch {
+      coalescer?.flush();
+    } finally {
+      if (watchdog) clearTimeout(watchdog);
+    }
 
-    if (!receivedAny && !closed && remainingProxies.length > 0) {
+    if (!receivedAny && !closed && remainingProxies.length > 0 && (activeConn.socket === socket || activeConn.socket === null)) {
       const [nextProxy, ...rest] = remainingProxies;
       if (nextProxy === '__CHAIN__' && chainFallback.length > 0 && targetHost) {
         try {
-          try { remoteWriter?.releaseLock(); } catch {}
-          try { remoteSocket?.close(); } catch {}
           const chainSock = await dialViaProxyChain(chainFallback, targetHost, targetPort);
-          if (chainSock) {
-            remoteSocket = chainSock;
-            remoteWriter = chainSock.writable.getWriter();
-            if (initialPayload.byteLength > 0 && remoteWriter) {
-              await remoteWriter.write(initialPayload);
+          if (chainSock && !closed) {
+            const w = promoteSocket(chainSock);
+            if (initialPayload.byteLength > 0 && w) {
+              await w.write(initialPayload);
             }
             await pumpRemoteToWs(chainSock, prefix, rest, initialPayload, [], targetHost, targetPort);
             return;
           }
         } catch {}
         if (rest.length > 0 && !closed) {
-          await pumpRemoteToWs(
-            { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } },
-            prefix,
-            rest,
-            initialPayload,
-            [],
-            targetHost,
-            targetPort
-          );
+          const dummySock = { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } };
+          activeConn.socket = dummySock;
+          await pumpRemoteToWs(dummySock, prefix, rest, initialPayload, [], targetHost, targetPort);
           return;
         }
       } else if (nextProxy !== '__CHAIN__') {
         try {
-          try { remoteWriter?.releaseLock(); } catch {}
-          try { remoteSocket?.close(); } catch {}
-          const target = parseHostPort(nextProxy);
-          const proxySock = connect({ hostname: target.hostname, port: target.port });
-          remoteSocket = proxySock;
-          remoteWriter = proxySock.writable.getWriter();
-          if (initialPayload.byteLength > 0 && remoteWriter) {
-            await remoteWriter.write(initialPayload);
+          const target = parseHostPort(nextProxy, targetPort);
+          const proxySock = await connectRace(target.hostname, target.port, 2);
+          if (closed) {
+            try { proxySock.close?.(); } catch {}
+            return;
+          }
+          const w = promoteSocket(proxySock);
+          if (initialPayload.byteLength > 0 && w) {
+            await w.write(initialPayload);
           }
           await pumpRemoteToWs(proxySock, prefix, rest, initialPayload, chainFallback, targetHost, targetPort);
           return;
         } catch {
           if (rest.length > 0 && !closed) {
-            await pumpRemoteToWs(
-              { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } },
-              prefix,
-              rest,
-              initialPayload,
-              chainFallback,
-              targetHost,
-              targetPort
-            );
+            const dummySock = { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } };
+            activeConn.socket = dummySock;
+            await pumpRemoteToWs(dummySock, prefix, rest, initialPayload, chainFallback, targetHost, targetPort);
             return;
           }
         }
       }
     }
-    closeAll();
+    // Only close the WebSocket if THIS socket is still the active socket (race-condition guard)
+    if (activeConn.socket === socket) {
+      closeAll();
+    }
   };
 
   const processChunk = async (chunk: Uint8Array) => {
     if (closed || chunk.byteLength === 0) return;
 
     if (initialized) {
-      if (remoteWriter) {
+      const w = activeConn.writer;
+      if (w) {
         try {
           const outChunk = ssDecoder ? await ssDecoder.push(chunk) : chunk;
           if (outChunk.byteLength > 0) {
-            await remoteWriter.write(outChunk);
+            await w.write(outChunk);
             traffic.add(outChunk.byteLength);
           }
         } catch {
@@ -624,7 +848,7 @@ export async function handleWebSocketUpgrade(
     initialized = true;
     const initialPayload = effectiveChunk.subarray(parsed.payloadOffset);
     const extra = parseExtraCfg(user.extra_cfg);
-    if (extra.free_cpu === true) traffic.enableFreeCpu(closeAll);
+    if (extra.free_cpu === true || resolveEnvBool(env.FREE_CPU ?? env.freeCpu)) traffic.enableFreeCpu(closeAll);
 
     if (parsed.isUdp && parsed.port === 53) {
       const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
@@ -648,16 +872,19 @@ export async function handleWebSocketUpgrade(
     }
 
     const panelSettings = await getAllSettings(env);
-    const panelWkRegion = (panelSettings?.worker_egress_region || 'AUTO').trim().toUpperCase();
+    const envWk = (env.WK || env.wk || '').trim().toUpperCase();
+    const envP = (env.P || env.p || env.DEFAULT_PROXY_IP || '').trim();
+    const panelWkRegion = (panelSettings?.worker_egress_region || envWk || 'AUTO').trim().toUpperCase();
     const userCcNorm = user.proxy_country.toUpperCase().startsWith('MULTI:')
       ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
       : (user.proxy_country || 'AUTO').trim().toUpperCase();
-    const effectiveCountry =
-      queryCc ||
-      (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO'));
+    const effectiveCountry = queryRmOff
+      ? 'AUTO'
+      : (queryCc || (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO')));
     const stickyEnabled = extra.sticky_ip === true || url.searchParams.get('st') === '1';
     const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
-    const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5, stickyKey);
+    const effectiveCustomProxy = user.custom_proxy_ip || envP;
+    const baseChain = await pickProxyFailoverChain(env, effectiveCountry, effectiveCustomProxy, 5, stickyKey);
     const baseFailover = queryProxyIp
       ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
       : [...baseChain];
@@ -679,10 +906,9 @@ export async function handleWebSocketUpgrade(
             new Promise<null>((resolve) => setTimeout(() => resolve(null), 2200))
           ]);
           if (ytSock) {
-            remoteSocket = ytSock;
-            remoteWriter = ytSock.writable.getWriter();
-            if (initialPayload.byteLength > 0 && remoteWriter) {
-              await remoteWriter.write(initialPayload);
+            const w = promoteSocket(ytSock);
+            if (initialPayload.byteLength > 0 && w) {
+              await w.write(initialPayload);
               traffic.add(initialPayload.byteLength);
             }
             ctx?.waitUntil?.(pumpRemoteToWs(ytSock, parsed.responsePrefix, failoverChain, initialPayload));
@@ -692,28 +918,45 @@ export async function handleWebSocketUpgrade(
       } catch {}
     }
 
-    const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
-    const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
+    const envChainRaw = (env.S || env.s || '').trim();
+    const effectiveChainRaw = queryChainProxy || extra.proxy_chain || envChainRaw;
+    const chainProxies = await resolveSmartChainProxies(effectiveChainRaw, fetchLiveProxyChainByCountry);
+    const envQj = resolveEnvQjMode(env);
+    const chainMode = extra.proxy_chain_mode || envQj || (queryChainProxy ? 'global' : (chainProxies.length > 0 ? 'fallback' : 'off'));
+    const isStrictOnly = chainMode === 'only' && chainProxies.length > 0;
     const useChainFirst =
       chainProxies.length > 0 &&
-      (chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
+      (chainMode === 'only' || chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
 
     const autoHealEnabled = panelSettings?.auto_heal_proxy !== '0' && extra.auto_heal_proxy !== false;
     if (useChainFirst) {
       const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
       if (chainSock) {
-        remoteSocket = chainSock;
-        remoteWriter = chainSock.writable.getWriter();
-        if (initialPayload.byteLength > 0 && remoteWriter) {
-          await remoteWriter.write(initialPayload);
+        const w = promoteSocket(chainSock);
+        if (initialPayload.byteLength > 0 && w) {
+          await w.write(initialPayload);
           traffic.add(initialPayload.byteLength);
         }
-        ctx?.waitUntil?.(pumpRemoteToWs(chainSock, parsed.responsePrefix, chainMode === 'global' ? [] : failoverChain, initialPayload));
+        ctx?.waitUntil?.(
+          pumpRemoteToWs(
+            chainSock,
+            parsed.responsePrefix,
+            (chainMode === 'only' || chainMode === 'global') ? [] : failoverChain,
+            initialPayload,
+            [],
+            parsed.address,
+            parsed.port
+          )
+        );
         return;
       }
       if (autoHealEnabled && chainProxies[0]) {
         const failedChainUrl = `${chainProxies[0].kind}://${chainProxies[0].hostname}:${chainProxies[0].port}`;
         void recordProxyFailureAndHeal(env, ctx, user, failedChainUrl, 'chain', effectiveCountry, true);
+      }
+      if (isStrictOnly) {
+        closeAll();
+        return;
       }
     }
 
@@ -722,14 +965,13 @@ export async function handleWebSocketUpgrade(
     const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
     // Clean/Ready IPs are strictly Entry/Ping; actual exit ALWAYS routes via ProxyIP / SOCKS5 / HTTP first!
     const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
-    const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0;
+    const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0 && (isCfTarget || envQj !== 'fallback');
 
     const tryDial = async (hostname: string, port: number, restProxies: string[]) => {
-      const sock = connect({ hostname, port });
-      remoteSocket = sock;
-      remoteWriter = sock.writable.getWriter();
-      if (initialPayload.byteLength > 0 && remoteWriter) {
-        await remoteWriter.write(initialPayload);
+      const sock = await connectRace(hostname, port, 2);
+      const w = promoteSocket(sock);
+      if (initialPayload.byteLength > 0 && w) {
+        await w.write(initialPayload);
         traffic.add(initialPayload.byteLength);
       }
       ctx?.waitUntil?.(
@@ -751,7 +993,7 @@ export async function handleWebSocketUpgrade(
         ? [...rest, '__CHAIN__', `${parsed.address}:${parsed.port}`]
         : [...rest, `${parsed.address}:${parsed.port}`];
       try {
-        const target = parseHostPort(firstProxy);
+        const target = parseHostPort(firstProxy, parsed.port);
         await tryDial(target.hostname, target.port, tailChain);
         return;
       } catch {}
@@ -760,10 +1002,9 @@ export async function handleWebSocketUpgrade(
     if (hasChainFallback) {
       const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
       if (chainSock) {
-        remoteSocket = chainSock;
-        remoteWriter = chainSock.writable.getWriter();
-        if (initialPayload.byteLength > 0 && remoteWriter) {
-          await remoteWriter.write(initialPayload);
+        const w = promoteSocket(chainSock);
+        if (initialPayload.byteLength > 0 && w) {
+          await w.write(initialPayload);
           traffic.add(initialPayload.byteLength);
         }
         ctx?.waitUntil?.(
@@ -779,10 +1020,9 @@ export async function handleWebSocketUpgrade(
       if (chainProxies.length > 0 && chainMode !== 'off') {
         const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
         if (chainSock) {
-          remoteSocket = chainSock;
-          remoteWriter = chainSock.writable.getWriter();
-          if (initialPayload.byteLength > 0 && remoteWriter) {
-            await remoteWriter.write(initialPayload);
+          const w = promoteSocket(chainSock);
+          if (initialPayload.byteLength > 0 && w) {
+            await w.write(initialPayload);
             traffic.add(initialPayload.byteLength);
           }
           ctx?.waitUntil?.(pumpRemoteToWs(chainSock, parsed.responsePrefix, [], initialPayload));
@@ -791,7 +1031,7 @@ export async function handleWebSocketUpgrade(
       }
       for (let i = 0; i < failoverChain.length; i++) {
         try {
-          const target = parseHostPort(failoverChain[i]);
+          const target = parseHostPort(failoverChain[i], parsed.port);
           await tryDial(target.hostname, target.port, failoverChain.slice(i + 1));
           return;
         } catch {
@@ -804,12 +1044,41 @@ export async function handleWebSocketUpgrade(
     }
   };
 
+  const drainUpload = async () => {
+    if (drainingUpload) return;
+    drainingUpload = true;
+    try {
+      while (!closed) {
+        const next = initialized ? uploadQueue.takeBatch() : uploadQueue.shiftOne();
+        if (!next) break;
+        await processChunk(next);
+      }
+    } catch {
+      closeAll();
+    } finally {
+      drainingUpload = false;
+      if (!closed && uploadQueue.size > 0) {
+        ctx?.waitUntil?.(drainUpload());
+      }
+    }
+  };
+
+  const enqueueUpload = (bytes: Uint8Array) => {
+    if (closed || bytes.byteLength === 0) return;
+    if (!uploadQueue.push(bytes)) {
+      closeAll();
+      return;
+    }
+    if (!drainingUpload) {
+      ctx?.waitUntil?.(drainUpload());
+    }
+  };
+
   server.addEventListener('message', (event: MessageEvent) => {
     try {
       const data = event.data;
       const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new TextEncoder().encode(String(data));
-      wsQueue = wsQueue.then(() => processChunk(bytes)).catch(() => closeAll());
-      ctx?.waitUntil?.(wsQueue);
+      enqueueUpload(bytes);
     } catch {
       closeAll();
     }
@@ -821,8 +1090,7 @@ export async function handleWebSocketUpgrade(
   if (earlyDataHeader) {
     const earlyBytes = base64ToUint8Array(earlyDataHeader);
     if (earlyBytes && earlyBytes.byteLength > 0) {
-      wsQueue = wsQueue.then(() => processChunk(earlyBytes)).catch(() => closeAll());
-      ctx?.waitUntil?.(wsQueue);
+      enqueueUpload(earlyBytes);
     }
   }
 
@@ -842,11 +1110,17 @@ export async function handleXhttpRequest(
   if (!request.body) {
     return new Response('Bad Request', { status: 400 });
   }
+  if (activeXhttpConns >= XHTTP_MAX_CONCURRENT) {
+    return new Response('Too many connections', { status: 429 });
+  }
+  activeXhttpConns++;
 
   const url = new URL(request.url);
-  const queryProxyIp = url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '';
+  const queryProxyIp = (url.searchParams.get('p') || url.searchParams.get('proxyip') || url.searchParams.get('pyip') || '').trim();
+  const queryChainProxy = (url.searchParams.get('s') || '').trim();
   const pathCcMatch = url.pathname.match(/\/([A-Za-z]{2})\/?$/);
-  const queryCc = (url.searchParams.get('cc') || (pathCcMatch ? pathCcMatch[1] : '') || '').trim().toUpperCase();
+  const queryCc = (url.searchParams.get('wk') || url.searchParams.get('cc') || (pathCcMatch ? pathCcMatch[1] : '') || '').trim().toUpperCase();
+  const queryRmOff = (url.searchParams.get('rm') || env.RM || env.rm || '').trim().toLowerCase() === 'no';
 
   const bodyReader = request.body.getReader();
   const traffic = createTrafficBatcher(env, ctx);
@@ -859,16 +1133,27 @@ export async function handleXhttpRequest(
           let remoteSocket: any = null;
           let remoteWriter: any = null;
           let closed = false;
+          let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
           const closeAll = () => {
             if (closed) return;
             closed = true;
+            if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+            activeXhttpConns = Math.max(0, activeXhttpConns - 1);
             traffic.flushFinal();
             try { bodyReader.releaseLock(); } catch {}
             try { remoteWriter?.releaseLock(); } catch {}
             try { remoteSocket?.close(); } catch {}
             try { controller.close(); } catch {}
           };
+
+          const touchIdle = () => {
+            if (idleTimer) clearTimeout(idleTimer);
+            if (!closed) {
+              idleTimer = setTimeout(closeAll, XHTTP_IDLE_TIMEOUT_MS);
+            }
+          };
+          touchIdle();
 
           try {
             // 1. Read VLESS header from HTTP/2 streaming request body
@@ -910,7 +1195,7 @@ export async function handleXhttpRequest(
             ctx?.waitUntil?.(recordPanelRequest(env, 1, 0, false));
             const initialPayload = headBuf.subarray(parsed.payloadOffset);
             const extra = parseExtraCfg(user.extra_cfg);
-            if (extra.free_cpu === true) traffic.enableFreeCpu(closeAll);
+            if (extra.free_cpu === true || resolveEnvBool(env.FREE_CPU ?? env.freeCpu)) traffic.enableFreeCpu(closeAll);
             const responsePrefix = parsed.responsePrefix || new Uint8Array([0, 0]);
 
             // 2. UDP:53 DoH over XHTTP
@@ -959,12 +1244,15 @@ export async function handleXhttpRequest(
               } catch {}
             }
 
-            // 3. Residential Proxy Chain (SOCKS5 / HTTP / HTTPS) + 4-Tier ProxyIP Failover
-            const chainProxies = await resolveSmartChainProxies(extra.proxy_chain, fetchLiveProxyChainByCountry);
-            const chainMode = extra.proxy_chain_mode || (chainProxies.length > 0 ? 'fallback' : 'off');
+            // 3. Residential Proxy Chain (SOCKS5 / HTTP / HTTPS) + 4-Tier ProxyIP Failover + cfnew qj/env support
+            const envChainRaw = (env.S || env.s || '').trim();
+            const chainProxies = await resolveSmartChainProxies(queryChainProxy || extra.proxy_chain || envChainRaw, fetchLiveProxyChainByCountry);
+            const envQj = resolveEnvQjMode(env);
+            const chainMode = extra.proxy_chain_mode || envQj || (queryChainProxy ? 'global' : (chainProxies.length > 0 ? 'fallback' : 'off'));
+            const isStrictOnly = chainMode === 'only' && chainProxies.length > 0;
             const useChainFirst =
               chainProxies.length > 0 &&
-              (chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
+              (chainMode === 'only' || chainMode === 'global' || (chainMode === 'ai' && isAiOrSanctionedHost(parsed.address)));
 
             const startUplink = () => {
               ctx?.waitUntil?.(
@@ -974,6 +1262,7 @@ export async function handleXhttpRequest(
                       const { value, done } = await bodyReader.read();
                       if (done) break;
                       if (value && value.byteLength > 0 && remoteWriter) {
+                        touchIdle();
                         await remoteWriter.write(value);
                         traffic.add(value.byteLength);
                       }
@@ -997,11 +1286,13 @@ export async function handleXhttpRequest(
               }
               let receivedAny = false;
               let headerSent = false;
+              let chunkCount = 0;
               const reader = sock.readable.getReader();
               while (!closed) {
                 const { value, done } = await reader.read();
                 if (done) break;
                 if (value && value.byteLength > 0) {
+                  touchIdle();
                   if (!receivedAny && allowTlsAlertRetry && isTlsFatalAlert(value)) {
                     break;
                   }
@@ -1015,6 +1306,9 @@ export async function handleXhttpRequest(
                     headerSent = true;
                   } else {
                     controller.enqueue(value);
+                  }
+                  if (++chunkCount % XHTTP_YIELD_EVERY === 0) {
+                    await new Promise((r) => setTimeout(r, 0));
                   }
                 }
               }
@@ -1032,26 +1326,32 @@ export async function handleXhttpRequest(
               const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
               if (chainSock) {
                 const ok = await pumpSocket(chainSock, false);
-                if (ok || chainMode === 'global') {
+                if (ok || chainMode === 'global' || chainMode === 'only') {
                   closeAll();
                   return;
                 }
                 try { remoteWriter?.releaseLock(); } catch {}
                 try { remoteSocket?.close(); } catch {}
               }
+              if (isStrictOnly) {
+                closeAll();
+                return;
+              }
             }
 
             const panelSettings = await getAllSettings(env);
-            const panelWkRegion = (panelSettings?.worker_egress_region || 'AUTO').trim().toUpperCase();
+            const envWk = (env.WK || env.wk || '').trim().toUpperCase();
+            const envP = (env.P || env.p || env.DEFAULT_PROXY_IP || '').trim();
+            const panelWkRegion = (panelSettings?.worker_egress_region || envWk || 'AUTO').trim().toUpperCase();
             const userCcNorm = user.proxy_country.toUpperCase().startsWith('MULTI:')
               ? (user.proxy_country.slice(6).split(',')[0] || 'DE').trim().toUpperCase()
               : (user.proxy_country || 'AUTO').trim().toUpperCase();
-            const effectiveCountry =
-              queryCc ||
-              (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO'));
+            const effectiveCountry = queryRmOff
+              ? 'AUTO'
+              : (queryCc || (userCcNorm !== 'AUTO' ? userCcNorm : (panelWkRegion !== 'AUTO' ? panelWkRegion : 'AUTO')));
             const stickyEnabled = extra.sticky_ip === true || url.searchParams.get('st') === '1';
             const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
-            const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip, 5, stickyKey);
+            const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip || envP, 5, stickyKey);
             const baseFailover = queryProxyIp
               ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
               : [...baseChain];
@@ -1070,9 +1370,9 @@ export async function handleXhttpRequest(
             let succeeded = false;
             if (preferProxyFirst) {
               for (let i = 0; i < activeProxyChain.length && !closed; i++) {
-                const tgt = parseHostPort(activeProxyChain[i]);
+                const tgt = parseHostPort(activeProxyChain[i], parsed.port);
                 try {
-                  const sock = connect({ hostname: tgt.hostname, port: tgt.port });
+                  const sock = await connectRace(tgt.hostname, tgt.port, 2);
                   if (await pumpSocket(sock, true)) {
                     succeeded = true;
                     break;
@@ -1099,7 +1399,7 @@ export async function handleXhttpRequest(
             // Last-resort Direct connect (so connections never deadlock if all proxies fail)
             if (!succeeded && !closed) {
               try {
-                const sock = connect({ hostname: parsed.address, port: parsed.port });
+                const sock = await connectRace(parsed.address, parsed.port, 2);
                 await pumpSocket(sock, false);
               } catch {}
             }
@@ -1108,14 +1408,15 @@ export async function handleXhttpRequest(
         })()
       );
     }
-  });
+  }, new ByteLengthQueuingStrategy({ highWaterMark: 128 * 1024 }));
 
   return new Response(readable, {
     status: 200,
     headers: {
       'Content-Type': 'application/grpc',
       'Cache-Control': 'no-store',
-      'X-Accel-Buffering': 'no'
+      'X-Accel-Buffering': 'no',
+      'X-Padding': randomPaddingToken(100, 1000)
     }
   });
 }

@@ -38,6 +38,19 @@ export interface Env {
   DEFAULT_PROXY_COUNTRY?: string;
   DEFAULT_PROXY_IP?: string;
   DEFAULT_DIAL_MODE?: string;
+  // CFnew-compatible core env aliases (optional fallbacks when not overridden in D1/UI)
+  P?: string;
+  p?: string;
+  S?: string;
+  s?: string;
+  QJ?: string;
+  qj?: string;
+  WK?: string;
+  wk?: string;
+  RM?: string;
+  rm?: string;
+  FREE_CPU?: string;
+  freeCpu?: string;
 }
 
 export type UserProtocol = 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
