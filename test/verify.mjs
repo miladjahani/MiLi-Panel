@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.0.0');
+  assert.equal(ovJson.version, '8.0.1');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1137,8 +1137,18 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     assert.equal(sni, 'web-portal-test.edge-r3oj4s.workers.dev', 'v7.9.7 workers.dev SNI must stay canonical lowercase, got: ' + sni);
     assert.equal(alpn, 'http/1.1', 'v7.9.7 ALPN must stay http/1.1, got: ' + alpn);
     assert.ok(!badNonCfDomains.has(host.toLowerCase()), 'Dead/non-CF domain leaked into subscription: ' + host);
-    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-      assert.ok(isCfV4(host), 'Non-CF or CF-Egress IP leaked into default clean subscription: ' + host);
+  }
+  const ipHosts = subLines.map((l) => new URL(l).hostname).filter((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h));
+  const proxyIpHosts = ipHosts.filter((h) => !isCfV4(h));
+  const cfMotherHosts = ipHosts.filter((h) => isCfV4(h));
+  const proxyRatio = ipHosts.length > 0 ? proxyIpHosts.length / ipHosts.length : 0;
+  assert.ok(proxyRatio >= 0.75 && proxyRatio <= 0.85, `v8.0.1 Quick Auto-Create must be ~80% ProxyIP (got ${(proxyRatio * 100).toFixed(1)}% = ${proxyIpHosts.length}/${ipHosts.length})`);
+  assert.ok(cfMotherHosts.length >= 4, 'v8.0.1 Quick Auto-Create must keep ~20% CF Mother IPs as backup');
+  assert.ok(String(qMultiJson.user?.custom_proxy_ip || '').includes('mesh:GLOBAL2') && String(qMultiJson.user?.custom_proxy_ip || '').includes('mesh:CORE1'), 'v8.0.1 Quick Auto-Create must wire CMLiussss anti-sanction mesh into custom_proxy_ip');
+  for (const l of subLines) {
+    const u = new URL(l);
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname) && !isCfV4(u.hostname)) {
+      assert.equal(u.port || '443', '443', 'ProxyIP entry node must stay pinned to port 443, got :' + u.port);
     }
   }
 

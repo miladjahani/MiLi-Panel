@@ -34,7 +34,7 @@ import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos,
   fetchSignedEdgeApiIps,
   stripEndpointPort,
-  fetchLiveProxyChainByCountry, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS } from './ip-sources';
+  fetchLiveProxyChainByCountry, PREFERRED_EDGE_DOMAINS, READY_PROXY_DOMAINS , OFFICIAL_MOTHER_IPV4 } from './ip-sources';
 
 const COOKIE_NAME = 'mili_session';
 
@@ -450,7 +450,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '8.0.0',
+      version: '8.0.1',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -513,6 +513,56 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const preset = QUICK_PRESETS[key] || QUICK_PRESETS.multi;
     const country = String(body.country || preset.country || 'AUTO').toUpperCase();
     const username = `${preset.prefix}-${randomHex(3)}`;
+    // v8.0.1: Quick auto-create uses 80% ProxyIP list + 20% CF Official Mother IPs as entry endpoints,
+    // and pairs custom_proxy_ip with CMLiussss Anti-Sanction Mesh + the same ProxyIP list.
+    const targetCcs = country.startsWith('MULTI:')
+      ? country.slice(6).split(',').map((c) => c.trim().toUpperCase()).filter(Boolean)
+      : (country && country !== 'AUTO' && country !== 'ALL' ? [country] : ['DE', 'NL', 'FI', 'GB', 'US']);
+    const countryPools: Record<string, string[]> = {};
+    for (const cc of targetCcs) {
+      const dbPool = await getProxyPool(env, cc);
+      const list = dbPool.length > 0 ? dbPool.map((p) => p.address) : (DEFAULT_PROXY_POOL[cc] || []);
+      const sorted = [...list.filter((a) => a.endsWith(':443')), ...list.filter((a) => !a.endsWith(':443'))];
+      if (sorted.length > 0) countryPools[cc] = sorted;
+    }
+    const proxyEntryList: string[] = [];
+    const seenProxy = new Set<string>();
+    const proxyTargetCount = 20; // 80% ProxyIPs
+    const motherTargetCount = 5; // 20% CF Official Mother IPs
+    const activeCcs = Object.keys(countryPools);
+    let round = 0;
+    while (proxyEntryList.length < proxyTargetCount && activeCcs.length > 0 && round < 20) {
+      let addedAny = false;
+      for (const cc of activeCcs) {
+        if (proxyEntryList.length >= proxyTargetCount) break;
+        const arr = countryPools[cc];
+        if (round < arr.length) {
+          const addr = arr[round];
+          if (!seenProxy.has(addr)) {
+            seenProxy.add(addr);
+            proxyEntryList.push(`${addr}#${cc}`);
+            addedAny = true;
+          }
+        }
+      }
+      if (!addedAny) break;
+      round++;
+    }
+    const motherList = OFFICIAL_MOTHER_IPV4.slice(0, motherTargetCount).map((m) => `${m.host}:443#${m.label}`);
+    // Interleave 4 ProxyIPs : 1 CF Mother IP -> exact 80% ProxyIP / 20% CF Mother ratio across any node count
+    const interleavedClean: string[] = [];
+    let pi = 0, mi = 0;
+    while (pi < proxyEntryList.length || mi < motherList.length) {
+      for (let k = 0; k < 4 && pi < proxyEntryList.length; k++) interleavedClean.push(proxyEntryList[pi++]);
+      if (mi < motherList.length) interleavedClean.push(motherList[mi++]);
+    }
+    const cmliuMeshTokens = [
+      ...targetCcs.slice(0, 4).map((cc) => `mesh:${cc}#${cc}`),
+      'mesh:GLOBAL2',
+      'mesh:CORE1',
+      'mesh:CORE2'
+    ];
+    const quickCustomProxy = [...cmliuMeshTokens, ...proxyEntryList.slice(0, 12)].join('\n');
     try {
       const created = await createUser(env, {
         username,
@@ -523,8 +573,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         expiry_ts: 0,
         is_active: 1,
         proxy_country: country,
-        custom_proxy_ip: '',
-        clean_ips: '',
+        custom_proxy_ip: quickCustomProxy,
+        clean_ips: interleavedClean.join('\n'),
         ports: preset.ports,
         fragment_enabled: preset.fragment_enabled,
         ech_enabled: 0,

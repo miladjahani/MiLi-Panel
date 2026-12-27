@@ -224,11 +224,33 @@ export function getCountryDynamicProxies(cc: string): string[] {
 }
 
 export function getGlobalDynamicProxies(): string[] {
-  const keys = ['GLOBAL1', 'GLOBAL2', 'GLOBAL3', 'CORE1', 'CORE2', 'CORE3', 'CORE7', 'CORE5'];
+  // Prioritize CMLiussss global/cloud ProxyIP backbones first (GLOBAL2 + CORE1/2/3/7)
+  const keys = ['GLOBAL2', 'CORE1', 'CORE2', 'CORE3', 'CORE7', 'GLOBAL1', 'GLOBAL3', 'CORE5'];
   return keys.map((k) => {
     const host = _meshCache.g[k] || '';
     return host ? `${host}:443` : '';
   }).filter(Boolean);
+}
+
+export function getAntiSanctionProxyIps(cc?: string): string[] {
+  const out: string[] = [];
+  const push = (v: string) => {
+    if (v && !out.includes(v)) out.push(v);
+  };
+  const key = (cc || '').trim().toUpperCase();
+  const safeCc = key && key !== 'AUTO' && key !== 'ALL' && !['HK', 'CN', 'RU', 'BY', 'IR', 'KP', 'SY', 'CU'].includes(key)
+    ? key
+    : 'DE';
+  // 1. Country-specific CMLiussss ProxyIP first
+  for (const h of _meshCache.c[safeCc] || []) {
+    if (h) push(`${h}:443`);
+  }
+  // 2. Global & Cloud CMLiussss ProxyIP backbones (GLOBAL2, CORE1, CORE2, CORE3, CORE7)
+  for (const k of ['GLOBAL2', 'CORE1', 'CORE2', 'CORE3', 'CORE7']) {
+    const h = _meshCache.g[k] || '';
+    if (h) push(`${h}:443`);
+  }
+  return out;
 }
 
 /**

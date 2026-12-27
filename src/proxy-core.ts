@@ -3,7 +3,7 @@ import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
 import { getAllSettings, getUserByUuid, listUsers, pickProxyFailoverChain, recordPanelRequest, recordTraffic } from './db';
 import { sha224Hex } from './crypto';
-import { resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
+import { getAntiSanctionProxyIps, resolveDnsPreset, resolveMeshToken, SANCTIONED_DOMAINS } from './ip-sources';
 import { SsAeadDecoder, SsAeadEncoder, SsCipher } from './ss-aead';
 import { dialViaProxyChain, parseProxyChainList, resolveSmartChainProxies } from './proxy-chain';
 import { recordProxyFailureAndHeal } from './health-engine';
@@ -885,9 +885,15 @@ export async function handleWebSocketUpgrade(
     const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
     const effectiveCustomProxy = user.custom_proxy_ip || envP;
     const baseChain = await pickProxyFailoverChain(env, effectiveCountry, effectiveCustomProxy, 5, stickyKey);
+    const antiSanctionCmliu = extra.anti_sanction !== false && isAiOrSanctionedHost(parsed.address)
+      ? getAntiSanctionProxyIps(effectiveCountry).slice(0, 3)
+      : [];
+    const mergedBaseChain = antiSanctionCmliu.length > 0
+      ? [...antiSanctionCmliu, ...baseChain.filter((x) => !antiSanctionCmliu.includes(x))].slice(0, 6)
+      : baseChain;
     const baseFailover = queryProxyIp
-      ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
-      : [...baseChain];
+      ? [resolveMeshToken(queryProxyIp), ...mergedBaseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 6)
+      : [...mergedBaseChain];
     // Per-user MiLi NAT64 fallback (OFF by default) — strictly bypassed for AI/sanctioned domains to protect Gemini/ChatGPT/Claude
     if (extra.nat64_enabled === true && !isAiOrSanctionedHost(parsed.address)) {
       const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings?.nat64_prefix || '2602:fc59:b0:64::');
@@ -1352,9 +1358,15 @@ export async function handleXhttpRequest(
             const stickyEnabled = extra.sticky_ip === true || url.searchParams.get('st') === '1';
             const stickyKey = stickyEnabled ? `${user.uuid}:${effectiveCountry}` : '';
             const baseChain = await pickProxyFailoverChain(env, effectiveCountry, user.custom_proxy_ip || envP, 5, stickyKey);
+            const antiSanctionCmliu = extra.anti_sanction !== false && isAiOrSanctionedHost(parsed.address)
+              ? getAntiSanctionProxyIps(effectiveCountry).slice(0, 3)
+              : [];
+            const mergedBaseChain = antiSanctionCmliu.length > 0
+              ? [...antiSanctionCmliu, ...baseChain.filter((x) => !antiSanctionCmliu.includes(x))].slice(0, 6)
+              : baseChain;
             const baseFailover = queryProxyIp
-              ? [resolveMeshToken(queryProxyIp), ...baseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 5)
-              : [...baseChain];
+              ? [resolveMeshToken(queryProxyIp), ...mergedBaseChain.filter((x) => x !== resolveMeshToken(queryProxyIp))].slice(0, 6)
+              : [...mergedBaseChain];
             if (extra.nat64_enabled === true && !isAiOrSanctionedHost(parsed.address)) {
               const natEp = await resolveNat64Target(parsed.address, parsed.port, panelSettings?.nat64_prefix || '2602:fc59:b0:64::');
               if (natEp && !baseFailover.includes(natEp)) baseFailover.push(natEp);
