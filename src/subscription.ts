@@ -346,6 +346,7 @@ export function isDesktopOrThroneUa(userAgent = ''): boolean {
   if (!ua) return false;
   return (
     ua.includes('throne') ||
+    ua.includes('hiddify') ||
     ua.includes('nekobox') ||
     ua.includes('nekoray') ||
     ua.includes('sing-box') ||

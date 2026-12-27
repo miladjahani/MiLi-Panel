@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.0.5');
+  assert.equal(ovJson.version, '8.0.6');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1218,7 +1218,17 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(chainSrc.includes("secureTransport: 'starttls'") && chainSrc.includes('www.gstatic.com') && chainSrc.includes('expectedServerHostname'), 'v8.0.0 proxy-chain must enforce strict startTls + Google 204 verification against MITM');
   const coreSrc = fs.readFileSync('src/proxy-core.ts', 'utf8');
   assert.ok(coreSrc.includes("'__CHAIN__'") && coreSrc.includes('const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);'), 'v8.0.0 proxy-core must route exit via ProxyIP/SOCKS5/HTTP first rather than raw Worker direct');
-  console.log('[PASS] v8.0.0 Throne Windows Ping Compatibility, Proxy-First Exit & Anti-MITM TLS SOCKS5 Verification passed');
+  const hidRes = await worker.fetch(
+    new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`, {
+      headers: { 'User-Agent': 'HiddifyNext/2.5.7 (android)' }
+    }),
+    env,
+    ctx
+  );
+  assert.equal(hidRes.status, 200);
+  const hidRaw = await hidRes.text();
+  assert.ok(!hidRaw.includes('dialMode=') && !hidRaw.includes('fragment=') && hidRaw.includes('sni=demo-app.pages.dev'), 'v8.0.6 Hiddify sub must emit canonical lowercase SNI without Xray-only dialMode/fragment');
+  console.log('[PASS] v8.0.6 Throne Windows & Hiddify Ping Compatibility, Proxy-First Exit & Anti-MITM TLS SOCKS5 Verification passed');
 }
 
 // v8.0.0 CFnew-Grade Core Engine: Dual-Dial Racing, 3.5s First-Byte Watchdog, 32KB Coalescer, Lossless SOCKS5/HTTP, qj=only, Path Overrides (?p/?s/?wk/?rm), Geographic Proximity Graph
