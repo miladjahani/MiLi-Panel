@@ -1,3 +1,4 @@
+const PANEL_VERSION = '8.0.2';
 import { verifyChainCandidates } from './proxy-chain';
 import { clearQuarantine, collectPanelCleanEndpoints, getQuarantineSnapshot, sweepCleanEndpoints } from './health-engine';
 import { connect } from 'cloudflare:sockets';
@@ -219,6 +220,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     return jsonResponse({
       ok: true,
       service: 'mili-edge',
+      version: PANEL_VERSION,
       storage: dbInfo.mode,
       db_ok: dbInfo.ok,
       latency_ms: Date.now() - t0,
@@ -450,7 +452,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '8.0.1',
+      version: PANEL_VERSION,
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -1260,13 +1262,26 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '8.0.0';
+    const current = PANEL_VERSION;
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
-    const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
+    const ghRepo = atob('bWlsYWRqYWhhbmkvTWlMaS1QYW5lbA==');
+    const noCacheHdrs = { 'User-Agent': 'MiLi-Edge/8.0', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' };
     try {
+      let ref = 'main';
+      try {
+        const cRes = await fetch(`https://api.github.com/repos/${ghRepo}/commits/main?t=${Date.now()}`, {
+          headers: { ...noCacheHdrs, Accept: 'application/vnd.github+json' },
+          cf: { cacheTtl: 0, cacheEverything: false }
+        } as RequestInit);
+        if (cRes.ok) {
+          const cj = (await cRes.json()) as { sha?: string };
+          if (cj?.sha && /^[0-9a-f]{7,40}$/i.test(cj.sha)) ref = cj.sha;
+        }
+      } catch {}
+      const verUrl = `https://raw.githubusercontent.com/${ghRepo}/${ref}/version.json?t=${Date.now()}`;
       const r = await fetch(verUrl, {
-        headers: { 'User-Agent': 'MiLi-Edge/7.6', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' },
+        headers: noCacheHdrs,
         cf: { cacheTtl: 0, cacheEverything: false }
       } as RequestInit);
       if (r.ok) {
@@ -1316,18 +1331,34 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         return jsonResponse({ error: 'Account ID یا نام پروژه شناسایی نشد' }, 400);
       }
 
-      const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();
-      const bundleUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi9kaXN0L3dvcmtlci5qcw==') + '?t=' + Date.now();
+      const ghRepo = atob('bWlsYWRqYWhhbmkvTWlMaS1QYW5lbA==');
       const noCacheInit = {
-        headers: { 'User-Agent': 'MiLi-Edge/7.6', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' },
+        headers: { 'User-Agent': 'MiLi-Edge/8.0', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' },
         cf: { cacheTtl: 0, cacheEverything: false }
       } as RequestInit;
+      // Resolve immutable commit SHA first so Fastly/GitHub raw CDN NEVER serves a 5-min stale worker.js!
+      let ref = 'main';
+      try {
+        const cRes = await fetch(`https://api.github.com/repos/${ghRepo}/commits/main?t=${Date.now()}`, {
+          headers: { 'User-Agent': 'MiLi-Edge/8.0', Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache, no-store' },
+          cf: { cacheTtl: 0, cacheEverything: false }
+        } as RequestInit);
+        if (cRes.ok) {
+          const cj = (await cRes.json()) as { sha?: string };
+          if (cj?.sha && /^[0-9a-f]{7,40}$/i.test(cj.sha)) ref = cj.sha;
+        }
+      } catch {}
+      const verUrl = `https://raw.githubusercontent.com/${ghRepo}/${ref}/version.json?t=${Date.now()}`;
+      const bundleUrl = `https://raw.githubusercontent.com/${ghRepo}/${ref}/dist/worker.js?t=${Date.now()}`;
       const [verRes, srcRes] = await Promise.all([
         fetch(verUrl, noCacheInit).catch(() => null),
         fetch(bundleUrl, noCacheInit)
       ]);
-      if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه ناموفق بود' }, 502);
+      if (!srcRes.ok) return jsonResponse({ error: 'دریافت آخرین نسخه از گیت‌هاب ناموفق بود' }, 502);
       const rawCode = await srcRes.text();
+      if (!rawCode || rawCode.length < 50000 || !rawCode.includes('export')) {
+        return jsonResponse({ error: 'فایل دریافتی ناقص است؛ لطفاً چند ثانیه بعد دوباره تلاش کنید.' }, 502);
+      }
       let deployedVersion = '';
       if (verRes && verRes.ok) {
         try {
@@ -1391,7 +1422,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       }
 
       await setSettingsBulk(env, { cf_account_id: accountId, cf_api_token: token, worker_name: scriptName });
-      return jsonResponse({ ok: true, version: deployedVersion, message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
+      return jsonResponse({ ok: true, version: deployedVersion, ref: ref.slice(0, 7), deploy_target: deployTarget, message: 'پنل MiLiOS با موفقیت بروزرسانی شد (D1 و کاربران حفظ شدند)' });
     } catch (e: unknown) {
       return jsonResponse({ error: e instanceof Error ? e.message : 'خطا در بروزرسانی' }, 500);
     }

@@ -122,7 +122,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v8.0.1 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
+<title>MiLiOS v8.0.2 | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -132,7 +132,7 @@ ${AI_TRAP_HTML_HEAD}
       <div class="brand-grp">
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
-          <span class="brand-name">MiLiOS v8.0.1</span>
+          <span class="brand-name">MiLiOS v8.0.2</span>
           <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
@@ -701,7 +701,7 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>MiLiOS v8.0.1 | Edge Panel</title>
+<title>MiLiOS v8.0.2 | Edge Panel</title>
 <style>${PANEL_STYLES}</style>
 </head>
 <body>
@@ -3253,17 +3253,28 @@ async function applyEdgeUpdate(){
       body: JSON.stringify(cf_api_token ? { cf_api_token } : {})
     });
     if (r.ok) {
-      toast('با موفقیت به نسخه v' + (r.version || 'latest') + ' آپدیت شد — در حال بارگذاری مجدد...');
+      const targetVer = String(r.version || '').replace(/^v/i, '');
+      toast('آپلود نسخه v' + (targetVer || 'latest') + ' انجام شد — در حال فعال‌سازی روی لبه کلودفلر...');
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map(k => caches.delete(k)));
         }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.unregister()));
+        }
       } catch {}
-      setTimeout(() => {
-        const sep = location.search ? '&' : '?';
-        location.replace(location.pathname + location.search + sep + '_u=' + Date.now() + location.hash);
-      }, 2600);
+      const maxWait = r.deploy_target === 'pages' ? 12 : 6;
+      for (let i = 0; i < maxWait; i++) {
+        await new Promise(res => setTimeout(res, 1500));
+        try {
+          const h = await fetch('/api/health?_t=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+          if (h && h.version && targetVer && String(h.version).replace(/^v/i, '') === targetVer) break;
+        } catch {}
+      }
+      const sep = location.search ? '&' : '?';
+      location.replace(location.pathname + location.search + sep + '_u=' + Date.now() + location.hash);
     } else {
       toast(r.error || 'خطا در بروزرسانی — توکن کلودفلر را بررسی کنید');
     }
