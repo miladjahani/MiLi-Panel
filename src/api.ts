@@ -1,9 +1,8 @@
-const PANEL_VERSION = '8.0.2';
 import { verifyChainCandidates } from './proxy-chain';
 import { clearQuarantine, collectPanelCleanEndpoints, getQuarantineSnapshot, sweepCleanEndpoints } from './health-engine';
 import { connect } from 'cloudflare:sockets';
 import { handleTelegramProxyAdminApi, tgpLoadRow, tgpSaveRow, tgpIsValidSecret } from './telegram-proxy';
-import { Env } from './types';
+import { Env, PANEL_VERSION } from './types';
 import {
   atomicSeedProxyPool,
   createUser,

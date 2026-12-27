@@ -1,3 +1,5 @@
+export const PANEL_VERSION = '8.0.3';
+
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = Record<string, unknown>>(colName?: string): Promise<T | null>;
