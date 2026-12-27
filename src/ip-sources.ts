@@ -17,30 +17,25 @@ export const LIVE_REPO_SOURCES = {
   mirrorCountryVip: (cc: string) => `${MIRROR_BASE()}proxy_vip/${cc.toUpperCase()}.txt`,
   ipv4Clean: () => [
     `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-clean.txt`,
-    `${MIRROR_BASE()}ips.txt`,
-    'https://bestcf.pages.dev/vps789/top10.txt',
+    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt',
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/bestcf.txt',
-    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv4.txt'
+    'https://bestcf.pages.dev/vps789/top10.txt'
   ],
   ipv6Clean: () => [
-    `${MIRROR_BASE()}ip6.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestCF/bestcfv6.txt',
-    'https://raw.githubusercontent.com/XIU2/CloudflareSpeedTest/master/ipv6.txt'
+    `${MIRROR_BASE()}ip6.txt`
   ],
   relayPoolGlobal: () => [
     `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-tagged.txt`,
-    `${MIRROR_BASE()}proxy/ALL.txt`,
-    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt',
+    `https://raw.githubusercontent.com/${['milad', 'jahani', '/MiLi', '-Panel'].join('')}/main/data/proxy-ips-clean.txt`,
     'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy&country.txt',
-    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/proxy.txt',
-    'https://raw.githubusercontent.com/byJoey/cfnew-ipdb/main/all.txt'
+    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/BestProxy/bestproxy.txt',
+    'https://raw.githubusercontent.com/ymyuuu/IPDB/main/proxy.txt'
   ],
   edgeDomains: () => [
-    `${MIRROR_BASE()}dom.txt`,
-    'https://raw.githubusercontent.com/qwer-search/bestip/refs/heads/main/kejilandbestip.txt'
+    `${MIRROR_BASE()}dom.txt`
   ],
   relayNodeRepos: () => [
-    'https://sunny9577.github.io/proxy-scraper/generated/socks5_proxies.txt',
     'https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt',
     'https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt',
     'https://sunny9577.github.io/proxy-scraper/generated/http_proxies.txt'
@@ -62,12 +57,8 @@ const VERIFIED_EDGE_DOMAINS: Array<{ host: string; port?: number; label: string 
   { host: 'www.wto.org', port: 443, label: 'Edge-11' },
   { host: 'japan.com', port: 443, label: 'Edge-12' },
   { host: 'singapore.com', port: 443, label: 'Edge-13' },
-  { host: 'cf.vvhan.com', port: 443, label: 'Edge-14' },
   { host: 'cdnjs.cloudflare.com', port: 443, label: 'Edge-15' },
-  { host: 'www.speedtest.net', port: 443, label: 'Edge-16' },
-  { host: 'icook.hk', port: 443, label: 'Edge-17' },
   { host: 'time.is', port: 443, label: 'Edge-18' },
-  { host: 'www.udemy.com', port: 443, label: 'Edge-19' },
   { host: 'cf.0sm.com', port: 443, label: 'Edge-20' }
 ];
 
