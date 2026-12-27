@@ -1294,31 +1294,45 @@ export async function handleXhttpRequest(
               let headerSent = false;
               let chunkCount = 0;
               const reader = sock.readable.getReader();
-              while (!closed) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                if (value && value.byteLength > 0) {
-                  touchIdle();
-                  if (!receivedAny && allowTlsAlertRetry && isTlsFatalAlert(value)) {
-                    break;
-                  }
-                  receivedAny = true;
-                  traffic.add(value.byteLength);
-                  if (!headerSent) {
-                    const combined = new Uint8Array(responsePrefix.byteLength + value.byteLength);
-                    combined.set(responsePrefix, 0);
-                    combined.set(value, responsePrefix.byteLength);
-                    controller.enqueue(combined);
-                    headerSent = true;
-                  } else {
-                    controller.enqueue(value);
-                  }
-                  if (++chunkCount % XHTTP_YIELD_EVERY === 0) {
-                    await new Promise((r) => setTimeout(r, 0));
+              const watchdog = allowTlsAlertRetry
+                ? setTimeout(() => {
+                    if (!receivedAny && !closed && remoteSocket === sock) {
+                      try { sock.close?.(); } catch {}
+                    }
+                  }, FIRST_BYTE_TIMEOUT_MS)
+                : null;
+              try {
+                while (!closed) {
+                  const { value, done } = await reader.read();
+                  if (done) break;
+                  if (value && value.byteLength > 0) {
+                    touchIdle();
+                    if (!receivedAny && allowTlsAlertRetry && isTlsFatalAlert(value)) {
+                      break;
+                    }
+                    if (!receivedAny) {
+                      receivedAny = true;
+                      if (watchdog) clearTimeout(watchdog);
+                    }
+                    traffic.add(value.byteLength);
+                    if (!headerSent) {
+                      const combined = new Uint8Array(responsePrefix.byteLength + value.byteLength);
+                      combined.set(responsePrefix, 0);
+                      combined.set(value, responsePrefix.byteLength);
+                      controller.enqueue(combined);
+                      headerSent = true;
+                    } else {
+                      controller.enqueue(value);
+                    }
+                    if (++chunkCount % XHTTP_YIELD_EVERY === 0) {
+                      await new Promise((r) => setTimeout(r, 0));
+                    }
                   }
                 }
+              } catch {} finally {
+                if (watchdog) clearTimeout(watchdog);
+                try { reader.releaseLock(); } catch {}
               }
-              try { reader.releaseLock(); } catch {}
               return receivedAny;
             };
 
@@ -1377,7 +1391,7 @@ export async function handleXhttpRequest(
             const isCfTarget = isCfProxiedHost(parsed.address);
             const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
             const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
-            const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0;
+            const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0 && (isCfTarget || envQj !== 'fallback');
 
             let succeeded = false;
             if (preferProxyFirst) {
