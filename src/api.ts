@@ -67,11 +67,11 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     limit_gb: 0,
     days: 0,
     protocol: 'vless',
-    country: 'AUTO',
+    country: 'MULTI:DE,NL,FI,US',
     ports: '443,8443',
     fragment_enabled: 0,
     extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2048', node_count: 30, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
-    note: 'نامحدود · اتصال مستقیم لبه کلودفلر'
+    note: 'نامحدود · آی‌پی آماده پینگ + خروج شبکه رله'
   },
   smart: {
     prefix: 'smart',
@@ -450,7 +450,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     }
     return jsonResponse({
       ok: true,
-      version: '7.9.7',
+      version: '7.9.8',
       colo,
       storage: dbInfo.mode,
       latency_ms: latencyMs,
@@ -830,7 +830,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const proto = url.searchParams.get('protocol') === 'http' ? 'http' : 'socks5';
     const limit = Math.min(12, Math.max(3, Number(url.searchParams.get('limit') || 8)));
     const candidates = await fetchLiveProxyChainByCountry(cc, proto, 14);
-    const verified = await verifyChainCandidates(candidates, limit, 1800);
+    const verified = await verifyChainCandidates(candidates, limit, 2600);
     const smartToken = `smart:${cc}:${proto}`;
     const safeItems = verified.map((v, idx) => ({
       id: `${v.country}-${idx + 1}`,
@@ -1210,7 +1210,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
 
   // Check for newer MiLi-Panel release
   if ((path === '/api/update/check' || path === '/api/check-update') && method === 'GET') {
-    const current = '7.9.7';
+    const current = '7.9.8';
     const settings = await getAllSettings(env);
     const hasToken = Boolean((settings.cf_api_token && !settings.cf_api_token.startsWith('••')) || env.CF_API_TOKEN);
     const verUrl = atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL21pbGFkamFoYW5pL01pTGktUGFuZWwvbWFpbi92ZXJzaW9uLmpzb24=') + '?t=' + Date.now();

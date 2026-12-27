@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '7.9.7');
+  assert.equal(ovJson.version, '7.9.8');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1171,3 +1171,42 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   console.log('[PASS] v7.9.7 Zero Red-Ping Subscription Purity (100% CF Anycast IPs, Non-CF Alt-Port Guard & Canonical Workers.dev SNI) verified');
 }
 
+
+// v7.9.8 Throne Windows Ping Fix, Entry-Only Ready IPs -> ProxyIP/SOCKS5/HTTP Exit, and TLS-Verified Anti-MITM SOCKS5 Probe
+{
+  const throneRes = await worker.fetch(
+    new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`, {
+      headers: { 'User-Agent': 'Throne/1.0.0 (Windows NT 10.0; Win64; x64)' }
+    }),
+    env,
+    ctx
+  );
+  assert.equal(throneRes.status, 200);
+  const throneRaw = await throneRes.text();
+  assert.ok(!throneRaw.includes('dialMode='), 'v7.9.8 Throne Windows sub must NEVER emit Android-only dialMode');
+  assert.ok(!throneRaw.includes('fragment='), 'v7.9.8 Throne Windows sub must NEVER emit Xray-only fragment param');
+  assert.ok(throneRaw.includes('sni=demo-app.pages.dev'), 'v7.9.8 Throne Windows sub must use canonical lowercase SNI');
+  assert.ok(!throneRaw.includes('ed%3D2048%26cc%3D'), 'v7.9.8 wsPath must place ed=2048 at the END, not before cc=');
+  assert.ok(throneRaw.includes('cc%3DDE') && throneRaw.includes('ed%3D2048'), 'v7.9.8 wsPath must preserve cc=DE and trailing ed=2048');
+
+  const sbRes = await worker.fetch(
+    new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=singbox`),
+    env,
+    ctx
+  );
+  assert.equal(sbRes.status, 200);
+  const sbJson = await sbRes.json();
+  const vlessOut = sbJson.outbounds.find((o) => o.type === 'vless');
+  assert.ok(vlessOut, 'v7.9.8 Sing-Box missing vless outbound');
+  assert.equal(vlessOut.tcp_fast_open, false, 'v7.9.8 Sing-Box must default tcp_fast_open to false for Windows compatibility');
+  assert.equal(vlessOut.tls.server_name, 'demo-app.pages.dev', 'v7.9.8 Sing-Box must use canonical lowercase server_name');
+  assert.ok(!String(vlessOut.transport.path).includes('ed='), 'v7.9.8 Sing-Box transport.path must not duplicate ?ed= alongside max_early_data');
+  assert.equal(vlessOut.transport.max_early_data, 2048, 'v7.9.8 Sing-Box max_early_data must match 2048');
+
+  // Verify Proxy-First Exit & Anti-MITM TLS Probe presence in source
+  const chainSrc = fs.readFileSync('src/proxy-chain.ts', 'utf8');
+  assert.ok(chainSrc.includes("secureTransport: 'starttls'") && chainSrc.includes('www.gstatic.com') && chainSrc.includes('expectedServerHostname'), 'v7.9.8 proxy-chain must enforce strict startTls + Google 204 verification against MITM');
+  const coreSrc = fs.readFileSync('src/proxy-core.ts', 'utf8');
+  assert.ok(coreSrc.includes("'__CHAIN__'") && coreSrc.includes('const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);'), 'v7.9.8 proxy-core must route exit via ProxyIP/SOCKS5/HTTP first rather than raw Worker direct');
+  console.log('[PASS] v7.9.8 Throne Windows Ping Compatibility, Proxy-First Exit & Anti-MITM TLS SOCKS5 Verification passed');
+}

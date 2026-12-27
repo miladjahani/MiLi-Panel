@@ -314,7 +314,48 @@ function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig)
 
 function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): string {
   const clean = (basePath || '/?ed=2048').trim() || '/?ed=2048';
+  const qIdx = clean.indexOf('?');
+  if (qIdx >= 0) {
+    const pathname = clean.slice(0, qIdx) || '/';
+    const rawQuery = clean.slice(qIdx + 1);
+    const parts = rawQuery.split('&').filter(Boolean);
+    const edParts = parts.filter((p) => /^ed=\d+$/i.test(p));
+    const otherParts = parts.filter((p) => !/^ed=\d+$/i.test(p));
+    let out = otherParts.length > 0 ? `${pathname}?${otherParts.join('&')}` : pathname;
+    out = appendQueryParams(out, cc, extra);
+    if (edParts.length > 0) {
+      const sep = out.includes('?') ? '&' : '?';
+      out = `${out}${sep}${edParts[0]}`;
+    }
+    return out;
+  }
   return appendQueryParams(clean, cc, extra);
+}
+
+function stripEdFromWsPath(wsPath: string): { path: string; ed: number } {
+  const m = wsPath.match(/([?&])ed=(\d+)(&|$)/i);
+  if (!m) return { path: wsPath || '/', ed: 0 };
+  const ed = Math.min(4096, Math.max(0, Number(m[2]) || 0));
+  let cleaned = wsPath.replace(/([?&])ed=\d+(&?)/i, (_all, pre, post) => (pre === '?' && post === '&' ? '?' : post === '&' ? pre : ''));
+  if (!cleaned || cleaned.endsWith('?')) cleaned = cleaned.replace(/\?$/, '') || '/';
+  return { path: cleaned, ed };
+}
+
+export function isDesktopOrThroneUa(userAgent = ''): boolean {
+  const ua = (userAgent || '').toLowerCase();
+  if (!ua) return false;
+  return (
+    ua.includes('throne') ||
+    ua.includes('nekobox') ||
+    ua.includes('nekoray') ||
+    ua.includes('sing-box') ||
+    ua.includes('windows') ||
+    ua.includes('win64') ||
+    ua.includes('win32') ||
+    ua.includes('v2rayn') ||
+    ua.includes('clash') ||
+    ua.includes('mihomo')
+  );
 }
 
 function buildXhPath(uuid: string, cc: string, extra: UserExtraConfig): string {
@@ -497,7 +538,8 @@ export function buildUserLinks(
   settings: PanelSettings,
   defaultDialMode = '',
   onlineEndpoints: string[] = [],
-  deadHosts?: Set<string>
+  deadHosts?: Set<string>,
+  userAgent = ''
 ): string[] {
   const extra = parseExtraCfg(user.extra_cfg);
   const slots = buildNodePlan(user, host, settings, extra, 42, onlineEndpoints, deadHosts);
@@ -510,9 +552,11 @@ export function buildUserLinks(
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const alpnWs = resolveAlpnValue(extra.alpn, 'ws');
   const alpnXh = resolveAlpnValue(extra.alpn, 'xh');
+  const desktopThroneClient = isDesktopOrThroneUa(userAgent);
   const rawSniHost = (extra.sni || host).trim() || host;
-  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
-  const activeDialMode = resolveDialMode(extra, host, defaultDialMode);
+  const sniHost = (extra.sni || desktopThroneClient) ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
+  const activeDialMode = desktopThroneClient ? '' : resolveDialMode(extra, host, defaultDialMode);
+  const allowUriFragment = !desktopThroneClient && user.fragment_enabled === 1;
   const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
   const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
   const echDom = (extra.ech_domain || settings.ech_domain || (user.ech_enabled === 1 ? 'cloudflare-ech.com' : '')).trim();
@@ -542,7 +586,7 @@ export function buildUserLinks(
         });
         if (alpnWs) params.set('alpn', alpnWs);
         if (echValue) params.set('ech', echValue);
-        if (user.fragment_enabled === 1) {
+        if (allowUriFragment) {
           params.set('fragment', `${fragLen},${fragInt},tlshello`);
         }
         if (activeDialMode) {
@@ -572,7 +616,7 @@ export function buildUserLinks(
       });
       if (alpnWs) params.set('alpn', alpnWs);
       if (echValue) params.set('ech', echValue);
-      if (user.fragment_enabled === 1) {
+      if (allowUriFragment) {
         params.set('fragment', `${fragLen},${fragInt},tlshello`);
       }
       if (activeDialMode) {
@@ -606,7 +650,7 @@ export function buildUserLinks(
       if (slot.isTls) {
         if (alpnWs) params.set('alpn', alpnWs);
         if (echValue) params.set('ech', echValue);
-        if (user.fragment_enabled === 1) {
+        if (allowUriFragment) {
           params.set('fragment', `${fragLen},${fragInt},tlshello`);
         }
         if (activeDialMode) {
@@ -865,7 +909,7 @@ export function buildClashYaml(user: UserRecord, host: string, settings: PanelSe
   const rtBlockWebrtc = extra.route_block_webrtc !== false;
   const rtClashSniffer = extra.route_sniffer !== false;
   const rtForceAi = extra.route_force_ai !== false;
-  const tfoOn = extra.tcp_fast_open !== false;
+  const tfoOn = extra.tcp_fast_open === true;
   const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
   const useMetaEch = user.ech_enabled === 1 || extra.meta_ech_template === true;
   const echDomMeta = (extra.ech_domain || settings.ech_domain || 'cloudflare-ech.com').trim() || 'cloudflare-ech.com';
@@ -1027,12 +1071,12 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
   const ss = P_SS();
   const fp = (extra.fp || 'chrome').trim() || 'chrome';
   const rawSniHost = (extra.sni || host).trim() || host;
-  const sniHost = extra.sni ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
+  const sniHost = rawSniHost;
   const alpnArr = resolveAlpnList(extra.alpn, 'ws');
   const dnsPreset = resolveDnsPreset(extra.dns_preset, extra.custom_dns);
   const bypassIr = extra.bypass_ir !== false;
   const includeSs = user.protocol === ss || user.protocol === 'all' || extra.ss_enabled === true;
-  const tfoOn = extra.tcp_fast_open !== false;
+  const tfoOn = extra.tcp_fast_open === true;
   const outbounds: Record<string, unknown>[] = [];
   const tags: string[] = [];
 
@@ -1059,13 +1103,17 @@ export function buildSingBoxJson(user: UserRecord, host: string, settings: Panel
               }
             }
           : {}),
-        transport: {
-          type: 'ws',
-          path: slot.wsPathRaw,
-          headers: { Host: host },
-          max_early_data: 2560,
-          early_data_header_name: 'Sec-WebSocket-Protocol'
-        }
+        transport: (() => {
+          const parsedWs = stripEdFromWsPath(slot.wsPathRaw);
+          return {
+            type: 'ws',
+            path: parsedWs.path,
+            headers: { Host: host },
+            ...(parsedWs.ed > 0
+              ? { max_early_data: parsedWs.ed, early_data_header_name: 'Sec-WebSocket-Protocol' }
+              : {})
+          };
+        })()
       });
     }
 
@@ -1261,7 +1309,7 @@ export async function buildSubResponse(
     });
   }
 
-  const links = buildUserLinks(user, host, settings, defaultDialMode, onlineEndpoints, deadHosts);
+  const links = buildUserLinks(user, host, settings, defaultDialMode, onlineEndpoints, deadHosts, userAgent);
   const raw = links.join('\n');
 
   if (fmt === 'raw' || fmt === 'text') {

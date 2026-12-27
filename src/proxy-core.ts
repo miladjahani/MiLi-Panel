@@ -433,7 +433,10 @@ export async function handleWebSocketUpgrade(
     socket: any,
     prefix: Uint8Array | null,
     remainingProxies: string[],
-    initialPayload: Uint8Array
+    initialPayload: Uint8Array,
+    chainFallback: ReturnType<typeof parseProxyChainList> = [],
+    targetHost = '',
+    targetPort = 443
   ): Promise<void> => {
     let receivedAny = false;
     let headerSent = false;
@@ -469,27 +472,59 @@ export async function handleWebSocketUpgrade(
 
     if (!receivedAny && !closed && remainingProxies.length > 0) {
       const [nextProxy, ...rest] = remainingProxies;
-      try {
-        try { remoteWriter?.releaseLock(); } catch {}
-        try { remoteSocket?.close(); } catch {}
-        const target = parseHostPort(nextProxy);
-        const proxySock = connect({ hostname: target.hostname, port: target.port });
-        remoteSocket = proxySock;
-        remoteWriter = proxySock.writable.getWriter();
-        if (initialPayload.byteLength > 0 && remoteWriter) {
-          await remoteWriter.write(initialPayload);
-        }
-        await pumpRemoteToWs(proxySock, prefix, rest, initialPayload);
-        return;
-      } catch {
+      if (nextProxy === '__CHAIN__' && chainFallback.length > 0 && targetHost) {
+        try {
+          try { remoteWriter?.releaseLock(); } catch {}
+          try { remoteSocket?.close(); } catch {}
+          const chainSock = await dialViaProxyChain(chainFallback, targetHost, targetPort);
+          if (chainSock) {
+            remoteSocket = chainSock;
+            remoteWriter = chainSock.writable.getWriter();
+            if (initialPayload.byteLength > 0 && remoteWriter) {
+              await remoteWriter.write(initialPayload);
+            }
+            await pumpRemoteToWs(chainSock, prefix, rest, initialPayload, [], targetHost, targetPort);
+            return;
+          }
+        } catch {}
         if (rest.length > 0 && !closed) {
           await pumpRemoteToWs(
             { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } },
             prefix,
             rest,
-            initialPayload
+            initialPayload,
+            [],
+            targetHost,
+            targetPort
           );
           return;
+        }
+      } else if (nextProxy !== '__CHAIN__') {
+        try {
+          try { remoteWriter?.releaseLock(); } catch {}
+          try { remoteSocket?.close(); } catch {}
+          const target = parseHostPort(nextProxy);
+          const proxySock = connect({ hostname: target.hostname, port: target.port });
+          remoteSocket = proxySock;
+          remoteWriter = proxySock.writable.getWriter();
+          if (initialPayload.byteLength > 0 && remoteWriter) {
+            await remoteWriter.write(initialPayload);
+          }
+          await pumpRemoteToWs(proxySock, prefix, rest, initialPayload, chainFallback, targetHost, targetPort);
+          return;
+        } catch {
+          if (rest.length > 0 && !closed) {
+            await pumpRemoteToWs(
+              { readable: { getReader: () => ({ read: async () => ({ done: true, value: undefined }), releaseLock() {} }) } },
+              prefix,
+              rest,
+              initialPayload,
+              chainFallback,
+              targetHost,
+              targetPort
+            );
+            return;
+          }
         }
       }
     }
@@ -683,11 +718,11 @@ export async function handleWebSocketUpgrade(
     }
 
     const antiSanctionEnabled = extra.anti_sanction !== false;
-    const preferProxyFirst =
-      antiSanctionEnabled &&
-      isTlsClientHello(initialPayload) &&
-      failoverChain.length > 0 &&
-      isCfProxiedHost(parsed.address);
+    const isCfTarget = isCfProxiedHost(parsed.address);
+    const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
+    // Clean/Ready IPs are strictly Entry/Ping; actual exit ALWAYS routes via ProxyIP / SOCKS5 / HTTP first!
+    const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
+    const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0;
 
     const tryDial = async (hostname: string, port: number, restProxies: string[]) => {
       const sock = connect({ hostname, port });
@@ -697,16 +732,45 @@ export async function handleWebSocketUpgrade(
         await remoteWriter.write(initialPayload);
         traffic.add(initialPayload.byteLength);
       }
-      ctx?.waitUntil?.(pumpRemoteToWs(sock, parsed!.responsePrefix, restProxies, initialPayload));
+      ctx?.waitUntil?.(
+        pumpRemoteToWs(
+          sock,
+          parsed!.responsePrefix,
+          restProxies,
+          initialPayload,
+          hasChainFallback ? chainProxies : [],
+          parsed!.address,
+          parsed!.port
+        )
+      );
     };
 
     if (preferProxyFirst) {
-      const [firstProxy, ...rest] = failoverChain;
+      const [firstProxy, ...rest] = activeProxyChain;
+      const tailChain = hasChainFallback
+        ? [...rest, '__CHAIN__', `${parsed.address}:${parsed.port}`]
+        : [...rest, `${parsed.address}:${parsed.port}`];
       try {
         const target = parseHostPort(firstProxy);
-        await tryDial(target.hostname, target.port, [...rest, `${parsed.address}:${parsed.port}`]);
+        await tryDial(target.hostname, target.port, tailChain);
         return;
       } catch {}
+    }
+
+    if (hasChainFallback) {
+      const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
+      if (chainSock) {
+        remoteSocket = chainSock;
+        remoteWriter = chainSock.writable.getWriter();
+        if (initialPayload.byteLength > 0 && remoteWriter) {
+          await remoteWriter.write(initialPayload);
+          traffic.add(initialPayload.byteLength);
+        }
+        ctx?.waitUntil?.(
+          pumpRemoteToWs(chainSock, parsed.responsePrefix, [`${parsed.address}:${parsed.port}`], initialPayload, [], parsed.address, parsed.port)
+        );
+        return;
+      }
     }
 
     try {
@@ -998,41 +1062,46 @@ export async function handleXhttpRequest(
             const failoverChain = baseFailover;
 
             const antiSanctionEnabled = extra.anti_sanction !== false;
-            const preferProxyFirst =
-              antiSanctionEnabled &&
-              isTlsClientHello(initialPayload) &&
-              failoverChain.length > 0 &&
-              isCfProxiedHost(parsed.address);
-
-            const dialTargets: Array<{ hostname: string; port: number }> = [];
-            if (preferProxyFirst) {
-              for (const p of failoverChain) dialTargets.push(parseHostPort(p));
-              dialTargets.push({ hostname: parsed.address, port: parsed.port });
-            } else {
-              dialTargets.push({ hostname: parsed.address, port: parsed.port });
-              for (const p of failoverChain) dialTargets.push(parseHostPort(p));
-            }
+            const isCfTarget = isCfProxiedHost(parsed.address);
+            const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
+            const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
+            const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0;
 
             let succeeded = false;
-            for (let i = 0; i < dialTargets.length && !closed; i++) {
-              const tgt = dialTargets[i];
-              try {
-                const sock = connect({ hostname: tgt.hostname, port: tgt.port });
-                if (await pumpSocket(sock, i < dialTargets.length - 1)) {
-                  succeeded = true;
-                  break;
-                }
-              } catch {}
-              try { remoteWriter?.releaseLock(); } catch {}
-              try { remoteSocket?.close(); } catch {}
+            if (preferProxyFirst) {
+              for (let i = 0; i < activeProxyChain.length && !closed; i++) {
+                const tgt = parseHostPort(activeProxyChain[i]);
+                try {
+                  const sock = connect({ hostname: tgt.hostname, port: tgt.port });
+                  if (await pumpSocket(sock, true)) {
+                    succeeded = true;
+                    break;
+                  }
+                } catch {}
+                try { remoteWriter?.releaseLock(); } catch {}
+                try { remoteSocket?.close(); } catch {}
+              }
             }
 
-            // Fallback to Residential Proxy Chain if Direct + ProxyIP failed
-            if (!succeeded && !closed && chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst) {
+            // Try SOCKS5 / HTTP Proxy Chain BEFORE falling back to Direct Worker IP
+            if (!succeeded && !closed && hasChainFallback) {
               const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
               if (chainSock) {
-                await pumpSocket(chainSock, false);
+                if (await pumpSocket(chainSock, true)) {
+                  succeeded = true;
+                } else {
+                  try { remoteWriter?.releaseLock(); } catch {}
+                  try { remoteSocket?.close(); } catch {}
+                }
               }
+            }
+
+            // Last-resort Direct connect (so connections never deadlock if all proxies fail)
+            if (!succeeded && !closed) {
+              try {
+                const sock = connect({ hostname: parsed.address, port: parsed.port });
+                await pumpSocket(sock, false);
+              } catch {}
             }
           } catch {}
           closeAll();

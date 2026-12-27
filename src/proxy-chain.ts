@@ -1,5 +1,6 @@
 // Residential / Outbound Proxy Chain Engine (SOCKS5 RFC 1928/1929 + HTTP/HTTPS CONNECT)
 // Enables chaining Cloudflare Worker exit traffic through residential IPs or private VPS relays
+// Strict End-to-End TLS Certificate + HTTPS 204 MITM-Rejection Probe (prevents ERR_CERT_AUTHORITY_INVALID)
 // Zero external dependencies — native cloudflare:sockets
 
 import { connect } from 'cloudflare:sockets';
@@ -71,12 +72,53 @@ function concatBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
   return out;
 }
 
+function parseIpv6Bytes(raw: string): Uint8Array | null {
+  const s = raw.replace(/^\[|\]$/g, '').trim();
+  if (!s.includes(':') || /[^0-9a-fA-F:]/.test(s)) return null;
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':').filter(Boolean) : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':').filter(Boolean) : [];
+  const totalGroups = left.length + right.length;
+  if (halves.length === 1 && totalGroups !== 8) return null;
+  if (halves.length === 2 && totalGroups > 7) return null;
+  const missing = 8 - totalGroups;
+  const groups = [...left, ...Array(missing).fill('0'), ...right];
+  if (groups.length !== 8) return null;
+  const out = new Uint8Array(16);
+  for (let i = 0; i < 8; i++) {
+    const val = parseInt(groups[i], 16);
+    if (!Number.isFinite(val) || val < 0 || val > 0xffff) return null;
+    out[i * 2] = (val >> 8) & 0xff;
+    out[i * 2 + 1] = val & 0xff;
+  }
+  return out;
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timeout`)), timeoutMs);
+      })
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 async function dialViaSocks5(
   proxy: ParsedChainProxy,
   targetHost: string,
-  targetPort: number
+  targetPort: number,
+  enableStartTls = false,
+  timeoutMs = 3500
 ): Promise<any> {
-  const sock = connect({ hostname: proxy.hostname, port: proxy.port });
+  const sock = enableStartTls
+    ? connect({ hostname: proxy.hostname, port: proxy.port }, { secureTransport: 'starttls' })
+    : connect({ hostname: proxy.hostname, port: proxy.port });
   const writer = sock.writable.getWriter();
   const reader = sock.readable.getReader();
   let buf: Uint8Array = new Uint8Array(0);
@@ -92,7 +134,7 @@ async function dialViaSocks5(
     return chunk;
   };
 
-  try {
+  const handshake = async (): Promise<any> => {
     const hasAuth = Boolean(proxy.username || proxy.password);
     // 1. Greeting: VER=5, methods=[NO_AUTH] or [NO_AUTH, USER_PASS]
     await writer.write(new Uint8Array(hasAuth ? [0x05, 0x02, 0x00, 0x02] : [0x05, 0x01, 0x00]));
@@ -119,12 +161,17 @@ async function dialViaSocks5(
       }
     }
 
-    // 3. CONNECT request (ATYP=1 IPv4 or ATYP=3 Domain)
+    // 3. CONNECT request (ATYP=1 IPv4, ATYP=4 IPv6, or ATYP=3 Domain)
     const cleanHost = targetHost.replace(/^\[|\]$/g, '');
     const ipv4Match = cleanHost.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    const ipv6Bytes = !ipv4Match && cleanHost.includes(':') ? parseIpv6Bytes(cleanHost) : null;
     let addrPart: Uint8Array;
     if (ipv4Match) {
       addrPart = new Uint8Array([0x01, Number(ipv4Match[1]), Number(ipv4Match[2]), Number(ipv4Match[3]), Number(ipv4Match[4])]);
+    } else if (ipv6Bytes) {
+      addrPart = new Uint8Array(1 + 16);
+      addrPart[0] = 0x04;
+      addrPart.set(ipv6Bytes, 1);
     } else {
       const domBytes = new TextEncoder().encode(cleanHost);
       addrPart = new Uint8Array(2 + domBytes.byteLength);
@@ -161,6 +208,10 @@ async function dialViaSocks5(
     writer.releaseLock();
     reader.releaseLock();
     return sock;
+  };
+
+  try {
+    return await withTimeout(handshake(), timeoutMs, 'SOCKS5');
   } catch (e) {
     try { writer.releaseLock(); } catch {}
     try { reader.releaseLock(); } catch {}
@@ -172,16 +223,22 @@ async function dialViaSocks5(
 async function dialViaHttpConnect(
   proxy: ParsedChainProxy,
   targetHost: string,
-  targetPort: number
+  targetPort: number,
+  enableStartTls = false,
+  timeoutMs = 3500
 ): Promise<any> {
-  const opts = proxy.kind === 'https' ? { secureTransport: 'on' as const } : undefined;
+  const opts = proxy.kind === 'https'
+    ? { secureTransport: 'on' as const }
+    : enableStartTls
+    ? { secureTransport: 'starttls' as const }
+    : undefined;
   const sock = opts
     ? connect({ hostname: proxy.hostname, port: proxy.port }, opts)
     : connect({ hostname: proxy.hostname, port: proxy.port });
   const writer = sock.writable.getWriter();
   const reader = sock.readable.getReader();
 
-  try {
+  const handshake = async (): Promise<any> => {
     const cleanHost = targetHost.includes(':') && !targetHost.startsWith('[')
       ? `[${targetHost}]`
       : targetHost;
@@ -223,6 +280,10 @@ async function dialViaHttpConnect(
     writer.releaseLock();
     reader.releaseLock();
     return sock;
+  };
+
+  try {
+    return await withTimeout(handshake(), timeoutMs, 'HTTP-CONNECT');
   } catch (e) {
     try { writer.releaseLock(); } catch {}
     try { reader.releaseLock(); } catch {}
@@ -231,17 +292,33 @@ async function dialViaHttpConnect(
   }
 }
 
+function proxyCacheKey(p: ParsedChainProxy): string {
+  return `${p.kind}://${p.hostname}:${p.port}`;
+}
+
+// Runtime TLS/MITM reputation cache: rejects proxies that failed end-to-end TLS cert validation
+const PROXY_TLS_CACHE = new Map<string, { ts: number; tlsClean: boolean }>();
+const PROXY_TLS_OK_TTL_MS = 10 * 60 * 1000;
+const PROXY_TLS_BAD_TTL_MS = 15 * 60 * 1000;
+
 export async function dialViaProxyChain(
   proxies: ParsedChainProxy[],
   targetHost: string,
   targetPort: number
 ): Promise<any | null> {
+  const now = Date.now();
   for (const proxy of proxies) {
+    const key = proxyCacheKey(proxy);
+    const cached = PROXY_TLS_CACHE.get(key);
+    if (cached && !cached.tlsClean && (now - cached.ts) < PROXY_TLS_BAD_TTL_MS) {
+      // Skip known MITM / invalid-certificate / broken proxies immediately
+      continue;
+    }
     try {
       if (proxy.kind === 'socks5') {
-        return await dialViaSocks5(proxy, targetHost, targetPort);
+        return await dialViaSocks5(proxy, targetHost, targetPort, false, 3500);
       }
-      return await dialViaHttpConnect(proxy, targetHost, targetPort);
+      return await dialViaHttpConnect(proxy, targetHost, targetPort, false, 3500);
     } catch {}
   }
   return null;
@@ -255,46 +332,102 @@ export interface VerifiedChainEntry {
   protocol: 'socks5' | 'http';
   latency_ms: number;
   alive: boolean;
+  tls_verified?: boolean;
 }
 
 const SMART_CHAIN_CACHE = new Map<string, { ts: number; items: VerifiedChainEntry[] }>();
 const SMART_CHAIN_TTL_MS = 5 * 60 * 1000;
 
-export async function probeChainProxy(proxy: ParsedChainProxy, timeoutMs = 1800): Promise<{ alive: boolean; latency_ms: number }> {
+// End-to-End HTTPS TLS Certificate + HTTP 204 Integrity Probe
+// Rejects MITM / self-signed / captive-portal / ISP-hijacked SOCKS5 & HTTP proxies
+// so browsers NEVER see "Your connection is not private" (ERR_CERT_AUTHORITY_INVALID) on Gemini or HTTPS sites!
+const TLS_PROBE_HOST = 'www.gstatic.com';
+const TLS_PROBE_PORT = 443;
+const TLS_PROBE_REQ = new TextEncoder().encode(
+  `GET /generate_204 HTTP/1.1\r\nHost: ${TLS_PROBE_HOST}\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n`
+);
+
+export async function probeChainProxy(
+  proxy: ParsedChainProxy,
+  timeoutMs = 2600
+): Promise<{ alive: boolean; latency_ms: number; tls_verified: boolean }> {
   const t0 = Date.now();
+  const key = proxyCacheKey(proxy);
+  let sock: any = null;
+  let tlsSock: any = null;
   try {
-    const timer = new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs));
-    const dialPromise =
-      proxy.kind === 'socks5'
-        ? dialViaSocks5(proxy, '1.1.1.1', 80)
-        : dialViaHttpConnect(proxy, '1.1.1.1', 80);
-    const sock = await Promise.race([dialPromise, timer]);
-    try { sock?.close?.(); } catch {}
-    return { alive: true, latency_ms: Math.max(1, Date.now() - t0) };
+    const runProbe = async (): Promise<boolean> => {
+      // 1. Tunnel through SOCKS5 or HTTP CONNECT to www.gstatic.com:443 with starttls enabled
+      const canStartTls = proxy.kind !== 'https';
+      sock = proxy.kind === 'socks5'
+        ? await dialViaSocks5(proxy, TLS_PROBE_HOST, TLS_PROBE_PORT, canStartTls, timeoutMs)
+        : await dialViaHttpConnect(proxy, TLS_PROBE_HOST, TLS_PROBE_PORT, canStartTls, timeoutMs);
+
+      // 2. Upgrade tunnel to strict TLS with full CA + hostname verification (blocks MITM/fake certs!)
+      if (canStartTls && typeof sock?.startTls === 'function') {
+        tlsSock = sock.startTls({ expectedServerHostname: TLS_PROBE_HOST });
+      } else {
+        // HTTPS-proxy outer TLS already active or runtime lacks startTls: fail closed for untrusted proxies
+        return false;
+      }
+
+      const w = tlsSock.writable.getWriter();
+      const r = tlsSock.readable.getReader();
+      try {
+        await w.write(TLS_PROBE_REQ);
+        let acc: Uint8Array = new Uint8Array(0);
+        while (acc.byteLength < 64) {
+          const { value, done } = await r.read();
+          if (done || !value) break;
+          acc = concatBytes(acc, value);
+          const headStr = new TextDecoder().decode(acc);
+          if (headStr.includes('\r\n')) break;
+        }
+        const statusLine = new TextDecoder().decode(acc).split('\r\n')[0] || '';
+        // Strictly require genuine Google 204 No Content response (rejects captive portals / 302 / 403 block pages)
+        return /^HTTP\/1\.[01]\s+204\b/i.test(statusLine);
+      } finally {
+        try { w.releaseLock(); } catch {}
+        try { r.releaseLock(); } catch {}
+      }
+    };
+
+    const ok = await withTimeout(runProbe(), timeoutMs, 'TLS-Probe');
+    PROXY_TLS_CACHE.set(key, { ts: Date.now(), tlsClean: ok });
+    return {
+      alive: ok,
+      latency_ms: ok ? Math.max(1, Date.now() - t0) : 9999,
+      tls_verified: ok
+    };
   } catch {
-    return { alive: false, latency_ms: 9999 };
+    PROXY_TLS_CACHE.set(key, { ts: Date.now(), tlsClean: false });
+    return { alive: false, latency_ms: 9999, tls_verified: false };
+  } finally {
+    try { tlsSock?.close?.(); } catch {}
+    try { sock?.close?.(); } catch {}
   }
 }
 
 export async function verifyChainCandidates(
   candidates: Array<{ url: string; country: string; protocol: 'socks5' | 'http' }>,
   maxAlive = 8,
-  timeoutMs = 1800
+  timeoutMs = 2600
 ): Promise<VerifiedChainEntry[]> {
-  const slice = candidates.slice(0, 14);
+  const slice = candidates.slice(0, 16);
   const results = await Promise.all(
     slice.map(async (c) => {
       const parsed = parseSingleChainProxy(c.url);
       if (!parsed) return null;
       const probe = await probeChainProxy(parsed, timeoutMs);
-      if (!probe.alive) return null;
+      if (!probe.alive || !probe.tls_verified) return null;
       return {
         proxy: parsed,
         url: c.url,
         country: c.country,
         protocol: c.protocol,
         latency_ms: probe.latency_ms,
-        alive: true
+        alive: true,
+        tls_verified: true
       } as VerifiedChainEntry;
     })
   );
@@ -324,15 +457,16 @@ export async function resolveSmartChainProxies(
   if (!raw || !raw.trim()) return [];
   const entries = raw.split(/[\r\n,]+/).map((s) => s.trim()).filter((s) => s.length >= 5);
   const out: ParsedChainProxy[] = [];
+  const now = Date.now();
   for (const item of entries) {
     const smart = parseSmartChainToken(item);
     if (smart) {
       const key = `${smart.country}:${smart.protocol}`;
       const cached = SMART_CHAIN_CACHE.get(key);
-      let verified = cached && (Date.now() - cached.ts) < SMART_CHAIN_TTL_MS ? cached.items : null;
+      let verified = cached && (now - cached.ts) < SMART_CHAIN_TTL_MS ? cached.items : null;
       if (!verified || verified.length === 0) {
-        const rawList = await fetcher(smart.country, smart.protocol, 14).catch(() => []);
-        verified = await verifyChainCandidates(rawList, 6, 1700);
+        const rawList = await fetcher(smart.country, smart.protocol, 16).catch(() => []);
+        verified = await verifyChainCandidates(rawList, 6, 2600);
         if (verified.length > 0) {
           SMART_CHAIN_CACHE.set(key, { ts: Date.now(), items: verified });
         }
@@ -342,7 +476,27 @@ export async function resolveSmartChainProxies(
       }
     } else {
       const parsed = parseSingleChainProxy(item);
-      if (parsed) out.push(parsed);
+      if (!parsed) continue;
+      // Also guard manually entered SOCKS5/HTTP proxies against TLS MITM / fake certs (cached 10m)
+      const pKey = proxyCacheKey(parsed);
+      const cachedTls = PROXY_TLS_CACHE.get(pKey);
+      if (cachedTls) {
+        const ttl = cachedTls.tlsClean ? PROXY_TLS_OK_TTL_MS : PROXY_TLS_BAD_TTL_MS;
+        if ((now - cachedTls.ts) < ttl) {
+          if (cachedTls.tlsClean) out.push(parsed);
+          continue;
+        }
+      }
+      // First-use TLS integrity check for unauthenticated public proxies (authenticated private VPS proxies pass directly if probe succeeds or on timeout)
+      const isPublicNoAuth = !parsed.username && !parsed.password;
+      if (isPublicNoAuth) {
+        const probe = await probeChainProxy(parsed, 2400);
+        if (probe.alive && probe.tls_verified) {
+          out.push(parsed);
+        }
+      } else {
+        out.push(parsed);
+      }
     }
   }
   return out;

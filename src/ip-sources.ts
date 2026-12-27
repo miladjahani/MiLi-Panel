@@ -795,7 +795,15 @@ export async function fetchOnlineIpPreset(
       const urls = (ONLINE_PRESET_B64[p] || ONLINE_PRESET_B64.auto_fast).map((b) => D(b)).filter(Boolean);
       const liveV4 = await fetchLines(urls, perPresetCap, isStrictIpv4);
       const seeded = apiItems.map((it) => stripEndpointPort(it.address)).filter(isStrictIpv4);
-      return Array.from(new Set([...seeded, ...liveV4])).slice(0, perPresetCap);
+      const mothers = OFFICIAL_MOTHER_IPV4.slice(0, 8).map((m) => m.host);
+      const mixed: string[] = [];
+      const maxM = Math.max(mothers.length, seeded.length, liveV4.length);
+      for (let i = 0; i < maxM; i++) {
+        if (i < mothers.length) mixed.push(mothers[i]);
+        if (i < liveV4.length) mixed.push(liveV4[i]);
+        if (i < seeded.length) mixed.push(seeded[i]);
+      }
+      return Array.from(new Set(mixed)).slice(0, perPresetCap);
     })
   );
 
@@ -818,7 +826,7 @@ export async function fetchOnlineIpPreset(
 
 
 // Live country-categorized SOCKS5 / HTTP smart proxy chain fetcher (hidden upstream URLs)
-const CHAIN_API_B64 = 'aHR0cHM6Ly9hcGkucHJveHlzY3JhcGUuY29tL3YyLz9yZXF1ZXN0PWRpc3BsYXlwcm94aWVzJnRpbWVvdXQ9NDAwMCZzc2w9YWxsJmFub255bWl0eT1lbGl0ZQ==';
+const CHAIN_API_B64 = 'aHR0cHM6Ly9hcGkucHJveHlzY3JhcGUuY29tL3YyLz9yZXF1ZXN0PWRpc3BsYXlwcm94aWVzJnRpbWVvdXQ9NDAwMCZzc2w9eWVzJmFub255bWl0eT1lbGl0ZQ==';
 const CHAIN_GEO_B64 = 'aHR0cHM6Ly9wcm94eWxzLmNvL2FwaS92MS9wcm94aWVz';
 
 export async function fetchLiveProxyChainByCountry(
