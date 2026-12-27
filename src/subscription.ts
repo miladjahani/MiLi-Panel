@@ -84,6 +84,7 @@ export interface UserExtraConfig {
   route_block_malware?: boolean;
   route_sniffer?: boolean;
   route_force_ai?: boolean;
+  no_anycast?: boolean;
 }
 
 export function parseExtraCfg(raw?: string): UserExtraConfig {
@@ -436,12 +437,32 @@ function buildNodePlan(
     if (userCleanTrim) baseParts.push(userCleanTrim);
     if (!strictUserClean && !hasOnline && settings.default_clean_ips) baseParts.push(settings.default_clean_ips);
   }
+  // v8.0.8 (v7.7.2 Multi Stability): when no_anycast is enabled and user has no static clean_ips,
+  // dynamically mix live non-Anycast :443 ProxyIPs for the user's countries with verified Edge Domains.
+  const noAnycast = extra.no_anycast === true;
+  if (noAnycast && !strictUserClean && !hasOnline && incIps) {
+    const ccs = resolveUserCountries(user.proxy_country).filter((c) => c !== 'AUTO' && c !== 'ALL');
+    const targetCcs = ccs.length > 0 ? ccs : ['DE', 'NL', 'FI', 'GB', 'US', 'FR', 'SG', 'TR'];
+    const dynamicProxyEntries: string[] = [];
+    const seenDyn = new Set<string>();
+    for (let round = 0; round < 4 && dynamicProxyEntries.length < 24; round++) {
+      for (const cc of targetCcs) {
+        const pool = (DEFAULT_PROXY_POOL[cc] || []).filter((a) => a.endsWith(':443'));
+        const addr = pool[round];
+        if (addr && !seenDyn.has(addr)) {
+          seenDyn.add(addr);
+          dynamicProxyEntries.push(`${addr}#${cc}`);
+        }
+      }
+    }
+    if (dynamicProxyEntries.length > 0) baseParts.push(dynamicProxyEntries.join('\n'));
+  }
   const mergedRaw = baseParts.filter(Boolean).join('\n');
   const parsedEndpoints = parseEndpoints(mergedRaw, host, {
     includeDomains: incDom,
     includeIps: incIps,
     includeBuiltin: !strictUserClean && !hasOnline && (incIps || incDom),
-    allowAnycast: true,
+    allowAnycast: !noAnycast,
     seed: user.uuid
   });
   // Self-Healing Dead-IP Auto-Pruning with Never-Empty Mother-IP Safety Floor

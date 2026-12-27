@@ -968,10 +968,16 @@ export async function handleWebSocketUpgrade(
 
     const antiSanctionEnabled = extra.anti_sanction !== false;
     const isCfTarget = isCfProxiedHost(parsed.address);
+    const isSanctionedTarget = isAiOrSanctionedHost(parsed.address);
     const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
-    // Clean/Ready IPs are strictly Entry/Ping; actual exit ALWAYS routes via ProxyIP / SOCKS5 / HTTP first!
-    const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
-    const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0 && (isCfTarget || envQj !== 'fallback');
+    // v8.0.8 (v7.7.2 Direct-First Stability): Normal traffic & ping tests dial Direct first
+    // (ultra-stable, zero ProxyIP bottleneck); ProxyIP runs first ONLY for Cloudflare-proxied
+    // hosts, AI/sanctioned domains (CMLiussss Anti-Sanction), explicit qj=global/only, or failover!
+    const activeProxyChain = (isCfTarget || isSanctionedTarget) ? failoverChain : failoverChain.slice(0, 3);
+    const preferProxyFirst =
+      antiSanctionEnabled &&
+      activeProxyChain.length > 0 &&
+      (isCfTarget || isSanctionedTarget || envQj === 'global' || envQj === 'only');
 
     const tryDial = async (hostname: string, port: number, restProxies: string[]) => {
       const sock = await connectRace(hostname, port, 2);
@@ -1005,7 +1011,7 @@ export async function handleWebSocketUpgrade(
       } catch {}
     }
 
-    if (hasChainFallback) {
+    if (hasChainFallback && chainMode !== 'fallback') {
       const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
       if (chainSock) {
         const w = promoteSocket(chainSock);
@@ -1389,9 +1395,13 @@ export async function handleXhttpRequest(
 
             const antiSanctionEnabled = extra.anti_sanction !== false;
             const isCfTarget = isCfProxiedHost(parsed.address);
+            const isSanctionedTarget = isAiOrSanctionedHost(parsed.address);
             const hasChainFallback = chainProxies.length > 0 && chainMode !== 'off' && !useChainFirst;
-            const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);
-            const preferProxyFirst = antiSanctionEnabled && activeProxyChain.length > 0 && (isCfTarget || envQj !== 'fallback');
+            const activeProxyChain = (isCfTarget || isSanctionedTarget) ? failoverChain : failoverChain.slice(0, 3);
+            const preferProxyFirst =
+              antiSanctionEnabled &&
+              activeProxyChain.length > 0 &&
+              (isCfTarget || isSanctionedTarget || envQj === 'global' || envQj === 'only');
 
             let succeeded = false;
             if (preferProxyFirst) {
@@ -1409,8 +1419,8 @@ export async function handleXhttpRequest(
               }
             }
 
-            // Try SOCKS5 / HTTP Proxy Chain BEFORE falling back to Direct Worker IP
-            if (!succeeded && !closed && hasChainFallback) {
+            // Try SOCKS5 / HTTP Proxy Chain before Direct only when not in fallback mode
+            if (!succeeded && !closed && hasChainFallback && chainMode !== 'fallback') {
               const chainSock = await dialViaProxyChain(chainProxies, parsed.address, parsed.port);
               if (chainSock) {
                 if (await pumpSocket(chainSock, true)) {

@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.0.7');
+  assert.equal(ovJson.version, '8.0.8');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -790,7 +790,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const mUser = (await (await worker.fetch(new Request('https://mili.example.com/api/users/quick', {
     method: 'POST',
     headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ preset: 'auto' })
+    body: JSON.stringify({ preset: 'edge' })
   }), env, ctx)).json()).user;
   const mPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${mUser.uuid}?format=raw`), env, ctx);
   const mPagesRaw = await mPages.text();
@@ -1102,7 +1102,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     new Request('https://web-portal-test.edge-r3oj4s.workers.dev/api/users/quick', {
       method: 'POST',
       headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ preset: 'multi' })
+      body: JSON.stringify({ preset: 'turbo' })
     }),
     env,
     ctx
@@ -1217,7 +1217,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const chainSrc = fs.readFileSync('src/proxy-chain.ts', 'utf8');
   assert.ok(chainSrc.includes("secureTransport: 'starttls'") && chainSrc.includes('www.gstatic.com') && chainSrc.includes('expectedServerHostname'), 'v8.0.0 proxy-chain must enforce strict startTls + Google 204 verification against MITM');
   const coreSrc = fs.readFileSync('src/proxy-core.ts', 'utf8');
-  assert.ok(coreSrc.includes("'__CHAIN__'") && coreSrc.includes('const activeProxyChain = isCfTarget ? failoverChain : failoverChain.slice(0, 2);'), 'v8.0.0 proxy-core must route exit via ProxyIP/SOCKS5/HTTP first rather than raw Worker direct');
+  assert.ok(coreSrc.includes("'__CHAIN__'") && coreSrc.includes('const activeProxyChain = (isCfTarget || isSanctionedTarget) ? failoverChain : failoverChain.slice(0, 3);'), 'v8.0.8 proxy-core must route CF/sanctioned targets via ProxyIP/SOCKS5/HTTP first with Direct-First for normal traffic');
   const hidRes = await worker.fetch(
     new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`, {
       headers: { 'User-Agent': 'HiddifyNext/2.5.7 (android)' }
@@ -1254,4 +1254,53 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.ok(coreSrc.includes('activeConn.socket === socket') && coreSrc.includes("binaryType = 'arraybuffer'"), 'v8.0.0 missing Socket-Identity Race Guard or binaryType=arraybuffer');
   assert.ok(coreSrc.includes('XHTTP_IDLE_TIMEOUT_MS = 45000') && coreSrc.includes('ByteLengthQueuingStrategy') && coreSrc.includes('XHTTP_YIELD_EVERY'), 'v8.0.0 missing XHTTP 45s idle timeout, 128KB queuing strategy, or event-loop yield');
   console.log('[PASS] v8.0.0 CFnew-Grade Core Engine (Dual-Dial Racing, 256KB Upload Ring Buffer, Socket-Identity Guard, 3.5s Watchdog, 32KB Coalescer, Lossless SOCKS5/HTTP, XHTTP 45s Idle/Yield, qj=only, ?p/?s/?wk/?rm, Proximity Graph) verified');
+}
+
+// v8.0.8: Direct-First Core Stability (v7.7.2) + Live Non-Anycast Multi Preset
+{
+  const coreSrc = fs.readFileSync('src/proxy-core.ts', 'utf8');
+  assert.ok(
+    coreSrc.includes("(isCfTarget || isSanctionedTarget || envQj === 'global' || envQj === 'only')"),
+    'v8.0.8 proxy-core must default to Direct-First and only preferProxyFirst for CF/sanctioned/strict targets'
+  );
+  assert.ok(
+    !coreSrc.includes("envQj !== 'fallback'"),
+    'v8.0.8 proxy-core must not force ProxyIP-first on all normal traffic'
+  );
+  const resMulti808 = await worker.fetch(
+    new Request('https://mili.example.com/api/users/quick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+      body: JSON.stringify({ preset: 'multi' })
+    }),
+    env
+  );
+  assert.strictEqual(resMulti808.status, 201);
+  const dMulti808 = await resMulti808.json();
+  assert.strictEqual(dMulti808.user.clean_ips, '', 'v8.0.8 multi preset must keep clean_ips empty for live dynamic pool');
+  assert.strictEqual(dMulti808.user.custom_proxy_ip, '', 'v8.0.8 multi preset must keep custom_proxy_ip empty for live dynamic pool');
+  const multiExtra = JSON.parse(dMulti808.user.extra_cfg || '{}');
+  assert.strictEqual(multiExtra.no_anycast, true, 'v8.0.8 multi preset must set no_anycast: true');
+
+  const subRes = await worker.fetch(
+    new Request(`https://mili.example.com/sub/${dMulti808.user.username}?format=base64`, {
+      headers: { 'User-Agent': 'v2rayNG/1.8.23' }
+    }),
+    env
+  );
+  assert.strictEqual(subRes.status, 200);
+  const decoded = Buffer.from(await subRes.text(), 'base64').toString('utf8');
+  const lines = decoded.split('\n').filter(Boolean);
+  assert.ok(lines.length >= 24, `v8.0.8 multi sub should have >= 24 nodes, got ${lines.length}`);
+  const hosts = lines.map((l) => {
+    const m = l.match(/@([^:]+):/);
+    return m ? m[1] : '';
+  }).filter(Boolean);
+  const anycastRe = /^(104\.(1[6-9]|2\d|3[01])\.|172\.(6[4-9]|7[01])\.|162\.15[89]\.|188\.114\.)/;
+  const leakedAnycast = hosts.filter((h) => anycastRe.test(h));
+  assert.strictEqual(leakedAnycast.length, 0, `v8.0.8 multi sub must have 0 Anycast IPs, found: ${leakedAnycast.slice(0, 5)}`);
+  const hasEdgeDomain = hosts.some((h) => /[a-zA-Z]/.test(h));
+  const hasNonAnycastIp = hosts.some((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h) && !anycastRe.test(h));
+  assert.ok(hasEdgeDomain && hasNonAnycastIp, 'v8.0.8 multi sub must combine live non-Anycast ProxyIPs + verified Edge Domains');
+  console.log('[PASS] v8.0.8 Direct-First Core Stability + Live Non-Anycast Multi Preset verified');
 }
