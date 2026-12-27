@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.0.6');
+  assert.equal(ovJson.version, '8.0.7');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1228,7 +1228,14 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   assert.equal(hidRes.status, 200);
   const hidRaw = await hidRes.text();
   assert.ok(!hidRaw.includes('dialMode=') && !hidRaw.includes('fragment=') && hidRaw.includes('sni=demo-app.pages.dev'), 'v8.0.6 Hiddify sub must emit canonical lowercase SNI without Xray-only dialMode/fragment');
-  console.log('[PASS] v8.0.6 Throne Windows & Hiddify Ping Compatibility, Proxy-First Exit & Anti-MITM TLS SOCKS5 Verification passed');
+  const hidLines = hidRaw.trim().split(/\r?\n/).filter(Boolean);
+  const embeddedPips = new Set(hidLines.map((l) => {
+    const pth = new URL(l).searchParams.get('path') || '';
+    const m = pth.match(/[?&]p=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }).filter(Boolean));
+  assert.ok(embeddedPips.size >= 2, 'v8.0.7 milinovpn pattern must embed & rotate distinct per-node p=<proxyip> in path, got: ' + embeddedPips.size);
+  console.log('[PASS] v8.0.7 Throne/Hiddify Ping Compatibility + milinovpn Per-Node Rotating Exit ProxyIP (&p=) verified');
 }
 
 // v8.0.0 CFnew-Grade Core Engine: Dual-Dial Racing, 3.5s First-Byte Watchdog, 32KB Coalescer, Lossless SOCKS5/HTTP, qj=only, Path Overrides (?p/?s/?wk/?rm), Geographic Proximity Graph

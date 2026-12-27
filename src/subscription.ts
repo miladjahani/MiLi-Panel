@@ -1,3 +1,4 @@
+import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { ADBLOCK_ALL_DOMAINS, ADBLOCK_CLASH_PROVIDERS, ADBLOCK_KEYWORDS, ADBLOCK_SINGBOX_RULESETS, ADGUARD_DOH, ADGUARD_FAMILY_DOH, ADULT_BLOCK_DOMAINS, ADULT_SINGBOX_RULESET, CLOUDFLARE_FAMILY_DOH, CONTROLD_FAMILY_DOH, IR_GEOIP_SINGBOX_RULESET, resolveFilteredDoh } from './adblock';
 import { Env, ExecutionContext, PanelSettings, UserRecord } from './types';
 import { getActiveDeadCleanSet, maybeScheduleBackgroundSweep, normalizeEndpointKey } from './health-engine';
@@ -294,7 +295,45 @@ export function resolveUserCountries(rawCountry: string): string[] {
   return [s || 'AUTO'];
 }
 
-function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig): string {
+// milinovpn-style per-country rotating Exit ProxyIP resolver:
+// Each generated node gets its own dedicated &p=<proxyip> (rotated across user custom_proxy_ip + country ProxyIP pool),
+// matching milinovpn's effectivePips[(addrIdx + pass) % effectivePips.length] architecture.
+function resolveProxyIpSlotsForCountry(user: UserRecord, cc: string): string[] {
+  const normCc = (cc || 'AUTO').trim().toUpperCase();
+  const out: string[] = [];
+  const push = (v: string) => {
+    const clean = (v || '').trim();
+    if (clean && clean.length >= 4 && !out.includes(clean)) out.push(clean);
+  };
+  if (user.custom_proxy_ip && user.custom_proxy_ip.trim().length > 3) {
+    const entries = user.custom_proxy_ip
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((raw) => {
+        const [addr, tag] = raw.split('#');
+        return { addr: (addr || '').trim(), tag: (tag || '').trim().toUpperCase().slice(0, 2) };
+      })
+      .filter((e) => e.addr.length >= 4);
+    const exact = normCc !== 'AUTO' ? entries.filter((e) => e.tag === normCc) : [];
+    const untagged = entries.filter((e) => !e.tag);
+    for (const e of exact) push(e.addr);
+    for (const e of untagged) push(e.addr);
+    if (out.length === 0) {
+      for (const e of entries) push(e.addr);
+    }
+  }
+  const poolKey = normCc !== 'AUTO' && DEFAULT_PROXY_POOL[normCc] ? normCc : 'DE';
+  const pool = DEFAULT_PROXY_POOL[poolKey] || [];
+  const p443 = pool.filter((x) => x.endsWith(':443'));
+  for (const ip of (p443.length > 0 ? p443 : pool).slice(0, 6)) {
+    if (out.length >= 8) break;
+    push(ip);
+  }
+  return out;
+}
+
+function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig, proxyIp?: string): string {
   let out = basePath;
   const appendParam = (k: string, v: string) => {
     const sep = out.includes('?') ? '&' : '?';
@@ -309,10 +348,13 @@ function appendQueryParams(basePath: string, cc: string, extra: UserExtraConfig)
   if (extra.sticky_ip === true) {
     appendParam('st', '1');
   }
+  if (proxyIp && proxyIp.trim().length >= 4) {
+    appendParam('p', encodeURIComponent(proxyIp.trim()));
+  }
   return out;
 }
 
-function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): string {
+function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig, proxyIp?: string): string {
   const clean = (basePath || '/?ed=2048').trim() || '/?ed=2048';
   const qIdx = clean.indexOf('?');
   if (qIdx >= 0) {
@@ -322,14 +364,14 @@ function buildWsPath(basePath: string, cc: string, extra: UserExtraConfig): stri
     const edParts = parts.filter((p) => /^ed=\d+$/i.test(p));
     const otherParts = parts.filter((p) => !/^ed=\d+$/i.test(p));
     let out = otherParts.length > 0 ? `${pathname}?${otherParts.join('&')}` : pathname;
-    out = appendQueryParams(out, cc, extra);
+    out = appendQueryParams(out, cc, extra, proxyIp);
     if (edParts.length > 0) {
       const sep = out.includes('?') ? '&' : '?';
       out = `${out}${sep}${edParts[0]}`;
     }
     return out;
   }
-  return appendQueryParams(clean, cc, extra);
+  return appendQueryParams(clean, cc, extra, proxyIp);
 }
 
 function stripEdFromWsPath(wsPath: string): { path: string; ed: number } {
@@ -359,15 +401,16 @@ export function isDesktopOrThroneUa(userAgent = ''): boolean {
   );
 }
 
-function buildXhPath(uuid: string, cc: string, extra: UserExtraConfig): string {
+function buildXhPath(uuid: string, cc: string, extra: UserExtraConfig, proxyIp?: string): string {
   const prefix = (uuid || '').replace(/-/g, '').slice(0, 8) || 'edge';
   const base = `/${prefix}?nt=${P_XH()}`;
-  return appendQueryParams(base, cc, extra);
+  return appendQueryParams(base, cc, extra, proxyIp);
 }
 
-function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig): string {
+function buildSsPath(uuid: string, cc: string, _extra: UserExtraConfig, proxyIp?: string): string {
   const cleanCc = (cc && cc !== 'AUTO' && /^[A-Z]{2}$/.test(cc)) ? '/' + cc : '';
-  return `/ss/${uuid}${cleanCc}`;
+  const pPart = proxyIp && proxyIp.trim().length >= 4 ? `?p=${encodeURIComponent(proxyIp.trim())}` : '';
+  return `/ss/${uuid}${cleanCc}${pPart}`;
 }
 
 function buildNodePlan(
@@ -483,13 +526,15 @@ function buildNodePlan(
     let idx = 0;
     for (let ci = 0; ci < countries.length; ci++) {
       const cc = countries[ci];
+      const pipSlots = resolveProxyIpSlotsForCountry(user, cc);
       for (let k = 0; k < perCountry; k++) {
         const ep = endpoints[idx % endpoints.length];
         const port = pickNodePort(ep, idx);
         const isTls = TLS_PORTS.has(port);
-        const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
-        const xhPathRaw = buildXhPath(user.uuid, cc, extra);
-        const ssPathRaw = buildSsPath(user.uuid, cc, extra);
+        const nodePip = pipSlots.length > 0 ? pipSlots[(k + ci) % pipSlots.length] : undefined;
+        const wsPathRaw = buildWsPath(baseWsPath, cc, extra, nodePip);
+        const xhPathRaw = buildXhPath(user.uuid, cc, extra, nodePip);
+        const ssPathRaw = buildSsPath(user.uuid, cc, extra, nodePip);
         const labelBase = `${brandPrefix} | ${cc}-${k + 1}`;
         slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
         idx++;
@@ -519,13 +564,15 @@ function buildNodePlan(
   };
   const strictCount = strictUserClean ? Math.min(globalMaxNodes, Math.max(1, endpoints.length * ports.length)) : 0;
   const count = customCount || strictCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
+  const singlePipSlots = resolveProxyIpSlotsForCountry(user, cc);
   for (let i = 0; i < count; i++) {
     const ep = strictUserClean ? endpoints[Math.floor(i / ports.length) % endpoints.length] : endpoints[i % endpoints.length];
     const port = pickNodePort(ep, strictUserClean ? (i % ports.length) : i);
     const isTls = TLS_PORTS.has(port);
-    const wsPathRaw = buildWsPath(baseWsPath, cc, extra);
-    const xhPathRaw = buildXhPath(user.uuid, cc, extra);
-    const ssPathRaw = buildSsPath(user.uuid, cc, extra);
+    const nodePip = singlePipSlots.length > 0 ? singlePipSlots[i % singlePipSlots.length] : undefined;
+    const wsPathRaw = buildWsPath(baseWsPath, cc, extra, nodePip);
+    const xhPathRaw = buildXhPath(user.uuid, cc, extra, nodePip);
+    const ssPathRaw = buildSsPath(user.uuid, cc, extra, nodePip);
     const suffix = sanitizeLabel(ep.label, i);
     const labelBase = `${brandPrefix} | ${cc} ${suffix}`;
     slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
