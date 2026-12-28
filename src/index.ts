@@ -1,6 +1,7 @@
 import { Env, ExecutionContext } from './types';
 import { ensureSchema, getAllSettings, getUserByUuid, listUsers, getPanelMetrics, recordPanelRequest } from './db';
 import { handleWebSocketUpgrade, handleXhttpRequest } from './proxy-core';
+import { tryHandleSwarmChannel } from './swarm-core';
 import { serveCamouflage } from './camouflage';
 import { handleApiRequest, isAuthenticated, isPasswordConfigured } from './api';
 import { buildSubResponse } from './subscription';
@@ -74,6 +75,8 @@ export default {
         if (pathname === '/api/v1/ws') {
           return await handleTelegramProxyWs(request, env, ctx, url);
         }
+        const swarmRes = await tryHandleSwarmChannel(request, env, ctx);
+        if (swarmRes) return swarmRes;
         return await handleWebSocketUpgrade(request, env, ctx);
       }
 

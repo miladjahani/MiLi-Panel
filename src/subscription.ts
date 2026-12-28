@@ -740,6 +740,21 @@ export function buildUserLinks(
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
+  // Emit native MiLi-Swarm Fast-Path 0-RTT share link (mili://) for milinovpn & MiliConfig-Desktop
+  if (!extra.manual_zero) try {
+    const cleanRelay = (user.custom_proxy_ip || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 3).join(',');
+    const miliParams = new URLSearchParams();
+    miliParams.set('mode', 'fast');
+    miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
+    miliParams.set('morph', '1');
+    if (cleanRelay) miliParams.set('relay', cleanRelay);
+    const isFiltered = isFilteredPagesOrWorkersHost(host);
+    const miliAddr = isFiltered ? '172.67.135.157' : host;
+    if (isFiltered) miliParams.set('sni', host);
+    const label = encodeURIComponent(`${user.username} | MiLi-Swarm`);
+    links.unshift(`mili://${user.uuid}@${miliAddr}:443?${miliParams.toString()}#${label}`);
+  } catch {}
+
   return links;
 }
 

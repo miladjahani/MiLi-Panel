@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.0.8');
+  assert.equal(ovJson.version, '8.1.0');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1130,6 +1130,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const badNonCfDomains = new Set(['pyip.ygkkk.dpdns.org', 'speed.marisalnc.com', 'bestcf.top']);
 
   for (const line of subLines) {
+    if (line.startsWith('mili://')) continue;
     const u = new URL(line);
     const host = u.hostname;
     const sni = u.searchParams.get('sni') || '';
