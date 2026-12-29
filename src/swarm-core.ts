@@ -218,6 +218,31 @@ function decodeBody(body: Uint8Array): EarlySpec | null {
   return { routeHint, host, port, hint, initData: body.slice(off) };
 }
 
+const SWARM_CF_PROXIED_HOSTS = [
+  'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
+  'anthropic.com', 'claude.ai', 'claude.com', 'api.anthropic.com',
+  'discord.com', 'discordapp.com', 'perplexity.ai', 'cursor.sh', 'cursor.com',
+  'midjourney.com', 'grok.com', 'x.ai', 'npmjs.org', 'gitlab.com', 'canva.com',
+  'binance.com', 'coinbase.com', 'tradingview.com', 'speedtest.net',
+  'cp.cloudflare.com', 'cloudflare.com', 'workers.dev', 'pages.dev'
+];
+
+function isSwarmIpLiteral(host: string): boolean {
+  const h = (host || '').replace(/^\[|\]$/g, '').trim();
+  if (!h) return false;
+  if (h.includes(':')) return true;
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
+}
+
+function isSwarmCfProxiedHost(host: string): boolean {
+  const h = (host || '').toLowerCase().trim();
+  if (!h || isSwarmIpLiteral(h)) return false;
+  for (const dom of SWARM_CF_PROXIED_HOSTS) {
+    if (h === dom || h.endsWith('.' + dom)) return true;
+  }
+  return false;
+}
+
 function parseEndpoint(raw: string): { host: string; port: number } | null {
   const t = (raw || '').trim();
   if (!t) return null;
@@ -370,9 +395,13 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     };
 
     try {
-      // Honor explicit ProxyIP / country relay first so exit location matches the panel,
-      // falling back to direct connect only if every relay fails.
-      const preferRelay = (explicitRelays.length > 0 || spec.routeHint === 2) && fallbackList.length > 0;
+      // Direct-first for IP literals (e.g. 8.8.8.8 DoH) and non-Cloudflare HTTPS hosts so
+      // Cloudflare Reverse ProxyIPs never MITM TLS with mismatched certs (x509 / Alert 40).
+      // Use ProxyIP relays first only for Cloudflare-proxied or explicit AI/sanctioned hosts (routeHint === 2).
+      const preferRelay = fallbackList.length > 0 &&
+        spec.routeHint !== 1 &&
+        !isSwarmIpLiteral(spec.host) &&
+        (spec.routeHint === 2 || isSwarmCfProxiedHost(spec.host));
       if (preferRelay && spec.routeHint !== 1) {
         let lastErr: unknown = null;
         for (const fb of fallbackList) {
