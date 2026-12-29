@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.1.3');
+  assert.equal(ovJson.version, '8.1.4');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -798,12 +798,13 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const mPagesSwarm = mPagesRaw.split(/\r?\n/).filter((l) => l.startsWith('mili://'));
   assert.ok(!mPagesNonSwarm.includes('@demo-app.pages.dev:'), 'v7.8.7 must never emit filtered *.pages.dev in Address');
   for (const sl of mPagesSwarm) {
-    assert.ok(sl.includes('@demo-app.pages.dev:443?'), 'v8.1.3 mili:// must keep Worker domain in @host for Cloudflare Host header');
-    assert.ok(/[?&]edge=/.test(sl), 'v8.1.3 mili:// on pages.dev must carry Clean IP in edge= parameter');
-    assert.ok(!/[?&]relay=[^&#]*mesh%3A/i.test(sl), 'v8.1.3 mili:// must not emit mesh: tags in relay=');
+    assert.ok(sl.includes('@demo-app.pages.dev:443?'), 'v8.1.4 mili:// must keep Worker domain in @host');
+    assert.ok(sl.includes('frag=1'), 'v8.1.4 mili:// must always enable frag=1 for direct Worker TLS');
+    assert.ok(!/[?&]edge=/.test(sl), 'v8.1.4 mili:// must not inject Clean IP in edge=');
+    assert.ok(!/[?&]relay=[^&#]*mesh%3A/i.test(sl), 'v8.1.4 mili:// must not emit mesh: tags in relay=');
   }
-  assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesRaw), 'v7.8.7 must emit Mixed-Case anti-filter SNI on pages.dev');
-  assert.ok(!mPagesRaw.includes('sni=demo-app.pages.dev&'), 'v7.8.7 SNI on pages.dev must not remain all-lowercase');
+  assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesNonSwarm), 'v7.8.7 must emit Mixed-Case anti-filter SNI on pages.dev');
+  assert.ok(!mPagesNonSwarm.includes('sni=demo-app.pages.dev&'), 'v7.8.7 SNI on pages.dev must not remain all-lowercase');
   assert.ok(/@(172\.71\.|162\.158\.|172\.69\.|104\.(1[6-9]|2[0-7])\.|172\.6[4-7]\.|162\.159\.|188\.114\.9[67]\.)/.test(mPagesRaw), 'v7.8.7 default pool must include Cloudflare Mother IPs');
   // Also verify empty-config user on *.pages.dev swaps filtered fallbackHost to a Cloudflare Mother IP
   const zPages = await worker.fetch(new Request(`https://demo-app.pages.dev/sub/${user.uuid}?format=raw`), env, ctx);

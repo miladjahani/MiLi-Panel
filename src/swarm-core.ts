@@ -310,17 +310,23 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     const maskIn = createHeadMasker(c2sMask);
     const maskOut = createHeadMasker(s2cMask);
 
-    const fallbackList: Array<{ host: string; port: number }> = [];
-    const pushList = (raw?: string) => {
+    const explicitRelays: Array<{ host: string; port: number }> = [];
+    const defaultFallbacks: Array<{ host: string; port: number }> = [];
+    const pushInto = (target: Array<{ host: string; port: number }>, raw?: string) => {
       if (!raw) return;
       for (const p of raw.split(',')) {
-        const ep = parseEndpoint(p);
-        if (ep) fallbackList.push(ep);
+        const cleaned = p.split('#')[0].trim();
+        if (!cleaned || /^mesh:/i.test(cleaned)) continue;
+        const ep = parseEndpoint(cleaned);
+        if (ep && !target.some((x) => x.host === ep.host && x.port === ep.port)) {
+          target.push(ep);
+        }
       }
     };
-    pushList(spec.hint);
-    pushList(user.custom_proxy_ip);
-    pushList(env.DEFAULT_PROXY_IP || env.P || env.p || '');
+    pushInto(explicitRelays, spec.hint);
+    pushInto(explicitRelays, user.custom_proxy_ip);
+    pushInto(defaultFallbacks, env.DEFAULT_PROXY_IP || env.P || env.p || '');
+    const fallbackList = [...explicitRelays, ...defaultFallbacks];
 
     let closed = false;
     let remoteSocket: any = null;
@@ -364,7 +370,10 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     };
 
     try {
-      if (spec.routeHint === 2 && fallbackList.length > 0) {
+      // Honor explicit ProxyIP / country relay first so exit location matches the panel,
+      // falling back to direct connect only if every relay fails.
+      const preferRelay = (explicitRelays.length > 0 || spec.routeHint === 2) && fallbackList.length > 0;
+      if (preferRelay && spec.routeHint !== 1) {
         let lastErr: unknown = null;
         for (const fb of fallbackList) {
           try {

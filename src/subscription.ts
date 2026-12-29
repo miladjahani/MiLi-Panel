@@ -741,7 +741,9 @@ export function buildUserLinks(
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
-  // Emit native MiLi-Swarm Fast-Path 0-RTT share links (mili://) honoring Clean IPs, Ports, Custom SNI, Fragment & ProxyIPs
+  // Emit native MiLi-Swarm Fast-Path 0-RTT share links (mili://):
+  // Always use the Worker domain for both @host and sni (maximum speed, zero bad Clean IP/CDN issues),
+  // and let ProxyIP (relay=) alone determine exit location per selected country.
   const wantSwarm = user.protocol === 'swarm' || user.protocol === 'all' || !extra.manual_zero;
   if (wantSwarm) try {
     const parseRange = (raw: string, defA: number, defB: number): [number, number] => {
@@ -761,56 +763,39 @@ export function buildUserLinks(
       .split(/[\n,]+/)
       .map((x) => x.split('#')[0].trim())
       .filter((x) => Boolean(x) && !/^mesh:/i.test(x));
-    const swarmSni = sniHost;
-    const isFiltered = isFilteredPagesOrWorkersHost(host);
-    const tlsSlots = slots.filter((sl) => sl.isTls);
-    const swarmLimit = user.protocol === 'swarm' ? tlsSlots.length : Math.min(3, tlsSlots.length);
+
+    const swarmCountries = expandCountryList(user.country);
+    const swarmLimit = user.protocol === 'swarm' ? swarmCountries.length : Math.min(3, swarmCountries.length);
     const swarmLinks: string[] = [];
-    const seenSwarm = new Set<string>();
+    const seenCc = new Set<string>();
 
     for (let i = 0; i < swarmLimit; i++) {
-      const sl = tlsSlots[i];
-      const addr = sl.ep.host;
-      const key = `${addr}:${sl.port}`;
-      if (seenSwarm.has(key)) continue;
-      seenSwarm.add(key);
-
-      const relays = [...customRelays];
-      if (sl.nodePip && !/^mesh:/i.test(sl.nodePip) && !relays.includes(sl.nodePip)) {
-        relays.push(sl.nodePip);
-      }
-      const relayVal = relays.slice(0, 3).join(',');
+      const cc = (swarmCountries[i] || 'AUTO').trim().toUpperCase();
+      if (seenCc.has(cc)) continue;
+      seenCc.add(cc);
 
       const miliParams = new URLSearchParams();
       miliParams.set('mode', 'fast');
-      miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
+      miliParams.set('frag', '1');
       if (user.fragment_enabled !== 0) {
         miliParams.set('fmin', String(fmin));
         miliParams.set('fmax', String(fmax));
         miliParams.set('fdelay', String(fdelay));
       }
       miliParams.set('morph', '1');
-      const edgeHostSpec = addr.includes(':') && !addr.startsWith('[') ? `[${addr}]` : addr;
-      if (addr !== host || sl.port !== 443) {
-        miliParams.set('edge', `${edgeHostSpec}:${sl.port}`);
+
+      const ccRelays = cc === 'AUTO'
+        ? customRelays.slice(0, 3)
+        : resolveProxyIpSlotsForCountry(user, cc).filter((x) => !/^mesh:/i.test(x)).slice(0, 3);
+      if (ccRelays.length > 0) {
+        miliParams.set('relay', ccRelays.join(','));
       }
-      if (swarmSni !== host || isFiltered) miliParams.set('sni', swarmSni);
-      if (relayVal) miliParams.set('relay', relayVal);
-      const label = encodeURIComponent(`${sl.labelBase} Swarm`);
+
+      const tag = cc === 'AUTO' ? `${user.username} | MiLi-Swarm` : `${user.username} | ${cc} Swarm`;
+      const label = encodeURIComponent(tag);
       swarmLinks.push(`mili://${user.uuid}@${host}:443?${miliParams.toString()}#${label}`);
     }
 
-    if (swarmLinks.length === 0) {
-      const miliParams = new URLSearchParams();
-      miliParams.set('mode', 'fast');
-      miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
-      miliParams.set('morph', '1');
-      if (isFiltered) miliParams.set('edge', '172.67.135.157:443');
-      if (swarmSni !== host || isFiltered || extra.sni) miliParams.set('sni', swarmSni);
-      if (customRelays.length > 0) miliParams.set('relay', customRelays.slice(0, 3).join(','));
-      const label = encodeURIComponent(`${user.username} | MiLi-Swarm`);
-      swarmLinks.push(`mili://${user.uuid}@${host}:443?${miliParams.toString()}#${label}`);
-    }
     links.unshift(...swarmLinks);
   } catch {}
 
