@@ -764,7 +764,7 @@ export function buildUserLinks(
       .map((x) => x.split('#')[0].trim())
       .filter((x) => Boolean(x) && !/^mesh:/i.test(x));
 
-    const swarmCountries = expandCountryList(user.country);
+    const swarmCountries = resolveUserCountries(user.proxy_country);
     const swarmLimit = user.protocol === 'swarm' ? swarmCountries.length : Math.min(3, swarmCountries.length);
     const swarmLinks: string[] = [];
     const seenCc = new Set<string>();
