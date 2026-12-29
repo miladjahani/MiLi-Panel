@@ -388,10 +388,23 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
       cancel() { cleanup(); }
     });
 
-    const tryDial = async (host: string, port: number) => {
+    const tryDial = async (host: string, port: number, timeoutMs = 4500) => {
       const s = connect({ hostname: host, port });
-      await s.opened;
-      return s;
+      let timer: any = null;
+      try {
+        await Promise.race([
+          s.opened,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error('dial_timeout')), timeoutMs);
+          })
+        ]);
+        return s;
+      } catch (e) {
+        try { s.close?.().catch(() => {}); } catch {}
+        throw e;
+      } finally {
+        if (timer !== null) clearTimeout(timer);
+      }
     };
 
     try {
@@ -406,7 +419,7 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
         let lastErr: unknown = null;
         for (const fb of fallbackList) {
           try {
-            remoteSocket = await tryDial(fb.host, fb.port);
+            remoteSocket = await tryDial(fb.host, fb.port, 2500);
             lastErr = null;
             break;
           } catch (e) { lastErr = e; }
@@ -420,7 +433,7 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
           let lastErr: unknown = null;
           for (const fb of fallbackList) {
             try {
-              remoteSocket = await tryDial(fb.host, fb.port);
+              remoteSocket = await tryDial(fb.host, fb.port, 2500);
               lastErr = null;
               break;
             } catch (e) { lastErr = e; }

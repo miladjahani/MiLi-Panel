@@ -783,6 +783,9 @@ export function buildUserLinks(
         miliParams.set('fdelay', String(fdelay));
       }
       miliParams.set('morph', '1');
+      if (activeDialMode) {
+        miliParams.set('dialMode', activeDialMode);
+      }
 
       const ccRelays = cc === 'AUTO'
         ? customRelays.slice(0, 3)
