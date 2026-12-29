@@ -42,7 +42,7 @@ interface QuickPresetDef {
   prefix: string;
   limit_gb: number;
   days: number;
-  protocol: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
+  protocol: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all';
   country: string;
   ports: string;
   fragment_enabled: number;
@@ -601,7 +601,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       limit_gb?: number;
       expiry_days?: number;
       country?: string;
-      protocol?: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
+      protocol?: 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all';
     };
     const count = Math.min(20, Math.max(1, Number(body.count || 3)));
     const prefix = String(body.prefix || 'mili').replace(/[^a-zA-Z0-9_-]/g, '') || 'mili';
@@ -609,7 +609,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
     const days = Math.max(0, Number(body.expiry_days ?? 30));
     const settings = await getAllSettings(env);
     const country = String(body.country || settings.default_proxy_country || 'AUTO').toUpperCase();
-    const protocol = (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
+    const protocol = (['vless', 'trojan', 'xhttp', 'ss', 'swarm', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all';
 
     const created = [];
     for (let i = 0; i < count; i++) {
@@ -657,7 +657,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       const created = await createUser(env, {
         username,
         uuid: String(body.uuid || '').trim() || generateUUID(),
-        protocol: (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all',
+        protocol: (['vless', 'trojan', 'xhttp', 'ss', 'swarm', 'both', 'all'].includes(String(body.protocol)) ? String(body.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all',
         limit_gb: Math.max(0, Number(body.limit_gb ?? 50)),
         used_bytes: 0,
         expiry_ts: expiryTs,
@@ -1036,7 +1036,7 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
           const res = await upsertUser(env, {
             username: String(u.username || `restored-${randomHex(2)}`),
             uuid: String(u.uuid || generateUUID()),
-            protocol: (['vless', 'trojan', 'xhttp', 'ss', 'both', 'all'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all',
+            protocol: (['vless', 'trojan', 'xhttp', 'ss', 'swarm', 'both', 'all'].includes(String(u.protocol)) ? String(u.protocol) : 'both') as 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all',
             limit_gb: Number(u.limit_gb ?? 50),
             used_bytes: Number(u.used_bytes ?? 0),
             expiry_ts: Number(u.expiry_ts ?? 0),

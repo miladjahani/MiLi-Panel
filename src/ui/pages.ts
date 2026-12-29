@@ -3352,8 +3352,9 @@ async function runLiveHealthDiag(){
   ], 'ipv4');
 
   mountDD('uProto', [
-    { value:'all', label:'All Cores (VL + TR + XHTTP + SS)' },
+    { value:'all', label:'All Cores (VL + TR + XHTTP + SS + Swarm)' },
     { value:'both', label:'Dual (VL + TR)' },
+    { value:'swarm', label:'MiLi-Swarm (0-RTT Anti-DPI)' },
     { value:'xhttp', label:'VLESS XHTTP (Stream-One Anti-DPI)' },
     { value:'ss', label:'Shadowsocks (WS+TLS Fast)' },
     { value:'vless', label:'Primary Core (VL WS)' },

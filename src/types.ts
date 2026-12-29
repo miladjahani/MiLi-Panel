@@ -1,4 +1,4 @@
-export const PANEL_VERSION = '8.1.0';
+export const PANEL_VERSION = '8.1.2';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -55,7 +55,7 @@ export interface Env {
   freeCpu?: string;
 }
 
-export type UserProtocol = 'vless' | 'trojan' | 'xhttp' | 'ss' | 'both' | 'all';
+export type UserProtocol = 'vless' | 'trojan' | 'xhttp' | 'ss' | 'swarm' | 'both' | 'all';
 
 export interface UserRecord {
   id: number;

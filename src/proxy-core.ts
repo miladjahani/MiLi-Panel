@@ -413,7 +413,7 @@ async function parseTrojanHeader(buf: Uint8Array, env: Env): Promise<ParsedHeade
   const users = await listUsers(env);
   let matchedUuid: string | null = null;
   for (const u of users) {
-    if (u.protocol === 'vless' || u.protocol === 'xhttp' || u.protocol === 'ss') continue;
+    if (u.protocol === 'vless' || u.protocol === 'xhttp' || u.protocol === 'ss' || u.protocol === 'swarm') continue;
     const h = await sha224Hex(u.uuid);
     if (h === hashStr) {
       matchedUuid = u.uuid;

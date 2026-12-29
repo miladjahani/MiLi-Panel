@@ -197,6 +197,7 @@ interface NodeSlot {
   xhPathRaw: string;
   ssPathRaw: string;
   labelBase: string;
+  nodePip?: string;
 }
 
 function isIpEndpointHost(h: string): boolean {
@@ -557,7 +558,7 @@ function buildNodePlan(
         const xhPathRaw = buildXhPath(user.uuid, cc, extra, nodePip);
         const ssPathRaw = buildSsPath(user.uuid, cc, extra, nodePip);
         const labelBase = `${brandPrefix} | ${cc}-${k + 1}`;
-        slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
+        slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase, nodePip });
         idx++;
       }
     }
@@ -596,7 +597,7 @@ function buildNodePlan(
     const ssPathRaw = buildSsPath(user.uuid, cc, extra, nodePip);
     const suffix = sanitizeLabel(ep.label, i);
     const labelBase = `${brandPrefix} | ${cc} ${suffix}`;
-    slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase });
+    slots.push({ ep, cc, port, isTls, wsPathRaw, xhPathRaw, ssPathRaw, labelBase, nodePip });
   }
   return slots;
 }
@@ -740,19 +741,72 @@ export function buildUserLinks(
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
-  // Emit native MiLi-Swarm Fast-Path 0-RTT share link (mili://) for milinovpn & MiliConfig-Desktop
-  if (!extra.manual_zero) try {
-    const cleanRelay = (user.custom_proxy_ip || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 3).join(',');
-    const miliParams = new URLSearchParams();
-    miliParams.set('mode', 'fast');
-    miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
-    miliParams.set('morph', '1');
-    if (cleanRelay) miliParams.set('relay', cleanRelay);
+  // Emit native MiLi-Swarm Fast-Path 0-RTT share links (mili://) honoring Clean IPs, Ports, Custom SNI, Fragment & ProxyIPs
+  const wantSwarm = user.protocol === 'swarm' || user.protocol === 'all' || !extra.manual_zero;
+  if (wantSwarm) try {
+    const parseRange = (raw: string, defA: number, defB: number): [number, number] => {
+      const m = String(raw || '').match(/(\d+)\s*-\s*(\d+)/);
+      if (m) {
+        const a = Math.max(1, parseInt(m[1], 10));
+        const b = Math.max(a, parseInt(m[2], 10));
+        return [a, b];
+      }
+      const single = parseInt(String(raw || ''), 10);
+      if (!isNaN(single) && single > 0) return [single, single];
+      return [defA, defB];
+    };
+    const [fmin, fmax] = parseRange(fragLen, 20, 60);
+    const [fdelay] = parseRange(fragInt, 10, 20);
+    const customRelays = (user.custom_proxy_ip || '')
+      .split(/[\n,]+/)
+      .map((x) => x.split('#')[0].trim())
+      .filter(Boolean);
+    const swarmSni = sniHost;
     const isFiltered = isFilteredPagesOrWorkersHost(host);
-    const miliAddr = isFiltered ? '172.67.135.157' : host;
-    if (isFiltered) miliParams.set('sni', host);
-    const label = encodeURIComponent(`${user.username} | MiLi-Swarm`);
-    links.unshift(`mili://${user.uuid}@${miliAddr}:443?${miliParams.toString()}#${label}`);
+    const tlsSlots = slots.filter((sl) => sl.isTls);
+    const swarmLimit = user.protocol === 'swarm' ? tlsSlots.length : Math.min(3, tlsSlots.length);
+    const swarmLinks: string[] = [];
+    const seenSwarm = new Set<string>();
+
+    for (let i = 0; i < swarmLimit; i++) {
+      const sl = tlsSlots[i];
+      const addr = sl.ep.host;
+      const key = `${addr}:${sl.port}`;
+      if (seenSwarm.has(key)) continue;
+      seenSwarm.add(key);
+
+      const relays = [...customRelays];
+      if (sl.nodePip && !relays.includes(sl.nodePip)) relays.push(sl.nodePip);
+      const relayVal = relays.slice(0, 3).join(',');
+
+      const miliParams = new URLSearchParams();
+      miliParams.set('mode', 'fast');
+      miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
+      if (user.fragment_enabled !== 0) {
+        miliParams.set('fmin', String(fmin));
+        miliParams.set('fmax', String(fmax));
+        miliParams.set('fdelay', String(fdelay));
+      }
+      miliParams.set('morph', '1');
+      if (addr !== swarmSni || isFiltered) miliParams.set('sni', swarmSni);
+      if (relayVal) miliParams.set('relay', relayVal);
+      const hostSpec = addr.includes(':') && !addr.startsWith('[') ? `[${addr}]` : addr;
+      const label = encodeURIComponent(`${sl.labelBase} Swarm`);
+      swarmLinks.push(`mili://${user.uuid}@${hostSpec}:${sl.port}?${miliParams.toString()}#${label}`);
+    }
+
+    if (swarmLinks.length === 0) {
+      const miliParams = new URLSearchParams();
+      miliParams.set('mode', 'fast');
+      miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
+      miliParams.set('morph', '1');
+      if (customRelays.length > 0) miliParams.set('relay', customRelays.slice(0, 3).join(','));
+      const miliAddr = isFiltered ? '172.67.135.157' : host;
+      if (isFiltered || extra.sni) miliParams.set('sni', swarmSni);
+      const label = encodeURIComponent(`${user.username} | MiLi-Swarm`);
+      swarmLinks.push(`mili://${user.uuid}@${miliAddr}:443?${miliParams.toString()}#${label}`);
+    }
+    links.unshift(...swarmLinks);
   } catch {}
 
   return links;
