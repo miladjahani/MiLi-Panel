@@ -51,6 +51,17 @@ interface QuickPresetDef {
 }
 
 const QUICK_PRESETS: Record<string, QuickPresetDef> = {
+  swarm: {
+    prefix: 'swarm',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'swarm',
+    country: 'MULTI:DE,NL,FI,GB,US',
+    ports: '443',
+    fragment_enabled: 1,
+    extra_cfg: { fragment_len: '20-60', fragment_interval: '10-20', anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    note: 'نامحدود · MiLi-Swarm 0-RTT (۵ کشور)'
+  },
   multi: {
     prefix: 'multi',
     limit_gb: 0,
@@ -576,8 +587,8 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
         proxy_country: country,
         // v8.0.8 (v7.7.2 Multi Stability): multi keeps clean_ips & custom_proxy_ip empty so it
         // always pulls live non-Anycast ProxyIPs + Edge Domains + live top-ranked ProxyIP pool.
-        custom_proxy_ip: key === 'multi' ? '' : quickCustomProxy,
-        clean_ips: key === 'multi' ? '' : interleavedClean.join('\n'),
+        custom_proxy_ip: (key === 'multi' || key === 'swarm') ? '' : quickCustomProxy,
+        clean_ips: (key === 'multi' || key === 'swarm') ? '' : interleavedClean.join('\n'),
         ports: preset.ports,
         fragment_enabled: preset.fragment_enabled,
         ech_enabled: 0,

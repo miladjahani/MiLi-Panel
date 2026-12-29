@@ -831,6 +831,10 @@ ${AI_TRAP_HTML_HEAD}
     </div>
     <div class="win-body">
       <div class="orb-strip">
+        <button class="orb-btn" type="button" onclick="quickAutoUser('swarm', this)" title="Unlimited MiLi-Swarm 0-RTT (5 Regions)">
+          <span class="orb-ring" style="--orb-c:#00ff88">SWARM<small>∞</small></span>
+          <span class="orb-lbl" data-i18n="orb_swarm">میلی سوام</span>
+        </button>
         <button class="orb-btn" type="button" onclick="quickAutoUser('multi', this)" title="Unlimited Multi-Location (8 Regions)">
           <span class="orb-ring" style="--orb-c:var(--accent)">MULTI<small>∞</small></span>
           <span class="orb-lbl" data-i18n="orb_multi">چندلوکیشن</span>
@@ -1852,7 +1856,7 @@ const I18N = {
     menu_title:'مرکز کنترل MiLiOS', ps_title:'تنظیمات جامع MiLiOS', hg_title:'راهنمای جامع MiLiOS', opt_settings:'تنظیمات جامع پنل', opt_help:'راهنمای جامع (۶ بخش)', guide:'راهنما', opt_lang:'زبان رابط کاربری', opt_tgproxy:'وب‌پروکسی تلگرام (MTProto)',
     opt_backup:'بکاپ و بازیابی دیتابیس', opt_pass:'تغییر رمز عبور پنل', opt_upd:'بررسی و آپدیت هسته',
     open:'باز کردن', change:'تغییر', check:'بررسی',
-    ut_info:'مشخصات', ut_net:'شبکه', ut_proxy:'پروکسی', ut_route:'مسیریابی', sanction_title:'تحریم‌شکن (ProxyIP هوشمند)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
+    ut_info:'مشخصات', ut_net:'شبکه', ut_proxy:'پروکسی', ut_route:'مسیریابی', sanction_title:'تحریم‌شکن (ProxyIP هوشمند)', sanction_mode:'حالت خروج تحریم‌شکن', u_dns_preset:'DNS تحریم‌شکن کاربر', u_custom_dns:'آدرس DNS یا DoH اختصاصی', bypass_ir_title:'بایپس سایت‌های ایرانی (Direct IR)', bypass_ir_desc:'سایت‌های داخلی مستقیم و سرویس‌های تحریمی از نود خارجی', ut_adv:'پیشرفته', orb_swarm:'میلی سوام', orb_multi:'چندلوکیشن', orb_edge:'فقط لبه', orb_smart:'پلیسمنت', orb_stealth:'عبور هوشمند', orb_turbo:'پرقدرت', scan_ping:'تست پینگ همه', scan_apply_panel:'اعمال ۱۰ برتر به پنل', scan_apply_users:'اعمال به همه کاربران', scan_copy_all:'کپی همه', stealth_title:'عبور هوشمند (MiLi Stealth)', stealth_preset:'پروفایل آماده عبور هوشمند', stealth_val:'مقدار اختصاصی (قابل ویرایش)', stealth_note:'اتصال مستقیم روی pages.dev بدون نیاز به دامنه شخصی (فقط روی پورت‌های TLS اعمال می‌شود).',
     u_name:'نام کاربری', u_proto:'پروتکل', u_limit:'حجم مجاز (GB · 0 نامحدود)', u_exp:'انقضا (روز · 0 نامحدود)',
     u_country:'کشور / چندلوکیشن اشتراک', u_ports:'پورت‌های انتخاب‌شده', u_ports_tls:'پورت‌های TLS (کلیک برای انتخاب)',
     u_ports_http:'پورت‌های بدون TLS (HTTP)', u_proxyip:'ProxyIP اختصاصی (اختیاری)',
@@ -1883,7 +1887,7 @@ const I18N = {
     menu_title:'MiLiOS Control Center', ps_title:'MiLiOS Panel Settings', hg_title:'MiLiOS Complete Guide', opt_settings:'Panel Settings Studio', opt_help:'Complete Guide (6 Tabs)', guide:'Guide', opt_lang:'Interface Language', opt_tgproxy:'Telegram WebProxy (MTProto)',
     opt_backup:'Backup & Restore DB', opt_pass:'Change Admin Password', opt_upd:'Check & Update Core',
     open:'Open', change:'Change', check:'Check',
-    ut_info:'Profile', ut_net:'Network', ut_proxy:'Proxy', ut_route:'Routing', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
+    ut_info:'Profile', ut_net:'Network', ut_proxy:'Proxy', ut_route:'Routing', sanction_title:'Anti-Sanction Engine', sanction_mode:'Exit Routing Mode', u_dns_preset:'User Anti-Sanction DNS', u_custom_dns:'Custom DNS / DoH URL', bypass_ir_title:'Bypass Domestic IR Sites', bypass_ir_desc:'Direct domestic traffic, route sanctioned apps via foreign proxy', ut_adv:'Advanced', orb_swarm:'MiLi-Swarm', orb_multi:'Multi-Loc', orb_edge:'Edge Only', orb_smart:'Placement', orb_stealth:'Stealth', orb_turbo:'Turbo', scan_ping:'Ping All', scan_apply_panel:'Apply Top 10 Panel', scan_apply_users:'Apply All Users', scan_copy_all:'Copy All', stealth_title:'MiLi Stealth Engine', stealth_preset:'Ready Stealth Profile', stealth_val:'Custom Profile Value', stealth_note:'Direct pages.dev connection without a custom domain (TLS ports only).',
     u_name:'Username', u_proto:'Protocol', u_limit:'Quota (GB · 0 Unlimited)', u_exp:'Expiry (Days · 0 Never)',
     u_country:'Subscription Country / Multi', u_ports:'Selected Ports', u_ports_tls:'TLS Ports (Tap to toggle)',
     u_ports_http:'Non-TLS Ports (HTTP)', u_proxyip:'Custom ProxyIP (Optional)',
