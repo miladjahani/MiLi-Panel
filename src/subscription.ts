@@ -760,7 +760,7 @@ export function buildUserLinks(
     const customRelays = (user.custom_proxy_ip || '')
       .split(/[\n,]+/)
       .map((x) => x.split('#')[0].trim())
-      .filter(Boolean);
+      .filter((x) => Boolean(x) && !/^mesh:/i.test(x));
     const swarmSni = sniHost;
     const isFiltered = isFilteredPagesOrWorkersHost(host);
     const tlsSlots = slots.filter((sl) => sl.isTls);
@@ -776,7 +776,9 @@ export function buildUserLinks(
       seenSwarm.add(key);
 
       const relays = [...customRelays];
-      if (sl.nodePip && !relays.includes(sl.nodePip)) relays.push(sl.nodePip);
+      if (sl.nodePip && !/^mesh:/i.test(sl.nodePip) && !relays.includes(sl.nodePip)) {
+        relays.push(sl.nodePip);
+      }
       const relayVal = relays.slice(0, 3).join(',');
 
       const miliParams = new URLSearchParams();
@@ -788,11 +790,14 @@ export function buildUserLinks(
         miliParams.set('fdelay', String(fdelay));
       }
       miliParams.set('morph', '1');
-      if (addr !== swarmSni || isFiltered) miliParams.set('sni', swarmSni);
+      const edgeHostSpec = addr.includes(':') && !addr.startsWith('[') ? `[${addr}]` : addr;
+      if (addr !== host || sl.port !== 443) {
+        miliParams.set('edge', `${edgeHostSpec}:${sl.port}`);
+      }
+      if (swarmSni !== host || isFiltered) miliParams.set('sni', swarmSni);
       if (relayVal) miliParams.set('relay', relayVal);
-      const hostSpec = addr.includes(':') && !addr.startsWith('[') ? `[${addr}]` : addr;
       const label = encodeURIComponent(`${sl.labelBase} Swarm`);
-      swarmLinks.push(`mili://${user.uuid}@${hostSpec}:${sl.port}?${miliParams.toString()}#${label}`);
+      swarmLinks.push(`mili://${user.uuid}@${host}:443?${miliParams.toString()}#${label}`);
     }
 
     if (swarmLinks.length === 0) {
@@ -800,11 +805,11 @@ export function buildUserLinks(
       miliParams.set('mode', 'fast');
       miliParams.set('frag', user.fragment_enabled !== 0 ? '1' : '0');
       miliParams.set('morph', '1');
+      if (isFiltered) miliParams.set('edge', '172.67.135.157:443');
+      if (swarmSni !== host || isFiltered || extra.sni) miliParams.set('sni', swarmSni);
       if (customRelays.length > 0) miliParams.set('relay', customRelays.slice(0, 3).join(','));
-      const miliAddr = isFiltered ? '172.67.135.157' : host;
-      if (isFiltered || extra.sni) miliParams.set('sni', swarmSni);
       const label = encodeURIComponent(`${user.username} | MiLi-Swarm`);
-      swarmLinks.push(`mili://${user.uuid}@${miliAddr}:443?${miliParams.toString()}#${label}`);
+      swarmLinks.push(`mili://${user.uuid}@${host}:443?${miliParams.toString()}#${label}`);
     }
     links.unshift(...swarmLinks);
   } catch {}
