@@ -774,10 +774,15 @@ export function buildUserLinks(
       if (seenCc.has(cc)) continue;
       seenCc.add(cc);
 
+      const tlsPorts = (user.ports || settings.default_ports || '443')
+        .split(/[\s,]+/)
+        .map((x) => parseInt(x.trim(), 10))
+        .filter((pt) => [443, 2053, 2083, 2087, 2096, 8443].includes(pt));
+      const swarmPort = tlsPorts.length > 0 ? tlsPorts[0] : 443;
       const miliParams = new URLSearchParams();
       miliParams.set('mode', 'fast');
       miliParams.set('frag', '1');
-      if (user.fragment_enabled !== 0) {
+      if (user.fragment_enabled !== 0 || Boolean(activeDialMode)) {
         miliParams.set('fmin', String(fmin));
         miliParams.set('fmax', String(fmax));
         miliParams.set('fdelay', String(fdelay));
@@ -786,17 +791,22 @@ export function buildUserLinks(
       if (activeDialMode) {
         miliParams.set('dialMode', activeDialMode);
       }
+      const customSni = (extra.sni || '').trim();
+      if (customSni && customSni !== host) {
+        miliParams.set('sni', customSni);
+      }
 
-      const ccRelays = cc === 'AUTO'
-        ? customRelays.slice(0, 3)
-        : resolveProxyIpSlotsForCountry(user, cc).filter((x) => !/^mesh:/i.test(x)).slice(0, 3);
+      const rawCcRelays = cc === 'AUTO'
+        ? customRelays
+        : resolveProxyIpSlotsForCountry(user, cc).filter((x) => !/^mesh:/i.test(x));
+      const ccRelays = extra.sticky_ip ? rawCcRelays.slice(0, 1) : rawCcRelays.slice(0, 3);
       if (ccRelays.length > 0) {
         miliParams.set('relay', ccRelays.join(','));
       }
 
       const tag = cc === 'AUTO' ? `${user.username} | MiLi-Swarm` : `${user.username} | ${cc} Swarm`;
       const label = encodeURIComponent(tag);
-      swarmLinks.push(`mili://${user.uuid}@${host}:443?${miliParams.toString()}#${label}`);
+      swarmLinks.push(`mili://${user.uuid}@${host}:${swarmPort}?${miliParams.toString()}#${label}`);
     }
 
     links.unshift(...swarmLinks);

@@ -1,6 +1,6 @@
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext, UserRecord } from './types';
-import { listUsers } from './db';
+import { listUsers, recordTraffic } from './db';
 
 const CHANNEL_LABEL = 'mili-swarm-v1';
 const KDF_INFO = 'msw1-session';
@@ -282,8 +282,17 @@ async function verifyEarlyForUsers(rawPacket: Uint8Array, users: UserRecord[]) {
   const authTag = rawPacket.slice(16, 32);
   const wNow = Math.floor(Date.now() / 1000 / 30);
 
+  const nowMs = Date.now();
   for (const u of users) {
     if (!u.is_active) continue;
+    if (u.expiry_ts && u.expiry_ts > 0) {
+      const expMs = u.expiry_ts > 1e12 ? u.expiry_ts : u.expiry_ts * 1000;
+      if (nowMs > expMs) continue;
+    }
+    if (u.limit_gb && u.limit_gb > 0) {
+      const limitBytes = u.limit_gb * 1024 * 1024 * 1024;
+      if ((u.used_bytes || 0) >= limitBytes) continue;
+    }
     const ms = await getMasterForUuid(u.uuid);
     if (!ms) continue;
     for (const w of [wNow, wNow - 1, wNow + 1]) {
@@ -335,6 +344,13 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     const maskIn = createHeadMasker(c2sMask);
     const maskOut = createHeadMasker(s2cMask);
 
+    let extraCfg: Record<string, any> = {};
+    try {
+      if (user.extra_cfg) extraCfg = JSON.parse(user.extra_cfg) || {};
+    } catch {}
+    const stickyIp = extraCfg.sticky_ip === true;
+    const sanctionMode = String(extraCfg.sanction_mode || '').toLowerCase();
+
     const explicitRelays: Array<{ host: string; port: number }> = [];
     const defaultFallbacks: Array<{ host: string; port: number }> = [];
     const pushInto = (target: Array<{ host: string; port: number }>, raw?: string) => {
@@ -351,7 +367,8 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     pushInto(explicitRelays, spec.hint);
     pushInto(explicitRelays, user.custom_proxy_ip);
     pushInto(defaultFallbacks, env.DEFAULT_PROXY_IP || env.P || env.p || '');
-    const fallbackList = [...explicitRelays, ...defaultFallbacks];
+    const rawFallback = [...explicitRelays, ...defaultFallbacks];
+    const fallbackList = stickyIp && rawFallback.length > 0 ? [rawFallback[0]] : rawFallback;
 
     let closed = false;
     let remoteSocket: any = null;
@@ -411,10 +428,12 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
       // Direct-first for IP literals (e.g. 8.8.8.8 DoH) and non-Cloudflare HTTPS hosts so
       // Cloudflare Reverse ProxyIPs never MITM TLS with mismatched certs (x509 / Alert 40).
       // Use ProxyIP relays first only for Cloudflare-proxied or explicit AI/sanctioned hosts (routeHint === 2).
+      const forceDirect = spec.routeHint === 1 || sanctionMode === 'direct' || sanctionMode === 'direct_only';
+      const forceProxy = spec.routeHint === 2 || sanctionMode === 'always' || sanctionMode === 'always_proxy';
       const preferRelay = fallbackList.length > 0 &&
-        spec.routeHint !== 1 &&
+        !forceDirect &&
         !isSwarmIpLiteral(spec.host) &&
-        (spec.routeHint === 2 || isSwarmCfProxiedHost(spec.host));
+        (forceProxy || isSwarmCfProxiedHost(spec.host));
       if (preferRelay && spec.routeHint !== 1) {
         let lastErr: unknown = null;
         for (const fb of fallbackList) {
@@ -461,8 +480,10 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
       } catch { cleanup(); return; }
     }
 
+    let transferredBytes = spec.initData.length;
     const maskTransform = new TransformStream<Uint8Array, Uint8Array>({
       async transform(chunk, controller) {
+        transferredBytes += chunk.length;
         controller.enqueue(await maskIn(chunk));
       }
     });
@@ -471,6 +492,7 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     const down = remoteSocket.readable.pipeTo(new WritableStream<Uint8Array>({
       async write(chunk) {
         if (closed || !chunk || chunk.length === 0) return;
+        transferredBytes += chunk.length;
         serverSide.send(await maskOut(chunk));
       },
       close() { cleanup(); },
@@ -478,6 +500,9 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
     })).catch(() => {});
 
     await Promise.allSettled([up, down]);
+    if (transferredBytes > 0) {
+      try { await recordTraffic(env, user.uuid, transferredBytes); } catch {}
+    }
     cleanup();
   };
 
