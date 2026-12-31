@@ -136,7 +136,7 @@ ${AI_TRAP_HTML_HEAD}
 .fa-digit-note{font-size:11.5px;color:#fbbf24;display:none;margin-top:4px}
 .rec-box{display:none;flex-direction:column;gap:12px}
 .rec-box.show{display:flex}
-.rec-key-out{background:rgba(0,0,0,.28);border:1px dashed var(--accent,#6ee7b7);border-radius:12px;padding:12px;text-align:center;direction:ltr;font-family:monospace;font-size:14px;letter-spacing:.8px;user-select:all;word-break:break-all}
+.rec-key-out{background:rgba(0,0,0,.28);border:1px dashed var(--accent,#6ee7b7);border-radius:12px;padding:12px;text-align:center;direction:ltr;font-family:monospace;font-size:14px;letter-spacing:.8px;user-select:all;-webkit-user-select:all;word-break:break-all;cursor:pointer}
 </style>
 </head>
 <body>
@@ -211,7 +211,10 @@ ${AI_TRAP_HTML_HEAD}
     <div id="errBox" style="color:var(--danger);font-size:12px;min-height:18px"></div>
     <div id="okBox" style="display:none;flex-direction:column;gap:8px">
       <div id="okMsg" style="color:var(--accent,#6ee7b7);font-size:12.5px"></div>
-      <div class="rec-key-out" id="newRecKeyVal"></div>
+      <div class="rec-key-out" id="newRecKeyVal" data-allow-copy="1" onclick="copyNewRecKey()"></div>
+      <button class="btn" type="button" id="copyRecKeyBtn" onclick="copyNewRecKey()">
+        ${SVG.copy} <span id="copyRecKeyTxt">کپی کلید بازیابی</span>
+      </button>
       <button class="btn btn-prim" type="button" onclick="location.href=${JSON.stringify(panelPath)}" id="enterPanelBtn">ورود به داشبورد</button>
     </div>
   </div>
@@ -271,8 +274,42 @@ function applyLang(){
   if (rbt) rbt.textContent = LANG === 'fa' ? 'تایید و تنظیم رمز جدید' : 'Verify & Reset Password';
   const bl = document.getElementById('backLoginBtn');
   if (bl) bl.textContent = LANG === 'fa' ? 'بازگشت به صفحه ورود' : 'Back to Sign In';
+  const ckt = document.getElementById('copyRecKeyTxt');
+  if (ckt) ckt.textContent = LANG === 'fa' ? 'کپی کلید بازیابی' : 'Copy Recovery Key';
   const ep = document.getElementById('enterPanelBtn');
   if (ep) ep.textContent = LANG === 'fa' ? 'ورود به داشبورد' : 'Continue to Dashboard';
+}
+function copyNewRecKey(){
+  const v = String((document.getElementById('newRecKeyVal') || {}).textContent || '').trim();
+  if (!v) return;
+  const done = () => {
+    const txt = document.getElementById('copyRecKeyTxt');
+    if (!txt) return;
+    txt.textContent = LANG === 'fa' ? 'کلید بازیابی کپی شد' : 'Recovery key copied';
+    clearTimeout(window.__recCpT);
+    window.__recCpT = setTimeout(() => {
+      txt.textContent = LANG === 'fa' ? 'کپی کلید بازیابی' : 'Copy Recovery Key';
+    }, 2200);
+  };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = v;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, v.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+    if (ok) done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(v).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
 }
 function toggleLang(){ LANG = LANG === 'fa' ? 'en' : 'fa'; localStorage.setItem('mili_lang', LANG); applyLang(); }
 applyLang();
@@ -1678,7 +1715,7 @@ ${AI_TRAP_HTML_HEAD}
             <button class="btn sm" type="button" onclick="regenRecoveryKey()">تولید جدید</button>
           </div>
         </div>
-        <div id="dashRecKey" class="mono" dir="ltr" style="text-align:center;font-size:13px;letter-spacing:.7px;padding:6px;background:rgba(0,0,0,.22);border-radius:8px;user-select:all">...</div>
+        <div id="dashRecKey" class="mono" dir="ltr" data-allow-copy="1" onclick="copyRecoveryKey()" style="text-align:center;font-size:13px;letter-spacing:.7px;padding:6px;background:rgba(0,0,0,.22);border-radius:8px;user-select:all;-webkit-user-select:all;cursor:pointer">...</div>
       </div>
     </div>
     <div class="modal-foot">
@@ -3412,9 +3449,29 @@ async function regenRecoveryKey(){
   }
 }
 function copyRecoveryKey(){
-  const v = (document.getElementById('dashRecKey') || {}).textContent || '';
+  const v = String((document.getElementById('dashRecKey') || {}).textContent || '').trim();
   if (!v || v === '...' || v === '—') return;
-  navigator.clipboard?.writeText(v).then(() => toast(LANG === 'fa' ? 'کلید بازیابی کپی شد' : 'Recovery key copied'));
+  const done = () => toast(LANG === 'fa' ? 'کلید بازیابی کپی شد' : 'Recovery key copied');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = v;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, v.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+    if (ok) done();
+    else toast(LANG === 'fa' ? 'کپی ناموفق بود' : 'Copy failed');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(v).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
 }
 async function changePassword(){
   const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';

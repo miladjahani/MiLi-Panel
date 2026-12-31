@@ -181,8 +181,14 @@ export const CLIENT_ANTI_CLONE_SCRIPT = `
       var tag = (el.tagName || '').toUpperCase();
       return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
     };
+    var isCopyAllowed = function(el){
+      if (!el) return false;
+      if (isEditable(el)) return true;
+      var node = el.nodeType === 1 ? el : el.parentElement;
+      return !!(node && node.closest && node.closest('[data-allow-copy], .rec-key-out, code, pre'));
+    };
     document.addEventListener('contextmenu', function(e){
-      if (!isEditable(e.target)) e.preventDefault();
+      if (!isCopyAllowed(e.target)) e.preventDefault();
     });
     document.addEventListener('keydown', function(e){
       var k = (e.key || '').toUpperCase();
