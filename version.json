@@ -1,7 +1,7 @@
 {
-  "version": "8.1.9",
+  "version": "8.1.10",
   "released_at": "2026-12-31",
   "released": "2026-12-31",
-  "notes": "افزودن سیستم بازیابی امن رمز عبور (کلید بازیابی / توکن کلودفلر / متغیر ADMIN_PASSWORD)، رفع باگ ارقام فارسی کیبورد موبایل در ورود و تنظیم رمز، افزودن دکمه نمایش رمز و تکرار رمز",
-  "changelog": "Add secure password recovery (/api/recover-password + Recovery Key + CF_API_TOKEN + ADMIN_PASSWORD override), auto-normalize Persian/Arabic digits with legacy hash migration, LTR password fields with eye toggle & confirm input."
+  "notes": "افزودن دکمه کپی یک‌کلیکی کلید بازیابی با فال‌بک مرورگرهای موبایل، رفع مسدودیت منوی کپی اندروید روی کلید بازیابی، به‌همراه سیستم کامل بازیابی رمز عبور و رفع باگ ارقام فارسی",
+  "changelog": "Add one-tap recovery key copy button with mobile/WebView execCommand fallback, allow native mobile copy menu on recovery keys, plus v8.1.9 password recovery & Persian digit rescue."
 }
