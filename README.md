@@ -2,7 +2,7 @@
   <img src="./assets/logo.jpg" width="128" alt="MiLi Logo">
 </p>
 
-<h1 align="center">MiLi Edge Panel (v8.1.10)</h1>
+<h1 align="center">MiLi Edge Panel (v8.1.11)</h1>
 
 <p align="center">
   A TypeScript-built <b>Cloudflare Workers &amp; Pages</b> multi-user edge relay panel with an Android 17/18 Material Expressive RTL UI, Atomic D1 provisioning, Anti-Abuse camouflage, MiLi-Swarm user parity, and built-in password recovery.
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./README.fa.md">مستندات فارسی (Persian README)</a> ·
-  <a href="https://github.com/miladjahani/MiLi-Panel/releases/tag/v8.1.10">Latest Release (v8.1.10)</a> ·
+  <a href="https://github.com/miladjahani/MiLi-Panel/releases/tag/v8.1.11">Latest Release (v8.1.11)</a> ·
   <a href="https://github.com/miladjahani/MiLi-Bot">MiLi-Bot</a>
 </p>
 
@@ -24,7 +24,7 @@
 - **Multi-Protocol Subscriptions & MiLi-Swarm Parity:** VLESS, Trojan, XHTTP (`stream-one`), and Shadowsocks (WS+TLS) with expiry, GB quota, live traffic accounting, sticky IP, sanction mode, custom SNI, dialMode, multi-layer AdBlock, YouTube Ad-Free split exit, and Base64/Raw (v2rayNG, Hiddify, Happ), Clash Meta YAML, and Sing-Box JSON exports.
 - **One-Click Self-Update & Bot Deployment:** Built-in in-panel updater (`/api/update/check`) and automated multi-user Workers/Pages deployment via **[MiLi-Bot](https://github.com/miladjahani/MiLi-Bot)**.
 
-## What's New in v8.1.10
+## What's New in v8.1.11
 
 - **One-Tap Recovery Key Copy:** Added a dedicated Copy Recovery Key button and tap-to-copy box on initial setup, password recovery, and the dashboard password modal, with an `execCommand('copy')` fallback for mobile browsers and Custom Tabs.
 - **Native Mobile Copy Menu Fix:** Allowed the native browser copy context menu on recovery key boxes and copyable code elements without weakening page anti-clone protection.

@@ -1,7 +1,7 @@
 {
-  "version": "8.1.10",
+  "version": "8.1.11",
   "released_at": "2026-12-31",
   "released": "2026-12-31",
-  "notes": "افزودن دکمه کپی یک‌کلیکی کلید بازیابی با فال‌بک مرورگرهای موبایل، رفع مسدودیت منوی کپی اندروید روی کلید بازیابی، به‌همراه سیستم کامل بازیابی رمز عبور و رفع باگ ارقام فارسی",
-  "changelog": "Add one-tap recovery key copy button with mobile/WebView execCommand fallback, allow native mobile copy menu on recovery keys, plus v8.1.9 password recovery & Persian digit rescue."
+  "notes": "رفع باگ کار نکردن دکمه «ورود به داشبورد» پس از راه‌اندازی اولیه و بازیابی رمز عبور، همراه با دکمه کپی یک‌کلیکی کلید بازیابی و بازیابی امن رمز",
+  "changelog": "Fix broken 'Continue to Dashboard' button caused by nested quotes in onclick attribute after setup/recovery; includes v8.1.10 one-tap recovery key copy & v8.1.9 password recovery."
 }

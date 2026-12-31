@@ -215,7 +215,7 @@ ${AI_TRAP_HTML_HEAD}
       <button class="btn" type="button" id="copyRecKeyBtn" onclick="copyNewRecKey()">
         ${SVG.copy} <span id="copyRecKeyTxt">کپی کلید بازیابی</span>
       </button>
-      <button class="btn btn-prim" type="button" onclick="location.href=${JSON.stringify(panelPath)}" id="enterPanelBtn">ورود به داشبورد</button>
+      <button class="btn btn-prim" type="button" onclick="enterPanel()" id="enterPanelBtn">ورود به داشبورد</button>
     </div>
   </div>
 </div>
@@ -223,6 +223,16 @@ ${AI_TRAP_HTML_HEAD}
 ${BG_AND_FX_SCRIPT}
 let LANG = localStorage.getItem('mili_lang') || 'fa';
 const IS_SETUP = ${isSetup ? 'true' : 'false'};
+const PANEL_URL = ${JSON.stringify(panelPath)};
+function enterPanel(){
+  const card = document.querySelector('.auth-card');
+  if (card && document.documentElement.getAttribute('data-ui') === 'flagship') {
+    card.classList.add('m3-leaving');
+    setTimeout(() => { location.replace(PANEL_URL); }, 210);
+  } else {
+    location.replace(PANEL_URL);
+  }
+}
 function normalizePw(s){
   const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
   return String(s||'').replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]/g,'')

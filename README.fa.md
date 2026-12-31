@@ -4,7 +4,7 @@
   <img src="./assets/logo.jpg" width="128" style="border-radius:24px" alt="MiLi Logo">
 </p>
 
-<h1 align="center">پنل مدیریت لبه MiLi (نسخه v8.1.10)</h1>
+<h1 align="center">پنل مدیریت لبه MiLi (نسخه v8.1.11)</h1>
 
 <p align="center">
   پنل مدرن و یکپارچه مدیریت پروکسی روی <b>Cloudflare Workers</b> و <b>Cloudflare Pages</b> با رابط کاربری اندروید ۱۷ و ۱۸ (Material Expressive)، دیتابیس اتمیک D1، لایه استتار ضد ابیوس، همگام‌سازی کامل با MiLi-Swarm و سیستم بازیابی امن رمز عبور.
@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="./README.md">English Documentation</a> ·
-  <a href="https://github.com/miladjahani/MiLi-Panel/releases/tag/v8.1.10">آخرین نسخه (v8.1.10)</a> ·
+  <a href="https://github.com/miladjahani/MiLi-Panel/releases/tag/v8.1.11">آخرین نسخه (v8.1.11)</a> ·
   <a href="https://github.com/miladjahani/MiLi-Bot">ربات MiLi-Bot</a>
 </p>
 
@@ -26,7 +26,7 @@
 - **پروتکل‌ها، اشتراک‌ها و امکانات MiLi-Swarm:** پشتیبانی از VLESS، Trojan، XHTTP و Shadowsocks با تاریخ انقضا، حجم گیگابایتی، محاسبه ترافیک زنده، Sticky IP، حالت ضدتحریم، SNI دلخواه، AdBlock چندلایه، خروج بدون تبلیغات یوتیوب و خروجی v2rayNG / Hiddify / Happ / Clash Meta YAML / Sing-Box JSON.
 - **آپدیت یک‌کلیکی داخل پنل و استقرار با ربات:** بررسی و اعمال خودکار آپدیت‌ها از داخل داشبورد و استقرار یک‌کلیکی روی Workers و Pages با **[MiLi-Bot](https://github.com/miladjahani/MiLi-Bot)**.
 
-## تغییرات نسخه v8.1.10
+## تغییرات نسخه v8.1.11
 
 - **دکمه کپی یک‌کلیکی کلید بازیابی:** افزودن دکمه «کپی کلید بازیابی» و قابلیت کپی با لمس مستقیم روی باکس کلید در صفحه راه‌اندازی، بازیابی و داشبورد، همراه با فال‌بک `execCommand('copy')` برای مرورگرهای موبایل و Custom Tab.
 - **رفع مسدودیت منوی کپی اندروید:** آزادسازی منوی کپی سیستم (`contextmenu`) روی باکس کلید بازیابی و کدهای قابل کپی با حفظ کامل محافظت صفحه.
