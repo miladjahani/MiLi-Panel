@@ -112,6 +112,7 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new
 export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string, uiMode?: string): string {
   const isSetup = mode === 'setup';
   const ui = uiMode || 'expressive';
+  const eyeSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   return `<!doctype html>
 <html lang="fa" dir="rtl" data-theme="${esc(theme || 'obsidian')}" data-ui="${esc(ui)}">
 <head>
@@ -124,7 +125,19 @@ ${AI_TRAP_HTML_HEAD}
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>MiLiOS v${PANEL_VERSION} | ${isSetup ? 'Initial Setup' : 'Sign In'}</title>
-<style>${PANEL_STYLES}</style>
+<style>${PANEL_STYLES}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{width:100%;direction:ltr;text-align:left;padding-right:42px;padding-left:12px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.pw-eye:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.auth-link{background:none;border:0;color:var(--accent,#6ee7b7);font-size:12.5px;cursor:pointer;padding:4px 0;text-align:center;width:100%;font-family:inherit;opacity:.9}
+.auth-link:hover{opacity:1;text-decoration:underline}
+.auth-hint{font-size:11.5px;color:var(--muted);line-height:1.65;margin:0}
+.fa-digit-note{font-size:11.5px;color:#fbbf24;display:none;margin-top:4px}
+.rec-box{display:none;flex-direction:column;gap:12px}
+.rec-box.show{display:flex}
+.rec-key-out{background:rgba(0,0,0,.28);border:1px dashed var(--accent,#6ee7b7);border-radius:12px;padding:12px;text-align:center;direction:ltr;font-family:monospace;font-size:14px;letter-spacing:.8px;user-select:all;word-break:break-all}
+</style>
 </head>
 <body>
 <div class="center-wrap">
@@ -134,28 +147,103 @@ ${AI_TRAP_HTML_HEAD}
         <div class="brand-logo"><img src="/icon-192.png" alt="MiLi"></div>
         <div class="brand-txt">
           <span class="brand-name">MiLiOS v${PANEL_VERSION}</span>
-          <span class="brand-sub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
+          <span class="brand-sub" id="authSub">${isSetup ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE'}</span>
         </div>
       </div>
       <button class="hdr-ico ic-lang lang-pill" type="button" onclick="toggleLang()" id="langBtn">EN</button>
     </div>
-    <p id="authDesc" style="margin:0;color:var(--muted);font-size:13px">
-      ${isSetup ? 'یک رمز عبور امن (حداقل ۶ کاراکتر) برای مدیریت پنل تنظیم کنید.' : 'برای ورود به کنسول مدیریت، رمز عبور پنل را وارد کنید.'}
-    </p>
-    <div class="field">
-      <label id="passLbl" for="pass">${isSetup ? 'رمز عبور جدید' : 'رمز عبور'}</label>
-      <input type="password" id="pass" class="mono" autocomplete="current-password" placeholder="••••••••">
+
+    <div id="loginPane" style="display:flex;flex-direction:column;gap:12px">
+      <p id="authDesc" style="margin:0;color:var(--muted);font-size:13px">
+        ${isSetup ? 'یک رمز عبور امن (حداقل ۶ کاراکتر) برای مدیریت پنل تنظیم کنید.' : 'برای ورود به کنسول مدیریت، رمز عبور پنل را وارد کنید.'}
+      </p>
+      <div class="field">
+        <label id="passLbl" for="pass">${isSetup ? 'رمز عبور جدید' : 'رمز عبور'}</label>
+        <div class="pw-wrap">
+          <input type="password" id="pass" class="mono" dir="ltr" autocomplete="${isSetup ? 'new-password' : 'current-password'}" placeholder="••••••••" oninput="checkFaDigits(this)">
+          <button type="button" class="pw-eye" onclick="togglePw('pass')" aria-label="Show password">${eyeSvg}</button>
+        </div>
+        <div class="fa-digit-note" id="faDigitNote">اعداد فارسی به صورت خودکار به انگلیسی تبدیل می‌شوند.</div>
+      </div>
+      ${isSetup ? `<div class="field">
+        <label id="passConfirmLbl" for="passConfirm">تکرار رمز عبور</label>
+        <div class="pw-wrap">
+          <input type="password" id="passConfirm" class="mono" dir="ltr" autocomplete="new-password" placeholder="••••••••" oninput="checkFaDigits(this)">
+          <button type="button" class="pw-eye" onclick="togglePw('passConfirm')" aria-label="Show password">${eyeSvg}</button>
+        </div>
+      </div>` : ''}
+      <button class="btn btn-prim" type="button" id="submitBtn" onclick="doAuth()">
+        ${SVG.lock} <span id="btnTxt">${isSetup ? 'راه‌اندازی و ورود' : 'ورود به پنل'}</span>
+      </button>
+      ${isSetup ? '' : `<button type="button" class="auth-link" id="openRecBtn" onclick="toggleRecovery(true)">فراموشی / بازیابی رمز عبور</button>`}
     </div>
-    <button class="btn btn-prim" type="button" id="submitBtn" onclick="doAuth()">
-      ${SVG.lock} <span id="btnTxt">${isSetup ? 'راه‌اندازی و ورود' : 'ورود به پنل'}</span>
-    </button>
+
+    <div id="recoverPane" class="rec-box">
+      <p id="recDesc" class="auth-hint">برای تنظیم رمز جدید، کلید بازیابی پنل (MILI-...) یا توکن Cloudflare API متصل به این پنل را وارد کنید.</p>
+      <div class="field">
+        <label id="recProofLbl" for="recProof">کلید بازیابی یا Cloudflare API Token</label>
+        <div class="pw-wrap">
+          <input type="password" id="recProof" class="mono" dir="ltr" autocomplete="off" placeholder="MILI-XXXX-... / cfat_...">
+          <button type="button" class="pw-eye" onclick="togglePw('recProof')" aria-label="Show token">${eyeSvg}</button>
+        </div>
+      </div>
+      <div class="field">
+        <label id="recNewLbl" for="recNew">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+        <div class="pw-wrap">
+          <input type="password" id="recNew" class="mono" dir="ltr" autocomplete="new-password" placeholder="••••••••" oninput="checkFaDigits(this)">
+          <button type="button" class="pw-eye" onclick="togglePw('recNew')" aria-label="Show password">${eyeSvg}</button>
+        </div>
+      </div>
+      <div class="field">
+        <label id="recConfirmLbl" for="recConfirm">تکرار رمز عبور جدید</label>
+        <div class="pw-wrap">
+          <input type="password" id="recConfirm" class="mono" dir="ltr" autocomplete="new-password" placeholder="••••••••" oninput="checkFaDigits(this)">
+          <button type="button" class="pw-eye" onclick="togglePw('recConfirm')" aria-label="Show password">${eyeSvg}</button>
+        </div>
+      </div>
+      <button class="btn btn-prim" type="button" id="recSubmitBtn" onclick="doRecover()">
+        ${SVG.lock} <span id="recBtnTxt">تایید و تنظیم رمز جدید</span>
+      </button>
+      <p id="recCfTip" class="auth-hint">راه دوم: در داشبورد کلودفلر (Settings → Variables) متغیر <code class="mono">ADMIN_PASSWORD</code> را تنظیم کنید و مستقیم با آن وارد شوید.</p>
+      <button type="button" class="auth-link" id="backLoginBtn" onclick="toggleRecovery(false)">بازگشت به صفحه ورود</button>
+    </div>
+
     <div id="errBox" style="color:var(--danger);font-size:12px;min-height:18px"></div>
+    <div id="okBox" style="display:none;flex-direction:column;gap:8px">
+      <div id="okMsg" style="color:var(--accent,#6ee7b7);font-size:12.5px"></div>
+      <div class="rec-key-out" id="newRecKeyVal"></div>
+      <button class="btn btn-prim" type="button" onclick="location.href=${JSON.stringify(panelPath)}" id="enterPanelBtn">ورود به داشبورد</button>
+    </div>
   </div>
 </div>
 <script>
 ${BG_AND_FX_SCRIPT}
 let LANG = localStorage.getItem('mili_lang') || 'fa';
 const IS_SETUP = ${isSetup ? 'true' : 'false'};
+function normalizePw(s){
+  const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
+  return String(s||'').replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]/g,'')
+    .replace(/[۰-۹]/g,d=>String(fa.indexOf(d)))
+    .replace(/[٠-٩]/g,d=>String(ar.indexOf(d))).trim();
+}
+function checkFaDigits(el){
+  const note = document.getElementById('faDigitNote');
+  if (!note) return;
+  const hasFa = /[۰-۹٠-٩]/.test(el.value || '');
+  note.style.display = hasFa ? 'block' : 'none';
+}
+function togglePw(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+function toggleRecovery(show){
+  document.getElementById('loginPane').style.display = show ? 'none' : 'flex';
+  const rp = document.getElementById('recoverPane');
+  if (rp) rp.classList.toggle('show', Boolean(show));
+  document.getElementById('errBox').textContent = '';
+  document.getElementById('authSub').textContent = show ? 'PASSWORD RECOVERY' : (IS_SETUP ? 'EDGE INITIAL SETUP' : 'SECURE CONSOLE');
+}
 function applyLang(){
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === 'fa' ? 'rtl' : 'ltr';
@@ -164,22 +252,56 @@ function applyLang(){
     ? (IS_SETUP ? 'یک رمز عبور امن (حداقل ۶ کاراکتر) برای مدیریت پنل تنظیم کنید.' : 'برای ورود به کنسول مدیریت، رمز عبور پنل را وارد کنید.')
     : (IS_SETUP ? 'Set a secure administrator password (minimum 6 characters).' : 'Enter your panel password to access the management console.');
   document.getElementById('passLbl').textContent = LANG === 'fa' ? (IS_SETUP ? 'رمز عبور جدید' : 'رمز عبور') : (IS_SETUP ? 'New Password' : 'Password');
+  const pcl = document.getElementById('passConfirmLbl');
+  if (pcl) pcl.textContent = LANG === 'fa' ? 'تکرار رمز عبور' : 'Confirm Password';
   document.getElementById('btnTxt').textContent = LANG === 'fa' ? (IS_SETUP ? 'راه‌اندازی و ورود' : 'ورود به پنل') : (IS_SETUP ? 'Initialize & Sign In' : 'Sign In');
+  const or = document.getElementById('openRecBtn');
+  if (or) or.textContent = LANG === 'fa' ? 'فراموشی / بازیابی رمز عبور' : 'Forgot / Recover Password';
+  const rd = document.getElementById('recDesc');
+  if (rd) rd.textContent = LANG === 'fa'
+    ? 'برای تنظیم رمز جدید، کلید بازیابی پنل (MILI-...) یا توکن Cloudflare API متصل به این پنل را وارد کنید.'
+    : 'Enter your panel Recovery Key (MILI-...) or the Cloudflare API Token bound to this panel.';
+  const rpl = document.getElementById('recProofLbl');
+  if (rpl) rpl.textContent = LANG === 'fa' ? 'کلید بازیابی یا Cloudflare API Token' : 'Recovery Key or Cloudflare API Token';
+  const rnl = document.getElementById('recNewLbl');
+  if (rnl) rnl.textContent = LANG === 'fa' ? 'رمز عبور جدید (حداقل ۶ کاراکتر)' : 'New Password (min 6 chars)';
+  const rcl = document.getElementById('recConfirmLbl');
+  if (rcl) rcl.textContent = LANG === 'fa' ? 'تکرار رمز عبور جدید' : 'Confirm New Password';
+  const rbt = document.getElementById('recBtnTxt');
+  if (rbt) rbt.textContent = LANG === 'fa' ? 'تایید و تنظیم رمز جدید' : 'Verify & Reset Password';
+  const bl = document.getElementById('backLoginBtn');
+  if (bl) bl.textContent = LANG === 'fa' ? 'بازگشت به صفحه ورود' : 'Back to Sign In';
+  const ep = document.getElementById('enterPanelBtn');
+  if (ep) ep.textContent = LANG === 'fa' ? 'ورود به داشبورد' : 'Continue to Dashboard';
 }
 function toggleLang(){ LANG = LANG === 'fa' ? 'en' : 'fa'; localStorage.setItem('mili_lang', LANG); applyLang(); }
 applyLang();
 document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+const pcEl = document.getElementById('passConfirm');
+if (pcEl) pcEl.addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+const rcEl = document.getElementById('recConfirm');
+if (rcEl) rcEl.addEventListener('keydown', e => { if (e.key === 'Enter') doRecover(); });
 function shakeAuth(){
   const c = document.querySelector('.auth-card');
   if (!c) return;
   c.classList.remove('m3-shake'); void c.offsetWidth; c.classList.add('m3-shake');
 }
 async function doAuth(){
-  const password = document.getElementById('pass').value.trim();
+  const password = normalizePw(document.getElementById('pass').value);
   const err = document.getElementById('errBox');
   const btn = document.getElementById('submitBtn');
   err.textContent = '';
-  if (password.length < 4) { err.textContent = LANG === 'fa' ? 'رمز عبور کوتاه است' : 'Password is too short'; shakeAuth(); return; }
+  if (password.length < (IS_SETUP ? 6 : 4)) {
+    err.textContent = LANG === 'fa' ? 'رمز عبور کوتاه است (حداقل ۶ کاراکتر)' : 'Password is too short';
+    shakeAuth(); return;
+  }
+  if (IS_SETUP) {
+    const confirmPw = normalizePw((document.getElementById('passConfirm') || {}).value || '');
+    if (confirmPw !== password) {
+      err.textContent = LANG === 'fa' ? 'رمز عبور و تکرار آن یکسان نیستند' : 'Passwords do not match';
+      shakeAuth(); return;
+    }
+  }
   if (btn) btn.classList.add('is-loading');
   try {
     const r = await fetch(IS_SETUP ? '/api/setup' : '/api/login', {
@@ -188,6 +310,15 @@ async function doAuth(){
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
       sessionStorage.setItem('mili_just_logged_in', '1');
+      if (IS_SETUP && j.recovery_key) {
+        document.getElementById('loginPane').style.display = 'none';
+        document.getElementById('okBox').style.display = 'flex';
+        document.getElementById('okMsg').textContent = LANG === 'fa'
+          ? 'پنل آماده شد. این کلید بازیابی اضطراری را برای مواقع فراموشی رمز ذخیره کنید:'
+          : 'Panel initialized. Save this emergency recovery key:';
+        document.getElementById('newRecKeyVal').textContent = j.recovery_key;
+        return;
+      }
       const card = document.querySelector('.auth-card');
       if (card && document.documentElement.getAttribute('data-ui') === 'flagship') {
         card.classList.add('m3-leaving');
@@ -197,6 +328,39 @@ async function doAuth(){
       }
     } else {
       err.textContent = j.error || (LANG === 'fa' ? 'خطا در احراز هویت' : 'Authentication failed');
+      shakeAuth();
+    }
+  } finally {
+    if (btn) btn.classList.remove('is-loading');
+  }
+}
+async function doRecover(){
+  const proof = String((document.getElementById('recProof') || {}).value || '').trim();
+  const newPass = normalizePw((document.getElementById('recNew') || {}).value || '');
+  const confPass = normalizePw((document.getElementById('recConfirm') || {}).value || '');
+  const err = document.getElementById('errBox');
+  const btn = document.getElementById('recSubmitBtn');
+  err.textContent = '';
+  if (!proof) { err.textContent = LANG === 'fa' ? 'کلید بازیابی یا توکن کلودفلر را وارد کنید' : 'Enter recovery key or Cloudflare token'; shakeAuth(); return; }
+  if (newPass.length < 6) { err.textContent = LANG === 'fa' ? 'رمز جدید باید حداقل ۶ کاراکتر باشد' : 'New password must be at least 6 characters'; shakeAuth(); return; }
+  if (newPass !== confPass) { err.textContent = LANG === 'fa' ? 'رمز جدید و تکرار آن یکسان نیستند' : 'Passwords do not match'; shakeAuth(); return; }
+  if (btn) btn.classList.add('is-loading');
+  try {
+    const r = await fetch('/api/recover-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recovery_key: proof, new_password: newPass })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      sessionStorage.setItem('mili_just_logged_in', '1');
+      document.getElementById('recoverPane').classList.remove('show');
+      document.getElementById('okBox').style.display = 'flex';
+      document.getElementById('okMsg').textContent = LANG === 'fa'
+        ? 'رمز عبور جدید ذخیره شد. کلید بازیابی جدید شما:'
+        : 'Password reset succeeded. Your new recovery key:';
+      document.getElementById('newRecKeyVal').textContent = j.recovery_key || '';
+    } else {
+      err.textContent = j.error || (LANG === 'fa' ? 'بازیابی رمز ناموفق بود' : 'Recovery failed');
       shakeAuth();
     }
   } finally {
@@ -723,7 +887,7 @@ ${AI_TRAP_HTML_HEAD}
       <button class="hdr-ico ic-backup" type="button" onclick="openModal('backupModal', event)" title="Backup & Restore">${SVG.db}</button>
       <button class="hdr-ico ic-theme" type="button" onclick="openThemeModal(event)" title="Themes & Fonts">${SVG.palette}</button>
       <button class="hdr-ico ic-update" type="button" id="updBtn" onclick="openUpdateModal(event)" title="Update">${SVG.download}<span class="dot"></span></button>
-      <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event)" title="Security">${SVG.lock}</button>
+      <button class="hdr-ico ic-sec" type="button" onclick="openModal('passModal', event);loadRecoveryKey()" title="Security">${SVG.lock}</button>
       <button class="hdr-ico ic-menu" type="button" onclick="openModal('ctrlDrawer', event)" title="Menu">${SVG.menu}</button>
       <button class="hdr-ico ic-danger" type="button" onclick="doLogout()" title="Logout">${SVG.logout}</button>
     </div>
@@ -962,7 +1126,7 @@ ${AI_TRAP_HTML_HEAD}
         </div>
         <div class="ui-row">
           <span data-i18n="opt_pass">تغییر رمز عبور پنل</span>
-          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('passModal',event)">${SVG.lock}<span data-i18n="change">تغییر</span></button>
+          <button class="btn sm" type="button" onclick="closeModal('ctrlDrawer');openModal('passModal',event);loadRecoveryKey()">${SVG.lock}<span data-i18n="change">تغییر</span></button>
         </div>
         <div class="ui-row">
           <span data-i18n="opt_upd">بررسی و آپدیت هسته</span>
@@ -1487,15 +1651,35 @@ ${AI_TRAP_HTML_HEAD}
   </div>
 </div>
 
-<!-- MODAL 5: CHANGE PASSWORD -->
+<!-- MODAL 5: CHANGE PASSWORD & RECOVERY KEY -->
 <div class="modal-bg" id="passModal" onclick="bgClose(event,'passModal')">
   <div class="modal-card">
     <div class="modal-head">
-      <div class="modal-title">${SVG.lock}<span data-i18n="opt_pass">تغییر رمز عبور</span></div>
+      <div class="modal-title">${SVG.lock}<span data-i18n="opt_pass">تغییر رمز عبور و کلید بازیابی</span></div>
       <button class="hdr-ico" type="button" onclick="closeModal('passModal')">${SVG.close}</button>
     </div>
-    <div class="modal-body">
-      <div class="field"><label data-i18n="pass_new">رمز عبور جدید (حداقل ۶ کاراکتر)</label><input type="password" id="newPassInput" class="mono"></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field">
+        <label data-i18n="pass_new">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+        <input type="password" id="newPassInput" class="mono" dir="ltr" style="text-align:left;direction:ltr" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>تکرار رمز عبور جدید</label>
+        <input type="password" id="newPassConfirm" class="mono" dir="ltr" style="text-align:left;direction:ltr" autocomplete="new-password">
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="showNewPassChk" onchange="toggleDashPassVis(this.checked)"> نمایش رمز عبور
+      </label>
+      <div class="kv-card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:12px;color:var(--muted)">کلید بازیابی اضطراری (Recovery Key)</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn sm" type="button" onclick="copyRecoveryKey()">کپی</button>
+            <button class="btn sm" type="button" onclick="regenRecoveryKey()">تولید جدید</button>
+          </div>
+        </div>
+        <div id="dashRecKey" class="mono" dir="ltr" style="text-align:center;font-size:13px;letter-spacing:.7px;padding:6px;background:rgba(0,0,0,.22);border-radius:8px;user-select:all">...</div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" onclick="closeModal('passModal')" data-i18n="cancel">انصراف</button>
@@ -3206,12 +3390,46 @@ async function importBackup(){
 }
 
 /* Password & Edge Update */
+function toggleDashPassVis(show){
+  ['newPassInput','newPassConfirm'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.type = show ? 'text' : 'password';
+  });
+}
+async function loadRecoveryKey(){
+  const el = document.getElementById('dashRecKey');
+  if (!el) return;
+  el.textContent = '...';
+  const r = await api('/api/recovery-key');
+  el.textContent = (r && r.recovery_key) ? r.recovery_key : '—';
+}
+async function regenRecoveryKey(){
+  const r = await api('/api/recovery-key', { method: 'POST', body: JSON.stringify({ regenerate: true }) });
+  if (r && r.ok && r.recovery_key) {
+    const el = document.getElementById('dashRecKey');
+    if (el) el.textContent = r.recovery_key;
+    toast(LANG === 'fa' ? 'کلید بازیابی جدید ساخته شد' : 'New recovery key generated');
+  }
+}
+function copyRecoveryKey(){
+  const v = (document.getElementById('dashRecKey') || {}).textContent || '';
+  if (!v || v === '...' || v === '—') return;
+  navigator.clipboard?.writeText(v).then(() => toast(LANG === 'fa' ? 'کلید بازیابی کپی شد' : 'Recovery key copied'));
+}
 async function changePassword(){
-  const password = document.getElementById('newPassInput').value.trim();
-  if (password.length < 6) return toast('Min 6 characters');
+  const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
+  const norm = s => String(s||'').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/[۰-۹]/g,d=>String(fa.indexOf(d))).replace(/[٠-٩]/g,d=>String(ar.indexOf(d))).trim();
+  const password = norm(document.getElementById('newPassInput').value);
+  const confirmPw = norm((document.getElementById('newPassConfirm') || {}).value || '');
+  if (password.length < 6) return toast(LANG === 'fa' ? 'حداقل ۶ کاراکتر وارد کنید' : 'Min 6 characters');
+  if (confirmPw !== password) return toast(LANG === 'fa' ? 'رمز جدید و تکرار آن یکسان نیستند' : 'Passwords do not match');
   const r = await api('/api/password', { method: 'POST', body: JSON.stringify({ password }) });
-  if (r.ok) { closeModal('passModal'); document.getElementById('newPassInput').value = ''; toast('Password updated'); }
-  else toast(r.error || 'Error');
+  if (r.ok) {
+    closeModal('passModal');
+    document.getElementById('newPassInput').value = '';
+    if (document.getElementById('newPassConfirm')) document.getElementById('newPassConfirm').value = '';
+    toast(LANG === 'fa' ? 'رمز عبور با موفقیت تغییر کرد' : 'Password updated');
+  } else toast(r.error || 'Error');
 }
 function syncUpdateIndicators(r){
   const cur = r.current || '${PANEL_VERSION}';

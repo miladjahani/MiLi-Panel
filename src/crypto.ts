@@ -97,6 +97,34 @@ export async function hashPassword(password: string, salt?: string): Promise<str
   return `pbkdf2$${s}$${toHex(bits)}`;
 }
 
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+export function normalizePasswordInput(raw: string): string {
+  return String(raw || '')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .trim();
+}
+
+export function toPersianDigits(raw: string): string {
+  return String(raw || '').replace(/[0-9]/g, (d) => PERSIAN_DIGITS[Number(d)]);
+}
+
+export function toArabicDigits(raw: string): string {
+  return String(raw || '').replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)]);
+}
+
+export function generateRecoveryKey(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let raw = '';
+  for (let i = 0; i < 16; i++) raw += alphabet[bytes[i] % alphabet.length];
+  return `MILI-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`;
+}
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   if (!stored) return false;
   if (stored.startsWith('pbkdf2$')) {
@@ -106,6 +134,30 @@ export async function verifyPassword(password: string, stored: string): Promise<
     return timingSafeEqual(candidate, stored);
   }
   return timingSafeEqual(password, stored);
+}
+
+export async function verifyPasswordFlexible(
+  rawInput: string,
+  stored: string
+): Promise<{ ok: boolean; needsMigration: boolean; canonical: string }> {
+  const canonical = normalizePasswordInput(rawInput);
+  if (!stored || !canonical) return { ok: false, needsMigration: false, canonical };
+  if (await verifyPassword(canonical, stored)) {
+    return { ok: true, needsMigration: false, canonical };
+  }
+  const rawTrimmed = String(rawInput || '').trim();
+  if (rawTrimmed && rawTrimmed !== canonical && (await verifyPassword(rawTrimmed, stored))) {
+    return { ok: true, needsMigration: true, canonical };
+  }
+  const faVariant = toPersianDigits(canonical);
+  if (faVariant !== canonical && (await verifyPassword(faVariant, stored))) {
+    return { ok: true, needsMigration: true, canonical };
+  }
+  const arVariant = toArabicDigits(canonical);
+  if (arVariant !== canonical && (await verifyPassword(arVariant, stored))) {
+    return { ok: true, needsMigration: true, canonical };
+  }
+  return { ok: false, needsMigration: false, canonical };
 }
 
 export function timingSafeEqual(a: string, b: string): boolean {

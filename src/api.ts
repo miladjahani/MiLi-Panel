@@ -22,14 +22,33 @@ import {
   upsertUser
 } from './db';
 import {
+  generateRecoveryKey,
   generateUUID,
   getCookie,
   hashPassword,
+  normalizePasswordInput,
   randomHex,
   signSessionToken,
-  verifyPassword,
+  timingSafeEqual,
+  verifyPasswordFlexible,
   verifySessionToken
 } from './crypto';
+
+const RECOVERY_ATTEMPTS = new Map<string, { count: number; resetAt: number }>();
+const RECOVERY_MAX_ATTEMPTS = 5;
+const RECOVERY_WINDOW_MS = 15 * 60 * 1000;
+
+function normalizeRecoveryProof(raw: string): string {
+  return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+async function ensureRecoveryKey(env: Env): Promise<string> {
+  const existing = await getSetting(env, '__recovery_key');
+  if (existing && existing.trim().length >= 12) return existing.trim();
+  const fresh = generateRecoveryKey();
+  await setSetting(env, '__recovery_key', fresh);
+  return fresh;
+}
 import { DEFAULT_PROXY_POOL } from './proxy-data';
 import { ANTI_SANCTION_DNS_PRESETS, CLIENT_APP_RELEASES, fetchLiveFromRepos,
   fetchSignedEdgeApiIps,
@@ -245,34 +264,125 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
       return jsonResponse({ error: 'رمز عبور قبلاً تنظیم شده است' }, 409);
     }
     const body = (await request.json().catch(() => ({}))) as { password?: string };
-    const pass = (body.password || '').trim();
+    const pass = normalizePasswordInput(body.password || '');
     if (pass.length < 6) {
       return jsonResponse({ error: 'رمز عبور باید حداقل ۶ کاراکتر باشد' }, 400);
     }
     const hashed = await hashPassword(pass);
     await setSetting(env, '__admin_password', hashed);
+    const recoveryKey = await ensureRecoveryKey(env);
     await atomicSeedProxyPool(env);
     const secret = await getSessionSecret(env);
     const token = await signSessionToken({ role: 'admin' }, secret);
     return jsonResponse(
-      { ok: true, message: 'پنل MiLi با موفقیت راه‌اندازی شد' },
+      { ok: true, message: 'پنل MiLi با موفقیت راه‌اندازی شد', recovery_key: recoveryKey },
       200,
       { 'Set-Cookie': buildSessionCookie(token) }
     );
   }
 
-  // Login
+  // Login (supports Persian/Arabic digit normalization, auto-migration & Cloudflare ADMIN_PASSWORD override)
   if (path === '/api/login' && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { password?: string };
-    const pass = (body.password || '').trim();
-    const stored = (await getSetting(env, '__admin_password')) || env.ADMIN_PASSWORD || '';
-    const valid = await verifyPassword(pass, stored);
-    if (!valid) {
+    const rawPass = String(body.password || '');
+    const storedD1 = (await getSetting(env, '__admin_password')) || '';
+    const envPass = (env.ADMIN_PASSWORD || '').trim();
+
+    let authenticated = false;
+    if (storedD1) {
+      const checkD1 = await verifyPasswordFlexible(rawPass, storedD1);
+      if (checkD1.ok) {
+        authenticated = true;
+        if (checkD1.needsMigration) {
+          await setSetting(env, '__admin_password', await hashPassword(checkD1.canonical)).catch(() => {});
+        }
+      }
+    }
+    if (!authenticated && envPass) {
+      const checkEnv = await verifyPasswordFlexible(rawPass, envPass);
+      if (checkEnv.ok) {
+        authenticated = true;
+      }
+    }
+    if (!authenticated) {
       return jsonResponse({ error: 'رمز عبور نادرست است' }, 401);
     }
+    await ensureRecoveryKey(env).catch(() => {});
     const secret = await getSessionSecret(env);
     const token = await signSessionToken({ role: 'admin' }, secret);
     return jsonResponse({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie(token) });
+  }
+
+  // Password recovery (verified via Recovery Key, Cloudflare API Token, SESSION_SECRET, or env.ADMIN_PASSWORD)
+  if (path === '/api/recover-password' && method === 'POST') {
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    const now = Date.now();
+    const rec = RECOVERY_ATTEMPTS.get(ip);
+    if (rec && rec.resetAt > now && rec.count >= RECOVERY_MAX_ATTEMPTS) {
+      const mins = Math.max(1, Math.ceil((rec.resetAt - now) / 60000));
+      return jsonResponse(
+        { error: `تلاش‌های ناموفق زیاد بود. لطفاً ${mins} دقیقه دیگر دوباره امتحان کنید.` },
+        429
+      );
+    }
+
+    const body = (await request.json().catch(() => ({}))) as {
+      recovery_key?: string;
+      proof?: string;
+      new_password?: string;
+      password?: string;
+    };
+    const proof = String(body.recovery_key || body.proof || '').trim();
+    const newPass = normalizePasswordInput(body.new_password || body.password || '');
+    if (!proof) {
+      return jsonResponse({ error: 'کلید بازیابی یا توکن کلودفلر را وارد کنید' }, 400);
+    }
+    if (newPass.length < 6) {
+      return jsonResponse({ error: 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد' }, 400);
+    }
+
+    const savedKey = ((await getSetting(env, '__recovery_key')) || '').trim();
+    const settings = await getAllSettings(env);
+    const cfTokenEnv = (env.CF_API_TOKEN || '').trim();
+    const cfTokenDb = (settings.cf_api_token || '').trim();
+    const sessionEnv = (env.SESSION_SECRET || '').trim();
+    const adminEnv = (env.ADMIN_PASSWORD || '').trim();
+
+    let verified = false;
+    if (savedKey && savedKey.length >= 12) {
+      const pNorm = normalizeRecoveryProof(proof);
+      const sNorm = normalizeRecoveryProof(savedKey);
+      if (pNorm.length >= 12 && timingSafeEqual(pNorm, sNorm)) verified = true;
+    }
+    if (!verified && cfTokenEnv.length >= 16 && timingSafeEqual(proof, cfTokenEnv)) verified = true;
+    if (!verified && cfTokenDb.length >= 16 && !cfTokenDb.startsWith('••') && timingSafeEqual(proof, cfTokenDb)) verified = true;
+    if (!verified && sessionEnv.length >= 16 && timingSafeEqual(proof, sessionEnv)) verified = true;
+    if (!verified && adminEnv.length >= 6) {
+      const checkEnv = await verifyPasswordFlexible(proof, adminEnv);
+      if (checkEnv.ok) verified = true;
+    }
+
+    if (!verified) {
+      const nextCount = rec && rec.resetAt > now ? rec.count + 1 : 1;
+      RECOVERY_ATTEMPTS.set(ip, { count: nextCount, resetAt: now + RECOVERY_WINDOW_MS });
+      return jsonResponse({ error: 'کلید بازیابی یا توکن کلودفلر نامعتبر است' }, 401);
+    }
+
+    RECOVERY_ATTEMPTS.delete(ip);
+    await setSetting(env, '__admin_password', await hashPassword(newPass));
+    const nextRecoveryKey = generateRecoveryKey();
+    await setSetting(env, '__recovery_key', nextRecoveryKey);
+    const secret = await getSessionSecret(env);
+    const token = await signSessionToken({ role: 'admin' }, secret);
+    return jsonResponse(
+      {
+        ok: true,
+        message: 'رمز عبور با موفقیت بازیابی و تنظیم شد',
+        recovery_key: nextRecoveryKey
+      },
+      200,
+      { 'Set-Cookie': buildSessionCookie(token) }
+    );
   }
 
   // Logout
@@ -506,16 +616,36 @@ export async function handleApiRequest(request: Request, env: Env, url: URL): Pr
   // Change password
   if ((path === '/api/change-password' || path === '/api/password') && method === 'POST') {
     const body = (await request.json().catch(() => ({}))) as { current?: string; next?: string; password?: string };
-    const nextPass = (body.next || body.password || '').trim();
+    const nextPass = normalizePasswordInput(body.next || body.password || '');
     if (nextPass.length < 6) {
       return jsonResponse({ error: 'رمز جدید باید حداقل ۶ کاراکتر باشد' }, 400);
     }
     const stored = (await getSetting(env, '__admin_password')) || env.ADMIN_PASSWORD || '';
-    if (body.current && !(await verifyPassword(body.current, stored))) {
-      return jsonResponse({ error: 'رمز فعلی نادرست است' }, 401);
+    if (body.current) {
+      const checkCur = await verifyPasswordFlexible(body.current, stored);
+      if (!checkCur.ok) {
+        return jsonResponse({ error: 'رمز فعلی نادرست است' }, 401);
+      }
     }
     await setSetting(env, '__admin_password', await hashPassword(nextPass));
-    return jsonResponse({ ok: true });
+    const recoveryKey = await ensureRecoveryKey(env);
+    return jsonResponse({ ok: true, recovery_key: recoveryKey });
+  }
+
+  // Recovery key view / regenerate (authenticated)
+  if (path === '/api/recovery-key' && (method === 'GET' || method === 'POST')) {
+    if (method === 'POST') {
+      const fresh = generateRecoveryKey();
+      await setSetting(env, '__recovery_key', fresh);
+      return jsonResponse({ ok: true, recovery_key: fresh });
+    }
+    const recoveryKey = await ensureRecoveryKey(env);
+    const settings = await getAllSettings(env);
+    const hasCfToken = Boolean(
+      (env.CF_API_TOKEN && env.CF_API_TOKEN.trim().length >= 16) ||
+      (settings.cf_api_token && settings.cf_api_token.trim().length >= 16 && !settings.cf_api_token.startsWith('••'))
+    );
+    return jsonResponse({ ok: true, recovery_key: recoveryKey, has_cf_token: hasCfToken });
   }
 
   // Quick 1-click Auto-User creation (ALL Unlimited Quota & Time, distinct technical profiles)
