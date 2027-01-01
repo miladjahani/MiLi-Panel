@@ -479,9 +479,9 @@ export async function recordPanelRequest(
   if (!env.DB) return;
   const shouldFlush =
     force ||
-    metricsBuffer.pendingReq >= 15 ||
-    metricsBuffer.pendingBytes >= 131072 ||
-    now - metricsBuffer.lastFlush >= 12000;
+    metricsBuffer.pendingReq >= 200 ||
+    metricsBuffer.pendingBytes >= 16777216 ||
+    now - metricsBuffer.lastFlush >= 90000;
   if (!shouldFlush) return;
 
   const reqToWrite = metricsBuffer.pendingReq;
@@ -682,7 +682,7 @@ export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, 
   entry.bytes += deltaBytes;
   trafficBuffer.set(uuid, entry);
 
-  if (!force && entry.bytes < 131072 && now - entry.lastFlush < 10000) {
+  if (!force && entry.bytes < 8388608 && now - entry.lastFlush < 60000) {
     return;
   }
   const toFlush = entry.bytes;
@@ -702,7 +702,7 @@ export async function recordTraffic(env: Env, uuid: string, deltaBytes: number, 
     u.used_bytes += toFlush;
     u.last_seen = now;
   }
-  await recordPanelRequest(env, 0, toFlush, force);
+  await recordPanelRequest(env, 0, toFlush, false);
 }
 
 export async function getProxyPool(env: Env, country?: string): Promise<ProxyPoolEntry[]> {

@@ -12,8 +12,8 @@ import { fetchLiveProxyChainByCountry } from './ip-sources';
 import { parseExtraCfg } from './subscription';
 
 const WS_READY_STATE_OPEN = 1;
-const TRAFFIC_FLUSH_BYTES = 262144; // 256 KB batch threshold for high-throughput upload/download
-const TRAFFIC_FLUSH_MS = 5000;
+const TRAFFIC_FLUSH_BYTES = 4 * 1024 * 1024; // 4 MB batch threshold to stay well under D1 100K daily row writes
+const TRAFFIC_FLUSH_MS = 30000;
 const FIRST_BYTE_TIMEOUT_MS = 3500; // cfnew 3.5s first-byte watchdog for instant Iran-ISP failover
 const WS_COALESCE_SIZE = 32 * 1024;
 const WS_COALESCE_TAIL = 512;
@@ -319,7 +319,7 @@ function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
     const toWrite = pending;
     pending = 0;
     lastFlush = now;
-    ctx?.waitUntil?.(recordTraffic(env, uuid, toWrite, force));
+    ctx?.waitUntil?.(recordTraffic(env, uuid, toWrite, false));
   };
 
   return {
@@ -336,7 +336,7 @@ function createTrafficBatcher(env: Env, ctx: ExecutionContext) {
       totalBytes += bytes;
       totalChunks++;
       if (pending >= TRAFFIC_FLUSH_BYTES || Date.now() - lastFlush >= TRAFFIC_FLUSH_MS) {
-        flush(true);
+        flush(false);
       }
       if (freeCpu && (totalBytes >= FREE_CPU_MAX_BYTES || totalChunks >= FREE_CPU_MAX_CHUNKS)) {
         flush(true);

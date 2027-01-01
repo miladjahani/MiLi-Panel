@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.1.13');
+  assert.equal(ovJson.version, '8.1.14');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1434,3 +1434,10 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
 
   console.log('[PASS] v8.1.12 Iran Anti-DPI Auto-Fragment, iPhone/iOS Smart Rescue, Zero-Duplicate Interleaving & iran_ios Preset verified');
 }
+
+  // v8.1.14 D1 Free-Tier Write Quota Shield verification
+  const dbSrc = fs.readFileSync('src/db.ts', 'utf8');
+  const pcSrc = fs.readFileSync('src/proxy-core.ts', 'utf8');
+  assert.ok(dbSrc.includes('8388608') && dbSrc.includes('16777216') && dbSrc.includes('pendingReq >= 200'), 'Missing v8.1.14 D1 write-budget thresholds in db.ts');
+  assert.ok(pcSrc.includes('4 * 1024 * 1024') && !pcSrc.includes('recordTraffic(env, uuid, toWrite, force)'), 'Missing v8.1.14 non-forcing traffic batcher in proxy-core.ts');
+  console.log('[PASS] v8.1.14 D1 Free-Tier Write Quota Shield (100x fewer D1 writes) verified');

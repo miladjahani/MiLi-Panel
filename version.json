@@ -1,7 +1,7 @@
 {
-  "version": "8.1.13",
+  "version": "8.1.14",
   "released_at": "2027-01-01",
   "released": "2027-01-01",
-  "notes": "آپدیت v8.1.13: یکپارچه‌سازی کامل MiLi-Swarm با الگوی XHTTP stream-one (فریم درون‌بدنه روی مسیر مشترک /xhttp، تولید نودهای mili:// با IP تمیز کلودفلر، فرگمنت 10-20 و mode=auto)، تشخیص خودکار هر نام متغیر D1 برای جلوگیری از افتادن روی حافظه موقت، و نمایش هشدار اتصال D1 در صفحه راه‌اندازی",
-  "changelog": "v8.1.13 MiLi-Swarm XHTTP stream-one parity + D1 auto-binding resilience: share /xhttp POST endpoint with in-body [0x4D,0x53] framing, generate mili:// links from buildNodePlan() clean Cloudflare edge slots with mode=auto, xpad and 10-20 fragment, auto-detect any D1 database binding name in env, and display memory-mode warning banner on auth page."
+  "notes": "آپدیت فوری v8.1.14 — رفع کامل خطای سقف روزانه ۱۰۰ هزار رایت D1 کلودفلر: افزایش آستانه ثبت ترافیک و متریک از ۱۲۸ کیلوبایت به ۸ و ۱۶ مگابایت (هر ۶۰ تا ۹۰ ثانیه) و حذف رایت اجباری روی بسته‌شدن اتصال‌های کوچک (کاهش بیش از ۱۰۰ برابری رایت‌های D1 در پلن رایگان)",
+  "changelog": "v8.1.14 D1 Free-Tier Write Quota Shield (100x fewer D1 writes): raise recordTraffic flush threshold from 128KB/10s to 8MB/60s, raise recordPanelRequest flush threshold from 15 req/128KB/12s to 200 req/16MB/90s, raise proxy-core TRAFFIC_FLUSH_BYTES to 4MB/30s and stop force-flushing tiny closed connections."
 }
