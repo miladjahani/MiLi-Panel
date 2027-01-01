@@ -815,8 +815,8 @@ export function buildUserLinks(
       if (!isNaN(single) && single > 0) return [single, single];
       return [defA, defB];
     };
-    const [fmin, fmax] = parseRange(fragLen, 10, 20);
-    const [fdelay] = parseRange(fragInt, 10, 20);
+    const [fmin, fmax] = parseRange(fragLen, 20, 60);
+    const [fdelay] = parseRange(fragInt, 5, 10);
     const customRelays = (user.custom_proxy_ip || '')
       .split(/[\n,]+/)
       .map((x) => x.split('#')[0].trim())
@@ -838,7 +838,8 @@ export function buildUserLinks(
       seenEdgePort.add(dedupKey);
 
       const miliParams = new URLSearchParams();
-      miliParams.set('mode', slot.isTls ? 'auto' : 'fast');
+      const swarmMode = (extra as any).swarm_mode ? String((extra as any).swarm_mode).trim().toLowerCase() : 'fast';
+      miliParams.set('mode', slot.isTls ? (swarmMode || 'fast') : 'fast');
       miliParams.set('path', swarmXhPath);
       if (!slot.isTls) {
         miliParams.set('security', 'none');
@@ -854,6 +855,9 @@ export function buildUserLinks(
         miliParams.set('morph', '1');
         if (activeDialMode) {
           miliParams.set('dialMode', activeDialMode);
+        }
+        if ((extra.alpn || '').trim().toLowerCase() === 'none') {
+          miliParams.set('alpn', 'none');
         }
         if (sniHost && sniHost !== host) {
           miliParams.set('sni', sniHost);

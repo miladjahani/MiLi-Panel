@@ -1,4 +1,4 @@
-export const PANEL_VERSION = '8.1.15';
+export const PANEL_VERSION = '8.1.16';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;

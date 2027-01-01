@@ -321,7 +321,10 @@ const v7User = (await v7Create.json()).user;
 const v7Raw = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=raw`), env, ctx)).text();
 assert.ok(v7Raw.includes('nt%3Dxhttp') && v7Raw.includes('packetEncoding=xudp') && v7Raw.includes('type=ws'), 'XHTTP-over-WS link missing');
 assert.ok(v7Raw.includes('ss://') && v7Raw.includes('v2ray-plugin'), 'Shadowsocks WS+TLS link missing');
-assert.ok(!v7Raw.includes('alpn='), 'ALPN=none should omit alpn parameter');
+const v7NonMili = v7Raw.split('\n').filter((l) => !l.startsWith('mili://')).join('\n');
+assert.ok(!v7NonMili.includes('alpn='), 'ALPN=none should omit alpn parameter on non-mili links');
+const v7TlsMili = v7Raw.split('\n').filter((l) => l.startsWith('mili://') && !l.includes('security=none'));
+assert.ok(v7TlsMili.length >= 1 && v7TlsMili.every((l) => l.includes('alpn=none')), 'ALPN=none should emit alpn=none on TLS mili:// links');
 
 const v7Xray = await (await worker.fetch(new Request(`https://panel.example.com/sub/${v7User.uuid}?format=xray`), env, ctx)).json();
 const v7XrayStr = JSON.stringify(v7Xray);
@@ -403,7 +406,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.1.15');
+  assert.equal(ovJson.version, '8.1.16');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -804,7 +807,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
     if (sl.includes('security=none')) {
       assert.ok(sl.includes('mode=fast'), 'v8.1.13 non-TLS mili:// must use zero-SNI fast WS');
     } else {
-      assert.ok(sl.includes('mode=auto'), 'v8.1.13 TLS mili:// must use mode=auto (XHTTP H2 primary -> WS fallback)');
+      assert.ok(sl.includes('mode=fast'), 'v8.1.16 TLS mili:// must use mode=fast (WS 0-RTT primary for Cloudflare Free Plan)');
       assert.ok(sl.includes('frag=1'), 'v8.1.13 TLS mili:// must enable frag=1');
       assert.ok(sl.includes('xpad='), 'v8.1.13 TLS mili:// must include xpad=');
     }

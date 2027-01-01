@@ -1,7 +1,7 @@
 {
-  "version": "8.1.15",
+  "version": "8.1.16",
   "released_at": "2027-01-01",
   "released": "2027-01-01",
-  "notes": "آپدیت v8.1.15 — رفع بن‌بست (Deadlock) ارسال ackTag در MiLi-Swarm XHTTP stream-one زمانی که initData خالی است (به همراه حفظ کامل سپر سهمیه رایت رایگان D1 نسخه v8.1.14)",
-  "changelog": "v8.1.15 MiLi-Swarm XHTTP stream-one ackTag deadlock fix: send ackTag immediately when initData is empty (canInspectFirstByte = allowRetry && spec.initData.length > 0), preserving v8.1.14 D1 Free-Tier Write Quota Shield."
+  "notes": "آپدیت v8.1.16 — بازگشت پیش‌فرض MiLi-Swarm به mode=fast (WS 0-RTT پرسرعت مشابه v1.2) با Fragment 20-60 بایتی، پشتیبانی alpn=none و حفظ کامل سپر D1",
+  "changelog": "v8.1.16 MiLi-Swarm Fast-Path restore: default TLS Swarm links to mode=fast (WS 0-RTT) with fmin=20/fmax=60 and optional alpn=none pass-through."
 }
