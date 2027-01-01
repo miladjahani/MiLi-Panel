@@ -1,7 +1,7 @@
 {
-  "version": "8.1.14",
+  "version": "8.1.15",
   "released_at": "2027-01-01",
   "released": "2027-01-01",
-  "notes": "آپدیت فوری v8.1.14 — رفع کامل خطای سقف روزانه ۱۰۰ هزار رایت D1 کلودفلر: افزایش آستانه ثبت ترافیک و متریک از ۱۲۸ کیلوبایت به ۸ و ۱۶ مگابایت (هر ۶۰ تا ۹۰ ثانیه) و حذف رایت اجباری روی بسته‌شدن اتصال‌های کوچک (کاهش بیش از ۱۰۰ برابری رایت‌های D1 در پلن رایگان)",
-  "changelog": "v8.1.14 D1 Free-Tier Write Quota Shield (100x fewer D1 writes): raise recordTraffic flush threshold from 128KB/10s to 8MB/60s, raise recordPanelRequest flush threshold from 15 req/128KB/12s to 200 req/16MB/90s, raise proxy-core TRAFFIC_FLUSH_BYTES to 4MB/30s and stop force-flushing tiny closed connections."
+  "notes": "آپدیت v8.1.15 — رفع بن‌بست (Deadlock) ارسال ackTag در MiLi-Swarm XHTTP stream-one زمانی که initData خالی است (به همراه حفظ کامل سپر سهمیه رایت رایگان D1 نسخه v8.1.14)",
+  "changelog": "v8.1.15 MiLi-Swarm XHTTP stream-one ackTag deadlock fix: send ackTag immediately when initData is empty (canInspectFirstByte = allowRetry && spec.initData.length > 0), preserving v8.1.14 D1 Free-Tier Write Quota Shield."
 }

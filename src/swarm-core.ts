@@ -672,7 +672,10 @@ export async function pumpSwarmXhttpStream(
     let ackSent = false;
     let chunkCount = 0;
     const reader = sock.readable.getReader();
-    const watchdog = allowRetry
+    // Only defer ackTag/watchdog when early initData was already sent; otherwise client is
+    // waiting for HTTP 200 + ackTag before sending its first bytes (prevents H2 stream-one deadlock).
+    const canInspectFirstByte = allowRetry && spec.initData.length > 0;
+    const watchdog = canInspectFirstByte
       ? setTimeout(() => {
           if (!receivedAny && !closed && remoteSocket === sock) {
             try { sock.close?.().catch(() => {}); } catch {}
@@ -686,7 +689,7 @@ export async function pumpSwarmXhttpStream(
         ackSent = true;
       }
     };
-    if (!allowRetry) ensureAck();
+    if (!canInspectFirstByte) ensureAck();
 
     try {
       while (!closed) {
@@ -694,7 +697,7 @@ export async function pumpSwarmXhttpStream(
         if (done) break;
         if (value && value.byteLength > 0) {
           touchIdle();
-          if (!receivedAny && allowRetry && isSwarmTlsFatalAlert(value)) {
+          if (!receivedAny && canInspectFirstByte && isSwarmTlsFatalAlert(value)) {
             break;
           }
           if (!receivedAny) {
