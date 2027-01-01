@@ -109,7 +109,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.pathname==='/icon-192.png'||u.pathname==='/icon-512.png'||u.pathname==='/manifest.webmanifest'){e.respondWith(caches.open(CACHE).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(nr=>{c.put(e.request,nr.clone());return nr;}))));}});`;
 }
 
-export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string, uiMode?: string): string {
+export function renderAuthPage(mode: 'setup' | 'login', theme: string, panelPath: string, uiMode?: string, storageMode?: 'd1' | 'kv' | 'memory'): string {
   const isSetup = mode === 'setup';
   const ui = uiMode || 'expressive';
   const eyeSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -154,6 +154,7 @@ ${AI_TRAP_HTML_HEAD}
     </div>
 
     <div id="loginPane" style="display:flex;flex-direction:column;gap:12px">
+      ${storageMode === 'memory' ? `<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.7"><strong>هشدار دیتابیس:</strong> هیچ دیتابیس D1 به این ورکر متصل نیست (حالت حافظه موقت). رمز عبور و کاربران ذخیره دائمی نمی‌شوند. در تنظیمات Cloudflare بخش <code>Bindings</code> یک D1 Database با نام <code>DB</code> متصل و مجدد دیپلوی کنید.</div>` : ''}
       <p id="authDesc" style="margin:0;color:var(--muted);font-size:13px">
         ${isSetup ? 'یک رمز عبور امن (حداقل ۶ کاراکتر) برای مدیریت پنل تنظیم کنید.' : 'برای ورود به کنسول مدیریت، رمز عبور پنل را وارد کنید.'}
       </p>

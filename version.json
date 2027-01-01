@@ -1,7 +1,7 @@
 {
-  "version": "8.1.12",
+  "version": "8.1.13",
   "released_at": "2027-01-01",
   "released": "2027-01-01",
-  "notes": "آپدیت فوری ضد فیلترینگ دی ۱۴۰۵ و رفع کامل مشکل آیفون و v2rayNG: رفع باگ حیاتی تشخیص اشتباه v2rayNG به‌جای v2rayN (که باعث حذف کامل فرگمنت و Stealth در اندروید می‌شد)، فعال‌سازی خودکار TLS Fragment روی دامنه‌های workers.dev و pages.dev، تشخیص هوشمند کلاینت‌های آیفون/iOS (حذف mili:// و dialMode + افزودن خودکار نودهای بدون SNI روی پورت‌های ۸۰/۲۰۸۶/۲۰۹۵/۸۰۸۰)، رفع باگ تکرار ۱۲تایی آی‌پی پروکسی در ساب تک‌کشور و افزودن پریست سریع ایران/آیفون",
-  "changelog": "v8.1.12 Iran Anti-DPI & iPhone/v2rayNG Rescue: fix critical v2rayNG substring bug in isDesktopOrThroneUa (which stripped fragment & dialMode from all Android v2rayNG clients), auto-enable TLS fragment on *.workers.dev/*.pages.dev, smart iOS UA detection (strip mili:// & dialMode, prepend zero-SNI non-TLS port 80/2086/2095/8080 fallback nodes on CF Mother IPs), fix 12x consecutive duplicate non-CF ProxyIP bug with proportional CF-Mother interleaving, and add iran_ios quick preset."
+  "notes": "آپدیت v8.1.13: یکپارچه‌سازی کامل MiLi-Swarm با الگوی XHTTP stream-one (فریم درون‌بدنه روی مسیر مشترک /xhttp، تولید نودهای mili:// با IP تمیز کلودفلر، فرگمنت 10-20 و mode=auto)، تشخیص خودکار هر نام متغیر D1 برای جلوگیری از افتادن روی حافظه موقت، و نمایش هشدار اتصال D1 در صفحه راه‌اندازی",
+  "changelog": "v8.1.13 MiLi-Swarm XHTTP stream-one parity + D1 auto-binding resilience: share /xhttp POST endpoint with in-body [0x4D,0x53] framing, generate mili:// links from buildNodePlan() clean Cloudflare edge slots with mode=auto, xpad and 10-20 fragment, auto-detect any D1 database binding name in env, and display memory-mode warning banner on auth page."
 }

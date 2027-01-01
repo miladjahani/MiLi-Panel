@@ -510,3 +510,271 @@ export async function tryHandleSwarmChannel(request: Request, env: Env, ctx?: Ex
   if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
   return new Response(null, { status: 101, webSocket: clientSide } as any);
 }
+
+export const SWARM_XHTTP_MAGIC_0 = 0x4d; // 'M'
+export const SWARM_XHTTP_MAGIC_1 = 0x53; // 'S'
+const SWARM_XHTTP_YIELD_EVERY = 8;
+const SWARM_FIRST_BYTE_TIMEOUT_MS = 2800;
+
+function isSwarmTlsFatalAlert(chunk: Uint8Array): boolean {
+  return Boolean(chunk && chunk.byteLength >= 7 && chunk[0] === 0x15 && chunk[1] === 0x03 && chunk[5] === 0x02);
+}
+
+export function parseSwarmXhttpFrame(buf: Uint8Array): { incomplete?: boolean; invalid?: boolean; packet?: Uint8Array; remainder?: Uint8Array } {
+  if (!buf || buf.byteLength < 4) return { incomplete: true };
+  if (buf[0] !== SWARM_XHTTP_MAGIC_0 || buf[1] !== SWARM_XHTTP_MAGIC_1) return { invalid: true };
+  const pktLen = (buf[2] << 8) | buf[3];
+  if (pktLen < 39 || pktLen > 16384) return { invalid: true };
+  if (buf.byteLength < 4 + pktLen) return { incomplete: true };
+  return {
+    packet: buf.subarray(4, 4 + pktLen),
+    remainder: buf.subarray(4 + pktLen)
+  };
+}
+
+/**
+ * Full-duplex MiLi-Swarm XHTTP (stream-one) handler sharing MiLi-Panel's /xhttp POST endpoint.
+ * Reads in-body [0x4D, 0x53, lenHi, lenLo, earlyPacket...] frame, authenticates against D1 users,
+ * enforces quota/expiry, dials Direct or ProxyIP with TLS Fatal Alert retry, and streams with V8 yields.
+ */
+export async function pumpSwarmXhttpStream(
+  bodyReader: ReadableStreamDefaultReader<Uint8Array>,
+  initialHeadBuf: Uint8Array,
+  controller: ReadableStreamDefaultController<Uint8Array>,
+  env: Env,
+  ctx: ExecutionContext | undefined,
+  touchIdle: () => void
+): Promise<void> {
+  let headBuf = initialHeadBuf;
+  let packet: Uint8Array | null = null;
+  let remainder: Uint8Array = new Uint8Array(0);
+
+  while (headBuf.byteLength < 16400) {
+    const parsed = parseSwarmXhttpFrame(headBuf);
+    if (parsed.invalid) return;
+    if (parsed.packet) {
+      packet = parsed.packet;
+      remainder = parsed.remainder || new Uint8Array(0);
+      break;
+    }
+    const { value, done } = await bodyReader.read();
+    if (value && value.byteLength > 0) {
+      const merged = new Uint8Array(headBuf.byteLength + value.byteLength);
+      merged.set(headBuf, 0);
+      merged.set(value, headBuf.byteLength);
+      headBuf = merged;
+    }
+    if (done) break;
+  }
+  if (!packet) return;
+
+  let users: UserRecord[] = [];
+  try {
+    users = await listUsers(env);
+  } catch {
+    return;
+  }
+  if (!users.length) return;
+
+  const auth = await verifyEarlyForUsers(packet, users);
+  if (!auth) return;
+
+  const nonceHex = Array.from(auth.nonce, (b) => b.toString(16).padStart(2, '0')).join('');
+  if (!recordTokenOnce(nonceHex)) return;
+
+  const { spec, c2sMask, s2cMask, ackTag, user } = auth;
+  const maskIn = createHeadMasker(c2sMask);
+  const maskOut = createHeadMasker(s2cMask);
+
+  let extraCfg: Record<string, any> = {};
+  try {
+    if (user.extra_cfg) extraCfg = JSON.parse(user.extra_cfg) || {};
+  } catch {}
+  const stickyIp = extraCfg.sticky_ip === true;
+  const sanctionMode = String(extraCfg.sanction_mode || '').toLowerCase();
+
+  const explicitRelays: Array<{ host: string; port: number }> = [];
+  const defaultFallbacks: Array<{ host: string; port: number }> = [];
+  const pushInto = (target: Array<{ host: string; port: number }>, raw?: string) => {
+    if (!raw) return;
+    for (const p of raw.split(',')) {
+      const cleaned = p.split('#')[0].trim();
+      if (!cleaned || /^mesh:/i.test(cleaned)) continue;
+      const ep = parseEndpoint(cleaned);
+      if (ep && !target.some((x) => x.host === ep.host && x.port === ep.port)) {
+        target.push(ep);
+      }
+    }
+  };
+  pushInto(explicitRelays, spec.hint);
+  pushInto(explicitRelays, user.custom_proxy_ip);
+  pushInto(defaultFallbacks, env.DEFAULT_PROXY_IP || env.P || env.p || '');
+  const rawFallback = [...explicitRelays, ...defaultFallbacks];
+  const fallbackList = stickyIp && rawFallback.length > 0 ? [rawFallback[0]] : rawFallback;
+
+  let transferredBytes = spec.initData.length;
+  let remoteSocket: any = null;
+  let remoteWriter: any = null;
+  let uplinkStarted = false;
+  let closed = false;
+
+  const tryDial = async (host: string, port: number, timeoutMs = 4500) => {
+    const s = connect({ hostname: host, port });
+    let timer: any = null;
+    try {
+      await Promise.race([
+        s.opened,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('dial_timeout')), timeoutMs);
+        })
+      ]);
+      return s;
+    } catch (e) {
+      try { s.close?.().catch(() => {}); } catch {}
+      throw e;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  };
+
+  const startUplink = () => {
+    const upTask = (async () => {
+      try {
+        if (remainder.byteLength > 0 && remoteWriter) {
+          transferredBytes += remainder.byteLength;
+          await remoteWriter.write(await maskIn(remainder));
+        }
+        while (!closed) {
+          const { value, done } = await bodyReader.read();
+          if (done) break;
+          if (value && value.byteLength > 0 && remoteWriter) {
+            touchIdle();
+            transferredBytes += value.byteLength;
+            await remoteWriter.write(await maskIn(value));
+          }
+        }
+      } catch {}
+    })();
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(upTask);
+  };
+
+  const pumpSocket = async (sock: any, allowRetry: boolean): Promise<boolean> => {
+    remoteSocket = sock;
+    remoteWriter = sock.writable.getWriter();
+    if (spec.initData.length > 0) {
+      await remoteWriter.write(spec.initData);
+    }
+    if (!uplinkStarted) {
+      uplinkStarted = true;
+      startUplink();
+    }
+    let receivedAny = false;
+    let ackSent = false;
+    let chunkCount = 0;
+    const reader = sock.readable.getReader();
+    const watchdog = allowRetry
+      ? setTimeout(() => {
+          if (!receivedAny && !closed && remoteSocket === sock) {
+            try { sock.close?.().catch(() => {}); } catch {}
+          }
+        }, SWARM_FIRST_BYTE_TIMEOUT_MS)
+      : null;
+
+    const ensureAck = () => {
+      if (!ackSent) {
+        controller.enqueue(ackTag);
+        ackSent = true;
+      }
+    };
+    if (!allowRetry) ensureAck();
+
+    try {
+      while (!closed) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) {
+          touchIdle();
+          if (!receivedAny && allowRetry && isSwarmTlsFatalAlert(value)) {
+            break;
+          }
+          if (!receivedAny) {
+            receivedAny = true;
+            if (watchdog) clearTimeout(watchdog);
+          }
+          ensureAck();
+          transferredBytes += value.byteLength;
+          controller.enqueue(await maskOut(value));
+          if (++chunkCount % SWARM_XHTTP_YIELD_EVERY === 0) {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+      }
+    } catch {} finally {
+      if (watchdog) clearTimeout(watchdog);
+      try { reader.releaseLock(); } catch {}
+    }
+    return receivedAny || ackSent;
+  };
+
+  try {
+    const forceDirect = spec.routeHint === 1 || sanctionMode === 'direct' || sanctionMode === 'direct_only';
+    const forceProxy = spec.routeHint === 2 || sanctionMode === 'always' || sanctionMode === 'always_proxy';
+    const preferRelay = fallbackList.length > 0 &&
+      !forceDirect &&
+      !isSwarmIpLiteral(spec.host) &&
+      (forceProxy || isSwarmCfProxiedHost(spec.host));
+
+    let succeeded = false;
+    if (preferRelay) {
+      for (let i = 0; i < fallbackList.length && !closed; i++) {
+        const fb = fallbackList[i];
+        try {
+          const sock = await tryDial(fb.host, fb.port, 2500);
+          if (await pumpSocket(sock, true)) {
+            succeeded = true;
+            break;
+          }
+        } catch {}
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close?.().catch(() => {}); } catch {}
+      }
+    }
+
+    if (!succeeded && !closed) {
+      try {
+        const sock = await tryDial(spec.host, spec.port, 4500);
+        const allowRetry = !forceDirect && fallbackList.length > 0 && !preferRelay;
+        if (await pumpSocket(sock, allowRetry)) {
+          succeeded = true;
+        }
+      } catch {}
+      if (!succeeded) {
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close?.().catch(() => {}); } catch {}
+      }
+    }
+
+    if (!succeeded && !closed && !preferRelay && !forceDirect) {
+      for (let i = 0; i < fallbackList.length && !closed; i++) {
+        const fb = fallbackList[i];
+        const isLast = i === fallbackList.length - 1;
+        try {
+          const sock = await tryDial(fb.host, fb.port, 2500);
+          if (await pumpSocket(sock, !isLast)) {
+            succeeded = true;
+            break;
+          }
+        } catch {}
+        try { remoteWriter?.releaseLock(); } catch {}
+        try { remoteSocket?.close?.().catch(() => {}); } catch {}
+      }
+    }
+  } finally {
+    closed = true;
+    try { remoteWriter?.releaseLock(); } catch {}
+    try { remoteSocket?.close?.().catch(() => {}); } catch {}
+    if (transferredBytes > 0) {
+      try { await recordTraffic(env, user.uuid, transferredBytes); } catch {}
+    }
+  }
+}

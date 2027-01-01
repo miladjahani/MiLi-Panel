@@ -1,3 +1,4 @@
+import { SWARM_XHTTP_MAGIC_0, SWARM_XHTTP_MAGIC_1, pumpSwarmXhttpStream } from './swarm-core';
 import { getVerifiedYouTubeAdFreeRelays, isAdDomain, isAdultDomain, isYouTubeDomain, resolveFilteredDoh, resolveSafeSearchHost } from './adblock';
 import { connect } from 'cloudflare:sockets';
 import { Env, ExecutionContext } from './types';
@@ -1178,6 +1179,11 @@ export async function handleXhttpRequest(
                 merged.set(headBuf, 0);
                 merged.set(value, headBuf.byteLength);
                 headBuf = merged;
+                if (headBuf.byteLength >= 2 && headBuf[0] === SWARM_XHTTP_MAGIC_0 && headBuf[1] === SWARM_XHTTP_MAGIC_1) {
+                  await pumpSwarmXhttpStream(bodyReader, headBuf, controller, env, ctx, touchIdle);
+                  closeAll();
+                  return;
+                }
                 parsed = parseVlessHeader(headBuf);
                 if (parsed) break;
               }

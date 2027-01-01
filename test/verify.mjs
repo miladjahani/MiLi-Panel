@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.1.12');
+  assert.equal(ovJson.version, '8.1.13');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -797,11 +797,19 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const mPagesNonSwarm = mPagesRaw.split(/\r?\n/).filter((l) => !l.startsWith('mili://')).join('\n');
   const mPagesSwarm = mPagesRaw.split(/\r?\n/).filter((l) => l.startsWith('mili://'));
   assert.ok(!mPagesNonSwarm.includes('@demo-app.pages.dev:'), 'v7.8.7 must never emit filtered *.pages.dev in Address');
+  assert.ok(mPagesSwarm.length >= 1, 'v8.1.13 must emit Swarm XHTTP nodes');
   for (const sl of mPagesSwarm) {
-    assert.ok(sl.includes('@demo-app.pages.dev:443?'), 'v8.1.4 mili:// must keep Worker domain in @host');
-    assert.ok(sl.includes('frag=1'), 'v8.1.4 mili:// must always enable frag=1 for direct Worker TLS');
-    assert.ok(!/[?&]edge=/.test(sl), 'v8.1.4 mili:// must not inject Clean IP in edge=');
-    assert.ok(!/[?&]relay=[^&#]*mesh%3A/i.test(sl), 'v8.1.4 mili:// must not emit mesh: tags in relay=');
+    assert.ok(sl.includes('@demo-app.pages.dev:'), 'v8.1.13 mili:// must keep Worker domain in @host');
+    assert.ok(/[?&]path=%2Fxhttp%2F/i.test(sl), 'v8.1.13 mili:// must include /xhttp/ path');
+    if (sl.includes('security=none')) {
+      assert.ok(sl.includes('mode=fast'), 'v8.1.13 non-TLS mili:// must use zero-SNI fast WS');
+    } else {
+      assert.ok(sl.includes('mode=auto'), 'v8.1.13 TLS mili:// must use mode=auto (XHTTP H2 primary -> WS fallback)');
+      assert.ok(sl.includes('frag=1'), 'v8.1.13 TLS mili:// must enable frag=1');
+      assert.ok(sl.includes('xpad='), 'v8.1.13 TLS mili:// must include xpad=');
+    }
+    assert.ok(/[?&]edge=/.test(sl), 'v8.1.13 mili:// must inject Clean Cloudflare Edge IP in edge= matching XHTTP sub');
+    assert.ok(!/[?&]relay=[^&#]*mesh%3A/i.test(sl), 'v8.1.13 mili:// must not emit mesh: tags in relay=');
   }
   assert.ok(/sni=[dD][eE][mM][oO]-[aA][pP][pP]\.[pP][aA][gG][eE][sS]\.[dD][eE][vV]/.test(mPagesNonSwarm), 'v7.8.7 must emit Mixed-Case anti-filter SNI on pages.dev');
   assert.ok(!mPagesNonSwarm.includes('sni=demo-app.pages.dev&'), 'v7.8.7 SNI on pages.dev must not remain all-lowercase');

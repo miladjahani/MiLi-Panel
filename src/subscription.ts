@@ -799,9 +799,9 @@ export function buildUserLinks(
     links.unshift(...iosFallbackLinks);
   }
 
-  // Emit native MiLi-Swarm Fast-Path 0-RTT share links (mili://):
-  // Skip mili:// for iOS clients (Streisand/V2Box/Shadowrocket/FoXray/Happ) unless protocol === 'swarm'
-  // so iPhone apps never choke or show unsupported mili:// rows at the top.
+  // Emit native MiLi-Swarm XHTTP (stream-one + Clean Edge + Auto WS Fallback) share links (mili://):
+  // Uses the exact same buildNodePlan() clean Cloudflare edge slots, ports, anti-filter SNI, and 10-20 fragment
+  // that power MiLi-Panel's XHTTP subscription.
   const wantSwarm = user.protocol === 'swarm' || (!iosClient && (user.protocol === 'all' || !extra.manual_zero));
   if (wantSwarm) try {
     const parseRange = (raw: string, defA: number, defB: number): [number, number] => {
@@ -815,56 +815,68 @@ export function buildUserLinks(
       if (!isNaN(single) && single > 0) return [single, single];
       return [defA, defB];
     };
-    const [fmin, fmax] = parseRange(fragLen, 20, 60);
+    const [fmin, fmax] = parseRange(fragLen, 10, 20);
     const [fdelay] = parseRange(fragInt, 10, 20);
     const customRelays = (user.custom_proxy_ip || '')
       .split(/[\n,]+/)
       .map((x) => x.split('#')[0].trim())
       .filter((x) => Boolean(x) && !/^mesh:/i.test(x));
+    const uuidPrefix = (user.uuid || '').replace(/-/g, '').slice(0, 8) || 'sync';
+    const swarmXhPath = `${atob('L3hodHRwLw==')}${uuidPrefix}`;
+    const xpadVal = (extra.xpadding_bytes || '100-1000').trim() || '100-1000';
 
-    const swarmCountries = resolveUserCountries(user.proxy_country);
-    const swarmLimit = user.protocol === 'swarm' ? swarmCountries.length : Math.min(3, swarmCountries.length);
+    const maxSwarmNodes = user.protocol === 'swarm' ? Math.min(24, slots.length) : Math.min(6, slots.length);
     const swarmLinks: string[] = [];
-    const seenCc = new Set<string>();
+    const seenEdgePort = new Set<string>();
 
-    for (let i = 0; i < swarmLimit; i++) {
-      const cc = (swarmCountries[i] || 'AUTO').trim().toUpperCase();
-      if (seenCc.has(cc)) continue;
-      seenCc.add(cc);
+    for (let i = 0; i < slots.length && swarmLinks.length < maxSwarmNodes; i++) {
+      const slot = slots[i];
+      const cc = (slot.cc || 'AUTO').trim().toUpperCase();
+      const epHost = (slot.ep?.host || '').trim();
+      const dedupKey = `${epHost}|${slot.port}|${cc}`;
+      if (seenEdgePort.has(dedupKey)) continue;
+      seenEdgePort.add(dedupKey);
 
-      const tlsPorts = (user.ports || settings.default_ports || '443')
-        .split(/[\s,]+/)
-        .map((x) => parseInt(x.trim(), 10))
-        .filter((pt) => [443, 2053, 2083, 2087, 2096, 8443].includes(pt));
-      const swarmPort = tlsPorts.length > 0 ? tlsPorts[0] : 443;
       const miliParams = new URLSearchParams();
-      miliParams.set('mode', 'fast');
-      miliParams.set('frag', '1');
-      if (user.fragment_enabled !== 0 || Boolean(activeDialMode)) {
-        miliParams.set('fmin', String(fmin));
-        miliParams.set('fmax', String(fmax));
-        miliParams.set('fdelay', String(fdelay));
+      miliParams.set('mode', slot.isTls ? 'auto' : 'fast');
+      miliParams.set('path', swarmXhPath);
+      if (!slot.isTls) {
+        miliParams.set('security', 'none');
+        miliParams.set('frag', '0');
+      } else {
+        miliParams.set('frag', allowUriFragment ? '1' : '0');
+        if (allowUriFragment) {
+          miliParams.set('fmin', String(fmin));
+          miliParams.set('fmax', String(fmax));
+          miliParams.set('fdelay', String(fdelay));
+        }
+        miliParams.set('xpad', xpadVal);
+        miliParams.set('morph', '1');
+        if (activeDialMode) {
+          miliParams.set('dialMode', activeDialMode);
+        }
+        if (sniHost && sniHost !== host) {
+          miliParams.set('sni', sniHost);
+        }
       }
-      miliParams.set('morph', '1');
-      if (activeDialMode) {
-        miliParams.set('dialMode', activeDialMode);
-      }
-      const customSni = (extra.sni || '').trim();
-      if (customSni && customSni !== host) {
-        miliParams.set('sni', customSni);
+      if (epHost && epHost.toLowerCase() !== host.toLowerCase()) {
+        miliParams.set('edge', epHost);
       }
 
       const rawCcRelays = cc === 'AUTO'
         ? customRelays
         : resolveProxyIpSlotsForCountry(user, cc).filter((x) => !/^mesh:/i.test(x));
-      const ccRelays = extra.sticky_ip ? rawCcRelays.slice(0, 1) : rawCcRelays.slice(0, 3);
+      const mergedRelays = slot.nodePip && !/^mesh:/i.test(slot.nodePip)
+        ? [slot.nodePip, ...rawCcRelays.filter((x) => x !== slot.nodePip)]
+        : rawCcRelays;
+      const ccRelays = extra.sticky_ip ? mergedRelays.slice(0, 1) : mergedRelays.slice(0, 3);
       if (ccRelays.length > 0) {
         miliParams.set('relay', ccRelays.join(','));
       }
 
-      const tag = cc === 'AUTO' ? `${user.username} | MiLi-Swarm` : `${user.username} | ${cc} Swarm`;
+      const tag = `${slot.labelBase} Swarm`;
       const label = encodeURIComponent(tag);
-      swarmLinks.push(`mili://${user.uuid}@${host}:${swarmPort}?${miliParams.toString()}#${label}`);
+      swarmLinks.push(`mili://${user.uuid}@${host}:${slot.port}?${miliParams.toString()}#${label}`);
     }
 
     links.unshift(...swarmLinks);

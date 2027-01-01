@@ -204,17 +204,18 @@ export default {
       // 9. MiLiOS Panel UI (Secret Panel Path — Hardened against AI bots, scrapers & cloning)
       if (pathname === panelPath || pathname === panelPath + '/') {
         if (isBlockedBotOrAiUa(ua)) return buildBotBlockedResponse(ua);
+        const dbStatus = await ensureSchema(env);
         const configured = await isPasswordConfigured(env);
         const secHeaders = applySecurityHeaders(
           { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
           { isHtml: true }
         );
         if (!configured) {
-          return new Response(renderAuthPage('setup', settings.theme, panelPath, settings.ui_mode), { headers: secHeaders });
+          return new Response(renderAuthPage('setup', settings.theme, panelPath, settings.ui_mode, dbStatus.mode), { headers: secHeaders });
         }
         const authed = await isAuthenticated(request, env);
         if (!authed) {
-          return new Response(renderAuthPage('login', settings.theme, panelPath, settings.ui_mode), { headers: secHeaders });
+          return new Response(renderAuthPage('login', settings.theme, panelPath, settings.ui_mode, dbStatus.mode), { headers: secHeaders });
         }
         return new Response(renderDashboardPage(settings, publicOrigin, panelPath, subPath), { headers: secHeaders });
       }

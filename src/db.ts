@@ -1,4 +1,4 @@
-import { Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
+import { D1Database, Env, PanelSettings, ProxyPoolEntry, UserRecord } from './types';
 import { CURATED_CLEAN_IPV4, DEFAULT_PROXY_POOL } from './proxy-data';
 import { AI_RESTRICTED_COUNTRIES, AI_SAFE_AUTO_COUNTRIES, ensureMeshCatalogLoaded, getAntiSanctionProxyIps, getCountryDynamicProxies, getGlobalDynamicProxies, isCloudflareAnycastIp, resolveMeshToken } from './ip-sources';
 import { randomHex } from './crypto';
@@ -102,7 +102,27 @@ const SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_proxy_country ON proxy_pool(country, is_healthy)`
 ];
 
+export function resolveD1(env: Env): D1Database | undefined {
+  if (env.DB && typeof (env.DB as unknown as { prepare?: unknown }).prepare === 'function') {
+    return env.DB;
+  }
+  if (!env || typeof env !== 'object') return undefined;
+  for (const val of Object.values(env as unknown as Record<string, unknown>)) {
+    if (
+      val &&
+      typeof val === 'object' &&
+      typeof (val as { prepare?: unknown }).prepare === 'function' &&
+      typeof (val as { batch?: unknown }).batch === 'function'
+    ) {
+      env.DB = val as D1Database;
+      return env.DB;
+    }
+  }
+  return undefined;
+}
+
 export async function ensureSchema(env: Env): Promise<{ mode: 'd1' | 'kv' | 'memory'; ok: boolean }> {
+  resolveD1(env);
   if (!env.DB) {
     return { mode: env.KV ? 'kv' : 'memory', ok: true };
   }
@@ -455,6 +475,7 @@ export async function recordPanelRequest(
   metricsBuffer.memReqTotal += Math.max(0, deltaReq);
   metricsBuffer.memBytesToday += Math.max(0, deltaBytes);
 
+  resolveD1(env);
   if (!env.DB) return;
   const shouldFlush =
     force ||
