@@ -403,7 +403,7 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   }), env, ctx);
   assert.equal(ovRes.status, 200);
   const ovJson = await ovRes.json();
-  assert.equal(ovJson.version, '8.1.11');
+  assert.equal(ovJson.version, '8.1.12');
   assert.ok(stHtml.includes('MiLiVPN') && stHtml.includes('Hiddify') && stHtml.includes('v2rayNG') && stHtml.includes('Exclave'), 'Missing recommended clients on status page');
   assert.ok(ovJson.daily_requests >= 1, 'Expected live daily_requests >= 1, got ' + ovJson.daily_requests);
   assert.equal(ovJson.daily_limit_requests, 100000);
@@ -1313,4 +1313,116 @@ console.log('\nALL MILI-PANEL TESTS PASSED.');
   const hasNonAnycastIp = hosts.some((h) => /^\d+\.\d+\.\d+\.\d+$/.test(h) && !anycastRe.test(h));
   assert.ok(hasEdgeDomain && hasNonAnycastIp, 'v8.0.8 multi sub must combine live non-Anycast ProxyIPs + verified Edge Domains');
   console.log('[PASS] v8.0.8 Direct-First Core Stability + Live Non-Anycast Multi Preset verified');
+}
+
+// v8.1.12: Iran Anti-DPI Auto-Fragment on *.workers.dev, iPhone/iOS Smart Rescue (No mili://, No dialMode, Port 80/2086/2095/8080 Fallback), Single-Country Duplicate Fix & iran_ios Preset
+{
+  // 1. Auto-fragment on *.workers.dev for fragment-capable Xray clients (even when fragment_enabled=0)
+  const qTurbo = await worker.fetch(
+    new Request('https://edge-iran-test.example-acct.workers.dev/api/users/quick', {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset: 'turbo' })
+    }),
+    env,
+    ctx
+  );
+  assert.equal(qTurbo.status, 201);
+  const qTurboJson = await qTurbo.json();
+  const turboUser = qTurboJson.user;
+
+  const v2ngRes = await worker.fetch(
+    new Request(`https://edge-iran-test.example-acct.workers.dev/sub/${turboUser.username}?format=raw`, {
+      headers: { 'User-Agent': 'v2rayNG/1.10.0' }
+    }),
+    env,
+    ctx
+  );
+  assert.equal(v2ngRes.status, 200);
+  const v2ngLines = (await v2ngRes.text()).trim().split(/\r?\n/).filter(Boolean);
+  const v2ngVless = v2ngLines.filter((l) => l.startsWith('vless://'));
+  assert.ok(v2ngVless.length >= 20, 'Expected >=20 vless lines for v2rayNG');
+  assert.ok(v2ngVless.every((l) => l.includes('fragment=10-20%2C10-20%2Ctlshello')), 'v8.1.12 workers.dev must auto-enable TLS fragment for v2rayNG');
+
+  // 2. iOS Xray client (Streisand): no mili://, no dialMode, has TLS fragment + non-TLS port 80/2086/2095/8080 fallback
+  const iosStreisandRes = await worker.fetch(
+    new Request(`https://edge-iran-test.example-acct.workers.dev/sub/${turboUser.username}?format=raw`, {
+      headers: { 'User-Agent': 'Streisand/1.6.40 CFNetwork/1498.700.2 Darwin/23.6.0' }
+    }),
+    env,
+    ctx
+  );
+  assert.equal(iosStreisandRes.status, 200);
+  const iosLines = (await iosStreisandRes.text()).trim().split(/\r?\n/).filter(Boolean);
+  assert.ok(!iosLines.some((l) => l.startsWith('mili://')), 'v8.1.12 iOS subscription must NEVER include mili://');
+  assert.ok(!iosLines.some((l) => l.includes('dialMode=')), 'v8.1.12 iOS subscription must NEVER include Android-only dialMode');
+  assert.ok(iosLines.some((l) => l.includes('security=none') && (l.includes(':80?') || l.includes(':2086?'))), 'v8.1.12 iOS subscription on workers.dev must include non-TLS port 80/2086 fallback nodes');
+  const iosTlsLines = iosLines.filter((l) => l.includes('security=tls'));
+  assert.ok(iosTlsLines.length >= 20 && iosTlsLines.every((l) => l.includes('fragment=')), 'v8.1.12 Streisand iOS TLS nodes must include fragment');
+
+  // 3. iOS Shadowrocket: no mili://, no dialMode, NO Xray-only fragment=, HAS non-TLS port 80/2086 fallback
+  const srRes = await worker.fetch(
+    new Request(`https://edge-iran-test.example-acct.workers.dev/sub/${turboUser.username}?format=raw`, {
+      headers: { 'User-Agent': 'Shadowrocket/2420 CFNetwork/1498.700.2 Darwin/23.6.0' }
+    }),
+    env,
+    ctx
+  );
+  assert.equal(srRes.status, 200);
+  const srLines = (await srRes.text()).trim().split(/\r?\n/).filter(Boolean);
+  assert.ok(!srLines.some((l) => l.startsWith('mili://')), 'v8.1.12 Shadowrocket must NEVER include mili://');
+  assert.ok(!srLines.some((l) => l.includes('fragment=')), 'v8.1.12 Shadowrocket must NEVER include Xray-only fragment=');
+  assert.ok(srLines.some((l) => l.includes('security=none') && l.includes(':80?')), 'v8.1.12 Shadowrocket must include non-TLS port 80 fallback');
+
+  // 4. Single-country strictUserClean must NOT stack 6-12 identical non-CF IPs in a row and must interleave CF Mother IPs
+  const singleRes = await worker.fetch(
+    new Request('https://edge-iran-test.example-acct.workers.dev/api/users', {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'single-fi-interleave',
+        protocol: 'vless',
+        proxy_country: 'FI',
+        clean_ips: '66.151.43.131\n213.176.116.189\n196.196.5.26\n199.68.196.28\n104.16.132.229\n104.17.147.22',
+        ports: '443,2053,2083,2087,2096,8443'
+      })
+    }),
+    env,
+    ctx
+  );
+  assert.equal(singleRes.status, 201);
+  const singleSub = await worker.fetch(
+    new Request('https://edge-iran-test.example-acct.workers.dev/sub/single-fi-interleave?format=raw', {
+      headers: { 'User-Agent': 'Streisand/1.6.40' }
+    }),
+    env,
+    ctx
+  );
+  const singleVlessHosts = (await singleSub.text())
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith('vless://') && l.includes('security=tls'))
+    .map((l) => new URL(l).hostname);
+  assert.ok(singleVlessHosts.length >= 6);
+  // First 4 TLS nodes must NOT all be the same IP
+  assert.ok(new Set(singleVlessHosts.slice(0, 4)).size >= 3, 'v8.1.12 single-country strictUserClean must round-robin endpoints instead of repeating same IP, got: ' + singleVlessHosts.slice(0, 6).join(','));
+  // At least one CF Mother IP must appear in the first 4 TLS slots
+  assert.ok(singleVlessHosts.slice(0, 4).some((h) => h.startsWith('104.')), 'v8.1.12 must interleave CF Mother IP into top slots, got: ' + singleVlessHosts.slice(0, 4).join(','));
+
+  // 5. iran_ios / ios Quick Preset
+  const iosPresetRes = await worker.fetch(
+    new Request('https://edge-iran-test.example-acct.workers.dev/api/users/quick', {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset: 'ios' })
+    }),
+    env,
+    ctx
+  );
+  assert.equal(iosPresetRes.status, 201);
+  const iosPresetJson = await iosPresetRes.json();
+  assert.equal(iosPresetJson.user.fragment_enabled, 1, 'v8.1.12 ios preset must enable fragment');
+  assert.ok(iosPresetJson.user.ports.includes('80') && iosPresetJson.user.ports.includes('443'), 'v8.1.12 ios preset must include both TLS 443 and non-TLS 80 ports');
+
+  console.log('[PASS] v8.1.12 Iran Anti-DPI Auto-Fragment, iPhone/iOS Smart Rescue, Zero-Duplicate Interleaving & iran_ios Preset verified');
 }

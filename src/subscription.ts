@@ -45,6 +45,7 @@ export interface UserExtraConfig {
   tcp_fast_open?: boolean;
   fragment_len?: string;
   fragment_interval?: string;
+  fragment_disabled?: boolean;
   ech_domain?: string;
   ech_doh?: string;
   node_count?: number;
@@ -397,10 +398,26 @@ export function isDesktopOrThroneUa(userAgent = ''): boolean {
     ua.includes('windows') ||
     ua.includes('win64') ||
     ua.includes('win32') ||
-    ua.includes('v2rayn') ||
+    (ua.includes('v2rayn') && !ua.includes('v2rayng')) ||
     ua.includes('clash') ||
     ua.includes('mihomo')
   );
+}
+
+const IOS_CLIENT_RE = () => new RegExp(atob('c3RyZWlzYW5kfHYyYm94fHNoYWRvd3JvY2tldHxmb3hyYXl8c3Rhc2h8bG9vbnxxdWFudHVtdWx0fHN1cmdlfFxic2ZpXGJ8a2FyaW5nfGNmbmV0d29ya3xpcGhvbmV8aXBhZA=='), 'i');
+const IOS_NONFRAG_RE = () => new RegExp(atob('c2hhZG93cm9ja2V0fHN0YXNofGxvb258cXVhbnR1bXVsdHxzdXJnZXxcYnNmaVxifGthcmluZw=='), 'i');
+
+export function isIosClientUa(userAgent = ''): boolean {
+  const ua = (userAgent || '').toLowerCase();
+  if (!ua) return false;
+  if (IOS_CLIENT_RE().test(ua)) return true;
+  return ua.includes('happ') && (ua.includes('ios') || ua.includes('darwin'));
+}
+
+export function isStrictNonFragmentIosUa(userAgent = ''): boolean {
+  const ua = (userAgent || '').toLowerCase();
+  if (!ua) return false;
+  return IOS_NONFRAG_RE().test(ua);
 }
 
 function buildXhPath(uuid: string, cc: string, extra: UserExtraConfig, proxyIp?: string): string {
@@ -481,9 +498,10 @@ function buildNodePlan(
       rawEndpoints = OFFICIAL_MOTHER_IPV4.slice(0, 6).map((m) => ({ host: m.host, port: m.port, label: m.label }));
     }
   }
-  // Deterministic per-user FNV-1a rotation: rotate Mother/Anycast IPs and other endpoints separately, then interleave
-  // so every user always gets Cloudflare Mother IPs in their first slots without sharing the same starting IP
-  const endpoints = (!strictUserClean && rawEndpoints.length > 2)
+  // Deterministic per-user FNV-1a rotation & proportional interleaving:
+  // Even when strictUserClean is true (e.g. turbo preset with ~80% ProxyIP + ~20% CF Mother IPs),
+  // interleave CF Mother IPs proportionally from slot #1 so users never hit 12 blocked ProxyIPs in a row.
+  const endpoints = (rawEndpoints.length > 2)
     ? (() => {
         const mothers = rawEndpoints.filter((e) => isCloudflareAnycastIp(e.host));
         const others = rawEndpoints.filter((e) => !isCloudflareAnycastIp(e.host));
@@ -494,11 +512,17 @@ function buildNodePlan(
         };
         const rM = rotate(mothers, 'm');
         const rO = rotate(others, 'o');
+        if (rM.length === 0) return rO;
+        if (rO.length === 0) return rM;
         const mixed: ParsedEndpoint[] = [];
-        const max = Math.max(rM.length, rO.length);
-        for (let i = 0; i < max; i++) {
-          if (i < rM.length) mixed.push(rM[i]);
-          if (i < rO.length) mixed.push(rO[i]);
+        const stride = Math.max(1, Math.round(rO.length / rM.length));
+        let mi = 0;
+        let oi = 0;
+        while (mi < rM.length || oi < rO.length) {
+          if (mi < rM.length) mixed.push(rM[mi++]);
+          for (let s = 0; s < stride && oi < rO.length; s++) {
+            mixed.push(rO[oi++]);
+          }
         }
         return mixed;
       })()
@@ -588,8 +612,8 @@ function buildNodePlan(
   const count = customCount || strictCount || Math.min(globalMaxNodes, Math.max(Math.min(targetCount, globalMaxNodes), Math.min(endpoints.length, globalMaxNodes)));
   const singlePipSlots = resolveProxyIpSlotsForCountry(user, cc);
   for (let i = 0; i < count; i++) {
-    const ep = strictUserClean ? endpoints[Math.floor(i / ports.length) % endpoints.length] : endpoints[i % endpoints.length];
-    const port = pickNodePort(ep, strictUserClean ? (i % ports.length) : i);
+    const ep = endpoints[i % endpoints.length];
+    const port = pickNodePort(ep, Math.floor(i / endpoints.length) + i);
     const isTls = TLS_PORTS.has(port);
     const nodePip = singlePipSlots.length > 0 ? singlePipSlots[i % singlePipSlots.length] : undefined;
     const wsPathRaw = buildWsPath(baseWsPath, cc, extra, nodePip);
@@ -623,10 +647,13 @@ export function buildUserLinks(
   const alpnWs = resolveAlpnValue(extra.alpn, 'ws');
   const alpnXh = resolveAlpnValue(extra.alpn, 'xh');
   const desktopThroneClient = isDesktopOrThroneUa(userAgent);
+  const iosClient = isIosClientUa(userAgent);
+  const strictNonFragIos = isStrictNonFragmentIosUa(userAgent);
   const rawSniHost = (extra.sni || host).trim() || host;
-  const sniHost = (extra.sni || desktopThroneClient) ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
-  const activeDialMode = desktopThroneClient ? '' : resolveDialMode(extra, host, defaultDialMode);
-  const allowUriFragment = !desktopThroneClient && user.fragment_enabled === 1;
+  const sniHost = (extra.sni || desktopThroneClient || iosClient) ? rawSniHost : buildAntiFilterSni(rawSniHost, user.uuid);
+  const activeDialMode = (desktopThroneClient || iosClient) ? '' : resolveDialMode(extra, host, defaultDialMode);
+  const autoIranFragment = isFilteredPagesOrWorkersHost(host) && extra.fragment_disabled !== true;
+  const allowUriFragment = !desktopThroneClient && !strictNonFragIos && (user.fragment_enabled === 1 || autoIranFragment);
   const fragLen = (extra.fragment_len || '10-20').trim() || '10-20';
   const fragInt = (extra.fragment_interval || '10-20').trim() || '10-20';
   const echDom = (extra.ech_domain || settings.ech_domain || (user.ech_enabled === 1 ? 'cloudflare-ech.com' : '')).trim();
@@ -741,10 +768,41 @@ export function buildUserLinks(
       links.push(`${ss}://${userInfo}@${slot.ep.host}:${slot.port}/?plugin=${encodeURIComponent(pluginOpts)}#${encodeURIComponent(slot.labelBase + ' SS')}`);
     }
   }
+  // iOS / iPhone Anti-DPI Rescue Fallback (v8.1.12):
+  // When an iOS client (Streisand, V2Box, Shadowrocket, Happ, FoXray) connects over strict Iran ISPs (Rightel/MCI/Zitel/Irancell)
+  // that drop TLS ClientHello to *.workers.dev/*.pages.dev, append verified zero-SNI non-TLS WS nodes on CF Mother IPs (ports 80/2086/2095/8080).
+  if (iosClient && isFilteredPagesOrWorkersHost(host) && !slots.some((s) => !s.isTls)) {
+    const fallbackPorts = [80, 2086, 2095, 8080];
+    const fallbackCcs = resolveUserCountries(user.proxy_country);
+    const fbCc = fallbackCcs[0] || 'DE';
+    const fbPips = resolveProxyIpSlotsForCountry(user, fbCc);
+    const edSetting = (settings.ws_early_data ?? '2048').trim();
+    const defaultWsPath = edSetting && edSetting !== '0' ? `/?ed=${edSetting}` : '/';
+    const baseWsPath = (extra.ws_path || defaultWsPath).trim() || defaultWsPath;
+    const brandPrefix = stripCjkText(settings.node_prefix || SUB_PROFILE_NAME).slice(0, 24) || SUB_PROFILE_NAME;
+    const iosFallbackLinks: string[] = [];
+    for (let fi = 0; fi < fallbackPorts.length; fi++) {
+      const mIp = OFFICIAL_MOTHER_IPV4[(fnv1aHash(`${user.uuid}|ios|${fi}`) + fi) % OFFICIAL_MOTHER_IPV4.length]?.host || '104.16.132.229';
+      const fbPort = fallbackPorts[fi];
+      const fbPip = fbPips.length > 0 ? fbPips[fi % fbPips.length] : undefined;
+      const fbPath = buildWsPath(baseWsPath, fbCc, extra, fbPip);
+      const params = new URLSearchParams({
+        encryption: 'none',
+        security: 'none',
+        type: 'ws',
+        host,
+        path: fbPath
+      });
+      const fbTag = encodeURIComponent(`${brandPrefix} | ${fbCc} iOS-Direct-${fbPort}`);
+      iosFallbackLinks.push(`${vl}://${user.uuid}@${mIp}:${fbPort}?${params.toString()}#${fbTag}`);
+    }
+    links.unshift(...iosFallbackLinks);
+  }
+
   // Emit native MiLi-Swarm Fast-Path 0-RTT share links (mili://):
-  // Always use the Worker domain for both @host and sni (maximum speed, zero bad Clean IP/CDN issues),
-  // and let ProxyIP (relay=) alone determine exit location per selected country.
-  const wantSwarm = user.protocol === 'swarm' || user.protocol === 'all' || !extra.manual_zero;
+  // Skip mili:// for iOS clients (Streisand/V2Box/Shadowrocket/FoXray/Happ) unless protocol === 'swarm'
+  // so iPhone apps never choke or show unsupported mili:// rows at the top.
+  const wantSwarm = user.protocol === 'swarm' || (!iosClient && (user.protocol === 'all' || !extra.manual_zero));
   if (wantSwarm) try {
     const parseRange = (raw: string, defA: number, defB: number): [number, number] => {
       const m = String(raw || '').match(/(\d+)\s*-\s*(\d+)/);
@@ -864,7 +922,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
       tcpKeepAliveIdle: 100,
       tcpKeepAliveInterval: 15,
       happyEyeballs: { interleave: 2, maxConcurrentTry: 4, prioritizeIPv6: false, tryDelayMs: 250 },
-      ...(user.fragment_enabled === 1 ? { dialerProxy: 'fragment' } : {})
+      ...((user.fragment_enabled === 1 || (isFilteredPagesOrWorkersHost(host) && extra.fragment_disabled !== true)) ? { dialerProxy: 'fragment' } : {})
     };
 
     const tlsSettings: Record<string, unknown> = {
@@ -939,7 +997,7 @@ export function buildXrayJson(user: UserRecord, host: string, settings: PanelSet
 
     const outboundsList: Record<string, unknown>[] = [
       proxyOutbound,
-      ...(user.fragment_enabled === 1
+      ...((user.fragment_enabled === 1 || (isFilteredPagesOrWorkersHost(host) && extra.fragment_disabled !== true))
         ? [{
             tag: 'fragment',
             protocol: 'freedom',

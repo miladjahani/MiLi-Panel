@@ -148,8 +148,21 @@ const QUICK_PRESETS: Record<string, QuickPresetDef> = {
     fragment_enabled: 0,
     extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2048', fragment_len: '10-20', fragment_interval: '10-20', node_count: 60, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
     note: 'نامحدود · پرقدرت دوهسته‌ای ۶۰ نود'
+  },
+  iran_ios: {
+    prefix: 'ios',
+    limit_gb: 0,
+    days: 0,
+    protocol: 'vless',
+    country: 'MULTI:DE,NL,FI,GB,US',
+    ports: '443,2053,2083,8443,80,2086,2095',
+    fragment_enabled: 1,
+    extra_cfg: { fp: 'chrome', alpn: 'http/1.1', ws_path: '/?ed=2048', fragment_len: '10-20', fragment_interval: '10-20', node_count: 36, anti_sanction: true, anti_sanction_mode: 'smart', dns_preset: 'smart_anti_sanction', bypass_ir: true },
+    note: 'نامحدود · ضد فیلتر ایران + آیفون (Fragment + پورت ۸۰)'
   }
 };
+QUICK_PRESETS.ios = QUICK_PRESETS.iran_ios;
+QUICK_PRESETS.iran = QUICK_PRESETS.iran_ios;
 QUICK_PRESETS.test = QUICK_PRESETS.edge;
 QUICK_PRESETS['10gb'] = QUICK_PRESETS.edge;
 QUICK_PRESETS['50gb'] = QUICK_PRESETS.multi;

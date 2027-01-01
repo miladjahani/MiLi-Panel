@@ -1,7 +1,7 @@
 {
-  "version": "8.1.11",
-  "released_at": "2026-12-31",
-  "released": "2026-12-31",
-  "notes": "رفع باگ کار نکردن دکمه «ورود به داشبورد» پس از راه‌اندازی اولیه و بازیابی رمز عبور، همراه با دکمه کپی یک‌کلیکی کلید بازیابی و بازیابی امن رمز",
-  "changelog": "Fix broken 'Continue to Dashboard' button caused by nested quotes in onclick attribute after setup/recovery; includes v8.1.10 one-tap recovery key copy & v8.1.9 password recovery."
+  "version": "8.1.12",
+  "released_at": "2027-01-01",
+  "released": "2027-01-01",
+  "notes": "آپدیت فوری ضد فیلترینگ دی ۱۴۰۵ و رفع کامل مشکل آیفون و v2rayNG: رفع باگ حیاتی تشخیص اشتباه v2rayNG به‌جای v2rayN (که باعث حذف کامل فرگمنت و Stealth در اندروید می‌شد)، فعال‌سازی خودکار TLS Fragment روی دامنه‌های workers.dev و pages.dev، تشخیص هوشمند کلاینت‌های آیفون/iOS (حذف mili:// و dialMode + افزودن خودکار نودهای بدون SNI روی پورت‌های ۸۰/۲۰۸۶/۲۰۹۵/۸۰۸۰)، رفع باگ تکرار ۱۲تایی آی‌پی پروکسی در ساب تک‌کشور و افزودن پریست سریع ایران/آیفون",
+  "changelog": "v8.1.12 Iran Anti-DPI & iPhone/v2rayNG Rescue: fix critical v2rayNG substring bug in isDesktopOrThroneUa (which stripped fragment & dialMode from all Android v2rayNG clients), auto-enable TLS fragment on *.workers.dev/*.pages.dev, smart iOS UA detection (strip mili:// & dialMode, prepend zero-SNI non-TLS port 80/2086/2095/8080 fallback nodes on CF Mother IPs), fix 12x consecutive duplicate non-CF ProxyIP bug with proportional CF-Mother interleaving, and add iran_ios quick preset."
 }
